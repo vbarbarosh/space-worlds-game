@@ -90,21 +90,40 @@ function ore_load(v)
     }
 }
 
-// Scanner: rich rocks near the ship show their kind and how much they hold.
+// Scanner: rich rocks near the ship show their kind and how much they hold, the nearest first; a name that would lie on
+// one already drawn is left out. Not in the arcade, which has no hold: what a rock holds means nothing there.
+const ore_names = [];
+
 function render_ore_scanner()
 {
-    if (!player) {
+    if (!player || arcade.active) {
         return;
     }
+    ore_names.length = 0;
+    for (const v of ore_nodes) {
+        if (v.resource && (v.hp > 0) && (distance(v, player) <= 420) && in_view(v, v.r + 30)) {
+            ore_names.push(v);
+        }
+    }
+    ore_names.sort((a, b) => distance(a, player) - distance(b, player));
     ctx.save();
     ctx.font = '700 11px ui-monospace, monospace';
     ctx.textAlign = 'center';
-    for (const v of ore_nodes) {
-        if (!v.resource || (v.hp <= 0) || (distance(v, player) > 420) || !in_view(v, v.r + 30)) {
-            continue;
+    // the names drawn so far are kept at the front of the same list
+    let drawn = 0;
+    for (const v of ore_names) {
+        const text = `${resource_of(v.resource).name.toUpperCase()} ×${v.amount}`;
+        const width = ctx.measureText(text).width + 8;
+        const y = v.y + v.r + 18;
+        let free = true;
+        for (let i = 0; (i < drawn) && free; ++i) {
+            free = (Math.abs(ore_names[i].x - v.x) >= width) || (Math.abs(ore_names[i].y + ore_names[i].r + 18 - y) >= 14);
         }
-        ctx.fillStyle = ore_color(v);
-        ctx.fillText(`${resource_of(v.resource).name.toUpperCase()} ×${v.amount}`, v.x, v.y + v.r + 18);
+        if (free) {
+            ore_names[drawn++] = v;
+            ctx.fillStyle = ore_color(v);
+            ctx.fillText(text, v.x, y);
+        }
     }
     ctx.restore();
 }
