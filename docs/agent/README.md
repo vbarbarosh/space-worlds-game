@@ -83,7 +83,8 @@ screen you read, or press by label.
   then `Start campaign` for the story game; `Continue campaign` then `Play`
   resumes a saved one. `Arcade` opens its two kinds (`Free`, `Scroll`) and
   three difficulty tiles (`Chill`, `Standard`, `Overload`), then `Start
-  arcade` is the action game; see below.
+  arcade` is the action game; a Free run asks first where it begins; see
+  below.
 - **At a station** (the screen is `upgrade_overlay`, and time stands still):
   - CONTRACTS lists the contracts you can take: `Accept`. You can
     hold up to three. A finished one is collected here with
@@ -134,8 +135,11 @@ there is a decision to make.
 `ARCADE` is a run through the eight worlds, about five minutes each: six
 waves of raiders in each (three on a Scroll lane), the world's flagship in the
 last, and a break and the depot between worlds.
-It starts in Haven and ends in Eclipse; the six between come in an order you
-choose, and the raiders grow with the step of the run, not with the world. A
+A Free run begins where you say: `Where does the run begin?` (screen
+`arcade_break`) offers Haven and Nova Forge; press a world, then
+`Begin in <World>` (`Menu` goes back). A Scroll run begins in Haven. Every run
+ends in Eclipse; the worlds between come in an order you choose, and the
+raiders grow with the step of the run, not with the world. A
 wave ends when its raiders are down; in Free the first five bring theirs
 over 48 s each. Each flagship is a fight of its own,
 said when it arrives and in `status` (its `flagship` line): the Crescent
@@ -143,7 +147,8 @@ runs for a gate and gets away with its bounty if it reaches it; nests
 shield the Thorn Beetle; the Sawtooth's blade turns your shots until it rams a
 rock; the Storm Wheel is hurt through the gaps of its turning shell; the
 Iron Stair at its one glowing weak point; the Frost Crystal while it glows;
-the Furnace's ring of fire closes in and burns outside; the Eclipse Eye's
+on a Scroll lane the Furnace's ring of fire closes in and burns outside; the
+Eclipse Eye's
 dome opens only while you are at the hole's edge. In Haven's Free world each
 of the first five waves brings a corsair hauler towing three containers to
 a gate: shooting it breaks the containers loose, and at its gate it jumps
@@ -153,9 +158,20 @@ Dustfall's Free world each of the first five waves brings a juggernaut, a
 plated raider your guns barely mark, which comes for you and charges in a
 straight line: lead it into the fall zone of a cliff and stand clear, and
 your guns bring the cliff down on it. The autopilot does not lead it: fly
-to a cliff yourself. In the
-arcade the
-autopilot flies for you: it keeps the nearest raider at gun range,
+to a cliff yourself.
+
+Nova Forge's Free world has no waves and no depot: the star has burst, its
+fire comes from the west and kills in two seconds, and the way out is 20 km
+east through four doors. A pulse beside a door's relays lights them, then the
+door takes 20 s to open, 3 less for each crew's pod taken aboard on its leg;
+fly at a pod to take it. Molten rivers burn but at their fords; when a flash
+is told, get behind a rock within 4 s; behind the last gate it is turbo and
+five openings. The autopilot flies all of it, crews first, and `status` says
+under `arcade.star` which leg it is on, the crews aboard and how far behind
+the fire is. A death starts again at the last door passed. `dock` does
+nothing there: the fire takes the depot as you arrive.
+
+In the arcade the autopilot flies for you: it keeps the nearest raider at gun range,
 sidesteps, collects pickups when the sky is clear, flies the flagship's
 fight when no raider is close and keeps away from gravity wells. Your guns
 fire on their own, at the part of a flagship that can be hurt from where you

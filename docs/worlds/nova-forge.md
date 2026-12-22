@@ -40,6 +40,35 @@ and wear thick ablative armour.
 - ![A raider lancer](nova-forge/raider-lancer.jpg) **Lancer.** Lines up and charges.
 - ![An elite raider](nova-forge/raider-elite.jpg) **Elite.** Nova Forge's elites throw embers around you that burst a moment later.
 
+## In the arcade: outrun the star
+
+![The star's fire at a door, and the crews' way out](nova-forge/feature.jpg)
+
+In the arcade's Free kind Nova Forge is a race for your life. The star has
+burst. A wall of fire comes from the west, swallows the station in the first
+seconds and never stops. There is one way out, east, and it is long.
+
+- ![A relay](nova-forge/relay.svg) **The doors.** Four doors shut the way.
+  Light a door's relays with your pulse, which charges by itself beside them,
+  and the door unlocks. Fly through and it shuts behind you: the fire is held,
+  but not for long.
+- ![A crew's pod](nova-forge/crew-pod.svg) **The crews.** Fifteen crews
+  drift on the way. Fly at a pod to take it aboard. Each one fills your turbo,
+  and each knows a door's codes, so the door opens sooner. A pilot who brings
+  nobody waits at a shut door with the fire coming.
+
+Each leg of the way has a danger of its own:
+
+- **The slag rivers.** Molten slag burns. Cross at a ford.
+- **The flashes.** The star flashes and burns everything in the open. You
+  have four seconds to get behind a rock, into its shadow.
+- **The run out.** Behind the last gate nothing holds the fire. Turbo, five
+  bulkheads, one opening in each, and the star at your heels.
+
+Close to the fire your guns lock and tongues of flame reach for you, but the
+raiders who follow you burn as well. If you die you start again at the last
+door you passed, with the crews you had. A run can begin here.
+
 ## The flagship: the Furnace
 
 ![The Furnace, Nova Forge's flagship](nova-forge/flagship.jpg)
@@ -48,7 +77,12 @@ A walking furnace with glowing vents. It lumbers in close and sweeps a
 flame from its vents that heats your guns. It lobs embers that leave burning
 slag behind and fires missiles. When it flares, the furnace opens.
 
-In the arcade a ring of fire closes in around the fight as the Furnace
+In the arcade's Free kind it stands before the last gate. Shoot it down and
+the gate opens. Or slip past it, light the two relays and leave it to the
+fire: its own forge takes it. A flash of the star opens its core for a few
+seconds.
+
+On a Scroll lane a ring of fire closes in around the fight as the Furnace
 heats up. Do not let it drag the fight out.
 
 ## Before you go

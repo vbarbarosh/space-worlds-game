@@ -24,7 +24,6 @@ const screens = [
     {value: 'arcade', label: 'hud-arcade-shell', world: 'ion-reach', query: '&wave=flagship', phone: true},
     {value: 'arcade', label: 'hud-arcade-weak-points', world: 'obsidian', query: '&wave=flagship', phone: true},
     {value: 'arcade', label: 'hud-arcade-glow', world: 'cryosphere', query: '&wave=flagship', phone: true},
-    {value: 'arcade', label: 'hud-arcade-fire-ring', world: 'nova-forge', query: '&wave=flagship', phone: true},
     {value: 'arcade', label: 'hud-arcade-edge', world: 'eclipse', query: '&wave=flagship', phone: true},
     // Verdant's task (src/js/arcade_nests.js): its arrival's title and its card, all five nests left, then one
     {value: 'arcade', label: 'hud-arcade-brood-nests', world: 'verdant', phone: true},
@@ -36,6 +35,14 @@ const screens = [
     // out, then its fifth, the card's count at its longest
     {value: 'arcade', label: 'hud-arcade-juggernauts', world: 'dustfall', phone: true},
     {value: 'arcade', label: 'hud-arcade-juggernauts-last', world: 'dustfall', query: '&wave=5', phone: true},
+    // Nova Forge's task (src/js/arcade_escape.js): its arrival's title and its card as a run's first world; the Furnace
+    // at the last gate, its news the longest of the world; a flash about to strike there, the card's longest line; its
+    // gate unlocking; and the run out
+    {value: 'arcade', label: 'hud-arcade-escape', world: 'nova-forge', query: '&step=1', phone: true},
+    {value: 'arcade', label: 'hud-arcade-escape-gate', world: 'nova-forge', query: '&step=1&wave=flagship', phone: true},
+    {value: 'arcade', label: 'hud-arcade-escape-flash', world: 'nova-forge', query: '&step=1&wave=flagship&star=flash', phone: true},
+    {value: 'arcade', label: 'hud-arcade-escape-door', world: 'nova-forge', query: '&step=1&wave=flagship&star=door', phone: true},
+    {value: 'arcade', label: 'hud-arcade-escape-run', world: 'nova-forge', query: '&step=1&wave=5', phone: true},
     // the world's title, raiders close and a burst of news at once: the news line, the title and the card apart
     {value: 'crowded', label: 'hud-crowded'},
     // a ring race under way: the standings under the minimap, one rival with a very long name; ship: your ship clear of
@@ -56,6 +63,9 @@ const screens = [
     // line at its longest, and the flagship away
     {value: 'arcade-world-cleared', label: 'arcade-world-cleared-juggernauts', world: 'dustfall', query: '&t=7', phone: true},
     {value: 'arcade-world-cleared', label: 'arcade-world-cleared-juggernauts-long', world: 'dustfall', query: '&t=7&long=1', phone: true},
+    // Nova Forge's: nine crews of fifteen saved; &long=1 all of them, and the Furnace left to its forge
+    {value: 'arcade-world-cleared', label: 'arcade-world-cleared-escape', world: 'nova-forge', query: '&t=7', phone: true},
+    {value: 'arcade-world-cleared', label: 'arcade-world-cleared-escape-long', world: 'nova-forge', query: '&t=7&long=1', phone: true},
     {value: 'arcade', label: 'hud-arcade-rival', query: '&rival=behind', phone: true},
     {value: 'arcade-cleared', label: 'arcade-cleared'},
     // the depot before the next world (src/js/arcade_power.js): nothing installed, the reactor's power empty; a gunship's
@@ -69,6 +79,9 @@ const screens = [
     {value: 'arcade-depot', label: 'arcade-depot-full', world: 'ion-reach', query: '&ship=gunship&modules=damage:3,armor:2,shield:2,spread:1,rate:1,drone:2,magnet:3', phone: true, hover: true},
     {value: 'arcade-depot', label: 'arcade-depot-long', world: 'ion-reach', query: '&ship=gunship&long=1', phone: true, hover: true},
     {value: 'arcade-depot', label: 'arcade-depot-swap', world: 'ion-reach', query: '&ship=gunship&modules=damage:3,armor:2,shield:2,spread:1,rate:1,drone:2,magnet:3&swap=scout', phone: true},
+    // where a run begins (src/js/arcade_break.js): each of its two worlds chosen
+    {value: 'arcade-first', label: 'arcade-first', world: 'haven', phone: true},
+    {value: 'arcade-first', label: 'arcade-first-nova-forge', world: 'nova-forge', phone: true},
     // the break between worlds (src/js/arcade_break.js): three cards; the longest texts with a price out of reach; a
     // gamble won in the world just cleared; the next world of two on the route's map, after a route of its own; one
     // way on (Obsidian, at its own step); the last break, Eclipse alone; the cards in force over the HUD's gauges, and

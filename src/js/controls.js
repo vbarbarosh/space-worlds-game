@@ -151,7 +151,7 @@ for (const id of ['restart_button', 'restart_pause']) {
             race_mode_start(race_mode.level, race_mode.world);
         }
         else if (arcade.active) {
-            arcade_start();
+            arcade_run_new();
         }
         else {
             menu_campaign_new();

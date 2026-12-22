@@ -25,7 +25,8 @@ const arcade_shapes = [
     {scroll: 19000, extent: [5600, 8000], station: [0.5, 0.2], fields: 'belt', crossings: [[[0.1, 0.45], [0.9, 0.95]], [[0.9, 0.45], [0.1, 0.95]]]},
     // a wide ice shelf: the station at its east end, the fields in columns, walls of ice to fly between
     {scroll: 18000, extent: [8800, 5400], station: [0.8, 0.5], fields: 'columns', crossings: [[[0.06, 0.1], [0.55, 0.9]], [[0.06, 0.9], [0.55, 0.1]]]},
-    // small and hot: the station in the middle, close outcrops, nowhere far to run
+    // small and hot: the station in the middle, close outcrops, nowhere far to run (its Scroll lane's and a map
+    // file's; in Free its task makes it a long way out: arcade_escape.js)
     {scroll: 17000, extent: [5400, 5400], station: [0.5, 0.5], fields: 'clusters', crossings: [[[0.1, 0.1], [0.9, 0.9]]]},
     // the end of the world: the station west of the middle, the hole (hole) 3.1 km east of it and 1 km from the east
     // edge, as on the old map: the fights round the station reach it, and raiders fall in
@@ -47,10 +48,10 @@ const arcade_lane_cache_gap = 2400;
 const arcade_cluster_r = 330;
 const arcade_cluster_apart = 540;
 
-// The shape of the world being flown in the arcade
+// The shape of the world being flown in the arcade: its own, or the one its task gives it in Free (arcade_tasks)
 function arcade_shape()
 {
-    return arcade_shapes[campaign.world] || arcade_shapes[0];
+    return arcade_task()?.shape || arcade_shapes[campaign.world] || arcade_shapes[0];
 }
 
 // Where field i of n lies by the world's pattern, a little shaken by the seeded random; `ok` says whether a spot is

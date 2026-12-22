@@ -1646,10 +1646,11 @@ body:not(.in-game) .ui.hud .hud-top .toolbar {
 }
 
 .ui .finale-title p {
-    margin: 14px 0 0;
+    margin: 14px 16px 0;
     font: 500 16px/1.3 var(--font-ui);
     color: var(--text-2);
     opacity: 0;
+    text-wrap: balance;
 }
 
 .ui .finale-res {
@@ -1889,6 +1890,11 @@ body:not(.in-game) .ui.hud .hud-top .toolbar {
 }
 
 @container screen (max-width: 700px) {
+    /* closer together: the line under the title may take a second row here */
+    .ui .finale-res {
+        gap: 8px;
+    }
+
     .ui .finale-stats {
         grid-template-columns: 1fr 1fr;
     }

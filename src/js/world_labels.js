@@ -1,9 +1,16 @@
 // Names in the world (the station, gates, fields, the guide's marker) on dark plates, as the kit draws
 // them: queued while the world is drawn, then drawn over it in screen px, each moved the shortest way out of the HUD's
-// blocks and of the labels before it, and kept inside the window. A target off the screen becomes an edge marker.
+// blocks and of the labels before it, and kept inside the window. A target off the screen becomes an edge marker, moved
+// clear of them in the same way.
 const world_label_pad = 8;
 let world_labels = [];
+// the HUD's blocks and the plates placed in the last frame drawn, in one list kept from frame to frame
 const world_labels_taken = [];
+// the same with your ship and the edge markers drawn so far: they are drawn before a frame's names, so they keep clear
+// of where the names stood a frame ago
+const edge_markers_taken = [];
+// your ship's half side there, px
+const edge_marker_ship = 34;
 
 // Queue a label hanging from (x, y) in the canvas's current frame: `title` in bold, `sub` under it
 function world_label(x, y, title, sub = '', color = cyan)
@@ -17,6 +24,12 @@ function render_world_labels()
 {
     const labels = world_labels;
     world_labels = [];
+    edge_markers_taken.length = 0;
+    const taken = world_labels_taken;
+    taken.length = 0;
+    for (let i = 0; i < hud_layout.rects.length; ++i) {
+        taken.push(hud_layout.rects[i]);
+    }
     if (!labels.length) {
         return;
     }
@@ -24,12 +37,6 @@ function render_world_labels()
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    // the HUD's blocks and the plates placed so far, in one list kept from frame to frame
-    const taken = world_labels_taken;
-    taken.length = 0;
-    for (let i = 0; i < hud_layout.rects.length; ++i) {
-        taken.push(hud_layout.rects[i]);
-    }
     for (const v of labels) {
         // a thing off the window keeps its name off it too
         if ((v.x < 0) || (v.x > hud_layout.width) || (v.y < -40) || (v.y > hud_layout.height)) {
@@ -165,7 +172,8 @@ function hud_edge_marker(target, inset = 28)
 }
 
 // The kit's edge marker (screen px): a gold disc with an arrow toward the target, and its name on a pill beside it,
-// on the side toward the centre
+// on the side toward the centre. The whole pill keeps clear of the HUD, of the names in the world, of your ship and of
+// the markers drawn before it
 function draw_edge_marker(m, text, color = gold)
 {
     ctx.save();
@@ -175,21 +183,30 @@ function draw_edge_marker(m, text, color = gold)
     ctx.textBaseline = 'middle';
     const w = ctx.measureText(text).width + 44;
     const left = (Math.cos(m.angle) > 0) ? m.x - w + 16 : m.x - 16;
-    const x = clamp(left, 4, hud_layout.width - w - 4);
+    if (!edge_markers_taken.length) {
+        const ship = radar_screen(player);
+        edge_markers_taken.push(...world_labels_taken, {left: ship.x - edge_marker_ship, right: ship.x + edge_marker_ship, top: ship.y - edge_marker_ship, bottom: ship.y + edge_marker_ship});
+    }
+    const box = {x: left + w/2, y: m.y - 16, w, h: 32};
+    // with no room at all it stays where its target is
+    const free = hud_place_label(box, edge_markers_taken) || edge_marker_nearest(box);
+    const x = free ? free.x - w/2 : clamp(left, 4, hud_layout.width - w - 4);
+    const y = free ? free.y + 16 : m.y;
+    edge_markers_taken.push({left: x - 4, right: x + w + 4, top: y - 20, bottom: y + 20});
     ctx.fillStyle = 'rgba(4, 8, 15, 0.72)';
     ctx.strokeStyle = `${color}73`;
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.roundRect(x + 0.5, m.y - 16 + 0.5, w, 32, 16);
+    ctx.roundRect(x + 0.5, y - 16 + 0.5, w, 32, 16);
     ctx.fill();
     ctx.stroke();
     const disc = (Math.cos(m.angle) > 0) ? x + w - 16 : x + 16;
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.arc(disc, m.y, 10, 0, Math.PI*2);
+    ctx.arc(disc, y, 10, 0, Math.PI*2);
     ctx.fill();
-    ctx.fillText(text, (Math.cos(m.angle) > 0) ? x + 12 : x + 32, m.y + 1);
-    ctx.translate(disc, m.y);
+    ctx.fillText(text, (Math.cos(m.angle) > 0) ? x + 12 : x + 32, y + 1);
+    ctx.translate(disc, y);
     ctx.rotate(m.angle);
     ctx.fillStyle = '#2a1d00';
     ctx.beginPath();
@@ -198,6 +215,25 @@ function draw_edge_marker(m, text, color = gold)
     ctx.lineTo(-3, 4);
     ctx.fill();
     ctx.restore();
+}
+
+// A place for a marker boxed in between blocks, where the way out of one leads into the next: of the free places in the
+// window, tried in steps, the nearest to its own; or null
+function edge_marker_nearest(box)
+{
+    const half = box.w/2;
+    let out = null;
+    let best = Infinity;
+    for (let y = world_label_pad; y + box.h <= hud_layout.height - world_label_pad; y += 8) {
+        for (let x = world_label_pad + half; x + half <= hud_layout.width - world_label_pad; x += 12) {
+            const far = Math.hypot(x - box.x, y - box.y);
+            if ((far < best) && edge_markers_taken.every(v => (x + half <= v.left) || (x - half >= v.right) || (y + box.h <= v.top) || (y >= v.bottom))) {
+                best = far;
+                out = {x, y};
+            }
+        }
+    }
+    return out;
 }
 
 const target_names = {chaser: 'Raider', tank: 'Raider tank', shooter: 'Raider gunner', splitter: 'Raider splitter', lancer: 'Raider lancer', shard: 'Raider shard', boss: 'Flagship', interceptor: 'Raider interceptor', bulwark: 'Raider bulwark', carrier: 'Raider carrier', drone: 'Carrier drone', sniper: 'Raider sniper', minelayer: 'Raider mine-layer'};

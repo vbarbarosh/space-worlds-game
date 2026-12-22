@@ -2,22 +2,30 @@
 // (arcade_cards.js), then the next world, of the two the route offers (arcade_route.js), on the route's map. A card or
 // a world is chosen by a click or its number (1 to 3), and taken with Enter or the button; the depot comes after,
 // with the world chosen as the one it launches to.
+//
+// The same screen comes before a run, at a step of its own (first): the world it begins in, where the kind has more
+// than one to begin in (arcade_route_firsts). Enter starts the run there, Esc goes back to the menu.
 const arcade_break = {step: 'pick', cards: [], offers: [], chosen: -1, won: [], at: 0};
+// the world the last run began in, kept in this browser
+const arcade_first_key = 'pulse_drift_arcade_first';
 // a key this soon after the break opens is the cleared screen's
 const arcade_break_grace = 0.25;
 
 document.getElementById('brk_body').addEventListener('click', function (event) {
     const choice = event.target.closest('[data-choice]');
-    if (choice && !choice.disabled) {
-        arcade_break_choose(Number(choice.dataset.choice));
+    if (!choice || choice.disabled) {
+        return;
     }
-});
-document.getElementById('brk_body').addEventListener('dblclick', function (event) {
-    if (event.target.closest('[data-choice]:not(:disabled)')) {
+    // a double click takes it: told by the second click's count, as the first draws the choices anew and the browser
+    // sends no double click to a button that has gone
+    if ((event.detail === 2) && (Number(choice.dataset.choice) === arcade_break.chosen)) {
         arcade_break_go();
+        return;
     }
+    arcade_break_choose(Number(choice.dataset.choice));
 });
 document.getElementById('brk_go').addEventListener('click', arcade_break_go);
+document.getElementById('brk_back').addEventListener('click', arcade_first_back);
 addEventListener('keydown', function (event) {
     if ((state !== 'arcade_break') || event.repeat || event.ctrlKey || event.metaKey || event.altKey) {
         return;
@@ -48,7 +56,74 @@ addEventListener('keydown', function (event) {
         event.preventDefault();
         arcade_break_go();
     }
+    else if ((event.code === 'Escape') && (arcade_break.step === 'first')) {
+        event.preventDefault();
+        arcade_first_back();
+    }
 });
+
+// A new run of the kind picked: where it has more than one world to begin in, the choice of it first
+function arcade_run_new()
+{
+    if (arcade_route_firsts().length < 2) {
+        arcade_start();
+        return;
+    }
+    arcade_first_open();
+}
+
+// Opens the choice of a run's first world, over the menu with whatever was flown before left; the world the last run
+// did not begin in is chosen as it opens, for the first run of all Haven
+function arcade_first_open()
+{
+    if (state !== 'menu') {
+        menu_open();
+    }
+    set_hidden(el.intro, true);
+    state = 'arcade_break';
+    arcade_break.step = 'first';
+    arcade_break.cards = [];
+    arcade_break.offers = arcade_route_firsts();
+    arcade_break.chosen = arcade_first_chosen();
+    arcade_break.won = [];
+    arcade_break.at = performance.now();
+    arcade_break_fill();
+    set_hidden(document.getElementById('arcade_break'), false);
+    arcade_break_chosen_show();
+    document.getElementById('brk_go').focus();
+}
+
+function arcade_first_chosen()
+{
+    let last = null;
+    try {
+        last = localStorage.getItem(arcade_first_key);
+    }
+    catch {
+    }
+    // runs flown before there was a choice all began in Haven
+    const before = (last !== null) ? Number(last) : best ? 0 : -1;
+    const next = arcade_break.offers.findIndex(v => v !== before);
+    return (before < 0) ? 0 : Math.max(0, next);
+}
+
+// The run begins in the world chosen
+function arcade_first_go(world)
+{
+    try {
+        localStorage.setItem(arcade_first_key, String(world));
+    }
+    catch {
+    }
+    set_hidden(document.getElementById('arcade_break'), true);
+    arcade_start(world, null, [world]);
+}
+
+function arcade_first_back()
+{
+    set_hidden(document.getElementById('arcade_break'), true);
+    menu_open();
+}
 
 // Opens the break after the world just cleared: three cards drawn, the gamble won in it said at the top
 function arcade_break_open(won = [])
@@ -83,12 +158,23 @@ function arcade_break_choose(i)
     arcade_break.chosen = i;
     sfx('pickup');
     arcade_break_fill();
+    arcade_break_chosen_show();
 }
 
-// Enter or the button: the card chosen taken, then the world chosen, then the depot
+// The choice made, in view where the cards are more than the window holds
+function arcade_break_chosen_show()
+{
+    document.querySelector('#brk_body .is-chosen[data-choice]')?.scrollIntoView({block: 'nearest'});
+}
+
+// Enter or the button: the card chosen taken, then the world chosen, then the depot; before a run, the run
 function arcade_break_go()
 {
     if ((state !== 'arcade_break') || (arcade_break.chosen < 0)) {
+        return;
+    }
+    if (arcade_break.step === 'first') {
+        arcade_first_go(arcade_break.offers[arcade_break.chosen]);
         return;
     }
     if (arcade_break.step === 'pick') {
@@ -113,10 +199,17 @@ function arcade_break_go()
 function arcade_break_fill()
 {
     const pick = arcade_break.step === 'pick';
+    const first = arcade_break.step === 'first';
     const here = arcade_level();
-    document.getElementById('brk_eyebrow').textContent = `Arcade · ${worlds[campaign.world].name} cleared · world ${here + 1} of ${arcade_worlds} · ${arcade_lives_text(arcade.lives)}`;
-    document.getElementById('brk_title').textContent = pick ? 'Take a card' : (arcade_break.offers.length > 1) ? 'Choose the next world' : 'The way on';
+    document.getElementById('brk_eyebrow').textContent = first
+        ? `Arcade · ${arcade_kinds[arcade_scroll.kind].name} · ${menu_arcade_levels[difficulty].name} · ${arcade_lives_text(arcade_lives)}`
+        : `Arcade · ${worlds[campaign.world].name} cleared · world ${here + 1} of ${arcade_worlds} · ${arcade_lives_text(arcade.lives)}`;
+    document.getElementById('brk_title').textContent = first ? 'Where does the run begin?' : pick ? 'Take a card' : (arcade_break.offers.length > 1) ? 'Choose the next world' : 'The way on';
     document.getElementById('brk_wallet').textContent = ui_number(salvage);
+    // before a run there is no card to take, no salvage, and a way back
+    set_hidden(document.getElementById('brk_steps'), first);
+    set_hidden(document.getElementById('brk_wallet').parentElement, first);
+    set_hidden(document.getElementById('brk_back'), !first);
     for (const v of document.querySelectorAll('#brk_steps li')) {
         v.classList.toggle('is-on', v.dataset.step === arcade_break.step);
         v.classList.toggle('is-done', !pick && (v.dataset.step === 'pick'));
@@ -131,7 +224,7 @@ function arcade_break_fill()
     go.disabled = chosen < 0;
     const label = (chosen < 0)
         ? (pick ? 'Choose a card' : 'Choose a world')
-        : pick ? `Take ${arcade_card_def(arcade_break.cards[chosen].id).title}` : `To the depot · then ${worlds[arcade_break.offers[chosen]].name}`;
+        : pick ? `Take ${arcade_card_def(arcade_break.cards[chosen].id).title}` : first ? `Begin in ${worlds[arcade_break.offers[chosen]].name}` : `To the depot · then ${worlds[arcade_break.offers[chosen]].name}`;
     go.innerHTML = `<span>${ui_escape(label)}</span><span class="key">Enter</span>`;
     document.getElementById('brk_hint').textContent = pick
         ? 'Click a card or press its number; Enter takes it.'
@@ -152,17 +245,19 @@ function arcade_break_cards_html()
     return `<div class="pick-cards">${cards.join('')}</div>`;
 }
 
-// The route's map, then a card for each world offered: its planet, name, the step, its raiders' gun, its rules
+// The route's map, then a card for each world offered: its planet, name, the step, its task, its raiders' gun, its
+// rules
 function arcade_break_route_html()
 {
     const offers = arcade_break.offers;
     const chosen = (arcade_break.chosen >= 0) ? offers[arcade_break.chosen] : -1;
-    const step = arcade_level() + 2;
+    const route = (arcade_break.step === 'first') ? [] : arcade.route;
+    const step = route.length + 1;
     const worlds_html = offers.map(function (world, i) {
         const card = arcade_route_card(world);
         const on = world === chosen;
         const last = world === arcade_worlds - 1;
-        return `<button type="button" class="route-card${on ? ' is-chosen' : ''}" data-choice="${i}" aria-pressed="${on}" style="--world:var(--w-${world_slug(world)})"><span class="rc-head"><span class="key">${i + 1}</span><span class="rc-step">World ${step} of ${arcade_worlds}${last ? ' · the last' : ''}</span></span><span class="rc-world"><img src="${arcade_route_planet(world)}" alt=""><b>${ui_escape(worlds[world].name)}</b></span><dl class="rc-lines"><div><dt>Raiders</dt><dd>${ui_escape(card.gun)}</dd></div></dl><span class="rc-rules">${card.rules.map(v => ui_badge(ui_escape(ui_sentence(v)))).join('')}</span></button>`;
+        return `<button type="button" class="route-card${on ? ' is-chosen' : ''}" data-choice="${i}" aria-pressed="${on}" style="--world:var(--w-${world_slug(world)})"><span class="rc-head"><span class="key">${i + 1}</span><span class="rc-step">World ${step} of ${arcade_worlds}${last ? ' · the last' : ''}</span></span><span class="rc-world"><img src="${arcade_route_planet(world)}" alt=""><b>${ui_escape(worlds[world].name)}</b></span>${card.task ? `<span class="rc-task"><b>${ui_escape(card.task.title)}</b><span>${ui_escape(card.task.line)}</span></span>` : ''}<dl class="rc-lines"><div><dt>Raiders</dt><dd>${ui_escape(card.gun)}</dd></div></dl><span class="rc-rules">${card.rules.map(v => ui_badge(ui_escape(ui_sentence(v)))).join('')}</span></button>`;
     });
-    return `<div class="route-map">${arcade_route_map_html(offers, chosen)}</div><div class="route-cards${(offers.length === 1) ? ' is-one' : ''}">${worlds_html.join('')}</div>`;
+    return `<div class="route-map">${arcade_route_map_html(route, offers, chosen)}</div><div class="route-cards${(offers.length === 1) ? ' is-one' : ''}">${worlds_html.join('')}</div>`;
 }

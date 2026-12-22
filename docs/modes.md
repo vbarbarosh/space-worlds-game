@@ -7,8 +7,14 @@ player sees it is in [worlds/](worlds/README.md).
 ## Arcade
 
 One run through the eight worlds, about five minutes each: six waves, the
-world's flagship in the last. No stations or contracts: a score, a combo
+world's flagship in the last (Nova Forge's Free world is another game, about
+three minutes long: below). No stations or contracts: a score, a combo
 and a best score (salvage left at the end scores 10 points each).
+
+A Free run asks first where it begins: in Haven, or in Nova Forge ahead of
+its bursting star. The world the last run did not begin in is chosen as the
+question opens. The run goes on from there through the worlds left, Haven
+among them, and ends in Eclipse either way (`src/js/arcade_break.js`).
 
 ### A wave's shape
 
@@ -37,7 +43,9 @@ stand**), and a kill drops a repair kit, one in 20 s at most.
 ### A world's task
 
 Each world is to get a task of its own for its waves, one world at a time;
-a world with none flies the waves above. A Scroll lane has no task.
+a world with none flies the waves above. A Scroll lane has no task. In
+Haven, Verdant and Dustfall the task is flown over the waves; Nova Forge's
+takes their place.
 
 Haven's is **stop the haulers**. The Rim Corsairs tow the harbour's cargo
 away. As each of the five waves begins, a corsair hauler comes in at one
@@ -90,6 +98,38 @@ buried, of 5, and points to the nearest cliff still standing, the map marks
 the juggernaut and the cliffs, and the world's cleared screen pays for the
 burials in score.
 
+Nova Forge's is **outrun the star**: no waves, no depot, one way. The star
+bursts as you arrive, a wall of fire comes from the west and swallows the
+station, and the world is a corridor 21.6 km long to the last gate in the
+east, in five legs, each with something of its own:
+
+- **the yards**: the first crews and a door with one relay;
+- **the slag rivers**: two rivers across the way, to cross at a ford, and two
+  relays far apart;
+- **the flashes**: every 15 s the star burns what is in the open, 4 s after
+  its warning, so the leg is flown from rock to rock, each shadow drawn on
+  the ground; three relays;
+- **the last gate**: the Furnace holds it, two relays beside it. Destroyed,
+  the gate opens; or light the relays and leave it to the fire, for no
+  bounty;
+- **the run out**: five bulkheads with an opening each, the turbo, and the
+  fire a few hundred metres behind.
+
+A door unlocks once a pulse of yours has lit all its relays, and the pulse
+charges by itself near one. It takes 20 s, 3 less for each crew of its leg
+aboard: so the crews, five on each of the first three legs, are not only
+score, they are how the door opens before the fire is there. You through, it
+shuts and holds the fire some seconds, the rest of the way. The fire goes
+slower than you and comes on faster the farther it is left behind, so
+nobody is rid of it; near it your guns lock with heat and its tongues strike
+out, and the raiders who chase you burn in it. In it you live about two
+seconds.
+
+This world can be lost: a death costs a life, as anywhere, and starts again
+at the last door passed with the crews aboard then. The card says what to do
+next and points there, the map shows the fire, the doors and the crews, and
+the cleared screen pays for the crews in score.
+
 ### The raiders
 
 Raiders come in squadrons; elites lead some of them, from Haven on (from
@@ -118,7 +158,8 @@ own way to be won:
 - the Storm Wheel (Ion Reach) is hurt through the gaps of its turning shell;
 - the Iron Stair (Obsidian) at one weak point at a time;
 - the Frost Crystal (Cryosphere) while it glows;
-- the Furnace's (Nova Forge) ring of fire closes in as it heats;
+- the Furnace (Nova Forge) holds the last gate, and a flash of the star opens
+  its core; on a Scroll lane its ring of fire closes in as it heats;
 - the Eclipse Eye's dome opens only while you are at the black hole's edge
   with it.
 
@@ -137,9 +178,9 @@ Three worlds change the fight, in the arcade and the campaign alike:
   alike, so a spire covers whoever keeps it between them and the guns; a
   spire is solid and nothing breaks it.
 
-Each arcade world has a shape of its own: its size (from Nova Forge's 5.4 ×
-5.4 km to Dustfall's 7.6 × 6.6 km) and proportions (Verdant 9.6 × 4.4 km
-long, Obsidian 5.6 × 8 km tall), its station in the middle, at an end or
+Each arcade world has a shape of its own: its size (up to Dustfall's 7.6 ×
+6.6 km) and proportions (Verdant 9.6 × 4.4 km long, Obsidian 5.6 × 8 km
+tall, Nova Forge a corridor of 21.6 × 3.6 km), its station in the middle, at an end or
 on a rim, and its rock fields strewn, in a band, a ring, a belt, columns or
 outcrops.
 
@@ -175,7 +216,9 @@ world. A run has three lives, shown at the top of the HUD: a death costs
 one and retries its world from the first wave, as you began it, the depot
 opening first so you can try another kit; the last ends the run, its score
 against your best. A save keeps the score, salvage, gear and lives, and
-loading it starts its world again from the first wave.
+loading it starts its world again from the first wave. In Nova Forge's Free
+world both begin at the last door passed. A flagship that got away stays dim
+in the cleared screens' row to the run's end.
 
 ### Streak, rival and rank
 
@@ -195,7 +238,8 @@ Three reasons for one more go, in both kinds (`src/js/arcade_streak.js`,
   pass its score;
 - **a rank** for each world on its cleared screen, S to C, by three marks:
   a streak of 30, a quarter of the hull lost at most, and on a lane a tenth
-  of the raiders let through at most, in Free the flagship down in 30 s;
+  of the raiders let through at most, in Free the flagship down in 30 s (in
+  Nova Forge twelve crews saved instead);
   the best of each world kept for each kind. The run's last world ends in
   the run's finale, with no rank.
 

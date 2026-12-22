@@ -95,6 +95,7 @@ arcade_tasks[brood_nest_world] = {
     share: brood_nests_share,
     card: brood_nests_card,
     banner: brood_nests_banner,
+    about: {title: 'Burn the nests', line: `Nests hatch raiders for as long as they stand: burn all ${brood_nest_count}, then the flagship that hides behind more of them.`},
     marks: brood_nests_marks,
 };
 

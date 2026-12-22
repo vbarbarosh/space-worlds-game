@@ -63,6 +63,11 @@ window.dev_resolution = {
     },
     run(mode) {
         menu_start(mode);
+        // an arcade run asks first where it begins (arcade_break.js): in Haven
+        if (state === 'arcade_break') {
+            arcade_break_choose(0);
+            arcade_break_go();
+        }
         undock();
     },
     kept_up(ms) {

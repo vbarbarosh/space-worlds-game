@@ -43,6 +43,15 @@ first time each new thing shows in the run (news). From them, per world
 | close calls | the hull under 30% and back over 50% with no death, in five minutes | 2 |
 | no reward | the longest stretch with no kill and no salvage | |
 
+Nova Forge's Free world has a fire behind you and few raiders, so there the
+measures count what it has instead (`escape_sample` in `bin/playtest`). The
+fire counts as up to eight raiders, the nearer the more, none from 700 m on
+or while a door holds it; a flash told with you in the open, as four more.
+New are a crew's pod, a relay, a door, a slag river, a tongue of fire, a
+flash, a bulkhead and the run out, each once a run. A pod within 1.2 km is a
+choice: the way to it costs time. The run out counts with the flagship as
+the world's climax.
+
 **The score**, 0 to 100, is the mean of seven parts, each 0 to 1 against
 its aim: peaks, spread, climax, dead, news, choices and close calls.
 `bin/playtest` prints it per world under the run's table, with the run's
@@ -79,3 +88,20 @@ scored as well as one that does not. Counted across the run, the same
 NORMAL run of v0.19.0 scores 57, not 65: its worlds bring 14, 10, 6, 4, 4,
 2, 3 and 2 new things in the order flown, the longest stretch with none
 nearly five minutes. The scores above are by the old count.
+
+Nova Forge's Free world as a way out of a bursting star in place of its six
+waves (2026-12-22; four NORMAL runs each, by the new count; its other numbers:
+[balance.md](balance.md#nova-forges-star)):
+
+| Nova Forge | six waves, seventh | the star, seventh | the star, first |
+|---|---|---|---|
+| interest | 48 | 57 | 65 |
+| things new to the run | 3 | 10 | 17 |
+| the longest stretch with nothing new | 218 s | 50 s | 32 s |
+| tension's peaks in five minutes | 1.0 | 2.3 | 2.8 |
+| interest of the whole run | 54 | 54 | 59 |
+
+One world of eight hardly moves the whole run's mean. The other seven keep
+their six waves: their mean was 55, and is 53 and 58 now, no more than one run
+differs from the next. A first world scores high in any case, since nearly all
+in it is new: Haven, where the first two columns' runs begin, has 68 and 67.

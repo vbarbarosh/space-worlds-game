@@ -343,6 +343,8 @@ part of the game has to call for most of these.
 | `nest_hatch`, `nest_burst` | Verdant's nests in the arcade (`src/js/arcade_nests.js`): a raider hatching from one, and a nest burnt; the nests' hunters come with `event_danger` |
 | `cargo_loose` | Haven's haulers in the arcade (`src/js/arcade_haulers.js`): a container breaking off a hauler's string and bursting open; the hauler comes in with `event_danger`, leaves through its gate with `portal`, and all fifteen saved ring `upgrade` |
 | `juggernaut_charge`, `juggernaut_stun`, `juggernaut_plate`, `juggernaut_buried` | Dustfall's juggernauts in the arcade (`src/js/arcade_juggernauts.js`): its drive winding up before a charge; the charge ending in a rock; a shot its plating shrugs off; a cliff come down on it. It arrives with `event_danger`, and five buried ring `upgrade` |
+| `star_burst`, `star_fire`, `star_rise`, `star_tongue`, `star_flash` | Nova Forge's star in the arcade's Free kind (`src/js/arcade_escape.js`, `src/js/arcade_escape_sound.js`): the star bursting as you arrive; the fire behind you, a loop that grows as it nears; a surge in it as it closes in; a tongue striking; a flash. A flash is told with `event_danger` |
+| `relay_lit`, `door_open`, `door_shut`, `door_burst`, `crew_aboard` | the same world's doors and crews: a relay lit (all of them ring `upgrade`); a door sliding open, shutting behind you, and giving way to the fire, as a bulkhead does; a crew taken aboard |
 | `overheat`, `guns_ready` | your guns locked by heat, and free again |
 | `combo` | the combo one higher, a step up the scale with each |
 | `graze`, `streak_lost` | a raider's shot that just missed you (`src/js/arcade_streak.js`), climbing through a run of them; a streak long enough for the game to call out, broken |
@@ -663,10 +665,14 @@ over the root.
   10 damage a second. Storms and flares also line its arcade Scroll lane.
 - **Raiders:** the Ember Legion, with seeker volleys (`enemy_missile`).
   Elites drop three embers where you are. Events: heat surge, ace.
+- **In the arcade's Free kind** the star bursts and its fire comes after you:
+  a low roar that swells behind you, under everything, until a door shuts on
+  it (`star_fire`); steel doors, relays, crews' radio.
 - **Flagship, the Furnace:** lumbers in close; a sweeping flame beam that
   heats your guns, mortar embers leaving slag (`mine`), missile salvos, a
-  flare wave that opens its core (`flare`). In the arcade a ring of fire
-  closes on you as it heats (`flare` each step); outside it you burn.
+  flare wave that opens its core (`flare`). On an arcade Scroll lane a ring of
+  fire closes on you as it heats (`flare` each step); outside it you burn. In
+  Free it holds the last gate.
 - **Music:** A minor, the fastest calm theme: brass, in the tune and swelling
   under it, a tuba, big drums.
 - **Its sounds can carry:** fire and furnace: roar, sizzle, molten metal,

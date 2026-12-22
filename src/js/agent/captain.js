@@ -73,6 +73,10 @@ function captain_status()
         if (duel) {
             out.arcade.flagship = {title: duel.title, how: duel.line, state: duel.eta, distance: Math.round(distance(player, duel.target))};
         }
+        // the way out of Nova Forge (src/js/arcade_escape.js): the leg, the crews aboard, how far behind the fire is, m
+        if (escape_on()) {
+            out.arcade.star = {leg: escape_leg_names[escape_run.leg], crews: `${escape_run.saved} / ${escape_run.pods.length}`, fire_behind: Math.round(player.x - escape_run.front)};
+        }
     }
     out.enemies_near = enemies.filter(v => (v.hp > 0) && (distance(v, player) < 900)).length;
     out.run_time = format_time(run_time);
@@ -84,11 +88,11 @@ function captain_news_since(n)
     return captain_news.filter(v => v.n > n);
 }
 
-// In the arcade: fly to the station and open the depot as soon as no raider is close; not on a Scroll lane, where the
-// depot opens between worlds only (src/js/arcade_scroll.js)
+// In the arcade: fly to the station and open the depot as soon as no raider is close; not where the depot opens between
+// worlds only (arcade_depot_closed)
 function captain_dock()
 {
-    captain_pilot.dock = arcade.active && !arcade_scroll_on();
+    captain_pilot.dock = arcade.active && !arcade_depot_closed();
     return captain_pilot.dock;
 }
 
@@ -156,10 +160,18 @@ function captain_pilot_tick()
 }
 
 // Keep raiders at gun range (the guns aim on their own), sidestep their fire, collect pickups when the sky is clear,
-// keep off gravity wells, arc pylons and magnetic spires; repair, EMP and pulse when survival needs them, since the
-// agent thinks too slowly for that.
+// keep off gravity wells, arc pylons and magnetic spires, or outrun Nova Forge's star; repair, EMP and pulse when
+// survival needs them, since the agent thinks too slowly for that.
 function captain_arcade_pilot()
 {
+    if ((player.hp < hull_max()*0.45) && supplies.medkit) {
+        use_supply('medkit');
+    }
+    // out of Nova Forge ahead of its star (star_pilot.js)
+    if (escape_on()) {
+        captain_pilot_keys_set(star_pilot_keys());
+        return;
+    }
     let x = 0;
     let y = 0;
     let nearest = null;
@@ -261,9 +273,6 @@ function captain_arcade_pilot()
     const box = lane_edges ? {x: camera.x, y: camera.y, w: W/zoom, h: H/zoom} : {x: 0, y: 0, w: world.w, h: world.h};
     x += (player.x < box.x + margin) ? 1 : (player.x > box.x + box.w - margin) ? -1 : 0;
     y += (player.y < box.y + margin) ? 1 : (player.y > box.y + box.h - margin) ? -1 : 0;
-    if ((player.hp < hull_max()*0.45) && supplies.medkit) {
-        use_supply('medkit');
-    }
     if ((incoming >= 4) && supplies.emp) {
         use_supply('emp');
     }

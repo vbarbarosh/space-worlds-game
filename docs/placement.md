@@ -90,7 +90,8 @@ A pair crosses a big distance: fly into one end, leave by the other.
     first beacon that fits; Haven has only D.
 - **Placed in that order, and a pair that breaks a rule is left out.** The
   arcade has no gates, so no station's pairs: each of its worlds has crossings
-  of its own shape instead (two, Nova Forge one), set in `arcade_shapes`.
+  of its own shape instead (two, Nova Forge one on its Scroll lane and none in
+  Free), set in `arcade_shapes`.
 - Where: `configure_expedition_portals`, `src/js/expedition.js`.
 
 ## Race courses
@@ -160,6 +161,13 @@ start line on the five places along it (298 m from its middle).
   checked by `bin/map-check`: the way is found as each hauler comes in
   (`hauler_path`, `src/js/arcade_haulers.js`), over the rocks as they then
   stand; the five ways measured pass 1.76 km or more from the station.
+- **Nova Forge's way out (arcade Free) is laid by dice each run, and keeps
+  itself clear: no rock within 50 m of a door's opening or a relay, or within
+  40 m of a crew; no crew in the slag, by a door or within 120 m of the map's
+  edge; the bulkheads' openings on the map, 330 m aside of the one before at
+  the most.** What you must fly through, touch or light is never shut by a
+  rock the dice threw. *Checked* over many ways; placed by `escape_generate`,
+  `src/js/arcade_escape.js`.
 - **Dustfall's juggernauts (arcade Free) come in 900 m from you, 200 m inside
   the map's edge, off the depot (100 m and its own size beyond the shield's
   ring), 40 m clear of every rock and out of every standing cliff's fall

@@ -33,7 +33,8 @@ function news_update()
         }
         return;
     }
-    const kind = news_waves[arcade.wave];
+    // a task with an empty list of events has no headlines either (arcade_tasks)
+    const kind = (arcade_task()?.events?.length === 0) ? null : news_waves[arcade.wave];
     if (!kind || (arcade.news_wave === arcade.wave) || (arcade.wave_clock < news_delay)) {
         return;
     }

@@ -47,6 +47,8 @@ function dev_scenario_from_url()
         // the arcade's kind: kind=scroll for a run on a lane that scrolls by itself (an older link's kind=base too: Base is
         // Scroll now)
         kind: ['scroll', 'base'].includes(params.get('kind')) ? 'scroll' : 'free',
+        // step=1..8: the arcade world as the run's first, second, ... (arcade_route.js); else its place on the map
+        step: params.has('step') ? clamp(Math.round(Number(params.get('step')) || 1), 1, arcade_worlds) : null,
         // rep=-6: the world's reputation; rep=haven:-6,verdant:9 each world's, and those worlds visited
         rep: params.get('rep'),
         // careers=hunter:3,escort:1: the career lines' chapters done (careers=all: every seat)
@@ -93,6 +95,9 @@ function dev_scenario_save()
     params.set('spawns', dev_scenario.spawns ? '1' : '0');
     if (dev_scenario.kind !== 'free') {
         params.set('kind', dev_scenario.kind);
+    }
+    if (dev_scenario.step) {
+        params.set('step', dev_scenario.step);
     }
     if (dev_scenario.rep) {
         params.set('rep', dev_scenario.rep);
@@ -168,11 +173,18 @@ function dev_scenario_start()
     dev_panel_refresh();
 }
 
+// The route that makes the scenario's world the run's step-th: the first of the others before it; null without a step
+function dev_arcade_route()
+{
+    const before = worlds.map((_, i) => i).filter(v => (v !== dev_scenario.world) && (v !== arcade_worlds - 1));
+    return dev_scenario.step ? [...before.slice(0, dev_scenario.step - 1), dev_scenario.world] : null;
+}
+
 function dev_arcade_start()
 {
     difficulty = dev_scenario.difficulty;
     arcade_kind_pick(dev_scenario.kind);
-    arcade_start(dev_scenario.world);
+    arcade_start(dev_scenario.world, null, dev_arcade_route());
     dev_scenario_save();
     dev_panel_refresh();
 }

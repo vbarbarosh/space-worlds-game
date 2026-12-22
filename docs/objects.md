@@ -104,6 +104,26 @@ ships. "Modes" is arcade, campaign or both.
   Arcade, Dustfall only. Where: `src/js/arcade_cliffs.js`; numbers in
   [balance.md](balance.md#dustfalls-cliffs).
 
+### The way out of the star (arcade Nova Forge, Free)
+
+- **The star's fire:** a front across the whole map, from the west, that never
+  stops. It ends whatever it reaches; it makes a run of the world.
+- **Doors:** four walls with one opening each. A pulse lights a door's relays,
+  the door unlocks, you go through, and it shuts and holds the fire a while.
+- **Relays:** the lamps of a door, to light with the pulse, which charges by
+  itself beside one.
+- **Crews:** fifteen pods adrift. Fly at one to take it aboard: turbo, pulse,
+  salvage, score and, the most, seconds off the next door's lock.
+- **Slag rivers:** two bands of molten slag across the way, each with two
+  fords.
+- **Slag rocks:** big ones, and nothing breaks them: the shadow each throws
+  hides a ship from the star's flashes.
+- **Bulkheads:** five walls behind the last gate, open in one place each, to
+  thread at full turbo.
+- Arcade Free, Nova Forge only. Where: `src/js/arcade_escape.js`, drawn by
+  `src/js/arcade_escape_draw.js`; numbers in
+  [balance.md](balance.md#nova-forges-star).
+
 ### Drifting asteroids and wrecks
 
 - Moving obstacles: they raise the difficulty a little and add noise, so
@@ -154,7 +174,8 @@ ships. "Modes" is arcade, campaign or both.
 - Ion Reach storms: inside an active one, pulse charges +14 a second and the
   shield loses 12 a second. Nova Forge solar flares: heat +15 a second and a hit
   of 10 every second. Both warn before they turn on; up to four per world.
-- Not solid. Both modes in those two worlds. Where: `generate_environment`,
+- Not solid. Both modes in those two worlds, but not in the arcade's Free
+  Nova Forge, where the star itself flares. Where: `generate_environment`,
   `zone_state` in `src/js/environment.js`; `src/js/flight.js`.
 
 ### Arc pylons and charge fields (Ion Reach)

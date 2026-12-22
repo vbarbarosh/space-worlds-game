@@ -32,7 +32,10 @@ Three modes ([docs/modes.md](docs/modes.md) has each in detail):
 - **Arcade**: one run through the eight worlds, about five minutes each:
   six waves of raiders, each building to a crest and a breather, something
   new from the third, the world's flagship in the last, each flagship a
-  fight of its own. A world may set a task of its own: in Haven each wave
+  fight of its own. Nova Forge is another game: no waves, the star has burst,
+  and you outrun its fire through four doors, picking up the crews left
+  behind. A run begins in Haven or there, as you choose. A world may set a
+  task of its own: in Haven each wave
   is a corsair hauler towing cargo to a gate, to stop before it gets there;
   in Verdant the raiders hatch from five nests, and each nest burnt is a
   wave's crest; in Dustfall each wave is a plated juggernaut that guns
@@ -86,8 +89,10 @@ Three modes ([docs/modes.md](docs/modes.md) has each in detail):
                      needs Playwright's Chromium and ffmpeg
     bin/perf         frame times, garbage and drawing costs over 58 scenes
                      (every world calm and in a fight, zoom 100% and 50%,
-                     the arcade from Dustfall on, Haven's haulers, Verdant's
-                     nests, Scroll lanes in Dustfall, Obsidian, Nova Forge
+                     the arcade from Dustfall on, Nova Forge at its last
+                     gate with the fire close behind, Haven's haulers,
+                     Verdant's nests, Scroll lanes in Dustfall, Obsidian,
+                     Nova Forge
                      and Eclipse, a ring race and drifting debris close by
                      in Haven and Eclipse), at any window size, pixel ratio
                      and difficulty; see
@@ -98,7 +103,8 @@ Three modes ([docs/modes.md](docs/modes.md) has each in detail):
                      waves 1 and 2, the seconds with under 3 raiders in
                      play and how many are in play, flying
                      a build of modules (--build=mixed, guns, tank or
-                     evasion), Free or Scroll runs (--kind=scroll),
+                     evasion), Free or Scroll runs (--kind=scroll), begun in
+                     Haven or in Nova Forge (--first=nova-forge),
                      or idle, no key pressed (--idle, in
                      data/playtest/<mode>-idle/); and each world's
                      interest, 0 to 100: how the fight builds and lets
@@ -129,8 +135,9 @@ Three modes ([docs/modes.md](docs/modes.md) has each in detail):
                      of each other, gates and portals where the rules put
                      them, race courses clear of all of it, Ion Reach's
                      pylons and charge fields, Obsidian's spires and arcade
-                     Verdant's brood nests out of every range; exit 1 on a
-                     failure
+                     Verdant's brood nests out of every range, arcade Nova
+                     Forge's way out clear over 40 throws of its dice; exit 1
+                     on a failure
     bin/play-check   the game's rules played through its own functions, in
                      build/index.html and build/dev.html: what a run keeps
                      and what it must not, the save, the keys; a page error
@@ -176,6 +183,13 @@ In Haven's Free world (`world=haven&screen=arcade`) a wave past the first counts
 so `&wave=5` brings the fifth with 12 containers of 15 saved.
 In Dustfall's Free world (`world=dustfall&screen=arcade`) a wave past the first counts the juggernauts before it as
 buried, so `&wave=5` brings the fifth with 4 of 5 buried and all six cliffs standing.
+In Nova Forge's Free world (`world=nova-forge&screen=arcade`) the waves are the legs of its way out: `&wave=2` the slag
+rivers, `3` the flashes, `4` the last gate and its flagship, `5` the run out; `&star=door` lights the leg's relays, so
+its door is unlocking, `&star=flash` has the star about to flash (legs 3 and 4), `&star=fire` puts the front 260 m
+behind you, each with the crews of the legs before aboard.
+`&step=1` to `8` flies an arcade world as that step of a run (`&world=nova-forge&step=1` as its first world, with the
+first ship), and `&wave=flagship` at the wave its flagship comes in. `&screen=arcade-first` opens the question a Free run
+begins with.
 `&screen=arcade-lost` shows a death on the world's last wave with two lives left, with Retry for that world
 (`&lives=1` the last one left), `arcade-over` the last life lost, the run over; `&long=1` gives either a very long
 world name and a huge score. With `&screen=arcade`, `&lives=n` sets the HUD's lives (0 to 3), the lost ones blinking;

@@ -54,7 +54,10 @@ function pace_update(dt)
     pace.t += dt;
     pace.since += dt;
     if (pace.crest) {
-        pace_stragglers(dt);
+        // on a way with no way back a raider left behind stays behind (arcade_tasks: one_way)
+        if (!arcade_task()?.one_way) {
+            pace_stragglers(dt);
+        }
         return;
     }
     spawn_left = Math.max(spawn_left, arcade_squad_full());

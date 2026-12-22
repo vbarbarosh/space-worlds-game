@@ -310,6 +310,15 @@ const sfx_by_kind = {
     pulse_ready: sfx_pulse_ready,
     launch: sfx_launch,
     victory: sfx_victory,
+    // Nova Forge's way out of its star (arcade_escape.js)
+    star_burst: sfx_star_burst,
+    star_flash: sfx_star_flash,
+    star_tongue: sfx_star_tongue,
+    door_open: sfx_door_open,
+    door_shut: sfx_door_shut,
+    door_burst: sfx_door_burst,
+    relay_lit: sfx_relay_lit,
+    crew_aboard: sfx_crew_aboard,
 };
 // The sound that plays for `kind`: a gun with none of its own fires with the raiders'
 function sfx_kind(kind)

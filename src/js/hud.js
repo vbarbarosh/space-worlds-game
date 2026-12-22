@@ -283,12 +283,14 @@ function sync_arcade_card()
     // world is flown to its lane's end (arcade_base.js)
     const lane = arcade_scroll_on();
     const kind_el = document.getElementById('mc_kind');
-    hud_text(kind_el, lane ? (flagship ? 'Scroll · flagship' : 'Scroll · chasers and passers') : (arcade.pause > 0) ? `Wave ${wave} of ${arcade_wave_count()} · clear` : `Wave ${wave} of ${arcade_wave_count()} · ${ui_sentence(arcade_wave_name(wave))}`);
+    const word = arcade_wave_word();
+    hud_text(kind_el, lane ? (flagship ? 'Scroll · flagship' : 'Scroll · chasers and passers') : (arcade.pause > 0) ? `${word} ${wave} of ${arcade_wave_count()} · clear` : `${word} ${wave} of ${arcade_wave_count()} · ${ui_sentence(arcade_wave_name(wave))}`);
     kind_el.classList.toggle('eyebrow--red', !!threat);
     kind_el.classList.toggle('eyebrow--gold', !threat);
     // a flagship's duel says how it is won (boss_duels.js), a world's task what it asks for
     const duel = flagship ? boss_duel_card() : null;
-    const task = flagship ? null : (arcade_task()?.card?.() || null);
+    // (a task with a duel of its own says both)
+    const task = (flagship && !arcade_task()?.duel) ? null : (arcade_task()?.card?.() || null);
     hud_text(document.getElementById('mc_title'), lane ? (flagship ? (duel ? duel.title : `Destroy the flagship of ${worlds[id].name}`) : 'Fly on to the end of the lane') : task ? task.title : (arcade.pause > 0)
         ? 'Wave clear: repair at the depot or wait for the next'
         : duel ? duel.title : flagship ? `Destroy the flagship of ${worlds[id].name}` : clock ? `Fight on: ${clock} s of the wave left` : `Destroy ${left} raider${(left === 1) ? '' : 's'}`);
@@ -303,11 +305,11 @@ function sync_arcade_card()
         // folded, the wave is said here (its name, or how many are near in a fight); unfolded, the card's kind says it;
         // on a Scroll lane, how far the screen has yet to go to the lane's end, where the flagship comes (arcade_scroll.js)
         const eta = lane ? (flagship ? (duel ? duel.eta : 'the lane\'s end') : `${hud_distance(arcade_scroll.length - arcade_scroll.s).join(' ')} to the flagship`) : task?.target ? task.eta : threat ? `${hud_near_count()} near` : duel ? duel.eta : hud_card_open ? (clock ? `${clock} s left` : `${left} left`) : ui_sentence(arcade_wave_name(wave));
-        hud_text(document.getElementById('mc_eta'), (hud_card_open || lane) ? eta : `Wave ${wave}/${arcade_wave_count()} · ${eta}`);
+        hud_text(document.getElementById('mc_eta'), (hud_card_open || lane) ? eta : `${word} ${wave}/${arcade_wave_count()} · ${eta}`);
         const a = Math.atan2(nearest.y - player.y, nearest.x - player.x);
         document.getElementById('mc_arrow').style.transform = `rotate(${a + Math.PI/4}rad)`;
     }
-    const key = threat ? 'fight' : lane ? 'lane' : at_depot ? 'depot' : 'calm';
+    const key = threat ? 'fight' : arcade_depot_closed() ? 'closed' : at_depot ? 'depot' : 'calm';
     if (key !== hud_card_key) {
         hud_card_key = key;
         const acts = document.getElementById('mc_acts');

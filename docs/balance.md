@@ -825,7 +825,7 @@ an ore rock cuts it by its damage (the arcade's rocks break and drop salvage,
   | Ion Reach, the Storm Wheel | a shell of six plates with two gaps turns round its core at 0.32 rad/s and stops your shots; below half eight plates, two gaps, 0.45 rad/s, turning back every 6 s; lit lanes show the gaps | its spokes become arcs: lightning out to 700 m across each plate's side, 12 a hit and your pulse drained, safe in the gaps; no pods | 50%, no last stand |
   | Obsidian, the Iron Stair | stands still and turns its bow to you at 0.3 rad/s; armour stops your shots but at one weak point, each a quarter of its hull, opening in turn at its stern, a flank, the other flank, its bow; a broken one opens the hull 2 s | three rail sights, never five; they hold fire while you are more than 1.1 rad off its bow; 1.8 s between attacks | 50%, no last stand |
   | Cryosphere, the Frost Crystal | ice lets 15% of a hit through; it glows (×1.5) after its spiral, while it gathers its nova and 3 s after it, and while it roars at half | no plates; its nova gathers 2.4 s (the campaign's 1.4) | 66%, 33% |
-  | Nova Forge, the Furnace | a ring of fire 1400 m round the fight closes to 620, 500, 440 m as it heats (75% of its hull lost and the time: 240 s, 150 s in its second half); outside it, 10 a hit and your guns heat 30 a second; it keeps inside | as the campaign's | 50%, 20% |
+  | Nova Forge, the Furnace | in Free it holds the last gate ([Nova Forge's star](#nova-forges-star)); on a lane a ring of fire 1400 m round the fight closes to 620, 500, 440 m as it heats (75% of its hull lost and the time: 240 s, 150 s in its second half); outside it, 10 a hit and your guns heat 30 a second; it keeps inside | as the campaign's | 50%, 20% |
   | Eclipse, the Eclipse Eye | keeps to the black hole's edge at 1.3 radii, its jumps too; its dome opens only while you are 1 to 1.8 radii from the hole's centre, 15% of a hit through otherwise; a surge makes the hole pull ×1.35 for 4.5 s, the dome wide open | a surge in place of the singularity | 66%, 33% |
 
 - Arcade elites have a trick of their world, every 5 to 7 s while you are
@@ -1077,6 +1077,9 @@ an ore rock cuts it by its damage (the arcade's rocks break and drop salvage,
   | Fleeing ace | an elite, 30% faster, jumps away after 20 s; 4 artifacts of 10 + 2 × step if caught | Haven, Ion Reach, Obsidian, Cryosphere, Nova Forge, Eclipse |
   | Jammer | a gunner with twice the hull, 900–1300 m off; while it lives the minimap and the radar show only it | Verdant, Dustfall, Obsidian |
   | Heat surge | every 6 s a line of 8 vents, 1400 m long, across your way; each warns for 1.4 s, then bursts for 22 within 80 m | Nova Forge, Eclipse |
+
+  Nova Forge draws its events on a Scroll lane only: its Free world has its
+  star's flashes in their place.
   The ion storm (your shield at 0 for the wave, wherever you were) went on
   2026-10-15: there was no answer to it, and it undid Ion Reach's own storms.
 - A ship that explodes sends a front 900 m/s over 1.8 × its blast size; each
@@ -1597,6 +1600,76 @@ any was out, in that run, was 84 s. Fewer raiders fall than before, 255
 against 335, in a world 0.4 minutes shorter; the salvage earned stays (1589
 against 1572), a burial dropping 48 ◆ at the run's second step.
 
+## Nova Forge's star
+
+Nova Forge's task in the arcade's Free kind (`src/js/arcade_escape.js`; none
+on a Scroll lane, none in the campaign) takes the place of the waves: fly
+21 km east through four doors with the star's fire behind you. The world's
+arrival says it: THE STAR HAS BURST · ITS FIRE IS BEHIND YOU · FLY EAST TO THE
+DOOR. Three values in a row are CHILL, NORMAL and OVERLOAD.
+
+| What | Value | Where |
+|---|---|---|
+| the way | 21.6 × 3.6 km; the station 0.8 km in, you 1.25 km in; doors at 5.2, 9.3, 13.5 and 17.2 km, the end at 21.25 km | `escape_shape`, `escape_start_x`, `escape_door_plans`, `escape_out_x` |
+| the fire's start | 0.8 s after you arrive, at 370 m/s for 2.3 s: over the station and into sight | `escape_start_wait`, `escape_start_burst` |
+| its pace, the same for every ship (a Scout cruises at 285 m/s, a Courier at 342, a Gunship at 251, a Cruiser at 222) | on the first four legs 56, 62, 66, 44 m/s; 70, 78, 84, 54; 80, 90, 96, 62. Left more than 650 m behind it comes on faster, up to 215, 255, 275 m/s from 2.6 km | `escape_paces`, `escape_far`, `escape_paces_far` |
+| its pace with you at a door | what brings it there so many seconds after you, by leg: 30, 38, 52, 65; 24, 31, 44, 52; 19, 26, 36, 45; never under 0.42, 0.42, 0.55 of its pace | `escape_door_clocks`, `escape_door_least` |
+| a door's relays | 1, 2, 3 and 2; a pulse lights those it reaches (480 m, 80 more a level), and within 340 m of an unlit one the pulse charges 26 a second | `escape_door_plans`, `escape_relay_near`, `escape_relay_charge` |
+| a door's lock | 20 s from the last relay lit, 3 less for each crew of its leg aboard, 5 at the least; the last gate's 1 less for each crew of all; then 1.3 s to open | `escape_door_wait`, `escape_door_time` |
+| a door behind you | shuts once you are 140 m past; the fire is at it within 3.5 s and is held 15, 11, 9 s, then runs on at 230 m/s for 1.6 s | `escape_door_past`, `escape_reach_time`, `escape_holds`, `escape_surge_pace` |
+| the crews | 15, five on each of the first three legs, one in each fifth of a leg, each in another lane; taken within 70 m | `escape_pods_a_leg`, `escape_pod_reach` |
+| what a crew brings | the turbo full, 40 of the pulse, 14 ◆ (4 more a step of the run), 250 points × the combo | `escape_pod_pulse`, `escape_pod_salvage`, `escape_pod_points` |
+| in the fire | 15% of your hull every 0.3 s, whatever the ship: two seconds from whole to lost; it throws you on. A raider loses 140% of its hull a second, a flagship 5% | `escape_burn`, `escape_burn_gap`, `escape_burn_raider`, `escape_burn_boss` |
+| near the fire | within 420 m your guns heat, 36 a second at the front itself; within 900 m a tongue strikes every 4.5 to 7.5 s, 560 m out, 1.1 s after it shows | `escape_heat_reach`, `escape_heat`, `escape_tongue_range`, `escape_tongue_gap`, `escape_tongue_reach`, `escape_tongue_tell` |
+| the slag rivers | at 6.5 and 7.9 km, 170 m wide, two fords of 380 m in each; the slag takes 12% of your hull every 0.4 s, 30% of a raider's a second | `escape_river_xs`, `escape_river_wide`, `escape_ford_half`, `escape_slag_hit`, `escape_slag_raider` |
+| the flashes | on the third leg every 15 s, the first after 12; at the last gate every 18, the first after 16; 4 s of warning; 22%, 28%, 36% of your hull in the open, half of a raider's. With no rock to hide behind within 900 m the star holds it back | `escape_flash_gaps`, `escape_flash_first`, `escape_flash_tell`, `escape_flash_hit`, `escape_flash_raider`, `escape_flash_cover` |
+| a rock's shadow | 5.4 times its radius long, 520 m at most; rocks under 26 m throw none | `escape_shade_long`, `escape_shade_most`, `escape_shade_r` |
+| the run out | five bulkheads from 850 m behind the gate, 690 m apart, their openings 350 m wide falling to 250, each 170 to 330 m aside of the one before | `escape_walls_plan` |
+| the fire on the run out | 340 m behind you it runs at 195, 230, 252 m/s, and 0.9 faster for every metre more | `escape_run_near`, `escape_run_paces`, `escape_run_catch` |
+| a close call | a door passed with the fire within 300 m: 1 000 points × the combo | `escape_close`, `escape_close_points` |
+| its raiders | three squadrons in four come from ahead; none nearer the fire than 340 m. As the run's first world they carry plain guns, later the world's missiles | `escape_ahead`, `escape_fit_fire`, `escape_missiles_from` |
+| the Furnace | 1.3 of its hull, 430 m before the last gate, 300 m round that place at most; it takes you on from 1 250 m; a flash opens its core for 4 s | `escape_post_off`, `escape_post_leash`, `escape_post_reach`, `escape_flash_open` |
+| the world's end | 150 points a crew, 2 500 more for all fifteen (4 750) | `escape_pod_points_end`, `escape_pod_points_all` |
+
+Measured (2026-12-22), first by two scripted pilots with one life each, who
+bring the crews and light the relays: as the run's first world in the first
+ship, later with the kit the bot's won run brought into its world of that
+step (`arcade_trial_kits`). The first turns back for a crew while the fire is
+700 m behind, the slow one until it is 350 m. How many got out:
+
+| The run's world | NORMAL | s | NORMAL, slow | OVERLOAD | CHILL, slow |
+|---|---|---|---|---|---|
+| first | 5 of 6 | 169 | 3 of 6 | 2 of 6 | 6 of 6 |
+| second | 4 of 4 | 136 | 4 of 4 | 4 of 4 | 4 of 4 |
+| third | 4 of 4 | 144 | 4 of 4 | 3 of 4 | 4 of 4 |
+| fourth | 4 of 4 | 154 | 2 of 4 | 4 of 4 | 4 of 4 |
+| sixth | 4 of 4 | 175 | 2 of 4 | 3 of 4 | 2 of 4 |
+| seventh | 4 of 4 | 192 | 0 of 4 | 2 of 4 | 3 of 4 |
+
+A run has three lives, and a death starts again at the last door. The later
+steps are harder by the raiders' missiles and by the ship: the Courier of the
+second and third outruns the fire by more than the Cruiser of the seventh, so
+the route's card says that a fast ship fares better.
+
+Then by `bin/playtest`'s bot, whole NORMAL runs in Free, four each: Nova Forge
+as the seventh world with its six waves (version 0.20.2) and with the star,
+and as the run's first world.
+
+| | six waves | the star | the star, first |
+|---|---|---|---|
+| seconds in the world | 373 (348 to 441) | 162 (150 to 171) | 137 (126 to 146) |
+| deaths | 0 | 0 | 0 |
+| raiders down | 458 | 118 | 68 |
+| things new to the run | 3 | 10 | 17 |
+| the longest stretch with none, s | 218 (189 to 278) | 50 (44 to 57) | 32 (24 to 40) |
+| tension's peaks in five minutes | 1.0 | 2.3 | 2.8 |
+| seconds with no raider within 900 m | 20% | 28% | 42% |
+| interest | 48 | 57 | 65 |
+
+The bot saved all fifteen crews in each. What the interest counts there is in
+[interest.md](interest.md#the-measures). On OVERLOAD, begun in Nova Forge,
+three runs of three were won, with two deaths there.
+
 ## The arcade's pace
 
 A Free world's first five waves are each a build-up, a crest and a
@@ -1684,20 +1757,24 @@ At each break between two worlds (after the cleared screen, before the
 depot: `src/js/arcade_break.js`) the player takes one of three cards, then
 chooses the next world of two.
 
-- **The route** (`src/js/arcade_route.js`): Haven first, Eclipse last. The
-  offer is the lowest world left on the map's order and one more of those at
-  most a step past the next one (its tier at most the next step + 1;
-  `arcade_route_steps`), drawn
-  by the run's dice (`arcade.seed`, kept in the save with the route and the
-  cards); after the seventh world only Eclipse. Taking the first (lower) one
-  every time flies the map's order with the numbers of before. Obsidian comes
-  only at its own step, the fifth world: it is tuned to that step's hull.
-  bin/playtest's bot (NORMAL) lost the run there 6 times in 9 when it came
-  fourth, 6 in 9 when it came sixth or seventh (the shop's ×2.2 and ×2.8
-  raider hull), and 2 in 12 in its place, both with two guns. So the first
-  three worlds after Haven are Verdant, Dustfall and Ion Reach in an order of
-  yours (VDI, VID, DVI, DIV), and Cryosphere and Nova Forge come after
-  Obsidian in either order: eight routes.
+- **The route** (`src/js/arcade_route.js`): Haven or, in Free, Nova Forge
+  first, as you choose when the run begins (`arcade_route_firsts`; Scroll
+  begins in Haven), Eclipse last. A run begun in Nova Forge has Haven as its
+  second or third world. The offer is the lowest world left on the map's
+  order and one more of those at most a step past the next one (its tier at
+  most the next step + 1; `arcade_route_steps`), drawn by the run's dice
+  (`arcade.seed`, kept in the save with the route and the cards); after the
+  seventh world only Eclipse. Taking the first (lower) one every time flies
+  the map's order with the numbers of before. Obsidian comes only at its own
+  step, the fifth world: it is tuned to that step's hull. bin/playtest's bot
+  (NORMAL) lost the run there 6 times in 9 when it came fourth, 6 in 9 when
+  it came sixth or seventh (the shop's ×2.2 and ×2.8 raider hull), and 2 in
+  12 in its place, both with two guns. So the first three worlds after Haven
+  are Verdant, Dustfall and Ion Reach in an order of yours (VDI, VID, DVI,
+  DIV), and Cryosphere and Nova Forge come after Obsidian in either order:
+  eight routes on Scroll. In Free Nova Forge may be offered at any break but
+  the one before Obsidian (its task's `steps`: the star's fire is the same
+  danger to any kit, and its raiders go by the step), so there are 56.
 - **What goes by the step**, whichever world it is: the raiders' hull, armour
   and shield, their threat level (hull, speed, the shooters' bolts and
   reload, the flagship's pattern speed: `threat_wave`), their hits, the wave
@@ -2059,9 +2136,10 @@ Each arcade world has its own size, station and rock pattern
 (`src/js/arcade_shapes.js`). What a run earns must not hang on the shape, so:
 
 - **Twelve rock fields in every world**, as on the old 7.2 × 5.6 km map:
-  closer together in a small world, farther apart in a large one. Kept to
-  each world's area (9 in Nova Forge) and on a wide ring round Ion Reach's
-  station, the rocks your guns mine paid a quarter less from Ion Reach on.
+  closer together in a small world, farther apart in a large one, in Nova
+  Forge along its way out. Kept to each world's area and on a wide ring round
+  Ion Reach's station, the rocks your guns mine paid a quarter less from Ion
+  Reach on.
 - **The caches round the station**, as far out as on the old map (to 2.6 km),
   whether the station is in the middle, at an end or on a rim.
 - **Eclipse's hole 3.1 km from its station and 1 km from the map's edge**, as
@@ -2081,7 +2159,8 @@ Its hull factor came down from 3.2 to 2.6 and its arcs from 16 to 12 a hit;
 the bot's runs held (Free 8 of 12, Scroll 7 of 12, as before), the hull it
 lost to it about halved.
 
-Nova Forge's Furnace is light for its step on purpose (1.5): its ring closes in
+Nova Forge's Furnace is light for its step on purpose (1.5; 1.3 at its last
+gate in Free, where the star's fire comes on): its ring closes in
 as the fight goes on, so a longer fight burns a slower pilot. At 2.6 the bot
 won 2 runs of 12, not 9. A full guns kit (the author's cruiser of four cannons)
 still takes it in seconds: what would slow that kit down without burning a
@@ -2190,6 +2269,9 @@ weaker pilot is still open.
   by one for each kill within 4 s of the last, up to ×8, and a hit on you
   resets it.
 - An artifact picked up scores 25.
+- Arcade Nova Forge: a crew saved scores 250 × the combo, a door passed with
+  the fire within 300 m 1 000 × the combo
+  ([Nova Forge's star](#nova-forges-star)).
 - Arcade Dustfall: raiders crushed by one cliff's fall score their kills
   (the combo counting up through them) and 60 × n × n on top: 240 for two,
   960 for four (`cliff_points`).

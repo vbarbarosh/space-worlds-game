@@ -7,7 +7,8 @@ const {chromium} = require('playwright');
 
 const data_dir = path.join(__dirname, '..', 'data', 'perf');
 // Every world in calm flight and in a heavy fight, and the arcade's Dustfall (its cliffs) and worlds from Ion Reach on
-// in their flagship's wave, at both zooms; and a ring race in Haven and in Eclipse
+// in their flagship's wave, at both zooms (Nova Forge at its last gate, the fire at your heels); and a ring race in
+// Haven and in Eclipse
 const scenes = [];
 for (const zoom of [1, 0.5]) {
     for (let world = 0; world < 8; ++world) {
@@ -57,6 +58,7 @@ const layer_names = [
     'render_hostile_marks', 'render_enemies', 'render_explosions', 'render_pulse', 'render_pickups', 'render_equipment',
     'render_hazards', 'render_teleport', 'render_screen_controls', 'render_minimap', 'render_radar',
     'render_target_brackets', 'render_world_labels', 'render_radiation_edge', 'race_render_course', 'race_render_rivals',
+    'escape_render_ground', 'escape_render_doors', 'escape_render_fire', 'escape_render_light',
 ];
 const modes = ['frames', 'raster', 'split', 'layers', 'profile', 'shots'];
 const usage = `usage: bin/perf [--dpr=2] [--size=1920x1080] [--difficulty=normal] [--mode=frames] [--label=name] [--frames=300] [--page=build/index.html] [--gpu] [--wrap=name,...] [scene...]
@@ -585,6 +587,9 @@ function page_scene(scene)
     let pulse_t = 1;
     let emp_t = 2;
     let spawned = 0;
+    const flagship_wave = (typeof arcade_flagship_wave === 'function') ? arcade_flagship_wave() : arcade_wave_count();
+    // Nova Forge's bursting star (src/js/arcade_escape.js): the ship between the Furnace at its gate and the fire
+    const star = (scene.kind === 'arcade') && (typeof escape_on === 'function') && escape_on();
     window.__perf.drive = function () {
         t += 1/60;
         // a lane 3 km along: past its start, where Eclipse's planet by the depot costs as much as it does in Free
@@ -657,8 +662,15 @@ function page_scene(scene)
                 v.max_hp *= 3;
             }
         }
-        if ((scene.kind === 'arcade') && (arcade.world === campaign.world) && (arcade.wave < arcade_wave_count())) {
-            arcade_wave_start(arcade_wave_count());
+        if ((scene.kind === 'arcade') && (arcade.world === campaign.world) && (arcade.wave < flagship_wave)) {
+            arcade_wave_start(flagship_wave);
+            if (star) {
+                player.x = escape_run.doors[escape_run.doors.length - 1].x - 900;
+                player.y = world.h/2;
+            }
+        }
+        if (star) {
+            escape_run.front = player.x - 320;
         }
         pulse_t -= 1/60;
         emp_t -= 1/60;

@@ -9,7 +9,8 @@ A thing in space is either solid or background, and you can tell which at a
 glance.
 
 - **Solid:** asteroids and ore rocks, Dustfall's cliffs and their rubble (arcade),
-  Verdant's brood nests (arcade), Obsidian's magnetic spires, drifting debris
+  Verdant's brood nests (arcade), Nova Forge's doors, bulkheads and slag rocks
+  (arcade), Obsidian's magnetic spires, drifting debris
   and wrecks, the convoy's freighter, every hull (yours and the raiders').
   Shots stop on them, and ships collide with them: a hit pushes the ship off,
   and above cruising speed it costs hull.
@@ -39,6 +40,12 @@ glance.
   and its sparks and a word say how little. It flies its own way: a shove does
   not move it, a portal does not take it, and stasis slows it
   (`src/js/arcade_juggernauts.js`).
+- A door or a bulkhead of Nova Forge's way out (arcade) is a steel wall across
+  the whole way, solid but in its opening: ships and shots go through that and
+  stop on the rest. A shut door's opening is as solid as its wall. The slag
+  rocks beside the way are rocks of `ore_nodes` (type `slag`) that nothing
+  breaks, for they are the cover from the star's flashes
+  (`src/js/arcade_escape.js`).
 - **Fields** are neither: a black hole's pull, Ion Reach's storms, and its arc
   pylons and charge fields act on a ship inside a ring drawn round them, and
   ships and shots pass through them. A pylon is drawn as light (a glowing knot
@@ -144,6 +151,11 @@ shows a health bar (its armour or energy, and how much is left as it is hit).
     no harm. A bar over it once hit, and its glowing sacs go out one by one
     as it burns. Burnt, it bursts and leaves a husk
     (`src/js/arcade_nests.js`).
+  - **Nova Forge's doors, bulkheads and slag rocks** (arcade Free): solid, and
+    no shot harms them, so none has a bar; only the star's fire takes them. A
+    door says how long it still holds the fire. The crews' pods are not solid
+    and nothing but the fire harms them: a stray shot of yours never costs a
+    crew (`src/js/arcade_escape.js`).
   - **Drifting asteroids and wrecks:** they hurt your ship when you hit them,
     and your shots break them (`drifting_debris_hit` in
     `src/js/expedition.js`), but they have no bar. Raiders and raiders' shots
@@ -228,6 +240,11 @@ so the eye sees the wave do the work.
   (`missile_waves_update` in `src/js/missiles.js`). So does every blast of
   the arcade: a dying ship's, a mine's, a vent's (`blasts_update` in
   `src/js/blasts.js`).
+- The star's fire (arcade Nova Forge) is a front that crosses the map, and
+  burns what it has reached: you, raiders, crews, pickups, rocks, doors and
+  the station. A tongue of it, a slag river and a flash act only where they
+  are drawn, the flash in all that no rock's drawn shadow covers
+  (`escape_burn_update`, `escape_flash_burns` in `src/js/arcade_escape.js`).
 - A cliff's fall (arcade Dustfall) runs down its zone from the cliff's foot at
   2 km/s: each raider, you and each piece of rubble are hit or land as the
   front gets there (`cliff_fall_update` in `src/js/arcade_cliffs.js`).

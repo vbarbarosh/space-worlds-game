@@ -90,7 +90,7 @@ function fly_in_world(dt, dx, dy)
         player.dash_time = Math.max(0, player.dash_time - dt);
         player.turbo_fuel = player.dash_time;
         // Nova Forge's turbo heats the engine, but not in a race (dash: the rivals pay no price for theirs)
-        if ((campaign.world === 6) && !race_calm()) {
+        if (forge_heats() && !race_calm()) {
             player.heat = clamp((player.heat || 0) + dt*Math.max(3, 16 - upgrades.cooling*3 - ship.cooling*8), 0, 100);
             if (player.heat >= 100) {
                 player.overheated = true;
@@ -103,6 +103,13 @@ function fly_in_world(dt, dx, dy)
     }
     player.x += drift.x*dt;
     player.y += drift.y*dt;
+}
+
+// Whether your own turbo and guns heat the reactor: Nova Forge's rule; on the way out of it (arcade_escape.js) only the
+// fire behind you does
+function forge_heats()
+{
+    return (campaign.world === 6) && !escape_on();
 }
 
 function brake_ship()
@@ -323,7 +330,7 @@ function fire(mount = null)
     if (mount !== null) {
         player.gun_cd[mount] *= current_world_rules().gun;
     }
-    if (campaign.world === 6) {
+    if (forge_heats()) {
         // the reactor heats by the volley, however many guns share it
         player.heat = Math.min(100, (player.heat || 0) + 3/((mount === null) ? 1 : mounted_weapons().filter(Boolean).length));
         if (player.heat >= 100) {
@@ -347,7 +354,7 @@ function dash(held = false)
         }
         return;
     }
-    if (!racing && (campaign.world === 6) && (player.overheated || (player.heat > 85))) {
+    if (!racing && forge_heats() && (player.overheated || (player.heat > 85))) {
         if (!held) {
             show_answer('ENGINE TOO HOT', 'COOL THE REACTOR BEFORE IGNITION', 2);
         }

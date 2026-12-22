@@ -87,6 +87,7 @@ arcade_tasks[juggernaut_world] = {
     share: juggernauts_share,
     card: juggernauts_card,
     banner: juggernauts_banner,
+    about: {title: 'Bury the juggernauts', line: `Too thick to shoot through: bring a cliff down on each, ${juggernaut_count} in all. Then face the flagship.`},
     marks: juggernauts_marks,
     cleared: juggernauts_cleared,
 };

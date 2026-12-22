@@ -108,6 +108,7 @@ function dev_panel_init()
     dev_select_fill('dev_world', dev_world_options, dev_scenario.world, function (value) {
         dev_scenario.world = value;
         dev_scenario_save();
+        dev_wave_fill();
     });
     dev_select_fill('dev_enemy_type', dev_enemy_type_options, 'chaser', null);
     dev_theme_set(dev_theme_initial());
@@ -122,6 +123,7 @@ function dev_panel_init()
         dev_screen_open();
         dev_pylon_open();
         dev_spire_open();
+        dev_star_open();
         dev_map_play_note();
         dev_maker_fly_note(sounds_made);
     }, 0);
@@ -141,10 +143,9 @@ function dev_panel_refresh()
     dev_select_fill('dev_kind', dev_kind_options, dev_scenario.kind, function (value) {
         dev_scenario.kind = value;
         dev_scenario_save();
+        dev_wave_fill();
     });
-    dev_select_fill('dev_wave', dev_wave_options, dev_screen_wave_picked, function (value) {
-        dev_screen_wave_picked = value;
-    });
+    dev_wave_fill();
     const tabs = document.getElementById('dev_tabs');
     tabs.replaceChildren();
     for (const option of dev_tab_options) {
@@ -166,6 +167,16 @@ function dev_panel_refresh()
     dev_sounds_fill();
     dev_panel_refresh_time();
     dev_panel_refresh_readout();
+}
+
+// The waves to open a screen at, by the world and the kind picked: another of fewer keeps the wave within them
+function dev_wave_fill()
+{
+    const options = dev_wave_options();
+    dev_screen_wave_picked = Math.min(dev_screen_wave_picked, options.length);
+    dev_select_fill('dev_wave', options, dev_screen_wave_picked, function (value) {
+        dev_screen_wave_picked = value;
+    });
 }
 
 function dev_panel_refresh_time()

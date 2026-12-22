@@ -400,25 +400,6 @@ button:active {
     letter-spacing: 0.04em;
 }
 
-.bossbar {
-    position: absolute;
-    top: 90px;
-    left: 25%;
-    right: 25%;
-    z-index: 2;
-    text-align: center;
-    pointer-events: none;
-}
-
-.bossbar .meter-row {
-    justify-content: center;
-    color: var(--pink);
-}
-
-.bossbar .track {
-    height: 5px;
-}
-
 .panel {
     width: min(650px, 100%);
     background: linear-gradient(140deg, #141c30ee, #0b1020f5);
@@ -698,12 +679,6 @@ button:active {
 
     .choice b {
         font-size: 12px;
-    }
-
-    .bossbar {
-        left: 20%;
-        right: 20%;
-        top: 75px;
     }
 
     .hint {

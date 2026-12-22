@@ -8,6 +8,7 @@ const dev_screen_options = [
     {value: 'arcade-world-cleared', label: 'Arcade: world cleared'},
     {value: 'arcade-cleared', label: 'Arcade: a world cleared, the break'},
     {value: 'arcade-depot', label: 'Arcade: the depot before the next world'},
+    {value: 'arcade-first', label: 'Arcade: the first world of a run'},
     {value: 'arcade-pick', label: 'Arcade: the break, a card to take'},
     {value: 'arcade-route', label: 'Arcade: the break, the next world'},
     {value: 'arcade-finale', label: 'Arcade: finale'},
@@ -38,11 +39,11 @@ const dev_screen_options = [
 ];
 const dev_screen = new URLSearchParams(location.search).get('screen');
 // &wave=n with &screen=arcade (dev_screen_arcade_wave), read before the scenario writes the URL over; &wave=flagship
-// is the world's last (Free's sixth, a Scroll lane's third), and a Scroll lane takes a number past its third as that
+// is the wave the world's flagship comes in (Free's sixth, a Scroll lane's third, Nova Forge's fourth), and a world of
+// fewer waves takes a number past its last as that
 const dev_screen_wave_given = new URLSearchParams(location.search).get('wave');
 const dev_screen_wave = (dev_screen_wave_given === 'flagship') ? arcade_free_waves : clamp(Math.round(Number(dev_screen_wave_given) || 1), 1, arcade_free_waves);
 // the wave the panel's Screens tab opens an arcade screen at
-const dev_wave_options = [1, 2, 3, 4, 5, 6].map(v => ({value: v, label: `Wave ${v}${(v === arcade_free_waves) ? ' · flagship' : ''}`}));
 let dev_screen_wave_picked = dev_screen_wave;
 // read at load: starting the scene rewrites the URL
 const dev_screen_modules = new URLSearchParams(location.search).get('modules') || '';
@@ -96,6 +97,37 @@ function dev_screens_fill()
         button.classList.toggle('dev-primary', tools.includes(option));
         box.append(button);
     }
+}
+
+// The dice (arcade.seed) whose next worlds offered have the longest names
+function dev_offers_longest()
+{
+    let out = 0;
+    let most = 0;
+    for (let i = 0; i < 40; ++i) {
+        arcade.seed = i;
+        const {length} = arcade_route_offers().map(v => worlds[v].name).join('');
+        if (length > most) {
+            most = length;
+            out = i;
+        }
+    }
+    return out;
+}
+
+// The waves of the Scenario's world and kind, as its run names them: a lane's three, a task's own (arcade_tasks)
+function dev_wave_options()
+{
+    const lane = dev_scenario.kind !== 'free';
+    const task = lane ? null : arcade_tasks[dev_scenario.world];
+    const count = lane ? arcade_waves : task?.waves || arcade_free_waves;
+    const flagship = task?.flagship || count;
+    const out = [];
+    for (let i = 1; i <= count; ++i) {
+        const parts = [`${task?.word || 'Wave'} ${i}`, task?.names?.[i], (i === flagship) && 'flagship'];
+        out.push({value: i, label: parts.filter(Boolean).join(' · ')});
+    }
+    return out;
 }
 
 // Opens a screen: the page again with the Scenario's world, ship, weapon, difficulty and kind, and the wave picked
@@ -158,7 +190,7 @@ function dev_screen_open()
         return;
     }
     // the break between worlds (src/js/dev/arcade_break.js)
-    if (['arcade-pick', 'arcade-route'].includes(dev_screen)) {
+    if (['arcade-first', 'arcade-pick', 'arcade-route'].includes(dev_screen)) {
         dev_break_open(dev_screen);
         return;
     }
@@ -228,8 +260,15 @@ function dev_screen_open()
             hauler_run.saved = dev_screen_long ? haulers_cargo() - 1 : 7;
             // Dustfall's (arcade_juggernauts.js): some buried; &long=1 one short of all
             juggernaut_run.buried = dev_screen_long ? juggernaut_count - 1 : 3;
+            // Nova Forge's (arcade_escape.js): some of its crews saved; &long=1 all, and the Furnace burnt at its gate
+            for (const [i, v] of escape_run.pods.entries()) {
+                v.state = (dev_screen_long || (i < 9)) ? 'aboard' : 'lost';
+            }
+            escape_count();
             arcade.flagship_escaped = dev_screen_long;
         }
+        // the two worlds offered next, which the line names, are not left to the run's dice; &long=1 the longest names
+        arcade.seed = dev_screen_long ? dev_offers_longest() : 0;
         finale.frozen = (dev_screen_time === null) ? null : Number(dev_screen_time);
         // a Scroll run's (&kind=scroll) plays on the lane (arcade_lane_clear.js)
         lane_clear.frozen = finale.frozen;
@@ -305,7 +344,7 @@ function dev_screen_arcade_death(left)
     }
     arcade.world = campaign.world;
     arcade.world_start = {score, kills, run_time, snapshot: arcade_snapshot()};
-    arcade.wave = arcade_wave_count();
+    arcade.wave = arcade_flagship_wave();
     arcade.lives = left + 1;
     score = dev_screen_long ? 987654321 : 1556825;
     kills = 1700;
@@ -733,7 +772,7 @@ function dev_screen_arcade_wave()
     arcade.world_start = {score, kills, run_time};
     // a Scroll run (&kind=scroll): its lane, the screen where the wave before ended
     arcade_scroll_world_start();
-    const wave = Math.min(dev_screen_wave, arcade_wave_count());
+    const wave = (dev_screen_wave_given === 'flagship') ? arcade_flagship_wave() : Math.min(dev_screen_wave, arcade_wave_count());
     if (arcade_scroll_on()) {
         arcade_scroll.s = arcade_scroll_end(wave - 1);
         update_camera(0, true);

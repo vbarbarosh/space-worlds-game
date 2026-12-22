@@ -14,7 +14,8 @@
 //   and last its bow, before its guns.
 // - Cryosphere, the glow: ice turns your shots; the Crystal is hurt as it glows: after its spiral, while it gathers its
 //   nova and after it.
-// - Nova Forge, the arena: a ring of fire round the fight closes in as the Furnace heats; outside it burns.
+// - Nova Forge, the arena: a ring of fire round the fight closes in as the Furnace heats; outside it burns. In Free the
+//   Furnace holds the last gate of the way out instead (arcade_escape.js: the duel `gate`).
 // - Eclipse, the edge: the Eye keeps to the black hole's edge; its dome opens only while you are at the edge too, and
 //   it makes the hole pull harder for a while, its dome wide open.
 // Hooks: boss_state_new asks boss_duel_new, boss_fight runs boss_duel_frame and boss_duel_move, boss_update
@@ -168,12 +169,18 @@ const boss_duels = [
     },
 ];
 
+// A world's duel: its own, or the one its task gives it in Free (arcade_tasks); null for none
+function boss_duel_of(world)
+{
+    return ((world === campaign.world) && arcade_task()?.duel) || boss_duels[world] || null;
+}
+
 // The world's duel in the arcade, null elsewhere
 function boss_duel_design(world = campaign.world)
 {
     // a Scroll run's too, at the lane's end where the screen stands (arcade_base.js, layer 8), but Haven's chase: its
     // gate there would be a few hundred metres off, and it crawled to it over 46 s, a statue (the author, 2026-10-21)
-    const duel = arcade.active ? boss_duels[world] || null : null;
+    const duel = arcade.active ? boss_duel_of(world) : null;
     return (duel && (duel.kind === 'chase') && arcade_lane_kind()) ? null : duel;
 }
 
@@ -186,13 +193,13 @@ function boss_duel_by_mode(values)
 // The flagship's hull factor in the arcade (arcade_flagship_spawn)
 function boss_duel_hull(world)
 {
-    return boss_duels[world]?.hull ?? boss_designs[world].hull;
+    return boss_duel_of(world)?.hull ?? boss_designs[world].hull;
 }
 
 // The share of its hull below which it calls escorts, then a last stand (arcade_flagship_update); 0 for none
 function boss_duel_escorts()
 {
-    return boss_duels[campaign.world]?.escorts || [0.66, 0.33];
+    return boss_duel_of(campaign.world)?.escorts || [0.66, 0.33];
 }
 
 // A flagship's duel begins (boss_state_new): its design as the duel changes it, and the duel's own state

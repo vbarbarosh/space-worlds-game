@@ -7,6 +7,8 @@ const {chromium} = require('playwright');
 
 const build_dir = path.join(__dirname, '..', 'build');
 const data_dir = path.join(__dirname, '..', 'data', 'play-check');
+// In the game's scope: an arcade run from the menu, begun in Haven (a Free run asks where: js/arcade_break.js)
+const run_start = 'menu_start(\'arcade\'); arcade_break_choose(0); arcade_break_go()';
 // A case opens a page (the game's or the dev page, a copy with a hook into the game's scope, as bin/playtest's), plays
 // through the game's own functions and returns what is wrong, a line each; an empty list passes. `storage` is put into
 // localStorage before the page's script runs; `refused` makes every use of localStorage throw, as a browser set to
@@ -23,7 +25,7 @@ const cases = [
                 out.push('the page\'s script did not run to its end');
                 return out;
             }
-            await t('menu_start(\'arcade\')');
+            await t(run_start);
             await page.waitForTimeout(600);
             if (await t('state') !== 'playing') {
                 out.push(`an arcade run did not start: state ${await t('state')}`);
@@ -256,7 +258,7 @@ const cases = [
             // the recordings and what plays them name each other: a take with no file is a silent shot, a file with no
             // take is weight for nothing
             const takes = await t(`(function () {
-                const named = ['engine_1', 'thrust_1'];
+                const named = ['engine_1', 'thrust_1', 'star_fire_1', 'star_rise_1'];
                 for (const [kind, effect] of Object.entries(sfx_by_kind)) {
                     const names = effect.worlds ? worlds.map((_, i) => kind + '_' + world_slug(i)) : [kind];
                     for (let i = 1; i <= effect.takes; ++i) {
@@ -269,7 +271,7 @@ const cases = [
             if (takes.missing.length || takes.extra.length) {
                 out.push(`takes with no recording: ${takes.missing.join(', ') || 'none'}; recordings no take names: ${takes.extra.join(', ') || 'none'}`);
             }
-            await t('start_audio(); muted = false; menu_start(\'arcade\')');
+            await t(`start_audio(); muted = false; ${run_start}`);
             await page.waitForTimeout(500);
             await t('sound.samples_ready.then(() => 1)');
             const memory = await t('({decoded: Object.keys(sound.samples).length, packed: Object.keys(sound_files).length})');
@@ -300,7 +302,7 @@ const cases = [
         run: async function ({page, t}) {
             const out = [];
             const line = '({shown: hud_news.shown?.title, waiting: hud_news.queue.map(v => v.title), on_screen: [...document.querySelectorAll(\'#toasts .toast b\')].map(v => v.textContent), banner: Boolean(hud_news.banner)})';
-            await t('start_audio(); menu_start(\'arcade\'); state = \'playing\'; player.x = station.x; player.y = station.y; Object.assign(spawn_enemy(\'chaser\'), {x: station.x + 600, y: station.y}); depot_shield.level = 1');
+            await t(`start_audio(); ${run_start}; state = 'playing'; player.x = station.x; player.y = station.y; Object.assign(spawn_enemy('chaser'), {x: station.x + 600, y: station.y}); depot_shield.level = 1`);
             await t('toasts_clear(); show_toast(\'HAULER INBOUND\', \'FROM THE WEST\', 4, \'danger\'); show_toast(\'BREATHER\', \'NEXT WAVE IN 6 S\', 2.5, \'info\'); show_banner(\'goal\', \'WAVE\', \'Wave 2\', \'\', 8)');
             await page.keyboard.press('KeyR');
             const first = await t(line);
@@ -404,6 +406,115 @@ const cases = [
             const last = await now();
             if ((last.wave !== 6) || !last.flagship) {
                 out.push(`after the breather: wave ${last.wave}, ${last.flagship ? 'the flagship out' : 'no flagship'}`);
+            }
+            return out;
+        },
+    },
+    {
+        name: 'first-world',
+        about: 'a Free run asks where it begins: Haven chosen the first time, the other world the next; Escape goes back to the menu, New run asks again, a Scroll run asks nothing',
+        page: 'index',
+        run: async function ({page, t}) {
+            const out = [];
+            // the choice, or the flight it led to, as one line
+            async function now() {
+                await page.waitForTimeout(500);
+                return t(`(state === 'arcade_break')
+                    ? \`asks \${arcade_break.offers.map(v => worlds[v].name).join(', ')}: \${worlds[arcade_break.offers[arcade_break.chosen]]?.name}\`
+                    : (state === 'playing') ? \`flies \${worlds[campaign.world].name}, world \${arcade_level() + 1}, wave \${arcade.wave} of \${arcade_wave_count()}\` : state`);
+            }
+            async function expect(what, line) {
+                const seen = await now();
+                if (seen !== line) {
+                    out.push(`${what}: ${seen}, not "${line}"`);
+                }
+            }
+            await t('menu_start(\'arcade\')');
+            await expect('Arcade from the menu, for the first time', 'asks Haven, Nova Forge: Haven');
+            await page.keyboard.press('Escape');
+            await expect('Escape in the choice', 'menu');
+            await t('menu_start(\'arcade\')');
+            await page.waitForTimeout(500);
+            await page.keyboard.press('Enter');
+            await expect('Enter in it', 'flies Haven, world 1, wave 1 of 6');
+            await t('document.getElementById(\'restart_button\').click()');
+            await expect('New run from a flight begun in Haven', 'asks Haven, Nova Forge: Nova Forge');
+            await page.keyboard.press('Enter');
+            await expect('Enter in it', 'flies Nova Forge, world 1, wave 1 of 5');
+            await t('menu_open(); arcade_kind_pick(\'scroll\'); menu_start(\'arcade\')');
+            await expect('Arcade with Scroll picked', 'flies Haven, world 1, wave 1 of 3');
+            return out;
+        },
+    },
+    {
+        name: 'escape',
+        about: 'Nova Forge\'s Free world: relays lit open its doors, sooner by a crew; nothing says the depot is open, a raider beside it as it burns; a load and a retry begin at the last door with the crews aboard; the fire kills who stays in it; a Furnace left to its forge has got away; idle guns leave a slag rock alone, and nothing breaks one',
+        page: 'dev',
+        query: 'world=nova-forge&screen=arcade&step=1&god=0',
+        run: async function ({page, t}) {
+            const out = [];
+            function now() {
+                return t('({state, leg: escape_run.leg, wave: arcade.wave, saved: escape_run.saved, lost: escape_run.lost, lives: arcade.lives, lead: player.x - escape_run.front, past: player.x - (escape_run.doors[escape_run.leg - 2]?.x || 0)})');
+            }
+            // the leg flown by hand: its first crew aboard, its relays lit, its door opened and passed
+            function pass() {
+                return t(`(${page_escape_leg})()`);
+            }
+            const start = await now();
+            if ((start.leg !== 1) || (start.wave !== 1) || start.saved || (await t('arcade_wave_count()') !== 5)) {
+                out.push(`the world's start: ${JSON.stringify(start)}`);
+            }
+            const depot = await t(`(${page_escape_depot})()`);
+            if (depot.shield || !depot.gone || (depot.said.join() !== 'THE DEPOT IS GONE') || (depot.plate !== 'Opens between worlds')) {
+                out.push(`a raider beside the depot as it burns: ${JSON.stringify(depot)}`);
+            }
+            const slag = await t(`(${page_escape_slag})()`);
+            if (slag.shots || !slag.whole || !slag.mines) {
+                out.push(`beside a slag rock the idle guns fired ${slag.shots} shots, a pulse left it ${slag.whole ? 'whole' : 'hurt'}; at an ore rock there they fired ${slag.mines}`);
+            }
+            for (const leg of [1, 2]) {
+                const v = await pass();
+                const seen = await now();
+                if ((v.unlocks !== 17) || (v.lit !== v.relays) || !v.closed_before || (seen.leg !== leg + 1) || (seen.wave !== leg + 1) || (seen.saved !== leg)) {
+                    out.push(`leg ${leg}, a crew aboard: ${v.lit} of ${v.relays} relays lit, the door ${v.closed_before ? 'closed' : 'open'} before them, unlocks in ${v.unlocks} s (17), then ${JSON.stringify(seen)}`);
+                }
+            }
+            // saved on the third leg, one more crew taken, then the slot loaded: the leg again from its door
+            await t('save_to_slot(0)');
+            await t(`(function () { const pod = escape_run.pods.find(v => v.leg === 3); player.x = pod.x; player.y = pod.y; update(1/60); })()`);
+            const more = await now();
+            await t('load_from_slot(0)');
+            await page.waitForTimeout(800);
+            const loaded = await now();
+            if ((more.saved !== 3) || (loaded.state !== 'playing') || (loaded.leg !== 3) || (loaded.saved !== 2) || !(loaded.past > 0) || !(loaded.past < 700) || !(loaded.lead > 0)) {
+                out.push(`saved on leg 3 with 2 crews, a third aboard, then loaded: ${JSON.stringify(loaded)}`);
+            }
+            // the ship held in the fire: dead in seconds, and the retry's leg is the same, a life fewer
+            const burnt = await t(`(${page_escape_burn})()`);
+            if (!(burnt > 1) || !(burnt < 5)) {
+                out.push(`held in the fire with a full hull the ship lived ${burnt} s (1 to 5)`);
+            }
+            await page.waitForFunction(() => window.__t('state') === 'dead', null, {timeout: 8000});
+            await t('arcade_retry()');
+            await page.waitForTimeout(500);
+            await t('document.getElementById(\'arcade_depot_launch\')?.click()');
+            await page.waitForTimeout(800);
+            const again = await now();
+            if ((again.state !== 'playing') || (again.leg !== 3) || (again.saved !== 2) || (again.lives !== loaded.lives - 1)) {
+                out.push(`a death on leg 3 with ${loaded.lives} lives, then a retry: ${JSON.stringify(again)}`);
+            }
+            await pass();
+            const gate = await t('({leg: escape_run.leg, furnace: enemies.some(v => (v.type === \'boss\') && (v.hp > 0)), bar: !el.bossbar.classList.contains(\'hidden\')})');
+            const last = await pass();
+            const run = await now();
+            if ((gate.leg !== 4) || !gate.furnace || !gate.bar || (last.unlocks !== 17) || (run.leg !== 5)) {
+                out.push(`the last gate, 3 crews aboard: ${JSON.stringify(gate)}, unlocks in ${last.unlocks} s (17), then ${JSON.stringify(run)}`);
+            }
+            await t('player.x = escape_out_x + 20; player.y = world.h/2');
+            await page.waitForFunction(() => window.__t('state') === 'finale', null, {timeout: 8000});
+            const cleared = await t('({away: arcade.away.join(), kept: arcade_snapshot().away.join(), line: document.getElementById(\'finale_line\').textContent, dim: [...document.querySelectorAll(\'#finale_flags img\')].map((v, i) => (v.dataset.away ? i : -1)).filter(v => v >= 0).join()})');
+            if ((cleared.away !== '6') || (cleared.kept !== '6') || (cleared.dim !== '0') || !cleared.line.startsWith('The Furnace burnt with its forge · crews saved 3 of 15 ')) {
+                out.push(`out with the Furnace left behind: ${JSON.stringify(cleared)}`);
             }
             return out;
         },
@@ -1363,11 +1474,141 @@ function page_hold_full()
     return {full, room, again};
 }
 
+// Nova Forge's leg flown by hand, no raiders let near: its first crew taken aboard, a pulse beside each of its relays,
+// the door waited for and passed
+function page_escape_leg()
+{
+    const s = escape_run;
+    const door = escape_door_ahead();
+    // up to so many seconds of the game, the hull kept full, until something is so
+    function fly(seconds, until) {
+        for (let t = 0; (t < seconds) && (state === 'playing') && !until?.(); t += 1/60) {
+            enemies = enemies.filter(v => v.type === 'boss');
+            hostile = [];
+            player.hp = hull_max();
+            update(1/60);
+        }
+    }
+    function go(x, y) {
+        player.x = x;
+        player.y = y;
+        player.vx = player.vy = 0;
+    }
+    const pod = s.pods.find(v => (v.leg === s.leg) && (v.state === 'adrift'));
+    if (pod) {
+        go(pod.x, pod.y);
+        fly(0.1);
+    }
+    const closed_before = (door.state === 'shut') && !escape_door_lets(door, door.gap, player.r);
+    for (const v of door.relays) {
+        go(v.x - 120, v.y);
+        player.energy = 100;
+        pulse();
+        fly(2, () => v.lit);
+    }
+    fly(0.1);
+    const unlocks = door.full;
+    const lit = door.relays.filter(v => v.lit).length;
+    fly(25, () => door.open === 1);
+    go(door.x + escape_door_past + 60, door.gap);
+    fly(0.2);
+    return {relays: door.relays.length, lit, unlocks, closed_before};
+}
+
+// A raider beside Nova Forge's station as the fire comes, till 2 s after the station is gone: what the news said of the
+// depot, how far its shield rose, what stood under the station's name
+function page_escape_depot()
+{
+    const said = [];
+    const toast = show_toast;
+    show_toast = function (title, ...rest) {
+        said.push(title);
+        toast(title, ...rest);
+    };
+    render();
+    render_world_station();
+    const plate = world_labels.find(v => v.title === 'DEPOT')?.sub;
+    world_labels = [];
+    const {x, y} = station;
+    let shield = 0;
+    let after = 0;
+    for (let t = 0; (t < 12) && (after < 2); t += 1/60) {
+        if (!enemies.some(v => v.beside)) {
+            Object.assign(spawn_enemy('chaser'), {beside: true});
+        }
+        Object.assign(enemies.find(v => v.beside), {x: x + 700, y});
+        hostile = [];
+        player.hp = hull_max();
+        player.x = Math.max(player.x, escape_run.front + 1200);
+        update(1/60);
+        shield = Math.max(shield, depot_shield.level);
+        after += escape_run.station_gone ? 1/60 : 0;
+    }
+    show_toast = toast;
+    enemies = [];
+    return {plate, said: said.filter(v => v.includes('DEPOT')), shield, gone: escape_run.station_gone};
+}
+
+// The ship beside one of Nova Forge's great slag rocks, nothing else in the guns' reach: the shots it fires in 2 s, and
+// whether a pulse there leaves the rock whole; then the shots at an ore rock in its place
+function page_escape_slag()
+{
+    const kept = {ore_nodes, drifting_debris, x: player.x, y: player.y};
+    const rock = ore_nodes.find(v => v.type === 'slag');
+    // the most shots in flight at once over 2 s beside rock v
+    function shots_beside(v) {
+        ore_nodes = [v];
+        drifting_debris = [];
+        bullets = [];
+        let out = 0;
+        for (let t = 0; t < 2; t += 1/60) {
+            enemies = [];
+            hostile = [];
+            player.x = v.x - v.r - 160;
+            player.y = v.y;
+            player.vx = player.vy = 0;
+            update(1/60);
+            out = Math.max(out, bullets.length);
+        }
+        return out;
+    }
+    const shots = shots_beside(rock);
+    player.energy = 100;
+    pulse();
+    shots_beside(rock);
+    const whole = rock.hp === rock.max_hp;
+    const mines = shots_beside(ore_node_new({...rock, type: 'ore', hp: 1e6, max_hp: 1e6}));
+    ({ore_nodes, drifting_debris} = kept);
+    bullets = [];
+    player.x = kept.x;
+    player.y = kept.y;
+    player.energy = 0;
+    return {shots, whole, mines};
+}
+
+// The ship held in Nova Forge's fire, its hull and shield full: how long it lives, s
+function page_escape_burn()
+{
+    player.hp = hull_max();
+    player.invincible = 0;
+    let t = 0;
+    for (; (t < 10) && (player.hp > 0) && (state === 'playing'); t += 1/60) {
+        enemies = [];
+        hostile = [];
+        player.x = escape_run.front - 200;
+        player.y = world.h/2;
+        update(1/60);
+    }
+    return t;
+}
+
 // An arcade run in Haven, no raiders let near: the nearest rock under the guns until it breaks, each hit counted, and
 // a push wave over the rocks round the ship
 function page_arcade_rocks()
 {
     menu_start('arcade');
+    arcade_break_choose(0);
+    arcade_break_go();
     arcade.pause = 1e9;
     const rock = ore_nodes.filter(v => (v.type === 'ore') && (v.hp > 0)).reduce((a, b) => ((distance(a, player) < distance(b, player)) ? a : b));
     const spot = {x: rock.x - rock.r - 120, y: rock.y};
@@ -1406,6 +1647,8 @@ function page_arcade_rocks()
 function page_depot_ship_picture()
 {
     menu_start('arcade');
+    arcade_break_choose(0);
+    arcade_break_go();
     const fleet = ensure_career();
     fleet.weapons = ['plasma', 'missile', 'rail'];
     fleet.gun_count = {plasma: 1, missile: 2, rail: 2};

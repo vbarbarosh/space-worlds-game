@@ -232,6 +232,7 @@ function arcade_base_flagship_hull(scale)
 // and then on to the shop"), whose button opens the break: a card, the next world, then the depot (arcade_break.js)
 function arcade_base_world_end()
 {
+    arcade_flagship_note();
     toasts_clear();
     let i = 0;
     for (const v of enemies.filter(vv => vv.hp > 0)) {

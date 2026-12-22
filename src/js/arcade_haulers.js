@@ -101,6 +101,7 @@ arcade_tasks[hauler_world] = {
     share: haulers_share,
     card: haulers_card,
     banner: haulers_banner,
+    about: {title: 'Stop the haulers', line: `Haulers cross it with cargo in tow, each for a gate of its own: ${hauler_count} in all. Then the flagship runs for one too.`},
     marks: haulers_marks,
     cleared: haulers_cleared,
     // no convoy among the waves' events here, the prize event's neither (arcade_events.js): it would be a second

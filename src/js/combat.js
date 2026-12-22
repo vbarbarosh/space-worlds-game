@@ -415,7 +415,7 @@ function base_damage_enemy(enemy, damage)
         flash = 0.5;
         set_hidden(el.bossbar, true);
         sfx('win');
-        show_toast('GUARDIAN BROKEN', 'CLEAR THE REMAINING SIGNALS', 2);
+        show_toast(...((arcade.active && arcade_task()?.duel?.down) || ['GUARDIAN BROKEN', 'CLEAR THE REMAINING SIGNALS']), 2);
         for (let i = 0; i < 12; ++i) {
             drop_pickup(enemy.x + rand(-50, 50), enemy.y + rand(-50, 50), 'artifact', 10);
         }

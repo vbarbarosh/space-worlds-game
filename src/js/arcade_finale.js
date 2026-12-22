@@ -134,7 +134,10 @@ function finale_build()
     for (const id of finale.order) {
         const image = document.createElement('img');
         image.alt = '';
-        image.title = `${worlds[id].name} flagship`;
+        // one that got away stays dim
+        const away = arcade.active && arcade.away.includes(id);
+        image.title = `${worlds[id].name} flagship${away ? ', got away' : ''}`;
+        image.dataset.away = away ? '1' : '';
         image.src = finale_sprite_url(`3d/flagship-${world_slug(id)}`);
         flags.append(image);
     }
@@ -155,7 +158,7 @@ function finale_build()
     // a flagship that reached its gate (the Crescent's chase, boss_duels.js) is said to have got away; then what the
     // world's task came to (arcade_tasks: cleared), the line kept short for it: one line in a 640 px window still
     const task = ((world >= 0) && finale.run.task) || '';
-    document.getElementById('finale_line').textContent = (world < 0) ? 'All eight worlds, all eight flagships.' : `${arcade.flagship_escaped ? 'The flagship got away' : 'Flagship down'}${task ? ` · ${task}` : ''} · next: ${(next.length > 1) ? `${next.join(' or ')}${task ? '' : ', your choice'}` : (finale.offers[0] === arcade_worlds - 1) ? `${next[0]}, the last` : next[0]}`;
+    document.getElementById('finale_line').textContent = (world < 0) ? `All eight worlds, ${arcade.away.length ? `${arcade_worlds - arcade.away.length} of` : 'all'} eight flagships.` : `${arcade.flagship_escaped ? finale.run.left || 'The flagship got away' : 'Flagship down'}${task ? ` · ${task}` : ''} · next: ${(next.length > 1) ? `${next.join(' or ')}${task ? '' : ', your choice'}` : (finale.offers[0] === arcade_worlds - 1) ? `${next[0]}, the last` : next[0]}`;
     document.getElementById('finale_score_label').textContent = (world < 0) ? 'Final score' : `Score in ${worlds[world].name}`;
     document.getElementById('finale_time_label').textContent = (world < 0) ? 'Time' : 'Time here';
     document.getElementById('finale_raiders_label').textContent = (world < 0) ? 'Raiders' : 'Raiders here';
@@ -233,7 +236,7 @@ function finale_leave(choice)
     if (choice === 'overload') {
         document.querySelector('[data-mode="overload"]')?.click();
     }
-    arcade_start();
+    arcade_run_new();
 }
 
 function finale_loop()
@@ -612,10 +615,10 @@ function finale_place_words(story, g, h, steps)
     document.getElementById('finale_best_bar').style.width = `${(run.best ? Math.min(1, total/run.best) : 1)*100*fill}%`;
     document.getElementById('finale_best_note').innerHTML = record ? ((fill >= 1) ? '<span class="finale-new">NEW BEST</span>' : '') : arcade_best_note(total, run.best);
     document.getElementById('finale_best_label').textContent = `Personal best ${ui_number(record ? total : run.best)}`;
-    // in world mode the flagships still ahead stay dim
+    // in world mode the flagships still ahead stay dim, and in both those that got away
     for (const [i, v] of [...document.querySelectorAll('#finale_flags img')].entries()) {
         const k = finale_seg(story, steps.flags[0] + i*steps.flags[1], steps.flags[0] + i*steps.flags[1] + 0.25);
-        const ahead = world && (i > finale.here);
+        const ahead = (world && (i > finale.here)) || !!v.dataset.away;
         v.classList.toggle('is-ahead', ahead);
         v.style.opacity = ahead ? k*0.3 : k;
         v.style.transform = `scale(${ahead ? 0.8 : 0.4 + 0.6*k + Math.sin(k*Math.PI)*0.25})`;

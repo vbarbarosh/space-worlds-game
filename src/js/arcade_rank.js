@@ -8,9 +8,9 @@
 // world from the menu keeps no notes, as it keeps no best (save_best).
 //
 // The rank: a world cleared is ranked S, A, B or C on its cleared screen by three marks: a long streak, a whole hull,
-// and on a lane few raiders let through, in Free its flagship down quickly. All three are S, none C. The best rank of
-// each world is kept for each kind and named beside it, a better one said so. The run's last world ends in the finale
-// of the whole run, with no rank of its own.
+// and on a lane few raiders let through, in Free its flagship down quickly or what the world's task marks in its place
+// (arcade_tasks: mark). All three are S, none C. The best rank of each world is kept for each kind and named beside it,
+// a better one said so. The run's last world ends in the finale of the whole run, with no rank of its own.
 
 // a streak this long, a share of the hull lost no bigger, a share of the lane's raiders killed no smaller, a Free
 // flagship's fight no longer than this many s (the bot's: 19 s the median, 10 to 97)
@@ -145,7 +145,7 @@ function rank_of_world(world)
         {label: 'Hull lost', value: Math.round(100*streak.hull_lost/hull_max()), ok: streak.hull_lost <= hull_max()*rank_hull, aim: `aim ${Math.round(100*rank_hull)}% or less`, unit: '%'},
         arcade_lane_kind()
             ? {label: 'Raiders let through', value: Math.round(100*streak.missed/Math.max(1, raiders + streak.missed)), unit: '%', ok: streak.missed <= (raiders + streak.missed)*(1 - rank_kills), aim: `aim ${Math.round(100*(1 - rank_kills))}% or less`}
-            : {label: 'Flagship down in', value: fight, unit: ' s', ok: fight <= rank_flagship, aim: `aim ${rank_flagship} s or less`},
+            : arcade_task()?.mark?.() || {label: 'Flagship down in', value: fight, unit: ' s', ok: fight <= rank_flagship, aim: `aim ${rank_flagship} s or less`},
     ];
     const letter = rank_letters[marks.filter(v => v.ok).length];
     let kept = {};

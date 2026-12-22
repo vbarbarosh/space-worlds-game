@@ -2,7 +2,9 @@
 
 A file is one take of one sound: `shot_3.mp3` is the third take of `shot`, `wreck_haven_2.mp3` the second of what
 Haven makes of a wreck; how each sound plays, and how many takes it has, is in its file of `src/js/sfx/`.
-`engine_1` and `thrust_1` are the engine's two loops: a period of 4 s, 5 s long, so any 4 s of it join their own start.
+`engine_1` and `thrust_1`, the engine's, and `star_fire_1`, the roar of Nova Forge's bursting star, are loops: a period
+of 4 s, 5 s long, so any 4 s of it join their own start. `star_rise_1`, the seconds before a flash of that star, is
+played by `src/js/arcade_escape_sound.js` on the flash's own clock.
 
 `bin/build` packs them into the page (the `<!-- sounds sounds as sound_files -->` line of `src/index.html`), and
 `src/js/sound_track.js` plays them. `bin/play-check recordings` fails on a take with no file and on a file no take
@@ -34,6 +36,7 @@ page is `https://freesound.org/s/<number>/`.
 | 73257 | jakobhandersen | Ship groans in harbour.wav |
 | 94185 | Nbs Dark | Explosion.wav |
 | 97605 | cognito perceptu | gravel drive.wav |
+| 146209 | Ferdinger | train_door_5.wav |
 | 148972 | Adam_N | Squelch_4.wav |
 | 153362 | Lau7 | 020_emergency_gate_closing.wav |
 | 155460 | hiddenpersuader | low gong bash |
@@ -41,13 +44,19 @@ page is `https://freesound.org/s/<number>/`.
 | 162408 | qubodup | F-35C Liftoff and Fly-by |
 | 162455 | Kastenfrosch | Cannonball.mp3 |
 | 164747 | rucisko | stonecrushing |
+| 165910 | Deganoth | Explosion 2.wav |
+| 165911 | Deganoth | Explosion 1.wav |
+| 173557 | gevaroy | 004.wav |
 | 173560 | gevaroy | 001.wav |
 | 173595 | gevaroy | 023.wav |
+| 177888 | patrick_gillis | torch.wav |
 | 178632 | obhas | Thunder.at.Azaruja.1st.Aug2003.wav |
 | 182429 | qubodup | Explosion |
 | 182431 | qubodup | Explosive 1 v2 [DOD 130303].flac |
 | 184418 | qubodup | Shotgun Shots.flac |
 | 209772 | Johnnyfarmer | Metal Boom |
+| 213887 | tamogapo | Fire.MP3 |
+| 214232 | kd_jack | Cell door 4.aiff |
 | 214456 | Quaker540 | HQ Flamethrower - Burning |
 | 215447 | laribum | ps_fast_flighby_01.wav |
 | 237974 | Zovex | Large Rocket Engine |
@@ -55,6 +64,7 @@ page is `https://freesound.org/s/<number>/`.
 | 244394 | Werra | Bang/Explosion Metallic |
 | 249931 | hintringer | pressing a light toggle switch |
 | 251759 | misosound | BOOMING PUNCHY EXPLOSION - close, big SCHOEPS MK41.wav |
+| 256308 | Kodack | Lighter |
 | 267341 | coolguy244e | Bullet hit |
 | 267573 | cognito perceptu | sharp smashing ice.wav |
 | 267893 | coolguy244e | Bullet Hit Metal |
@@ -62,17 +72,22 @@ page is `https://freesound.org/s/<number>/`.
 | 276291 | Sandermotions | F16 takeoff 2.WAV |
 | 276968 | hoffy1138 | My First Recorded Explosion.wav |
 | 321143 | rodincoil | Concrete and Glass breaking in dumpster |
+| 322862 | zehmx | Cabinet door |
 | 328816 | SAMAMM101 | blood and guts 2.wav |
 | 329744 | humanoide7000 | Ice break |
 | 330816 | Sandermotions | Hercules C130.WAV |
 | 332668 | Reitanna | big thud2.wav |
+| 334683 | Yoyodaman234 | Metal Shed Door Close 1 |
 | 336005 | Rudmer_Rotteveel | Sharp Explosion 2 (of 5) |
 | 336627 | Anthousai | shell crunch - wide 10.wav |
+| 340493 | mickyman5000 | Steel_On_Steel_Impacts_Many.wav |
 | 340566 | mickyman5000 | Metallic_Smash.wav |
+| 341198 | Yoyodaman234 | train door open 1a |
 | 341609 | PureAudioNinja | Electricity 1 |
 | 341612 | PureAudioNinja | Electricity 4 |
 | 344142 | Brokenphono | Gunshot_002.wav |
 | 344151 | Brokenphono | Thump_004.wav |
+| 345312 | EpicWizard | Cottage Door Handles - Assorted Opening, Rattling and Closing |
 | 347854 | cognito perceptu | thunder crack 2.wav |
 | 348076 | Stumber | Thunder.wav |
 | 348940 | Agaxly | Crackle #3.wav |
@@ -86,14 +101,17 @@ page is `https://freesound.org/s/<number>/`.
 | 361030 | gprosser | splat2.ogg |
 | 361772 | kingsrow | 2016-10-06 Thunder Crack.wav |
 | 365844 | niittymaa | Eat_Slime_01.wav |
+| 367221 | elliottmoo | Heavy_wooden_door_close_mansion.wav |
 | 367622 | FxKid2 | Explosion with Debris.wav |
 | 371123 | SamsterBirdies | Blast1 |
 | 371564 | morganpurkis | Crunch.wav |
 | 380349 | fennelliott | Machine Gun.wav |
 | 386145 | ldezem | Forge - Adding coal shortest |
+| 386162 | ldezem | Gas furnace - Relaxed ignition |
 | 386207 | ldezem | Ratchet - Stahlwille - Tighten 1 short |
 | 386213 | ldezem | Steel - Chain drop |
 | 386218 | ldezem | Steel - Combination drop short |
+| 386404 | ldezem | Tool-case - Big Tool-case close |
 | 394959 | parabolix | thunder boomer_raw.wav |
 | 396240 | weaveofkev | Welding_Electric Sparks.wav |
 | 396325 | SuperPhat | SemiAutoRifle1 |
@@ -103,6 +121,7 @@ page is `https://freesound.org/s/<number>/`.
 | 401628 | studiomandragore | Explosion (Pas).wav |
 | 401630 | studiomandragore | Booms.wav |
 | 402194 | s-cheremisinov | Simple Swoosh_22.wav |
+| 405407 | joseph.larralde | gas_steam.wav |
 | 406197 | kyles | door metal big heavy close kinda slam thud echo offmic.wav |
 | 409742 | las98 | 23. Fuego.wav |
 | 410404 | AlexanderChe | Fire.000924_0418.wav |
@@ -113,6 +132,7 @@ page is `https://freesound.org/s/<number>/`.
 | 417688 | SuperPhat | LightMachineGun1.wav |
 | 422633 | Aurelon | Break something (ice/glass/...) |
 | 425704 | moogy73 | Woosh_Low_Short_01.wav |
+| 426586 | MootMcnoodles | Door close medium distance.wav |
 | 431825 | moosegravy | Medium distance shotgun 1.wav |
 | 431831 | moosegravy | Sauer 404 close shot 3.wav |
 | 433591 | jacklmurr27 | Car Trunk |

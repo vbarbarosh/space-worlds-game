@@ -309,14 +309,14 @@ function update(dt, frame_dt = dt)
             }
         }
     }
-    // With no raider close the guns mine: any rock in the arcade; in the campaign the rock you point at, or any while
-    // you follow a mining stage (mining.js)
+    // With no raider close the guns mine: any rock in the arcade that breaks (a nest is brood_nest_target's, a great
+    // slag rock never does); in the campaign the rock you point at, or any while you follow a mining stage (mining.js)
     const pointed = arcade.active ? null : ore_pointed();
     if ((near > 600) && (arcade.active || pointed || mining_aim())) {
         for (let i = 0; i < ore_nodes.length; ++i) {
             const v = ore_nodes[i];
             const d = distance(v, player);
-            if ((v.hp > 0) && (d < 650) && (d < near) && (v.type !== 'brood_nest') && (!pointed || (v === pointed)) && ((v.type !== 'cliff') || cliff_idle_target(v)) && (!lane || in_view(v, 0))) {
+            if ((v.hp > 0) && (d < 650) && (d < near) && (v.type !== 'brood_nest') && (v.type !== 'slag') && (!pointed || (v === pointed)) && ((v.type !== 'cliff') || cliff_idle_target(v)) && (!lane || in_view(v, 0))) {
                 near = d;
                 target = v;
             }

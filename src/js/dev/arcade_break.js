@@ -1,13 +1,21 @@
-// The arcade's break on the dev page (bin/layout-check): `&screen=arcade-pick` opens it at its card, `arcade-route` at
-// the next world, after the world of `&world=` (Haven to Cryosphere; Nova Forge's break offers Eclipse alone). Its
-// states: `&cards=wager,overclock,prototype` draws those (a gamble, a trade-off, a boon), `&cards=long` gives the three
-// drawn the longest texts there could be, `&salvage=n` the salvage at hand (a card with a price out of reach),
+// The arcade's break on the dev page (bin/layout-check): `&screen=arcade-first` opens the choice of a run's first world,
+// that of `&world=` chosen, `arcade-pick` the break at its card, `arcade-route` at the next world, after the world of
+// `&world=` (Haven to Cryosphere; Nova Forge's break offers Eclipse alone). Its states:
+// `&cards=wager,overclock,prototype` draws those (a gamble, a trade-off, a boon), `&cards=long` gives the three drawn
+// the longest texts there could be, `&salvage=n` the salvage at hand (a card with a price out of reach),
 // `&route=0,2,1` the route flown, `&won=1` a gamble won in the world just cleared, `&card_hud=1` the cards in force in
 // the HUD (with &screen=arcade), `&card_hud=all` the most chips at once.
 const dev_break_params = new URLSearchParams(location.search);
 
 function dev_break_open(screen)
 {
+    if (screen === 'arcade-first') {
+        difficulty = dev_scenario.difficulty;
+        arcade_kind_pick('free');
+        arcade_first_open();
+        arcade_break_choose(Math.max(0, arcade_break.offers.indexOf(dev_scenario.world)));
+        return;
+    }
     dev_arcade_start();
     dev_screen_modules_set();
     const route = (dev_break_params.get('route') || '').split(',').filter(Boolean).map(Number);

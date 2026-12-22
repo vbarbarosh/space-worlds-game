@@ -11,18 +11,25 @@ const page_file = path.join(__dirname, '..', 'build', 'dev.html');
 const sprites_dir = path.join(__dirname, '..', 'src', 'sprites', 'worlds');
 const worlds = ['haven', 'verdant', 'dustfall', 'ion-reach', 'obsidian', 'cryosphere', 'nova-forge', 'eclipse'];
 // The world's own sprites shown on its page: the planet, the station, rocks, scenery, gates, and what only some worlds
-// have (Haven's satellites, Ion Reach's pylon, Obsidian's spire, Eclipse's black hole)
+// have (Haven's satellites, Ion Reach's pylon, Obsidian's spire, Eclipse's black hole, Nova Forge's way out)
 const sprites = ['planet-{world}', 'station', 'asteroid-1', 'asteroid-rich-1', 'scenery-1', 'scenery-2', 'scenery-3',
     'debris-wreck-1', 'beacon', 'jump-gate', 'world-gate', 'satellite-1', 'pylon', 'spire'];
-const sprites_by_world = {eclipse: ['black-hole']};
+const sprites_by_world = {'nova-forge': ['door', 'relay', 'crew-pod'], 'eclipse': ['black-hole']};
 // Each world's special thing in the arcade, the shot of it centred on the first one (the game's list of them): Dustfall's
-// cliffs, Ion Reach's arc pylons, Obsidian's magnetic spires, Eclipse's black hole
+// cliffs, Ion Reach's arc pylons, Obsidian's magnetic spires, Eclipse's black hole; Nova Forge's is its star's fire at a
+// door, a scene of its own with the ship and the fire set in their places (page_star)
 const features = {
     'dustfall': {list: 'cliffs.map(v => v.rock)', zoom: 1.4},
     'ion-reach': {list: 'pylons', zoom: 2},
     'obsidian': {list: 'spires', zoom: 1.6},
+    'nova-forge': {query: '&wave=2&star=door', star: {at: 'door', lead: 430}, list: '[{x: player.x + 120, y: player.y}]', zoom: 0.9},
     'eclipse': {list: 'black_holes', zoom: 1.2},
 };
+// where a world's station and its raiders are taken, when its Free world is not the place: Nova Forge's fire takes the
+// station in the first seconds, and its star's burst whitens all of the first
+const scene_queries = {'nova-forge': {station: '&kind=scroll', raiders: '&wave=2'}};
+// the Furnace too: at the last gate, the ship before it and the fire come as far as the ship
+const flagship_star = {at: 'gate', lead: 230};
 // the shots' sizes in CSS px, and their pixel ratio
 const hero_size = [1600, 900];
 const crop = 200;
@@ -106,20 +113,30 @@ async function world_shots(page, hooked, world, out_dir)
         await page.screenshot({path: path.join(out_dir, `${name}.jpg`), type: 'jpeg', quality: 82, clip});
     }
     // its station close, as the run starts; then the world in a fight, its third wave eight seconds in, zoomed out
-    await open('&wave=3');
+    const scenes = {station: '&wave=3', raiders: '', ...scene_queries[world]};
+    await open(scenes.station);
     await run(page_view, {zoom: 1.2, at: 'station'});
     await jpeg('station');
+    if (scenes.station !== '&wave=3') {
+        await open('&wave=3');
+    }
     await run(page_go, {});
     await page.waitForTimeout(8000);
     await run(page_view, {zoom: 0.5});
     await jpeg('world');
     // its special thing
     if (features[world]) {
-        await run(page_view, {zoom: features[world].zoom, at: features[world].list});
+        const {query, star, list, zoom} = features[world];
+        if (star) {
+            await open(query);
+            await run(page_star, star);
+            await page.waitForTimeout(1500);
+        }
+        await run(page_view, {zoom, at: list});
         await jpeg('feature');
     }
     // its raiders in a row in open space, each cut out
-    await open('');
+    await open(scenes.raiders);
     const raiders = await run(page_raiders, {crop});
     for (const v of raiders) {
         await jpeg(`raider-${v.name}`, {x: v.x - crop/2, y: v.y - crop/2, width: crop, height: crop});
@@ -127,17 +144,22 @@ async function world_shots(page, hooked, world, out_dir)
     // its flagship, once it has come in its wave
     await open('&wave=flagship');
     await page.waitForFunction(() => window.__t('enemies.some(v => v.type === "boss")'), null, {timeout: 60000, polling: 250});
+    if (world === 'nova-forge') {
+        await run(page_star, flagship_star);
+    }
     await page.waitForTimeout(3500);
     const at = await run(page_view, {zoom: 0.9, at: 'boss'});
     await jpeg('flagship', {x: at.x - flagship_size[0]/2, y: at.y - flagship_size[1]/2, width: flagship_size[0], height: flagship_size[1]});
     return raiders.map(v => v.name);
 }
 
-// In the page: no target marks, labels or plates over the ships; the dev page's god mode keeps you alive meanwhile
+// In the page: no target marks, labels or plates over the ships, none at the window's edge for what is beyond it; the
+// dev page's god mode keeps you alive meanwhile
 function page_quiet()
 {
     render_target_brackets = function () {};
     render_hostile_marks = function () {};
+    draw_edge_marker = function () {};
 }
 
 // In the page: the game paused and the view at a zoom, on your ship or centred on a thing ('station', 'boss', or the
@@ -163,6 +185,22 @@ function page_view(options)
     }
     const p = target || player;
     return {x: (p.x - camera.x)*zoom, y: (p.y - camera.y)*zoom};
+}
+
+// In the page: your ship before Nova Forge's second door or the Furnace at its last gate, the fire so far behind it (m)
+// with no door between to hold it
+function page_star(options)
+{
+    const door = escape_run.doors[1];
+    const post = escape_post();
+    player.x = (options.at === 'gate') ? post.x - 330 : door.x - 300;
+    player.y = (options.at === 'gate') ? post.y + 60 : door.gap + 30;
+    player.vx = player.vy = 0;
+    for (const v of escape_run.doors.filter(vv => vv.x < player.x)) {
+        v.state = 'gone';
+    }
+    escape_run.lit = true;
+    escape_run.front = player.x - options.lead;
 }
 
 // In the page: the game's clock running again

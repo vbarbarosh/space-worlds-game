@@ -5,11 +5,10 @@ const depot_shield_reach = station_size/2 + 900;
 const depot_shield_radius = station_size/2 + 60;
 const depot_shield = {level: 0, hits: []};
 
-// Raiders near the station: the shield is up; never on a Scroll lane, which passes the closed depot by
-// (arcade_scroll.js)
+// Raiders near the station: the shield is up; never where the depot is closed for the whole world
 function depot_shield_wanted()
 {
-    return arcade.active && !arcade_scroll_on() && enemies.some(v => (v.hp > 0) && (distance(v, station) < depot_shield_reach));
+    return arcade.active && !arcade_depot_closed() && enemies.some(v => (v.hp > 0) && (distance(v, station) < depot_shield_reach));
 }
 
 // Up, or rising: the depot is closed
@@ -21,6 +20,12 @@ function depot_shield_up()
 // Each frame in flight: the shield rises or falls, and while up it keeps ships out
 function depot_shield_update(dt)
 {
+    // a depot closed for the whole world has no shield, not even one still up from the world before, and never opens
+    if (arcade_depot_closed()) {
+        depot_shield.level = 0;
+        depot_shield.hits = [];
+        return;
+    }
     const target = depot_shield_wanted() ? 1 : 0;
     const was = depot_shield.level;
     depot_shield.level = clamp(depot_shield.level + Math.sign(target - depot_shield.level)*dt*2, 0, 1);

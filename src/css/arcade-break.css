@@ -154,6 +154,9 @@
 .ui .brk-foot .btn > span:first-child {
     min-width: 0;
     overflow: hidden;
+    /* room for the letters that hang under the line */
+    margin-block: -3px;
+    padding-block: 3px;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -563,6 +566,24 @@
     overflow-wrap: anywhere;
 }
 
+/* what the world asks of you: its task in Free */
+.ui .rc-task {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.ui .rc-task b {
+    font: 700 var(--fs-lg)/1.25 var(--font-ui);
+    color: var(--text-1);
+}
+
+.ui .rc-task span {
+    font-size: var(--fs-md);
+    line-height: 1.4;
+    color: var(--text-2);
+}
+
 .ui .rc-lines {
     display: flex;
     flex-direction: column;
@@ -754,6 +775,10 @@
 }
 
 @container screen (max-width: 640px) {
+    .ui .rt-pool {
+        display: none;
+    }
+
     .ui .rt-node b {
         display: none;
     }
@@ -772,6 +797,23 @@
         width: 22px;
         height: 22px;
         font-size: 10px;
+    }
+}
+
+/* a window too short for the map and the cards together: the map without the worlds still ahead */
+@container screen (max-height: 720px) {
+    .ui .rt-pool {
+        display: none;
+    }
+
+    .ui .route-card {
+        gap: 10px;
+        padding: 14px 18px 16px;
+    }
+
+    .ui .rc-world img {
+        width: 48px;
+        height: 48px;
     }
 }
 

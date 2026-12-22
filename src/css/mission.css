@@ -289,12 +289,6 @@
     top: 34%;
 }
 
-.bossbar {
-    top: 106px;
-    left: 34%;
-    right: 24%;
-}
-
 .mission .fill {
     transition: none;
 }
@@ -396,12 +390,6 @@
 
     .inventory-grid {
         grid-template-columns: repeat(2, 1fr);
-    }
-
-    .bossbar {
-        top: 143px;
-        left: 20%;
-        right: 20%;
     }
 
     .hud {

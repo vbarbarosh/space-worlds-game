@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<defs>
+<linearGradient id="accent-fill" x1="0" y1="0" x2="1" y2="1"><stop id="accent-light" offset="0" stop-color="#ffc4ac"/><stop id="accent-base" offset="0.5" stop-color="#ff9469"/><stop id="accent-dark" offset="1" stop-color="#99593f"/></linearGradient>
+<linearGradient id="slab" x1="60" y1="0" x2="196" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1a1413"/><stop offset="0.16" stop-color="#4a3c39"/><stop offset="0.34" stop-color="#6d5e5b"/><stop offset="0.5" stop-color="#3b302e"/><stop offset="0.7" stop-color="#5b4d4a"/><stop offset="0.9" stop-color="#2c2321"/><stop offset="1" stop-color="#120d0c"/></linearGradient>
+<linearGradient id="tile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9aca6"/><stop offset="0.4" stop-color="#7b6a64"/><stop offset="1" stop-color="#382c29"/></linearGradient>
+<linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3b4ad"/><stop offset="0.35" stop-color="#8a7871"/><stop offset="1" stop-color="#3a2d29"/></linearGradient>
+</defs>
+<g id="base" stroke="#1a0805" stroke-width="3" stroke-linejoin="round">
+<path d="M60 -4 H196 V260 H60 Z" fill="url(#slab)"/>
+<path d="M64 6 H92 V58 H64 Z M64 70 H92 V122 H64 Z M64 134 H92 V186 H64 Z M64 198 H92 V250 H64 Z" fill="url(#tile)"/>
+<path d="M166 22 H190 V106 H166 Z M166 150 H190 V234 H166 Z" fill="#2b2220"/>
+<path d="M170 34 H186 M170 46 H186 M170 58 H186 M170 70 H186 M170 82 H186 M170 94 H186 M170 162 H186 M170 174 H186 M170 186 H186 M170 198 H186 M170 210 H186 M170 222 H186" stroke="#0d0807" stroke-width="4"/>
+<path d="M112 -4 H146 V260 H112 Z" fill="#150f0e"/>
+<path d="M52 -12 H204 V12 H52 Z M52 116 H204 V140 H52 Z M52 244 H204 V268 H52 Z" fill="url(#bar)"/>
+<g fill="#241b19" stroke-width="1.5"><circle cx="66" cy="128" r="4"/><circle cx="100" cy="128" r="4"/><circle cx="156" cy="128" r="4"/><circle cx="190" cy="128" r="4"/><circle cx="66" cy="0" r="4"/><circle cx="100" cy="0" r="4"/><circle cx="156" cy="0" r="4"/><circle cx="190" cy="0" r="4"/><circle cx="66" cy="256" r="4"/><circle cx="100" cy="256" r="4"/><circle cx="156" cy="256" r="4"/><circle cx="190" cy="256" r="4"/></g>
+</g>
+<g id="accent" stroke="#1a0805" stroke-width="2">
+<path d="M123 22 H135 V106 H123 Z M123 150 H135 V234 H123 Z" fill="url(#accent-fill)"/>
+</g>
+</svg>

@@ -10,7 +10,6 @@
 .ui.hud .minimap,
 .ui.hud .hud-toasts,
 .ui.hud .banners,
-.ui.hud .bossbar,
 .ui.hud .touch-buttons {
     z-index: 3;
 }
@@ -302,6 +301,29 @@
 .ui.hud .toast.is-leaving {
     opacity: 0;
     transform: translateY(-4px);
+}
+
+/* a flagship's name and hull head the column, so the news line and a banner stand under them */
+.ui.hud .bossbar {
+    order: -1;
+    width: 42cqw;
+    text-align: center;
+    pointer-events: none;
+}
+
+.ui.hud .bossbar .meter-row {
+    justify-content: center;
+    color: var(--pink);
+}
+
+.ui.hud .bossbar .track {
+    height: 5px;
+}
+
+@container screen (max-width: 820px) {
+    .ui.hud .bossbar {
+        width: 60cqw;
+    }
 }
 
 .ui.hud .pulse-chain {

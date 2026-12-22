@@ -86,8 +86,9 @@ function sample_start(buffer)
     return 0;
 }
 
-// A recording: {name} of src/sounds/, {t, a} when and how loud, rate its speed (and pitch), cutoff a lowpass over it;
-// pan and bus as a tone's. Returns its source, its gain and when it ends, so that it can be let go early
+// A recording: {name} of src/sounds/, {t, a} when and how loud, rate its speed (and pitch), cutoff a lowpass over it,
+// from where in it to begin (s); pan and bus as a tone's. Returns its source, its gain and when it ends, so that it can
+// be let go early
 function voice_sample(o)
 {
     const buffer = sound.samples[o.name];
@@ -99,7 +100,7 @@ function voice_sample(o)
     const gain = c.createGain();
     const nodes = [source, gain];
     const rate = o.rate || 1;
-    const from = sound.sample_starts[o.name];
+    const from = sound.sample_starts[o.name] + (o.from || 0);
     const length = (buffer.duration - from)/rate;
     source.buffer = buffer;
     source.playbackRate.value = rate;

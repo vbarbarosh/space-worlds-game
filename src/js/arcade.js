@@ -1,6 +1,6 @@
 // Arcade: one run through the eight worlds, six waves each in Free (three on a Scroll lane), the world's flagship in the
 // last; no stations, contracts or saves.
-const arcade = {active: false, world: -1, wave: 0, pause: 0, squad_timer: 0, squads: 0, phase: 0, slowmo: 0, depot_hint: false, marksman_hint: false, missile_hint: false, push_hint: false, kit_full_at: -1, lives_bought: 0, blasts: [], event: null, between_worlds: null, world_start: null, lives: 0, life_flash: 0, campaign_checkpoint: null, route: [0], seed: 0, cards: [], wind_used: false, flagship_escaped: false, owned: {}, fitted: [], reactor: 0, evade: 0, wave_total: 0, wave_clock: 0, trial: false, retry_depot: false, event_last: null, pace: null, stakes_kit_at: null, stakes_said: -1, news_wave: 0, stakes_lane_done: false, stakes_lane_now: false};
+const arcade = {active: false, world: -1, wave: 0, pause: 0, squad_timer: 0, squads: 0, phase: 0, slowmo: 0, depot_hint: false, marksman_hint: false, missile_hint: false, push_hint: false, kit_full_at: -1, lives_bought: 0, blasts: [], event: null, between_worlds: null, world_start: null, lives: 0, life_flash: 0, campaign_checkpoint: null, route: [0], away: [], seed: 0, cards: [], wind_used: false, flagship_escaped: false, owned: {}, fitted: [], reactor: 0, evade: 0, wave_total: 0, wave_clock: 0, trial: false, retry_depot: false, event_last: null, pace: null, stakes_kit_at: null, stakes_said: -1, news_wave: 0, stakes_lane_done: false, stakes_lane_now: false, task_kept: null};
 // A Scroll lane's waves: two along it, the flagship's at its end; its length sets its time (arcade_scroll.js)
 const arcade_waves = 3;
 // A Free world's waves: five, then the flagship's, so a world lasts about five minutes (the author, 2026-10-21: "five
@@ -59,7 +59,7 @@ const arcade_modes = {
 // eight times, so each world gets a task of its own, one world at a time). A task is its world's entry here (by the
 // world's number, Haven 0), a set of hooks the waves ask; each may be left out, and a world with no task flies its
 // waves as it always did. A Scroll lane has none. arcade_haulers.js is Haven's, arcade_nests.js Verdant's,
-// arcade_juggernauts.js Dustfall's.
+// arcade_juggernauts.js Dustfall's, arcade_escape.js Nova Forge's.
 //   wave_start(n)   a wave begins (the first one: the world)
 //   update(dt)      each frame of the world after its first, between waves too
 //   source(size)    where the build-up's next squadron comes from and how many of its `size` come now:
@@ -68,11 +68,27 @@ const arcade_modes = {
 //   crest_source()  where the crest comes from: {x, y, place(enemy, i), toast: [title, line]}
 //   share()         how far the wave has come to its crest, 0 to 1 (the HUD's bar, the rival's note)
 //   card()          what the card says: {title, target, eta}, a part left out being the wave's (hud.js); or null
-//   banner()        what the arrival's banner says: {title, line} (physics.js)
+//   banner()        what the arrival's banner says: {title, line}, or false for none (physics.js)
+//   about           what the route's card says of it, before you are there: {title, line} (arcade_route.js);
+//                   rules(step), gun(step): the card's rules and what its raiders fire at a step of a run, in place of
+//                   the world's; steps: the steps of a run it may come at, [first, last]
 //   marks(add)      its marks for the map and the minimap (charting.js)
 //   cleared()       the world cleared: {points, line}, the score the task pays and its words for the cleared screen's
-//                   line, after the flagship's
-//   events          the kinds a wave's event is drawn from here, in place of the world's pool (arcade_events.js)
+//                   line, after the flagship's; left: what that line says of a flagship you left alive
+//   mark()          the third mark of the world's rank, in place of the flagship's time (arcade_rank.js)
+//   events          the kinds a wave's event is drawn from here, in place of the world's pool (arcade_events.js); an
+//                   empty list for none, and no headlines either (arcade_news.js)
+// A task can make a world of another shape than six waves round a depot (Nova Forge's is a way out, flown once):
+//   shape           the world's shape, in place of its own (arcade_shapes)
+//   waves, names    how many waves it has and what each is called; word: what the HUD calls a wave (Leg); flagship:
+//                   the wave its flagship comes in, when that is not the last
+//   wave_over()     whether the wave is over, in place of "no raider lives": the next begins at once, with no rest
+//   fit(enemy)      puts a raider that warps in, or the flagship, where one can be
+//   kept()          what a retry and a save keep of it (arcade_snapshot's task); resume(kept) takes it up again as the
+//                   world begins and gives the wave to begin at; again: where a retry starts, in words
+//   one_way         no way back: no depot to dock at, and a raider left behind stays there (pace_stragglers)
+//   duel            the flagship's duel here, in place of the world's (boss_duels); down: what is said as it falls,
+//                   [title, line]
 const arcade_tasks = [];
 // the task's source of the squadron being formed (arcade_squad_spawn), or null: its raiders warp in round you
 let arcade_squad_source = null;
@@ -144,8 +160,9 @@ addEventListener('keydown', function (event) {
 });
 
 // A run from world 1, or (from: an arcade save) resumed at the start of the world it was saved in, with the lives it
-// kept (a save from before lives, all of them)
-function arcade_start(world = 0, from = null)
+// kept (a save from before lives, all of them); `route`: the worlds flown so far and this one, for a run that begins
+// in another world than Haven (arcade_route_start)
+function arcade_start(world = 0, from = null, route = null)
 {
     if (from) {
         world = from.world;
@@ -176,11 +193,12 @@ function arcade_start(world = 0, from = null)
     arcade.blasts = [];
     arcade.between_worlds = null;
     arcade.world_start = null;
+    arcade.task_kept = from?.task || null;
     // your best run of the kind as this one's rival (arcade_rank.js)
     rank_run_start(retry);
     raider_jobs_reset();
     // the route flown and the cards taken (arcade_route.js, arcade_cards.js), before the run's first frame counts on them
-    arcade_route_start(world, from);
+    arcade_route_start(world, from, route);
     arcade_cards_start(from);
     document.body.classList.add('arcade');
     set_hidden(document.getElementById('arcade_depot'), true);
@@ -222,9 +240,10 @@ function arcade_start(world = 0, from = null)
     arcade_modules_start(from);
 }
 
-// The run as an arcade save keeps it: the world it is in, the score and salvage, the module levels installed (upgrades),
-// owned and in the order they went in (fitted), the Reactor tunings bought, supplies, weapons and hull, the route flown, the run's dice, the cards
-// taken and the lives left; a load starts that world again from its first wave
+// The run as an arcade save keeps it: the world it is in, the score and salvage, the module levels installed
+// (upgrades), owned and in the order they went in (fitted), the Reactor tunings bought, supplies, weapons and hull, the
+// route flown, the run's dice, the cards taken, the flagships that got away and the lives left; a load starts that
+// world again from its first wave, or where its task keeps (task)
 function arcade_snapshot()
 {
     return {
@@ -242,12 +261,14 @@ function arcade_snapshot()
         hp: Math.max(1, Math.ceil(player.hp)),
         fleet: clone(ensure_career()),
         route: [...arcade.route],
+        away: [...arcade.away],
         seed: arcade.seed,
         cards: arcade.cards.map(v => ({...v})),
         lives: arcade.lives,
         lives_bought: arcade.lives_bought,
         kit_full_at: arcade.kit_full_at,
         kind: arcade_scroll.kind,
+        task: arcade_task()?.kept?.() || null,
     };
 }
 
@@ -271,6 +292,13 @@ function arcade_mode()
 function arcade_task()
 {
     return (arcade.active && !arcade_lane_kind() && arcade_tasks[campaign.world]) || null;
+}
+
+// Whether the depot is closed for the whole of this world, to open after it: a Scroll run's lane passes it by, and a
+// way out leaves it behind (arcade_tasks: one_way)
+function arcade_depot_closed()
+{
+    return arcade_scroll_on() || !!arcade_task()?.one_way;
 }
 
 // A factor on a raider's reload: slower in the arcade for a missile (arcade_reloads), as it is for others, and slower
@@ -391,8 +419,12 @@ function arcade_update(dt)
         arcade.world = campaign.world;
         // a world begun with a full kit counts the growth past it from here (arcade_late_k)
         arcade_kit_full_note();
-        // the run as this world begins, for the numbers its cleared screen shows and a retry after a death (as a load)
-        arcade.world_start = {score, kills, run_time, snapshot: arcade_snapshot()};
+        // the run as this world begins, for the numbers its cleared screen shows and a retry after a death (as a load); a
+        // world whose task a retry or a save takes up again begins at the wave it says
+        arcade.world_start = {score, kills, run_time, snapshot: null};
+        const first = arcade_task()?.resume?.(arcade.task_kept) || 1;
+        arcade.task_kept = null;
+        arcade.world_start.snapshot = arcade_snapshot();
         // the world's streak, its marks for a rank and the rival's notes from its start (arcade_streak.js, arcade_rank.js)
         streak_world_start();
         rank_world_start();
@@ -400,10 +432,12 @@ function arcade_update(dt)
         arcade_gravity_world_start();
         // a Scroll run: the world's lane, the view at its start and you at its back (arcade_scroll.js)
         arcade_scroll_world_start();
-        arcade_wave_start(1);
+        arcade_wave_start(first);
         cliffs_hint();
         pylons_hint();
         spires_hint();
+        // the card says the first wave at once, not "Destroy 0 raiders" till the HUD's next turn
+        update_hud();
         return;
     }
     // the world's task, between waves too (arcade_tasks)
@@ -444,7 +478,20 @@ function arcade_update(dt)
     arcade_flagship_update();
     if (!arcade.depot_hint && (salvage > 0)) {
         arcade.depot_hint = true;
-        show_toast('SALVAGE ◆', arcade_scroll_on() ? 'SPEND IT AT THE DEPOT · AFTER THIS WORLD' : 'SPEND IT AT THE STATION · FLY IN AND PRESS R', 3.5);
+        show_toast('SALVAGE ◆', arcade_depot_closed() ? 'SPEND IT AT THE DEPOT · AFTER THIS WORLD' : 'SPEND IT AT THE STATION · FLY IN AND PRESS R', 3.5);
+    }
+    // a world's task may say when a wave is over (arcade_tasks): the next begins at once
+    const over = arcade_task()?.wave_over;
+    if (over) {
+        if (over()) {
+            if (arcade.wave < arcade_wave_count()) {
+                arcade_wave_start(arcade.wave + 1);
+            }
+            else {
+                arcade_world_clear();
+            }
+        }
+        return;
     }
     if ((spawn_left > 0) || enemies.some(v => v.hp > 0)) {
         return;
@@ -478,7 +525,7 @@ function arcade_wave_start(n)
         arcade.stakes_lane_done = false;
     }
     arcade_task()?.wave_start?.(n);
-    if (n === arcade_wave_count()) {
+    if (n === arcade_flagship_wave()) {
         arcade_flagship_spawn();
     }
     // a Scroll lane has no shelter to fly back to: the lining is full as each wave begins
@@ -489,7 +536,9 @@ function arcade_wave_start(n)
     // second half and flagship are the run's hardest already (with an event there the bot won 7 Standard runs of 18,
     // every loss at Eclipse; without, 15); in Free another at wave 4, of the world's other kind
     // waves 3 and 5 bring a prize event too (arcade_stakes.js)
-    if ((((n === 2) || ((n === 4) && !arcade_scroll_on())) && !(arcade_scroll_on() && (arcade_level() >= arcade_worlds - 1))) || stakes_event_wave(n)) {
+    // a task with an empty list of events has none
+    const quiet = arcade_task()?.events?.length === 0;
+    if (!quiet && ((((n === 2) || ((n === 4) && !arcade_scroll_on())) && !(arcade_scroll_on() && (arcade_level() >= arcade_worlds - 1))) || stakes_event_wave(n))) {
         arcade_event_start();
     }
     else {
@@ -503,7 +552,7 @@ function arcade_wave_start(n)
 // before the flagship's bring twice that over their time (arcade_free_wave_k), so a longer world is not a denser one.
 function arcade_wave_size(n)
 {
-    const timed = !arcade_scroll_on() && (n < arcade_free_waves);
+    const timed = !arcade_scroll_on() && (n < arcade_flagship_wave());
     return Math.round((10 + arcade_level() + Math.min(2, n - 1)*4 + arcade_mode().wave)*arcade_card_k.raiders*(timed ? arcade_free_wave_k : 1));
 }
 
@@ -513,16 +562,28 @@ function arcade_kill_drop_k()
     return arcade.active ? (arcade_scroll_on() ? arcade_scroll_drop_k : arcade_free_drop_k) : 1;
 }
 
-// How many waves a world has: Free's or a Scroll lane's; the last is the flagship's
+// How many waves a world has: Free's, its task's own or a Scroll lane's; the last is the flagship's
 function arcade_wave_count()
 {
-    return arcade_scroll_on() ? arcade_waves : arcade_free_waves;
+    return arcade_scroll_on() ? arcade_waves : arcade_task()?.waves || arcade_free_waves;
 }
 
-// Whether a wave is a director's, a build-up and a crest (arcade_pace.js): Free's, but the flagship's
+// The wave the flagship comes in: the last, or the one the world's task says
+function arcade_flagship_wave()
+{
+    return arcade_task()?.flagship || arcade_wave_count();
+}
+
+// What a wave is called in this world, for the HUD (Wave, or a task's word for it)
+function arcade_wave_word()
+{
+    return arcade_task()?.word || 'Wave';
+}
+
+// Whether a wave is a director's, a build-up and a crest (arcade_pace.js): Free's, before the flagship's
 function arcade_wave_timed()
 {
-    return !arcade_scroll_on() && (arcade.wave >= 1) && (arcade.wave < arcade_free_waves);
+    return !arcade_scroll_on() && (arcade.wave >= 1) && (arcade.wave < arcade_flagship_wave());
 }
 
 // How far a director's wave has come to its crest, 0 to 1: by its build-up's clock, or as the world's task says
@@ -532,9 +593,13 @@ function arcade_wave_share()
     return clamp(task?.share ? task.share() : arcade.wave_clock/pace_build, 0, 1);
 }
 
-// A wave's name on its card: the last one is the flagship's
+// A wave's name on its card: the last one is the flagship's, but where the world's task names its own
 function arcade_wave_name(n)
 {
+    const own = arcade_task()?.names?.[n];
+    if (own) {
+        return own;
+    }
     return (n >= arcade_wave_count()) ? 'FLAGSHIP' : (arcade_wave_names[n] || '');
 }
 
@@ -764,6 +829,7 @@ function arcade_squad_warp(type, x, y, i)
         arcade_squad_source.place(enemy, i);
         return enemy;
     }
+    arcade_task()?.fit?.(enemy);
     ring(enemy.x, enemy.y, enemy.color || pink, 40, 0.4);
     explode(enemy.x, enemy.y, 26, '#a8e4ff', i*0.05, 'warp');
     return enemy;
@@ -920,8 +986,9 @@ function arcade_flagship_update()
 function arcade_flagship_spawn()
 {
     const enemy = spawn_enemy('boss');
-    // on a Scroll lane, ahead of you in the view
+    // on a Scroll lane, ahead of you in the view; where the world's task has a place for it, there
     arcade_scroll_flagship(enemy);
+    arcade_task()?.fit?.(enemy);
     const scale = (difficulty === 'chill') ? 0.8 : (difficulty === 'overload') ? 1.25 : 1;
     // by the run's step, as the shop's factor on it (arcade_shop_flagship) is the step's: the design's factor of the
     // step's world in the map's order, so a flagship has the step's hull whichever world it is; times how much more its
@@ -953,6 +1020,7 @@ function arcade_world_clear()
         arcade_base_world_end();
         return;
     }
+    arcade_flagship_note();
     // what the world's task pays, in score (arcade_tasks)
     const task = arcade_task()?.cleared?.() || null;
     score += task ? task.points : 0;
@@ -972,7 +1040,15 @@ function arcade_world_clear()
     set_hidden(el.bossbar, true);
     arcade.between_worlds = {world: campaign.world, bonus, won, next: null};
     toasts_clear();
-    arcade_world_cleared_open(campaign.world, {...arcade_world_run(bonus), task: task ? task.line : ''});
+    arcade_world_cleared_open(campaign.world, {...arcade_world_run(bonus), task: task ? task.line : '', left: task?.left || ''});
+}
+
+// A flagship that got away stays so for the run (arcade.away: the worlds of those), for the cleared screens' row
+function arcade_flagship_note()
+{
+    if (arcade.flagship_escaped && !arcade.away.includes(campaign.world)) {
+        arcade.away.push(campaign.world);
+    }
 }
 
 // What a world's cleared screen counts up: the score, raiders and time since the world began, its bonus, the salvage
@@ -1031,6 +1107,10 @@ function arcade_interact()
     // a Scroll run's lane does not stop at the station: the depot opens between worlds
     if (arcade_scroll_on()) {
         show_answer('DEPOT', 'IT OPENS BETWEEN WORLDS · THE SCREEN MOVES ON', 2);
+        return;
+    }
+    if (arcade_task()?.one_way) {
+        show_answer('NO WAY BACK', 'THE DEPOT OPENS AFTER THIS WORLD', 2);
         return;
     }
     if (distance(player, station) > station_reach) {
@@ -1575,8 +1655,11 @@ function arcade_finish(won)
     toasts_clear();
     // a Scroll world has no waves to name: it is flown again from its lane's start (arcade_base.js)
     const lane = arcade_lane_kind();
-    const reached = lane ? `You reached ${name}, ${hud_distance(arcade_scroll.s).join(' ')} along its lane.` : `You reached ${name}, wave ${arcade.wave} of ${arcade_wave_count()}.`;
-    const again = `Retry opens the depot first, with what you had as the world began: change the kit, then fly it again from its ${lane ? 'start' : 'first wave'}.`;
+    const task = arcade_task();
+    const reached = lane ? `You reached ${name}, ${hud_distance(arcade_scroll.s).join(' ')} along its lane.` : `You reached ${name}, ${arcade_wave_word().toLowerCase()} ${arcade.wave} of ${arcade_wave_count()}.`;
+    const again = task?.again
+        ? `Retry opens the depot first, with what you had there: change the kit, then fly on ${task.again}.`
+        : `Retry opens the depot first, with what you had as the world began: change the kit, then fly it again from its ${lane ? 'start' : 'first wave'}.`;
     const salvage_line = salvage ? ` Salvage kept: ◆\u00a0${ui_number(salvage)}, +${ui_number(kept)} points.` : '';
     el.result_eyebrow.textContent = over ? 'ARCADE · RUN OVER' : 'ARCADE · SIGNAL LOST';
     el.result_title.textContent = over ? 'Run over.' : `${left[0].toUpperCase()}${left.slice(1)} left.`;
@@ -1647,7 +1730,7 @@ function arcade_update_hud()
 {
     hud_text(el.act_label, `ARCADE · WORLD ${arcade_level() + 1} / ${arcade_worlds} · ${world_looks[campaign.world].biome}`);
     hud_text(el.mission_name, worlds[campaign.world].name.toUpperCase());
-    hud_text(el.mission_phase, (arcade.pause > 0) ? `WAVE ${arcade.wave} CLEAR` : `WAVE ${Math.max(1, arcade.wave)} / ${arcade_wave_count()}`);
+    hud_text(el.mission_phase, (arcade.pause > 0) ? `WAVE ${arcade.wave} CLEAR` : `${arcade_wave_word().toUpperCase()} ${Math.max(1, arcade.wave)} / ${arcade_wave_count()}`);
     const total = arcade_wave_size(arcade.wave);
     const left = spawn_left + enemies.filter(v => v.hp > 0).length;
     // a Free wave fills its share by its build-up's clock or its task (arcade_wave_share), another by its raiders down

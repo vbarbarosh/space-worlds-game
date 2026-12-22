@@ -10,6 +10,10 @@ function damage_ore(v, amount)
         brood_nest_damage(v, amount);
         return;
     }
+    // a great slag rock never breaks: it is there to hide behind (arcade_escape.js)
+    if (v.type === 'slag') {
+        return;
+    }
     // in the campaign a hit cuts ore out of the rock, and the rock breaks when none is left (deposits.js)
     if (!arcade.active) {
         ore_cut(v, amount);
@@ -33,6 +37,8 @@ function generate_map()
     brood_nests_generate();
     haulers_reset();
     juggernauts_reset();
+    // last: it lays its way over all of it (arcade_escape.js)
+    escape_generate();
 }
 
 function expedition_base_reset_run(resume = false)
@@ -70,7 +76,10 @@ function expedition_base_reset_run(resume = false)
 function show_world_arrival(title)
 {
     const r = current_world_rules();
-    const task = arcade_task()?.banner?.() || null;
+    const task = arcade_task()?.banner?.() ?? null;
+    if (task === false) {
+        return;
+    }
     // the arcade counts the worlds flown, in the order chosen (arcade_route.js)
     show_banner('world', `World ${arcade_level() + 1} · ${task ? worlds[campaign.world].name : 'arrived'}`, task ? task.title : worlds[campaign.world].name, task ? task.line : `${r.name} · ${r.summary}`, 3);
 }

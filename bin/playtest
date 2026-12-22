@@ -6,10 +6,14 @@ const path = require('node:path');
 const {chromium} = require('playwright');
 
 const data_dir = path.join(__dirname, '..', 'data', 'playtest');
+// flies Nova Forge's way out, in the game's scope beside the bot
+const star_pilot = fs.readFileSync(path.join(__dirname, '..', 'src', 'js', 'agent', 'star_pilot.js'), 'utf8');
 const kinds = ['free', 'scroll'];
 const modes = ['chill', 'normal', 'overload'];
 const picks = ['boon', 'gamble', 'trade', 'random', 'none'];
 const routes = ['low', 'high', 'random'];
+// the worlds a Free run can begin in (src/js/arcade_break.js), by their numbers
+const firsts = {'haven': 0, 'nova-forge': 6};
 // The bot's builds (--build), each on the same small core (Prism 1, Phase armor 1, Shield capacitor 1): mixed, the
 // default, Prism and Hotter plasma first with armour and the shield between; guns, Hotter plasma, Rapid resonance and
 // Prism; tank, armour, shield, drones and nanites; evasion, the Evasive thrusters, Slipstream, the pulse and the generator
@@ -29,7 +33,7 @@ const builds = {
         'speed', 'pulse', 'reactor', 'dash', 'speed', 'homing', 'homing', 'dash',
     ],
 };
-const usage = `usage: bin/playtest [--mode=normal] [--kind=free] [--seeds=1,2,3] [--label=name] [--page=build/index.html] [--minutes=20] [--gun=id] [--pick=boon] [--route=low] [--build=mixed|guns|tank|evasion|key,...] [--idle]
+const usage = `usage: bin/playtest [--mode=normal] [--kind=free] [--seeds=1,2,3] [--label=name] [--page=build/index.html] [--minutes=20] [--gun=id] [--pick=boon] [--route=low] [--first=haven] [--build=mixed|guns|tank|evasion|key,...] [--idle]
 
     A bot plays arcade runs of build/index.html (a copy with a hook, in data/playtest/) in Chromium, on a virtual
     clock and a seeded Math.random, as fast as the machine allows, and counts per world and wave what a run costs.
@@ -39,8 +43,9 @@ const usage = `usage: bin/playtest [--mode=normal] [--kind=free] [--seeds=1,2,3]
     it close enough for its guns to take the nest (src/js/arcade_nests.js), goes for Haven's hauler while one is out
     and circles it (src/js/arcade_haulers.js; a world's entry keeps the cargo it saved), leads Dustfall's juggernaut
     across the zone of the nearest standing cliff and waits clear of it for the guns to take the crack
-    (src/js/arcade_juggernauts.js; a world's entry keeps the juggernauts buried and ground down), waits by the
-    station when no raider and no nest is left, keeps off the radiation
+    (src/js/arcade_juggernauts.js; a world's entry keeps the juggernauts buried and ground down), outruns Nova Forge's
+    star by its crews, relays, doors and covers (src/js/arcade_escape.js; a world's entry keeps the crews it saved and
+    lost), waits by the station when no raider and no nest is left, keeps off the radiation
     at the edge (on a Scroll lane, off the view's edges, and the salvage it picks up is in the view), out of black
     holes' pulls and Ion Reach's arc pylons' rings (it does not seek the charge fields), off Obsidian's magnetic
     spires (it does not seek their cover); a flagship's
@@ -70,7 +75,7 @@ const usage = `usage: bin/playtest [--mode=normal] [--kind=free] [--seeds=1,2,3]
     At each break between worlds (src/js/arcade_break.js) it takes a card and chooses the next world:
     --pick takes the boon, the gamble or the trade-off (another when it cannot pay for it), a card at random, or
     none (the break's card skipped, as the game before cards was); --route takes the lower world offered (today's
-    order), the higher, or one at random.
+    order), the higher, or one at random. --first is the world a Free run begins in, haven or nova-forge.
 
     --build picks the bot's build (mixed, the default; guns; tank; evasion: see the builds in this file), or gives its
     own order: module keys, a key a level (damage,damage,armor is Hotter plasma 1 and 2, then Phase armor 1).
@@ -87,7 +92,7 @@ cli(main);
 async function main()
 {
     const options = Object.fromEntries(process.argv.slice(2).map(v => v.replace(/^--/, '').split('=')));
-    if (Object.keys(options).some(v => !['mode', 'kind', 'seeds', 'label', 'page', 'minutes', 'gun', 'pick', 'route', 'build', 'idle'].includes(v)) || (options.idle !== undefined) || !kinds.includes(options.kind || 'free') || !picks.includes(options.pick || 'boon') || !routes.includes(options.route || 'low')) {
+    if (Object.keys(options).some(v => !['mode', 'kind', 'seeds', 'label', 'page', 'minutes', 'gun', 'pick', 'route', 'first', 'build', 'idle'].includes(v)) || (options.idle !== undefined) || !kinds.includes(options.kind || 'free') || !picks.includes(options.pick || 'boon') || !routes.includes(options.route || 'low') || !((options.first || 'haven') in firsts)) {
         console.log(usage);
         process.exit(2);
     }
@@ -117,7 +122,7 @@ async function main()
             await page.addInitScript(page_clock);
             await page.goto(`file://${hooked}`);
             await page.waitForTimeout(400);
-            await page.evaluate(v => window.__t(v), `(${page_bot})(${JSON.stringify({mode, kind, seed, gun: options.gun || null, pick: options.pick || 'boon', route: options.route || 'low', idle, build: builds[options.build || 'mixed'] || options.build.split(',')})})`);
+            await page.evaluate(v => window.__t(v), `${star_pilot}\n(${page_bot})(${JSON.stringify({mode, kind, seed, gun: options.gun || null, pick: options.pick || 'boon', route: options.route || 'low', first: firsts[options.first || 'haven'], idle, build: builds[options.build || 'mixed'] || options.build.split(',')})})`);
             const time0 = Date.now();
             while (!await page.evaluate(() => window.__bot.done) && (Date.now() - time0 < minutes*60000)) {
                 await page.waitForTimeout(1000);
@@ -170,12 +175,13 @@ function run_table(run)
 }
 
 // How interesting a world was to fly, from its samples and news (docs/interest.md): tension a second, from the raiders
-// close by and the hull and shield lost in the last 3 s, low hull adding to it, smoothed over 5 s; its peaks (up past
-// 0.65 after a fall under 0.35), how much it varies, how high the flagship's part stands over the rest; the share of
-// seconds with no raider within 900 m (dead) and the longest stretch under 0.2 (lull); the longest gap with nothing new
-// (news); the choices offered; close calls (the hull under 30% and back over 50% with no death); the longest gap with
-// no kill and no salvage. Each against its aim, as a score 0 to 100 (interest_score). New is new to the run: `seen` holds
-// what its worlds showed so far, and a thing met again in a later world is no news; a flagship is its world's own.
+// close by (Nova Forge's fire as raiders: escape_sample) and the hull and shield lost in the last 3 s, low hull adding
+// to it, smoothed over 5 s; its peaks (up past 0.65 after a fall under 0.35), how much it varies, how high the
+// flagship's part stands over the rest; the share of seconds with no raider within 900 m (dead) and the longest stretch
+// under 0.2 (lull); the longest gap with nothing new (news); the choices offered; close calls (the hull under 30% and
+// back over 50% with no death); the longest gap with no kill and no salvage. Each against its aim, as a score 0 to 100
+// (interest_score). New is new to the run: `seen` holds what its worlds showed so far, and a thing met again in a later
+// world is no news; a flagship is its world's own.
 function interest_of(world, seen)
 {
     const trace = world.trace || [];
@@ -449,15 +455,41 @@ function page_bot(options)
                 news((v.type === 'boss') ? ((v.hp < v.max_hp*0.5) ? 'flagship half' : 'flagship') : `${v.elite ? 'elite ' : ''}${v.job ? v.job.kind : v.type}`);
             }
         }
+        const star = ((typeof escape_on === 'function') && escape_on()) ? escape_sample(entry) : 0;
         B.second.frames++;
         if (B.second.frames < 60) {
             return;
         }
-        const near = alive.reduce((n, v) => n + ((distance(v, player) < 700) ? ((v.type === 'boss') ? 4 : 1) : 0), 0);
-        const far = !alive.some(v => distance(v, player) < 900);
+        const near = star + alive.reduce((n, v) => n + ((distance(v, player) < 700) ? ((v.type === 'boss') ? 4 : 1) : 0), 0);
+        const far = !star && !alive.some(v => distance(v, player) < 900);
         const lost = B.second.lost/(hull_max() + shield_max());
-        entry.trace.push({t: Math.round(entry.time), n: near, far: far ? 1 : 0, lost: Number(lost.toFixed(3)), k: B.second.kills, e: B.second.earned, hp: Number((player.hp/hull_max()).toFixed(2)), w: arcade.wave, f: alive.some(v => v.type === 'boss') ? 1 : 0, d: entry.deaths, c: combo, s: (typeof streak === 'object') ? streak.count : 0, g: (typeof streak === 'object') ? streak.grazes : 0});
+        entry.trace.push({t: Math.round(entry.time), n: near, far: far ? 1 : 0, lost: Number(lost.toFixed(3)), k: B.second.kills, e: B.second.earned, hp: Number((player.hp/hull_max()).toFixed(2)), w: arcade.wave, f: (alive.some(v => v.type === 'boss') || (star && escape_running())) ? 1 : 0, d: entry.deaths, c: combo, s: (typeof streak === 'object') ? streak.count : 0, g: (typeof streak === 'object') ? streak.grazes : 0});
         B.second = {lost: 0, kills: 0, earned: 0, frames: 0};
+    }
+    // Nova Forge's star as the interest measures take it: its fire behind you as raiders close by, 8 at your heels, none
+    // from 700 m or while a door holds it, a flash about to strike in the open as 4 more; its parts as they come close
+    // as news, and each crew that does as a prize to go for or leave; the run out counts with the flagship as the climax
+    function escape_sample(entry) {
+        const s = escape_run;
+        const parts = {
+            'crew': s.pods.some(v => (v.state === 'adrift') && (distance(v, player) < 700)),
+            'relay': s.doors.some(v => v.relays.some(vv => !vv.lit && (distance(vv, player) < 700))),
+            'door': s.doors.some(v => Math.abs(v.x - player.x) < 700),
+            'slag river': s.rivers.some(v => Math.abs(v.x - player.x) < 700),
+            'tongue of fire': s.tongues.length > 0,
+            'flash': escape_flash_told() > 0,
+            'run out': escape_running(),
+            'bulkhead': s.walls.some(v => Math.abs(v.x - player.x) < 700),
+        };
+        for (const what of Object.keys(parts).filter(v => parts[v])) {
+            news(what);
+        }
+        for (const v of s.pods.filter(vv => (vv.state === 'adrift') && !vv.offered && (distance(vv, player) < 1200))) {
+            v.offered = true;
+            entry.choices++;
+        }
+        const fire = escape_door_holding() ? 0 : Math.max(0, 1 - (player.x - escape_edge(player.y))/700)*8;
+        return Math.round(fire) + ((escape_flash_told() && !escape_shade(player, player.r)) ? 4 : 0);
     }
     function steer(dx, dy) {
         keys.clear();
@@ -479,6 +511,10 @@ function page_bot(options)
         // --idle: no key at all, the guns firing by themselves
         if (options.idle) {
             keys.clear();
+            return;
+        }
+        if ((typeof escape_on === 'function') && escape_on()) {
+            escape_fly();
             return;
         }
         // an anchored raider (a flagship's nest) is the duel's (below), not one to circle
@@ -731,6 +767,10 @@ function page_bot(options)
         if ((player.energy >= 100) && (near(380) >= 3)) {
             pulse();
         }
+        kit_use(near);
+    }
+    // the push wave, the EMP, stasis and the repair kit, by the raiders near(r) counts within r
+    function kit_use(near) {
         if ((push_ring.charges > 0) && (near(400) >= 4)) {
             const charges = push_ring.charges;
             push_ring_fire();
@@ -747,6 +787,21 @@ function page_bot(options)
         if (supplies.medkit && (player.hp < hull_max()/2)) {
             use_supply('medkit');
         }
+    }
+    // Nova Forge's way out (src/js/arcade_escape.js), where the build has it, by the pilot an agent's autopilot has
+    // (src/js/agent/star_pilot.js); a choice every 7 frames, as a hand makes them
+    function escape_fly() {
+        world_entry().crews = escape_run.saved;
+        world_entry().crews_lost = escape_run.lost;
+        B.star_frame = (B.star_frame || 0) + 1;
+        if (B.star_frame % 7) {
+            return;
+        }
+        keys.clear();
+        for (const code of star_pilot_keys()) {
+            keys.add(code);
+        }
+        kit_use(v => enemies.filter(vv => (vv.hp > 0) && (distance(vv, player) < v)).length);
     }
     function buy(kind, id) {
         const item = arcade_depot_items().find(v => (v.kind === kind) && (v.id === id));
@@ -972,6 +1027,6 @@ function page_bot(options)
         }
     };
     arcade_kind_pick(options.kind);
-    arcade_start(0);
+    arcade_start(options.first, null, [options.first]);
     window.requestAnimationFrame(frame);
 }

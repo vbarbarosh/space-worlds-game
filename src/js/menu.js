@@ -218,7 +218,7 @@ function menu_start(mode, world = 0)
         arcade_trial_start(world);
     }
     else {
-        arcade_start();
+        arcade_run_new();
     }
 }
 
