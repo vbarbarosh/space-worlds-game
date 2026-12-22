@@ -125,8 +125,9 @@ async function main()
             const run = await page.evaluate(() => window.__bot.report());
             run.wall_seconds = Math.round((Date.now() - time0)/1000);
             run.cut = !run.done;
+            const seen = new Set();
             for (const world of run.worlds) {
-                world.interest = interest_of(world);
+                world.interest = interest_of(world, seen);
             }
             fs.writeFileSync(path.join(out_dir, `${mode}-${(kind === 'free') ? '' : `${kind}-`}${seed}.json`), JSON.stringify(run, null, 1));
             console.log(run_table(run));
@@ -173,8 +174,9 @@ function run_table(run)
 // 0.65 after a fall under 0.35), how much it varies, how high the flagship's part stands over the rest; the share of
 // seconds with no raider within 900 m (dead) and the longest stretch under 0.2 (lull); the longest gap with nothing new
 // (news); the choices offered; close calls (the hull under 30% and back over 50% with no death); the longest gap with
-// no kill and no salvage. Each against its aim, as a score 0 to 100 (interest_aims).
-function interest_of(world)
+// no kill and no salvage. Each against its aim, as a score 0 to 100 (interest_score). New is new to the run: `seen` holds
+// what its worlds showed so far, and a thing met again in a later world is no news; a flagship is its world's own.
+function interest_of(world, seen)
 {
     const trace = world.trace || [];
     if (trace.length < 10) {
@@ -205,7 +207,11 @@ function interest_of(world)
         run = (v < 0.2) ? run + 1 : 0;
         lull = Math.max(lull, run);
     }
-    const times = [0, ...(world.news || []).map(v => v.t), trace.length];
+    const news = (world.news || []).filter(v => !seen.has(v.what) || v.what.startsWith('flagship'));
+    for (const v of world.news || []) {
+        seen.add(v.what);
+    }
+    const times = [0, ...news.map(v => v.t), trace.length];
     const news_gap = Math.max(...times.slice(1).map((v, i) => v - times[i]));
     let close = 0;
     let low = false;
@@ -232,7 +238,8 @@ function interest_of(world)
         climax: before.length && flagship.length ? round2(mean(flagship)/Math.max(0.05, mean(before))) : null,
         dead: round2(trace.filter(v => v.far).length/trace.length),
         lull,
-        news: (world.news || []).length,
+        news: news.length,
+        news_again: (world.news || []).length - news.length,
         news_gap,
         choices_per5: Number(((world.choices || 0)*5/minutes).toFixed(1)),
         close_per5: Number((close*5/minutes).toFixed(1)),
@@ -265,11 +272,11 @@ function interest_score(v)
 // A run's interest as a table: a row per world, and the run's mean score
 function interest_table(run)
 {
-    const lines = ['interest     score  tension (mean spread)  peaks/5min  climax  dead  lull  news (most s apart)  choices/5min  close/5min  no reward'];
+    const lines = ['interest     score  tension (mean spread)  peaks/5min  climax  dead  lull  new, met before (most s apart)  choices/5min  close/5min  no reward'];
     const scored = run.worlds.filter(v => v.interest);
     for (const world of scored) {
         const v = world.interest;
-        lines.push(`${world.name.padEnd(12)} ${String(v.score).padStart(5)}  ${`${v.mean} ${v.spread}`.padEnd(21)}  ${String(v.peaks_per5).padStart(10)}  ${String(v.climax ?? '-').padStart(6)}  ${`${Math.round(v.dead*100)}%`.padStart(4)}  ${`${v.lull} s`.padStart(4)}  ${`${v.news} (${v.news_gap} s)`.padStart(19)}  ${String(v.choices_per5).padStart(12)}  ${String(v.close_per5).padStart(10)}  ${`${v.reward_gap} s`.padStart(9)}`);
+        lines.push(`${world.name.padEnd(12)} ${String(v.score).padStart(5)}  ${`${v.mean} ${v.spread}`.padEnd(21)}  ${String(v.peaks_per5).padStart(10)}  ${String(v.climax ?? '-').padStart(6)}  ${`${Math.round(v.dead*100)}%`.padStart(4)}  ${`${v.lull} s`.padStart(4)}  ${`${v.news}, ${v.news_again} (${v.news_gap} s)`.padStart(30)}  ${String(v.choices_per5).padStart(12)}  ${String(v.close_per5).padStart(10)}  ${`${v.reward_gap} s`.padStart(9)}`);
     }
     lines.push(`run's interest: ${scored.length ? Math.round(mean(scored.map(v => v.interest.score))) : '-'}`);
     return lines.join('\n');

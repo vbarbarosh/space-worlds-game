@@ -27,7 +27,7 @@ page says what "interesting" means here, from game design, and how
 ## The measures
 
 `bin/playtest` takes a sample each second of a world's time and notes the
-first time each new thing shows (news). From them, per world
+first time each new thing shows in the run (news). From them, per world
 (`interest_of` in `bin/playtest`):
 
 | Measure | What it counts | Aim |
@@ -38,7 +38,7 @@ first time each new thing shows (news). From them, per world
 | climax | the flagship's tension over the rest of the world's | 1.3 or more |
 | dead | the share of seconds with no raider within 900 m | 5% or less |
 | lull | the longest stretch with tension under 0.2 | |
-| news | new things: a raider type close by, an elite, an event, the flagship and its second half; the longest gap between them | 45 s or less |
+| news | things new to the run: a raider type close by, an elite, an event, the flagship and its second half; one met in an earlier world is no news; the longest gap between them | 45 s or less |
 | choices | prizes offered to go for or leave (a convoy, an ace), in five minutes | 3 or more |
 | close calls | the hull under 30% and back over 50% with no death, in five minutes | 2 |
 | no reward | the longest stretch with no kill and no salvage | |
@@ -73,3 +73,9 @@ Scroll went from 50 to 61, CHILL from 33 to 52, OVERLOAD from 51 to 66.
 Close calls stay near none: the bot uses a repair kit below half its hull,
 so it seldom falls under 30% and comes back.
 
+Until 2026-12-22 news was counted in each world by itself, so a raider met
+in every world counted as new eight times, and a run that repeats itself
+scored as well as one that does not. Counted across the run, the same
+NORMAL run of v0.19.0 scores 57, not 65: its worlds bring 14, 10, 6, 4, 4,
+2, 3 and 2 new things in the order flown, the longest stretch with none
+nearly five minutes. The scores above are by the old count.
