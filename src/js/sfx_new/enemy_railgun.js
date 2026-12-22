@@ -1,9 +1,10 @@
-// A raider's rail gun: your rail gun's recording slowed and dulled
+// A raider's railgun: heard across the field, for the one shot there is time to dodge
 const sfx_new_enemy_railgun = {
+    takes: 3,
+    own: true,
+    level: -10,
     limit: 0.12,
-    room: 0.4,
-    gain: 0.08,
-    voices: function (k) {
-        k.sample({name: ['rail_1', 'rail_2'][k.turn(2)], a: 0.5, rate: k.r(0.7, 0.8), cutoff: 2600});
-    },
+    room: 0.6,
+    most: 3,
+    under: true,
 };

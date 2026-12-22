@@ -78,7 +78,7 @@ function explosion_sound(x, y, size, delay)
         return;
     }
     const kind = (size >= explosion_sound_huge) ? 'blast_huge' : (size >= explosion_ship_size) ? 'blast_big' : 'blast';
-    sfx(kind, 1, {x, y}, sound.ctx.currentTime + delay);
+    sfx(kind, 1, {x, y}, sound.ctx.currentTime + delay, (kind === 'blast_huge') ? 1 : sound_size_pitch(size, 52));
 }
 
 // A flagship goes down in a chain of blasts across its hull, each one felt, then one large one that whitens the

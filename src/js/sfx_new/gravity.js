@@ -1,11 +1,9 @@
-// Flying into a gravity well, a flagship's gravity moves: two low calls of a heavy engine, the second lower
-// (a recording)
+// A black hole's pull taking hold: a slow deep beating; it comes again every second and a half inside, so two ring at
+// most
 const sfx_new_gravity = {
+    takes: 1,
+    level: -8,
     limit: 1.2,
     room: 0.8,
-    gain: 0.1,
-    voices: function (k) {
-        k.sample({name: 'drone', a: 0.5, rate: 0.8});
-        k.sample({name: 'drone', a: 0.5, rate: 0.6, at: 0.55});
-    },
+    most: 2,
 };

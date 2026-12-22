@@ -389,7 +389,8 @@ function base_damage_enemy(enemy, damage)
     if (arcade.active && (enemy.type === 'boss')) {
         arcade.slowmo = 1.4;
     }
-    sfx('kill', 1, enemy);
+    sfx('kill', 1, enemy, undefined, sound_size_pitch(enemy.r, 20));
+    sfx('wreck', 1, enemy, undefined, sound_size_pitch(enemy.r, 20));
     hull_break_enemy(enemy);
     if (enemy.type === 'boss') {
         explode_flagship(enemy.x, enemy.y, enemy.r, enemy.color || pink);

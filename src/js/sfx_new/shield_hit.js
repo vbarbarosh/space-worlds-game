@@ -1,11 +1,10 @@
-// A hit your shield took whole: the field humming where it was struck, a recording, lighter and higher than a hit
-// on the hull
+// Your shield struck: the current it is made of flares up and dies
 const sfx_new_shield_hit = {
+    takes: 3,
+    own: true,
+    level: -8,
     limit: 0.18,
     room: 0.4,
-    gain: 0.08,
+    most: 2,
     classic: 'hit',
-    voices: function (k) {
-        k.sample({name: ['field_1', 'field_2'][k.turn(2)], a: 0.5, rate: k.r(1.3, 1.6)});
-    },
 };

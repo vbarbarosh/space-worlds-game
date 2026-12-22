@@ -33,6 +33,10 @@ function settings_set(name, value)
     else if (name === 'sound_set') {
         sound_set_choose(value);
     }
+    else if (name === 'sound_track') {
+        sound_track_choose(value);
+        sound_track_hear();
+    }
     else if (name === 'music_set') {
         music_set_choose(value);
     }
@@ -49,6 +53,7 @@ function sync_settings_rows()
         effects: full_fx ? 'on' : 'off',
         resolution: resolution.mode,
         sound_set,
+        sound_track,
         music_set,
     };
     for (const v of document.querySelectorAll('[data-setting] [data-value]')) {
@@ -56,7 +61,8 @@ function sync_settings_rows()
         v.classList.toggle('is-active', on);
         v.setAttribute('aria-pressed', String(on));
     }
-    sound_takes_sync();
+    // the three soundtracks are the new set's
+    document.getElementById('sound_track_row').classList.toggle('hidden', sound_set !== 'new');
     document.querySelector('#settings_fullscreen span').textContent = document.fullscreenElement ? 'Leave' : 'Enter';
 }
 

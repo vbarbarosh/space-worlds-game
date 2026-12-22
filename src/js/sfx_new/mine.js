@@ -1,9 +1,8 @@
-// An ore rock broken, drifting debris or a cliff struck, a flagship's mine: stone crunching apart, a recording
+// A rock broken, a cliff struck, a flagship's mine: stone, ice and timber giving way
 const sfx_new_mine = {
+    takes: 3,
+    own: true,
+    level: -8,
     limit: 0.12,
-    room: 0.5,
-    gain: 0.11,
-    voices: function (k) {
-        k.sample({name: 'rock', a: 0.5, rate: k.r(0.92, 1.15), from: Math.random()*0.04});
-    },
+    room: 0.4,
 };

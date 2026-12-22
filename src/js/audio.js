@@ -5,6 +5,7 @@ const sound = {
     fx_bus: null,
     music_bus: null,
     music_trim: null,
+    music_duck: null,
     ambient_bus: null,
     music_world: -1,
     music_level: null,
@@ -16,7 +17,7 @@ const sound = {
     voices: 0,
     peak_voices: 0,
     cues: {},
-    // each sound of the new set: whose turn it is, and its run of calls (sfx_new_kit)
+    // each sound of the new set: the take it played last, its run of calls and its way into the mix (sound_track_play)
     kits: {},
     duck_until: 0,
     combat: 0,
@@ -49,7 +50,10 @@ function create_audio_graph(context)
     sound.fx_bus.connect(sound.master);
     sound.music_trim = c.createGain();
     sound.music_trim.gain.value = volume_settings.music;
-    sound.music_trim.connect(sound.master);
+    // what the music gives way to is loud for a moment (sound_duck)
+    sound.music_duck = c.createGain();
+    sound.music_trim.connect(sound.music_duck);
+    sound.music_duck.connect(sound.master);
     sound.ambient_bus = c.createGain();
     sound.ambient_bus.gain.value = volume_settings.ambience;
     sound.ambient_bus.connect(sound.master);
@@ -293,24 +297,28 @@ function update_audio_scene()
     }
     const now = c.currentTime;
     const flight = (state === 'playing') && !settings_open && !document.hidden && !muted && !!player;
+    const fresh = sound_set === 'new';
     const power = flight ? clamp(player.engine_thrust || 0, 0, 1) : 0;
     const boost = flight && player.turbo_active;
     const turn = flight ? Math.min(1, Math.abs(player.hull_turn || 0)/3) : 0;
+    // the new set's engine is recordings (sound_tracks.js), and its effects sound in the world's own room; the classic
+    // set's is the two tones and the air under them
+    sound_track_engine_watch(now, flight, power, boost, turn);
+    if (fresh && (sound.room_world !== campaign.world)) {
+        sound_room_enter(campaign.world);
+    }
     // Thrust changes field intensity; the reactor pitch stays steady.
-    f.engine.gain.setTargetAtTime(flight ? 0.012 + power*0.036 + (boost ? 0.022 : 0) : 0, now, 0.28);
-    const engine = sound_engine();
-    f.body.frequency.setTargetAtTime(engine[0], now, 0.2);
-    f.overtone.frequency.setTargetAtTime(engine[1], now, 0.2);
+    f.engine.gain.setTargetAtTime((flight && !fresh) ? 0.012 + power*0.036 + (boost ? 0.022 : 0) : 0, now, 0.28);
     f.filter.frequency.setTargetAtTime(700 + power*250 + (boost ? 450 : 0), now, 0.35);
     // held, the turbo is a deep roar, not a hiss
-    f.air_gain.gain.setTargetAtTime(flight ? power*0.014 + (boost ? 0.04 : 0) + turn*0.006 : 0, now, 0.32);
+    f.air_gain.gain.setTargetAtTime((flight && !fresh) ? power*0.014 + (boost ? 0.04 : 0) + turn*0.006 : 0, now, 0.32);
     f.air_filter.frequency.setTargetAtTime(boost ? 700 : 1200, now, 0.5);
     const id = campaign.world;
     const sheltered = player && (distance(player, station) < station_shelter);
     const ambient = flight ? [0.014, 0.034, 0.025, 0.042, 0.035, 0.018, 0.05, 0.028][id]*(sheltered ? 0.35 : 1) : 0;
     f.space_gain.gain.setTargetAtTime(ambient, now, 0.5);
     f.space_filter.frequency.setTargetAtTime([420, 950, 380, 1500, 260, 1100, 650, 190][id], now, 0.8);
-    f.reactor_gain.gain.setTargetAtTime(flight ? 0.008 : 0, now, 0.3);
+    f.reactor_gain.gain.setTargetAtTime((flight && !fresh) ? 0.008 : 0, now, 0.3);
     f.reactor.frequency.setTargetAtTime([62, 73, 55, 82, 46, 88, 65, 38][id], now, 0.7);
     sound.combat = (flight && enemies.some(v => (v.hp > 0) && (distance(v, player) < 850))) ? 1 : 0;
 }

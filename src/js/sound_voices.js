@@ -8,16 +8,6 @@ let sound_set = 'new';
 const sound_set_key = 'pulse_drift_sound_set';
 // No more voices than this at once: a layer marked `extra` is left out over it
 const sound_voice_limit = 96;
-// The engine's two tones (Hz) by ship in the new set, so a ship is known by its hum: the lighter the ship the higher;
-// the classic set hums as the Scout does for every ship
-const sound_engines = {
-    scout: [62, 220],
-    interceptor: [78, 277],
-    courier: [58, 174],
-    miner: [46, 138],
-    gunship: [52, 156],
-    cruiser: [41, 123],
-};
 
 try {
     if (localStorage.getItem(sound_set_key) === 'classic') {
@@ -37,14 +27,9 @@ function sound_set_choose(value)
     }
     if (sound.ctx) {
         sound.cues = {};
+        sound_music_level();
         update_audio_scene();
     }
-}
-
-// The engine's two tones for the ship flown, in the set that plays
-function sound_engine()
-{
-    return ((sound_set === 'new') && sound_engines[current_ship().id]) || sound_engines.scout;
 }
 
 // The new set's part of the graph, made with the graph itself (create_audio_graph)
@@ -75,21 +60,9 @@ function sound_voices_graph(c)
         pink[i] = (b[0] + b[1] + b[2] + b[3] + b[4] + b[5] + b[6] + w*0.5362)*0.11;
         b[6] = w*0.115926;
     }
-    // the effects' room: short and dark, so a blast has somewhere to ring and a shot is not a dry click
+    // the effects' room: the world's own (sound_room_enter), so a blast has somewhere to ring and a shot is not a dry
+    // click
     sound.fx_room = c.createConvolver();
-    const length = Math.floor(c.sampleRate*1.3);
-    const impulse = c.createBuffer(2, length, c.sampleRate);
-    for (let channel = 0; channel < 2; channel++) {
-        const d = impulse.getChannelData(channel);
-        let low = 0;
-        for (let i = 0; i < length; i++) {
-            const k = i/length;
-            // the tail darkens as it fades: the smoothing grows with time
-            low += (random() - low)*(0.55 - 0.42*k);
-            d[i] = (i < c.sampleRate*0.012) ? 0 : low*Math.pow(1 - k, 3.2)*0.5;
-        }
-    }
-    sound.fx_room.buffer = impulse;
     // what is sent to the room goes in here: without its lows, so a thud stays tight and only the body and the air of
     // a sound ring on
     sound.fx_send = c.createBiquadFilter();
@@ -98,49 +71,64 @@ function sound_voices_graph(c)
     sound.fx_send.Q.value = 0.5;
     sound.fx_send.connect(sound.fx_room);
     sound.fx_wet = c.createGain();
-    sound.fx_wet.gain.value = 0.5;
     sound.fx_room.connect(sound.fx_wet);
-    sound.fx_wet.connect(sound.fx_bus);
+    // the ambience makes its own room after this one: the last graph's is not this one's to fill
+    sound.ambience_room = null;
+    sound_room_enter(campaign.world);
+    sound_track_graph(c);
     // a soft clip for a layer's `drive`: adds the edge a bare oscillator lacks
     const curve = new Float32Array(1024);
     for (let i = 0; i < curve.length; i++) {
         curve[i] = Math.tanh((i/(curve.length - 1)*2 - 1)*2.2);
     }
     sound.drive_curve = curve;
-    sound_samples_decode(c);
+    sound_track_start(c);
 }
 
-// The recordings of src/sounds/ decoded for this graph (sound.samples by name; sound.samples_ready settles when all
-// are in): one not decoded yet, in a page's first moments, plays nothing
-function sound_samples_decode(c)
+// The recordings in `folder` of src/sounds/ decoded for this graph (sound.samples by name); returns a promise that
+// settles when all are in: one not decoded yet, in a page's first moments, plays nothing
+function sound_samples_decode(c, folder)
 {
-    sound.samples = {};
     const waits = [];
-    for (const name of Object.keys(sound_files)) {
+    for (const name of Object.keys(sound_files).filter(v => v.startsWith(`${folder}/`))) {
         const bytes = Uint8Array.from(atob(sound_files[name]), v => v.charCodeAt(0));
         waits.push(c.decodeAudioData(bytes.buffer).then(function (buffer) {
             if (sound.ctx === c) {
                 sound.samples[name] = buffer;
+                sound.sample_starts[name] = sample_start(buffer);
             }
         }).catch(function () {}));
     }
-    sound.samples_ready = Promise.all(waits);
+    return Promise.all(waits);
 }
 
-// A recording: {name} of src/sounds/, {t, a} when and how loud, rate its speed (and pitch), from `from` s into it,
-// cutoff a lowpass over it, fade its last seconds let go early (a long tail cut short); pan and bus as a tone's
+// Where a recording begins (s): an mp3 may open with the silence its encoder left, which would play a shot late
+function sample_start(buffer)
+{
+    const d = buffer.getChannelData(0);
+    for (let i = 0, end = Math.min(d.length, buffer.sampleRate*0.08); i < end; ++i) {
+        if (Math.abs(d[i]) > 0.003) {
+            return Math.max(0, i/buffer.sampleRate - 0.001);
+        }
+    }
+    return 0;
+}
+
+// A recording: {name} of src/sounds/, {t, a} when and how loud, rate its speed (and pitch), cutoff a lowpass over it;
+// pan and bus as a tone's. Returns its source, its gain and when it ends, so that it can be let go early
 function voice_sample(o)
 {
     const buffer = sound.samples[o.name];
-    if (!sound.ctx || muted || !buffer || (o.a <= 0) || (o.extra && (sound.voices > sound_voice_limit))) {
-        return;
+    if (!sound.ctx || muted || !buffer || (o.a <= 0)) {
+        return null;
     }
     const c = sound.ctx;
     const source = c.createBufferSource();
     const gain = c.createGain();
     const nodes = [source, gain];
     const rate = o.rate || 1;
-    const length = (buffer.duration - (o.from || 0))/rate;
+    const from = sound.sample_starts[o.name];
+    const length = (buffer.duration - from)/rate;
     source.buffer = buffer;
     source.playbackRate.value = rate;
     let output = source;
@@ -153,12 +141,7 @@ function voice_sample(o)
         output = filter;
         nodes.push(filter);
     }
-    gain.gain.value = 0;
-    gain.gain.setValueAtTime(o.a, o.t);
-    if (o.fade && (o.fade < length)) {
-        gain.gain.setValueAtTime(o.a, o.t + o.fade*0.6);
-        gain.gain.linearRampToValueAtTime(0, o.t + o.fade);
-    }
+    gain.gain.value = o.a;
     output.connect(gain);
     output = gain;
     if (o.pan) {
@@ -169,9 +152,9 @@ function voice_sample(o)
         nodes.push(pan);
     }
     output.connect(o.bus || sound.fx_bus);
-    source.start(o.t, o.from || 0);
-    source.stop(o.t + Math.min(length, o.fade || length) + 0.05);
+    source.start(o.t, from);
     voice_end(source, nodes);
+    return {source, gain, until: o.t + length};
 }
 
 // A voice ends: its nodes let go

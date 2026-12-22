@@ -248,15 +248,33 @@ const cases = [
     },
     {
         name: 'sound-sets',
-        about: 'the sound set, the music set and a take picked in Settings: each kept across a load, nonsense read as new, a sound only the new set has silent in the classic',
+        about: 'the sound set, the music set and the soundtrack picked in Settings or by 7: each kept across a load, nonsense read as the first, a sound only the new set has silent in the classic, every take named packed and every one packed named, no soundtrack in memory but the picked one',
         page: 'index',
-        storage: {pulse_drift_sound_set: 'classic', pulse_drift_music_set: 'zzz'},
+        storage: {pulse_drift_sound_set: 'classic', pulse_drift_music_set: 'zzz', pulse_drift_sound_track: 'toString'},
         run: async function ({page, t, open}) {
             const out = [];
-            const read = '({sound: sound_set, music: music_set, gun: sfx_kind(\'gun_ion\'), shield: sfx_kind(\'shield_hit\'), rail: sfx_kind(\'enemy_rail\'), dock: sfx_kind(\'dock\')})';
+            const read = '({sound: sound_set, music: music_set, track: sound_track, first: Object.keys(sound_tracks)[0], row: !document.getElementById(\'sound_track_row\').classList.contains(\'hidden\'), gun: sfx_kind(\'gun_ion\'), shield: sfx_kind(\'shield_hit\'), rail: sfx_kind(\'enemy_rail\'), dock: sfx_kind(\'dock\')})';
             const first = await t(read);
-            if ((first.sound !== 'classic') || (first.music !== 'new')) {
-                out.push(`stored classic and nonsense: the sound set ${first.sound}, the music set ${first.music} (classic and new)`);
+            if ((first.sound !== 'classic') || (first.music !== 'new') || (first.track !== first.first)) {
+                out.push(`stored classic and nonsense: the sound set ${first.sound}, the music set ${first.music}, the soundtrack ${first.track} (classic, new and ${first.first})`);
+            }
+            // the recordings and what plays them name each other: a take with no file is a silent shot, a file with no
+            // take is weight for nothing
+            const takes = await t(`(function () {
+                const named = ['common/engine_1', 'common/thrust_1'];
+                for (const [kind, effect] of Object.entries(sfx_new_by_kind)) {
+                    const names = effect.worlds ? worlds.map((_, i) => kind + '_' + world_slug(i)) : [kind];
+                    for (const folder of effect.own ? Object.keys(sound_tracks) : ['common']) {
+                        for (let i = 1; i <= effect.takes; ++i) {
+                            named.push(...names.map(v => folder + '/' + v + '_' + i));
+                        }
+                    }
+                }
+                const packed = Object.keys(sound_files);
+                return {missing: named.filter(v => !packed.includes(v)), extra: packed.filter(v => !named.includes(v))};
+            })()`);
+            if (takes.missing.length || takes.extra.length) {
+                out.push(`takes with no recording: ${takes.missing.join(', ') || 'none'}; recordings no take names: ${takes.extra.join(', ') || 'none'}`);
             }
             if ((first.gun !== 'enemy_ion') || (first.shield !== 'hit') || (first.rail !== 'enemy_railgun')) {
                 out.push(`in the classic set your ion gun plays ${first.gun}, a hit on the shield ${first.shield}, a rail gun ${first.rail} (enemy_ion, hit, enemy_railgun)`);
@@ -269,7 +287,12 @@ const cases = [
             if (voices !== 0) {
                 out.push(`the classic set made ${voices} voices for sounds only the new set has`);
             }
+            await t('sync_settings_rows()');
+            if ((await t(read)).row) {
+                out.push('the classic set shows the soundtracks\' row in Settings, which it does not play');
+            }
             await t('settings_set(\'sound_set\', \'new\'); settings_set(\'music_set\', \'classic\')');
+            await t('sound.samples_ready.then(() => 1)');
             const made = await t('(function () { sound.cues = {}; const before = sound.voices; for (const kind of Object.keys(sfx_new_by_kind)) { sfx(kind); } return sound.voices - before; })()');
             if (!(made > 0)) {
                 out.push('the new set made no voice for its own sounds');
@@ -278,18 +301,56 @@ const cases = [
             if ((second.sound !== 'new') || (second.music !== 'classic') || (second.gun !== 'gun_ion') || (second.shield !== 'shield_hit')) {
                 out.push(`after Settings: the sound set ${second.sound}, the music set ${second.music}, your ion gun ${second.gun}, a hit on the shield ${second.shield}`);
             }
-            // Settings' button for a family of takes does what its key does: the next take, said on the button, kept
-            const take = await t('(function () { const button = document.querySelector(\'[data-take="blast"]\'); const before = sound_take(\'blast\'); button.click(); return {before, after: sound_take(\'blast\'), text: button.textContent, shown: !button.parentElement.classList.contains(\'hidden\')}; })()');
-            if ((take.before === take.after) || !take.text.startsWith(`${take.after.toUpperCase()} of `) || !take.shown) {
-                out.push(`Settings' Blast sound button: the take ${take.before} then ${take.after}, the button says "${take.text}", shown ${take.shown}`);
+            // Settings' button and the key 7 pick a soundtrack: it is the one in memory then, alone
+            const memory = '[...new Set(Object.keys(sound.samples).map(v => v.split(\'/\')[0]))].sort().join(\' \')';
+            const names = await t('Object.keys(sound_tracks)');
+            await t(`document.querySelector('[data-setting="sound_track"] [data-value="${names[1]}"]').click()`);
+            await t('sound.samples_ready.then(() => 1)');
+            const picked = {...await t(read), memory: await t(memory), playing: await t('sound.track'), pressed: await t('document.querySelector(\'[data-setting="sound_track"] [aria-pressed="true"]\')?.dataset.value')};
+            if ((picked.track !== names[1]) || (picked.playing !== names[1]) || (picked.pressed !== names[1]) || !picked.row || (picked.memory !== [names[1], 'common'].sort().join(' '))) {
+                out.push(`Settings' ${names[1]} button: the soundtrack ${picked.track}, playing ${picked.playing}, the button pressed ${picked.pressed}, the row ${picked.row ? 'shown' : 'hidden'}, in memory ${picked.memory}`);
+            }
+            await page.keyboard.press('Digit7');
+            await t('sound.samples_ready.then(() => 1)');
+            const stepped = {...await t(read), memory: await t(memory)};
+            if ((stepped.track !== names[2]) || (stepped.memory !== [names[2], 'common'].sort().join(' '))) {
+                out.push(`7 in flight after ${names[1]}: the soundtrack ${stepped.track}, in memory ${stepped.memory} (${names[2]})`);
             }
             await open('index');
-            const third = await t(`({...${read}, take: sound_take('blast')})`);
-            if ((third.sound !== 'new') || (third.music !== 'classic')) {
-                out.push(`after a load of the page: the sound set ${third.sound}, the music set ${third.music} (new and classic)`);
+            const third = await t(read);
+            if ((third.sound !== 'new') || (third.music !== 'classic') || (third.track !== names[2])) {
+                out.push(`after a load of the page: the sound set ${third.sound}, the music set ${third.music}, the soundtrack ${third.track} (new, classic and ${names[2]})`);
             }
-            if (third.take !== take.after) {
-                out.push(`after a load of the page: the blast's take ${third.take} (${take.after}, the one picked in Settings)`);
+            return out;
+        },
+    },
+    {
+        name: 'key-answers',
+        about: 'what answers a key (7, G with nobody near) is on the news line at once, over a banner and a danger; the danger comes back after it, and of two answers to one key the last stays',
+        page: 'index',
+        run: async function ({page, t}) {
+            const out = [];
+            const line = '({shown: hud_news.shown?.title, waiting: hud_news.queue.map(v => v.title), on_screen: [...document.querySelectorAll(\'#toasts .toast b\')].map(v => v.textContent), banner: Boolean(hud_news.banner)})';
+            await t('start_audio(); menu_start(\'arcade\'); state = \'playing\'');
+            await t('toasts_clear(); show_toast(\'HAULER INBOUND\', \'FROM THE WEST\', 4, \'danger\'); show_toast(\'BREATHER\', \'NEXT WAVE IN 6 S\', 2.5, \'info\'); show_banner(\'goal\', \'WAVE\', \'Wave 2\', \'\', 8)');
+            await page.keyboard.press('Digit7');
+            const first = await t(line);
+            if (!/^Sounds: /.test(first.shown) || (first.on_screen.join() !== first.shown) || (first.waiting.join() !== 'Hauler inbound,Breather') || !first.banner) {
+                out.push(`7 over a danger and a banner: the line shows ${first.on_screen.join(', ') || 'nothing'}, waiting ${first.waiting.join(', ') || 'none'}, the banner ${first.banner ? 'stays' : 'gone'} (Sounds, then Hauler inbound and Breather, the banner stays)`);
+            }
+            await page.keyboard.press('Digit7');
+            const second = await t(line);
+            if (!/^Sounds: /.test(second.shown) || (second.shown === first.shown) || (second.waiting.join() !== 'Hauler inbound,Breather')) {
+                out.push(`7 once more: the line shows ${second.shown}, waiting ${second.waiting.join(', ')} (the next soundtrack, then the same two)`);
+            }
+            await page.keyboard.press('KeyG');
+            const third = await t(line);
+            if ((third.shown !== 'Nobody to follow') || (third.waiting.join() !== `${second.shown},Hauler inbound,Breather`)) {
+                out.push(`G with nobody near: the line shows ${third.shown}, waiting ${third.waiting.join(', ')} (Nobody to follow, then ${second.shown}, Hauler inbound and Breather)`);
+            }
+            const later = await t('(function () { hud_news.queue = hud_news.queue.filter(v => !v.title.startsWith(\'Sounds\')); toasts_update(9); return hud_news.shown?.title; })()');
+            if (later !== 'Hauler inbound') {
+                out.push(`when the answer's time is up the line shows ${later}, not the danger it took the line from`);
             }
             return out;
         },

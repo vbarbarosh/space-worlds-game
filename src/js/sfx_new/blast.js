@@ -1,10 +1,12 @@
-// A small blast (a missile's, a mine, a drone): the picked take of the blasts at its smallest (sound_takes.js); a
-// chain of them is heard blast by blast (queue)
+// A small blast (a missile's, a mine's, a drone's); a chain of them is heard blast by blast (queue)
 const sfx_new_blast = {
+    takes: 6,
+    own: true,
+    level: -4,
     limit: 0.07,
     room: 0.6,
+    most: 4,
     queue: 4,
-    voices: function (k) {
-        sound_take_blast(k, 'blast');
-    },
+    vary: 0.06,
+    duck: [0.72, 0.1],
 };

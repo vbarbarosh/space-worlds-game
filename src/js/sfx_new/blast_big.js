@@ -1,10 +1,13 @@
-// A ship's blast (a raider dying, a flagship's chain): the picked take of the blasts (sound_takes.js), deep and long,
-// the loudest thing in a fight but a flagship's end; three of them in turn where the take has three
+// A ship's blast, the one every other level is measured against; five takes, higher for a small ship and lower for a
+// large one
 const sfx_new_blast_big = {
+    takes: 5,
+    own: true,
+    level: 0,
     limit: 0.12,
-    room: 0.8,
+    room: 0.7,
+    most: 4,
     queue: 4,
-    voices: function (k) {
-        sound_take_blast(k, 'blast_big');
-    },
+    vary: 0.06,
+    duck: [0.5, 0.22],
 };

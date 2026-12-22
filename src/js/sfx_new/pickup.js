@@ -1,8 +1,9 @@
-// Salvage or a supply picked up, a purchase, a card chosen: the picked take of the pickup, a recording
-// (sound_takes.js); a run of pickups climbs a step of the scale with each one (streak), an octave at most
+// A supply taken aboard, a thing bought, a card picked: a hatch shut on it, and two horns far under
 const sfx_new_pickup = {
-    limit: 0.09,
-    room: 0.4,
-    streak: 1.3,
-    voices: sound_take_pickup,
+    takes: 2,
+    level: -11,
+    limit: 0.12,
+    room: 0.5,
+    vary: 0,
+    tuned: true,
 };

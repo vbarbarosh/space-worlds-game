@@ -1,11 +1,8 @@
-// Inside an ion storm, a pylon's strike, a flagship's storm: a crack, a crunch played high, and its thunder
-// rolling off (recordings)
+// Lightning close by: the crack, then its thunder
 const sfx_new_storm = {
+    takes: 2,
+    level: -5,
     limit: 1.5,
-    room: 1,
-    gain: 0.14,
-    voices: function (k) {
-        k.sample({name: 'rock', a: 0.7, rate: k.r(1.5, 1.9), fade: 0.3});
-        k.sample({name: 'boom_low', a: 0.25, rate: k.r(0.95, 1.1), at: 0.08});
-    },
+    room: 0.9,
+    duck: [0.7, 0.5],
 };

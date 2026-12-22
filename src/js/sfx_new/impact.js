@@ -1,10 +1,10 @@
-// Your shot landing on a raider: a small knock of metal, a recording played high and cut short, each a little off the
-// last, kept next to nothing (it comes as often as the shot does)
+// A shot landing on a hull: six short knocks on armour, the most frequent sound after the shot
 const sfx_new_impact = {
+    takes: 6,
+    own: true,
+    level: -18,
     limit: 0.05,
-    room: 0.15,
-    gain: 0.15,
-    voices: function (k) {
-        k.sample({name: ['hit_1', 'hit_3'][k.turn(2)], a: 0.3, rate: k.r(1.7, 2.3), fade: 0.07});
-    },
+    room: 0.25,
+    most: 5,
+    under: true,
 };

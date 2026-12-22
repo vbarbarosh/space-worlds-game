@@ -294,7 +294,8 @@ function collect_pickup(v, quiet = false)
     }
     v.life = 0;
     if (!quiet) {
-        sfx('pickup');
+        // scrap comes in by the dozen, a supply seldom: each has its own sound in the new set
+        sfx((v.type === 'artifact') ? 'salvage' : 'pickup');
     }
 }
 

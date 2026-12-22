@@ -1,10 +1,11 @@
-// Your own Rail gun: a heavy laser's recording, the slug's thud in it; two in turn
+// Your railgun: one hard crack and the air it tears
 const sfx_new_gun_rail = {
+    takes: 2,
+    own: true,
+    level: -11,
     limit: 0.12,
-    room: 0.4,
-    gain: 0.15,
+    room: 0.55,
+    most: 3,
+    under: true,
     classic: 'enemy_railgun',
-    voices: function (k) {
-        k.sample({name: ['rail_1', 'rail_2'][k.turn(2)], a: 0.5, rate: k.r(0.95, 1.05)});
-    },
 };

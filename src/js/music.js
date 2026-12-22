@@ -13,7 +13,7 @@ function enemy_fire(enemy, angle, speed = 210, pattern = false)
     if (!sound.ctx || (state !== 'playing') || (distance(enemy, player) > 900) || (sound.ctx.currentTime < (sound.enemy_next || 0))) {
         return;
     }
-    sfx(`enemy_${enemy.weapon}`, 0.65, enemy);
+    sfx(`enemy_${enemy.weapon}`, 0.65, enemy, undefined, sound_size_pitch(enemy.r, 20));
     sound.enemy_next = sound.ctx.currentTime + 0.16;
 }
 
@@ -279,6 +279,7 @@ const sfx_new_by_kind = {
     enemy_railgun: sfx_new_enemy_railgun,
     enemy_beam: sfx_new_enemy_beam,
     kill: sfx_new_kill,
+    wreck: sfx_new_wreck,
     hit: sfx_new_hit,
     dash: sfx_new_dash,
     boost: sfx_new_boost,
@@ -286,6 +287,7 @@ const sfx_new_by_kind = {
     portal: sfx_new_portal,
     mine: sfx_new_mine,
     pickup: sfx_new_pickup,
+    salvage: sfx_new_salvage,
     gravity: sfx_new_gravity,
     storm: sfx_new_storm,
     flare: sfx_new_flare,
@@ -358,7 +360,9 @@ function sfx_kind(kind)
     return kind.startsWith('gun_') ? sfx_kind(`enemy_${kind.slice(4)}`) : kind;
 }
 
-function sfx(kind, volume = 1, position = null, when)
+// Sound `kind`, from `position` when it has one, at `when` (now unless given); pitch: how a bigger or a smaller thing of
+// its kind is told apart, in the new set
+function sfx(kind, volume = 1, position = null, when, pitch = 1)
 {
     if (!sound.ctx || muted || document.hidden) {
         return;
@@ -380,16 +384,18 @@ function sfx(kind, volume = 1, position = null, when)
     }
     sound.cues[kind] = t + (effect ? effect.limit : 0.08);
     let pan = 0;
+    let far = 0;
     if (position && player) {
         const dx = position.x - player.x;
         pan = clamp(dx/750, -0.85, 0.85);
-        volume *= clamp(1 - distance(player, position)/1500, 0.12, 1);
+        far = clamp(distance(player, position)/1500, 0, 1);
+        volume *= clamp(1 - far, 0.12, 1);
     }
     const shape = {pan};
     const v = clamp(volume, 0, 1.5);
     const bus = sound.fx_bus;
     if (fresh) {
-        fresh.voices(sfx_new_kit(kind, fresh, t, v, pan));
+        sound_track_play(kind, fresh, {t, volume: v, pan, far, pitch});
         return;
     }
     function note(f, d, a, end = null, type = 'sine', delay = 0, cutoff = 2200) {
@@ -402,38 +408,6 @@ function sfx(kind, volume = 1, position = null, when)
     if (effect) {
         effect.play(note, air, t);
     }
-}
-
-// What a sound of the new set plays with: tone(), noise() and sample() take a layer (voice_tone, voice_noise,
-// voice_sample) with `at` its delay and `spread` its place left or right of the sound's own; r() a number between
-// two; turn(n) 0 to n - 1 in turn, call by call; streak how many of this sound came one after another inside its
-// `streak` seconds. Each sound has its own way into the mix, with its share of the room (`room`: a blast rings in
-// it, a stream of shots barely)
-function sfx_new_kit(kind, effect, t, volume, pan)
-{
-    const c = sound.ctx;
-    let state = sound.kits[kind];
-    if (!state) {
-        state = sound.kits[kind] = {turn: 0, streak: 0, until: 0, input: c.createGain(), send: c.createGain()};
-        state.send.gain.value = effect.room ?? 0.5;
-        state.input.connect(sound.fx_bus);
-        state.input.connect(state.send);
-        state.send.connect(sound.fx_send);
-    }
-    state.streak = (effect.streak && (t < state.until)) ? state.streak + 1 : 0;
-    state.until = t + (effect.streak || 0);
-    const gain = volume*(effect.gain || 1);
-    function layer(o) {
-        return {...o, t: t + (o.at || 0), a: o.a*gain, pan: clamp(pan + (o.spread || 0), -1, 1), bus: state.input};
-    }
-    return {
-        streak: state.streak,
-        tone: v => voice_tone(layer(v)),
-        noise: v => voice_noise(layer(v)),
-        sample: v => voice_sample(layer(v)),
-        r: (a, b) => a + Math.random()*(b - a),
-        turn: v => state.turn++ % v,
-    };
 }
 
 function expedition_base_update_hud()

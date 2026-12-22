@@ -564,6 +564,13 @@ body:not(.in-game) .ui.hud .hud-top .toolbar {
     border-top: 1px solid var(--line-1);
 }
 
+/* the row's name, and the key that steps through its buttons where there is one */
+.ui .settings-row > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
 .ui .settings-mix summary {
     cursor: pointer;
     font: 600 13px/1.2 var(--font-ui);

@@ -1,7 +1,10 @@
-// Your Pulse cannon: a recording, the take that is picked (sound_takes.js), short and quiet, for it fires five times a
-// second and more; each shot a little off in pitch
+// Your plasma gun, six takes: the sound heard most, so it stays under everything else and no two in a row are alike
 const sfx_new_shot = {
+    takes: 6,
+    own: true,
+    level: -17.5,
     limit: 0.065,
-    room: 0.1,
-    voices: sound_take_shot,
+    room: 0.3,
+    most: 5,
+    under: true,
 };

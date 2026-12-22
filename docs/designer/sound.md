@@ -1,30 +1,31 @@
 # Sound: what the game plays, and what each world asks of it
 
-Every sound World Explorer plays, as the code stands (2026-10-21, after
-`cde0869`): the mix, each sound effect, the steady sounds of flight, the
-music, and each world's character, so new sounds can be made for it by a
-sound designer, by hand or by a tool, and checked against what it replaces.
+Every sound World Explorer plays: the mix, each sound effect, the steady
+sounds of flight, the music, and each world's character, so new sounds can be
+made for it by a sound designer, by hand or by a tool, and checked against
+what they replace.
 
-The classic set is all made in code, with the browser's Web Audio. In the new
-set whatever is matter (a shot, a blast, a hit, steam, an airlock, a field)
-is a recording (`src/sounds/`, their sources and licences in its README) and
-whatever is a signal (a bell, a note, a horn, an alarm) is made in code. The code is in `src/js/audio.js` (the mix, `tone()`,
-`noise()`, the flight's steady sounds), `src/js/music.js` (`sfx()`, the calm
-themes), `src/js/music_drive.js` (the arcade's and the flagship's music),
-`src/js/music_voices.js` (the new music set: each world's instruments) and
-`src/js/sfx/`, one file per effect. `bin/sound-render` records the game's own
-output as it plays, and the dev page's Sounds tab (`build/dev.html`) plays any
-effect on demand.
+The game has two sets of sounds, chosen in Settings (Sound set):
 
-Since 2026-11-14 the game has two sets of sounds, chosen in Settings (Sound
-set): **Classic**, everything this page describes below as it stands, and
-**New**, the default, which plays a remade take of every effect, sounds for
-moments that had none, and a background of its own for each world. The new
-set is described in [The new set](#the-new-set); where it has nothing of its
-own (the space hum, the reactor's tone) it plays what the classic set plays.
-The music has two sets of its own, chosen beside it (Music set). `bin/sound-render --set=classic` or `--set=new`
-records either, and the Sounds tab has a button for each set beside every
-sound.
+- **New**, the default: recordings of real things (`src/sounds/`, their
+  sources and licences in its README), sounds for moments the classic set
+  leaves silent, and a background of its own for each world. It is described
+  in [The new set](#the-new-set), and what a fight is made of comes in three
+  soundtracks.
+- **Classic:** all made in code, with the browser's Web Audio, one file per
+  effect in `src/js/sfx/`. [The mix](#the-mix) and
+  [The sound effects](#the-sound-effects) describe it.
+
+The code is in `src/js/audio.js` (the mix, `tone()`, `noise()`, the classic
+flight's steady sounds), `src/js/music.js` (`sfx()`, the calm themes),
+`src/js/sound_tracks.js` (the new set: its soundtracks, its way through the
+mix, its engine), `src/js/music_drive.js` (the arcade's and the flagship's
+music) and `src/js/music_voices.js` (the new music set: each world's
+instruments; the music has two sets of its own, Settings' Music set).
+`bin/sound-render` records the game's own output as it plays
+(`--set=classic` or `--set=new`), and the dev page's Sounds tab
+(`build/dev.html`) plays any effect on demand, a button for each set beside
+every sound.
 
 The dev page's sound maker (`build/dev.html?screen=sound-maker`, `&sound=blast`
 for that one) makes an effect by ear: each of the 28 opens as its layers, the
@@ -214,90 +215,160 @@ breaks (a hit on the shield sounds as one on the hull).
 
 ## The new set
 
-**The shots, the blasts and the pickup are recordings, in takes.** The code-made
-takes of these three were thrown out on 2026-11-14 (heard in the game, they
-were a slight change of the classic ones, and as bad): each is now a recording
-from `src/sounds/`, played by `voice_sample`, and each has several takes
-(`src/js/sound_takes.js`): six shots, five blasts, six pickups. One take of
-each plays. In flight 7, 8 and 9 step through the takes of the shots, the
-blasts and the pickup; the game says which one plays and plays it, and the
-pick is kept in that browser. Settings has a button for each of the three
-(Shot sound, Blast sound, Pickup sound) that does what its key does, and
-the pause's list of keys names them. The pick a new browser starts with is `pick` in
-`sound_takes`. A fight's mix is built on them: your own shot short and quiet
-(-50 dB A-weighted, it fires five times a second and more), a hit on a raider
-next to nothing, a raider's end the loud deep thing (-26.5 dB, its peak held
-under -6), with the wreck breaking up under it. The blast a new browser
-starts with is take E: the heavy, deep recordings picked by ear on
-2026-10-22 for the dark worlds, each under a blast with a body, because
-alone they hold next to nothing over 125 Hz and a small speaker would not
-play them. A
-raider's plasma shot is your shot's recording slowed and dulled. A hit on
-the hull, a hit the shield takes, the other guns (yours, and the raiders' as
-the same recording slowed and dulled), the missiles, the turbo's burst, the
-pulse and a rock breaking are recordings too, one take each, most from the
-one pack of game sounds the takes come from.
+**All of it is recordings.** Guns and jets, explosions out of doors, steel,
+glass, stone and ice breaking, electric arcs, a ship groaning in a harbour,
+an orchestra's low brass, timpani, gongs, a harp and singing bowls: several
+laid over each other, cut, slowed and filtered into one take, long before
+the game plays it, with a little synthesis under them (a blast's lowest
+octave). Only the worlds' backgrounds and the music are made in code as they
+play. Each recording's author and licence are in `src/sounds/README.md`.
 
-**Matter is recorded, a signal is a tone.** The other sounds of things are
-recordings too, each levelled to the loudness its code-made take had: your
-shot landing on a raider, the shield breaking and closing, docking and
-undocking (a latch, the lock's air), a run's launch, a stasis charge and a
-portal (a blast played backwards is the air drawn in), a gravity well, an
-ion storm's strike, a solar flare, the guns' overheating (steam and a buzz),
-Verdant's nests hatching and bursting, the radiation counter's tick, a
-jammer's static, a graze, the cards laid out and a button's click. What says
-something to the pilot rather than being a thing is still a tone made in
-code: the bells of a win, an upgrade and a life, the horn of a wave and its
-crest, the combo's tick, the ready notes of the pulse, the turbo and the
-guns, the alarms of the hull and of a hazard, the calls of an ace and a
-convoy, a race's count, the pause.
+**Three soundtracks.** What a fight is made of (24 sounds: the guns, the
+hits, the blasts, a hull breaking up, the shield, the pulse, the turbo, the
+salvage coming aboard) is made three times over, a folder of `src/sounds/`
+each, and one of them plays:
 
+| Soundtrack | Your gun | A ship's blast | Salvage |
+|---|---|---|---|
+| Cannons (`cannons`), the first | heavy machine guns and rifles, whole | charges going off in the open, bits raining after | drawn in on a jet's rush, a latch shut on it |
+| Energy (`energy`) | a bolt of current over a gun's kick | a charge that tears, then burns out | drawn in on an electric arc |
+| Thunder (`thunder`) | the same guns slowed to a deep cough | thunder close by, nothing over 3 kHz | drawn in low, a dull thud |
 
-The classic effects are a few bare oscillators and a noise that holds next
-to nothing over 1 kHz, so a crack or a hiss in them is its filter ringing,
-and nothing has a room to sound in. The new set keeps each sound's place in
-the mix and its cooldown and changes what it is made of. It is in
-`src/js/sfx_new/` (one file per sound, `sfx_new_by_kind` in
-`src/js/music.js`), played by `src/js/sound_voices.js`.
+7 steps to the next one, in flight or at a pause: the game says which and
+plays a few shots landing and the blast they were for. Settings has a button
+for each (Soundtrack). The pick is kept in that browser
+(`pulse_drift_sound_track`). Only the soundtrack that plays is in memory, as
+each is some 20 MB once decoded. The other 45 sounds (`common`) are the same
+in all three.
 
-**Its instruments.** `voice_tone` is a tone whose pitch may glide, with a
-modulator at a ratio of its pitch for an edge that fades (`fm`), a soft clip
-(`drive`) and a filter that may slide. `voice_noise` is white noise (a crack,
-a hiss), pink (wind, fire, a roar) or the classic brown (a rumble), through a
-band, a lowpass or a highpass; each starts somewhere else in the noise, so
-two in a row are never the same sound. Both rise from silence and fall along
-a curve that ends in silence.
+**No two in a row are the same.** A sound heard often has two to six takes,
+each made of other recordings, or other moments of them; any but the one
+just heard comes next, a little off in pitch (`vary`, ±4% unless its file
+says).
 
-**Its room.** Effects have a room of their own (1.3 s, darkening as it
-fades). Each sound sends its own share to it (`room` in its file: a blast
-all of it, a stream of shots a fifth), and the lows are kept out of the
-room, so a thud stays tight and only the body and the air of a sound ring
-on.
+**Its levels.** Every take is brought to one loudness when it is made (-16
+LUFS over its loudest 150 ms), so its place in the mix is one number,
+`level`, in its file of `src/js/sfx_new/`: dB against a ship's blast.
 
-**Variation.** Shots take turns between two or three bolts (`k.turn`), a
-raider's end and a ship's blast between three each, most sounds are a little
-off in pitch each time, and a run of pickups inside
-1.3 s climbs a step of a scale with each one (`streak`), an octave at most,
-as the combo's tick does with the combo. No sound that lasts holds a pure
-tone above 1 kHz: a held high tone is a whistle, and was heard as one in
-earlier rounds.
+| Level | What |
+|---:|---|
+| +2, +1 | a flagship's last blast; your pulse |
+| 0 | a ship's blast |
+| -3, -4 | your hull struck; a small blast, your shield broken, a life lost, a portal, a world cleared |
+| -5 to -6 | a crest breaking, a wave, a win, a storm's strike, a flare, the world's debris |
+| -8 to -11 | your shield struck, a hull breaking up, the turbo, the alarms and calls, docking, a supply, the raiders' rail guns, missiles and scatter guns, your rail gun |
+| -12 to -16 | your missile and scatter gun, salvage, the raiders' plasma, ion guns and beams, a graze, the ready notes |
+| -17 to -20 | your plasma, ion gun and beam, a shot landing, the combo, a button, the counter's tick |
 
-**A chain is heard.** A classic sound called within its cooldown is
-dropped, so a chain of blasts plays as its first. A new blast waits its turn
-instead (`queue`, four at most), so a chain is heard blast by blast.
+What is heard oftenest lies lowest: a gun fires five times a second and adds
+up.
 
-**Its levels.** Each new take of a classic sound is set by measure to that
-sound's level: its loudest 300 ms, A-weighted, within 1.5 dB over the
-classic one's (your own shot 2 dB over, the raiders' shots level with
-theirs), rendered offline through the game's whole mix. The sounds only the
-new set has are set against the same ladder. Nobody has yet judged them by
-ear in a fight: a level here is a starting point.
+**Its way through the mix.** Every sound goes through one quick compressor
+and a soft clip (`sound_track_graph`), so a fight is one dense sound and not
+a row of clicks standing out of it, then the effects bus. Two things branch
+off before that:
 
-**Each ship's engine.** The engine's two tones follow the ship in the new
-set: the Scout 62 and 220 Hz as in the classic set, the Interceptor 78 and
-277, the Courier 58 and 174, the Miner 46 and 138, the Gunship 52 and 156,
-the Cruiser 41 and 123; the lighter the ship, the higher its hum. Its level
-and the way it follows thrust are the classic set's.
+- **What a blast covers.** The guns and the hits (`under`) go down by 4 dB
+  for a moment while a near blast sounds, so it needs no more level to be
+  heard.
+- **What the music gives way to** (`duck`): down to half under a ship's blast
+  for 0.2 s, to a quarter under a flagship's for 1.1 s, and back in about
+  half a second. A far blast takes less of it.
+
+**How many at once.** A sound rings in at most so many voices (`most`: four
+blasts, five of your shots); one more lets the oldest go. A blast called
+while the last one starts waits its turn (`queue`, four at most), so a chain
+is heard blast by blast; any other sound called within its `limit` is
+dropped.
+
+**Near and far.** A sound from a place is panned and quieter with distance,
+as in the classic set. Past 15% of its reach (1,500 m) it loses its top, and
+past 42% it is heard mostly as the place answering, dull and wide.
+
+**Each world's room.** Every sound sends its share (`room`) to an echo made
+for the world (`sound_rooms`):
+
+| World | How it answers |
+|---|---|
+| Haven | open, over in 1.2 s |
+| Verdant | soft, 1.7 s |
+| Dustfall | dry, 0.7 s: sand swallows it |
+| Ion Reach | bright, beating like sheet metal, 1.1 s |
+| Obsidian | deep and dark, 2.3 s |
+| Cryosphere | clear and long, 2.8 s |
+| Nova Forge | dull, 1.5 s |
+| Eclipse | the darkest and the longest, 3.4 s |
+
+**What each world makes of a wreck** (`wreck`). Under every raider's end, a
+moment after its blast, the world's own debris: hull plates in the open in
+Haven, wet flesh and wood in Verdant, stone and sand coming down in Dustfall,
+sparks jumping in Ion Reach, chains and stone in Obsidian, ice splintering in
+Cryosphere, fire and embers in Nova Forge, the dark drawn in and let go in
+Eclipse.
+
+**Who fires.** Each raider's gun is a thing of its own, so a fight tells what
+is coming: plasma a ball of fire with no crack to it, ion an arc that snaps
+over and hums out, a rail gun one crack and the sky rolling after it, a
+scatter gun seven in a row left and right, a beam steady current, a missile a
+motor going off.
+
+**What is heard all the time rings no note.** Salvage comes aboard up to
+three times a second: as a bell, a string or a mallet it is a children's
+game, at any pitch. So it is matter, drawn in and shut, and the combo is a
+charge snapping in. Notes are for what is rare: a wave, a win, a warning, a
+supply.
+
+**Big and small, ship by ship.** A large raider's gun, wreck and blast play
+lower than a small one's (`sound_size_pitch`), and your own ship's guns and
+engine are tuned to it (`sound_ships`): the Interceptor's highest, the
+Cruiser's lowest.
+
+**In the world's own key.** Brass, bowls and bells are recorded in D, in open
+fifths and with no third, since one world's theme is minor and another's
+major; `tuned` plays them at the world's root. The combo's charge climbs a
+step with each kill of a run (`steps`, `streak`).
+
+**The engine** is two loops: the reactor's hum, always there, and the burn,
+which rises with the thrust and opens with the turbo
+(`sound_track_engine_watch`).
+
+### How it measures
+
+The arcade's fourth wave in each of the eight worlds, flown by the same
+pilot and recorded through the game's whole mix, with Cannons (2026-12-22),
+beside the same fights in 0.19.1:
+
+| | 0.19.1 | Now |
+|---|---:|---:|
+| Your shots under the blasts, by the mean loudness of each | 21 dB | 15 dB |
+| A shot landing, under the blasts | 31 dB | 20 dB |
+| Different recordings in a fight | 14 to 18 | 43 to 53 |
+| The one played oftenest, times a minute | 182 to 533 | 47 to 77 |
+| The peak above the mean (high for a row of clicks, low for a dense fight) | 17 to 21 dB | 13 to 16 dB |
+| The sides against the middle (0 is mono) | 0.01 to 0.06 | 0.18 to 0.34 |
+| The effects over the music | 3 to 13 dB | 1 to 11 dB |
+| The world named from the 2.4 s after a raider's end (chance: 13%) | 52% | 79% |
+
+The last line is a listening model's (LAION CLAP). It also chose between the
+tries for what is heard oftenest (the shot, salvage, a supply, the combo):
+each played as a fight plays it, at the times a recorded fight called for it,
+and the one least like "a mobile game for children", "a cheap retro 8-bit
+video game", "a toy xylophone", "a cartoon", "tin cans being hit" was kept. A
+sound alone and the same sound five times a second are not alike to it, nor
+to an ear.
+
+### To change a sound or add one
+
+1. Put its takes in `src/sounds/<folder>/<kind>_<n>.mp3`, numbered from 1:
+   in `common`, or in all three soundtracks when its file says `own`. Bring
+   each to -16 LUFS over its loudest 150 ms, start it within 80 ms, and name
+   its sources in `src/sounds/README.md`.
+2. Say how it plays in `src/js/sfx_new/<kind>.js`; a new kind is also named
+   in `sfx_new_by_kind` (`src/js/music.js`). What each word there means is
+   at the top of `src/js/sound_tracks.js`.
+3. `bin/build`, then `bin/play-check sound-sets`: it fails on a take with no
+   file and on a file no take names.
+4. Hear it in a fight, not alone.
 
 ### Sounds the new set tells apart
 
@@ -305,6 +376,8 @@ and the way it follows thrust are the classic set's.
 |---|---|---|
 | `gun_scatter`, `gun_ion`, `gun_rail`, `gun_beam` | the raiders' `enemy_scatter`, `enemy_ion`, `enemy_railgun`, `enemy_beam` | your own gun of that kind fires (`src/js/fleet.js`); a gun with no sound of its own fires with the raiders' |
 | `shield_hit` | `hit` | a hit your shield took whole; `hit` is then a hit that reached the hull |
+| `salvage` | `pickup` | salvage or ore coming aboard; `pickup` is then a supply, a purchase, a card |
+| `wreck` | none | a raider's end: the world's own debris under its blast |
 
 ### The moments that had no sound
 
@@ -327,8 +400,8 @@ part of the game calls for these. In the classic set they stay silent.
 | `crest` | a wave's crest breaking (`src/js/arcade_pace.js`) |
 | `wave_clear` | a wave cleared, its breather begun |
 | `nest_hatch`, `nest_burst` | Verdant's nests in the arcade (`src/js/arcade_nests.js`): a raider hatching from one, and a nest burnt; the nests' hunters come with `event_danger` |
-| `cargo_loose` | Haven's haulers in the arcade (`src/js/arcade_haulers.js`): a container breaking off a hauler's string and bursting open (a recording; in the classic set a missile's blast); the hauler comes in with `event_danger`, leaves through its gate with `portal`, and all fifteen saved ring `upgrade` |
-| `juggernaut_charge`, `juggernaut_stun`, `juggernaut_plate`, `juggernaut_buried` | Dustfall's juggernauts in the arcade (`src/js/arcade_juggernauts.js`): its drive winding up before a charge; the charge ending in a rock; a shot its plating shrugs off; a cliff come down on it (recordings; the classic set plays `boost`, `hit`, `impact` and `blast_big`). It arrives with `event_danger`, and five buried ring `upgrade` |
+| `cargo_loose` | Haven's haulers in the arcade (`src/js/arcade_haulers.js`): a container breaking off a hauler's string and bursting open (in the classic set a missile's blast); the hauler comes in with `event_danger`, leaves through its gate with `portal`, and all fifteen saved ring `upgrade` |
+| `juggernaut_charge`, `juggernaut_stun`, `juggernaut_plate`, `juggernaut_buried` | Dustfall's juggernauts in the arcade (`src/js/arcade_juggernauts.js`): its drive winding up before a charge; the charge ending in a rock; a shot its plating shrugs off; a cliff come down on it (the classic set plays `boost`, `hit`, `impact` and `blast_big`). It arrives with `event_danger`, and five buried ring `upgrade` |
 | `overheat`, `guns_ready` | your guns locked by heat, and free again |
 | `combo` | the combo one higher, a step up the scale with each |
 | `graze`, `streak_lost` | a raider's shot that just missed you (`src/js/arcade_streak.js`), climbing through a run of them; a streak long enough for the game to call out, broken |
@@ -378,7 +451,9 @@ nebula streaming past the hull, by its strength where the ship is.
 ## The steady sounds of flight
 
 Played all through flight, faded in and out with it (`create_flight_audio`
-and `update_audio_scene` in `src/js/audio.js`):
+and `update_audio_scene` in `src/js/audio.js`). In the new set the engine and
+the air are two loops of recordings ([The new set](#the-new-set)) and the
+reactor's tone is silent; the space hum is the same in both:
 
 | Sound | Bus | Made of | Follows |
 |---|---|---|---|

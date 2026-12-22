@@ -1,10 +1,11 @@
-// Your own Ion gun: a short hard laser's recording; two in turn
+// Your ion gun: a quick light crackle
 const sfx_new_gun_ion = {
+    takes: 3,
+    own: true,
+    level: -17,
     limit: 0.08,
-    room: 0.15,
-    gain: 0.04,
+    room: 0.3,
+    most: 4,
+    under: true,
     classic: 'enemy_ion',
-    voices: function (k) {
-        k.sample({name: ['ion_1', 'ion_2'][k.turn(2)], a: 0.5, rate: k.r(0.95, 1.06)});
-    },
 };

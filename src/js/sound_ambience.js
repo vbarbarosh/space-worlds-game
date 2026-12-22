@@ -31,6 +31,7 @@ function sound_ambience_graph(c)
     const room = c.createConvolver();
     const wet = c.createGain();
     room.buffer = sound.fx_room.buffer;
+    sound.ambience_room = room;
     wet.gain.value = 0.9;
     room.connect(wet);
     wet.connect(sound.ambience_in);

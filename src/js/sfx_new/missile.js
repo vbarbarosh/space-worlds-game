@@ -1,9 +1,10 @@
-// Your Seeker launching: a thruster's recording, catching and pulling away
+// Your missile leaving its rail: the kick, then its motor going away
 const sfx_new_missile = {
+    takes: 2,
+    own: true,
+    level: -12,
     limit: 0.12,
-    room: 0.4,
-    gain: 0.19,
-    voices: function (k) {
-        k.sample({name: 'thrust', a: 0.5, rate: k.r(1.25, 1.45), fade: 0.5});
-    },
+    room: 0.5,
+    most: 4,
+    under: true,
 };
