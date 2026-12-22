@@ -125,7 +125,7 @@ function inspection_holds_docking()
     if (!inspection.active) {
         return false;
     }
-    show_toast('DOCKING HELD', 'INSPECTION UNDER WAY · SLOW DOWN BESIDE THE GUARD', 3, 'danger');
+    show_answer('DOCKING HELD', 'INSPECTION UNDER WAY · SLOW DOWN BESIDE THE GUARD', 3, 'danger');
     return true;
 }
 

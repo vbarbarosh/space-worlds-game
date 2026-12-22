@@ -1030,7 +1030,7 @@ function arcade_interact()
 {
     // a Scroll run's lane does not stop at the station: the depot opens between worlds
     if (arcade_scroll_on()) {
-        show_toast('DEPOT', 'IT OPENS BETWEEN WORLDS · THE SCREEN MOVES ON', 2);
+        show_answer('DEPOT', 'IT OPENS BETWEEN WORLDS · THE SCREEN MOVES ON', 2);
         return;
     }
     if (distance(player, station) > station_reach) {
@@ -1038,7 +1038,7 @@ function arcade_interact()
         return;
     }
     if (depot_shield_up()) {
-        show_toast('DEPOT SHIELDED', 'RAIDERS NEAR THE STATION · CLEAR THEM AND IT OPENS', 2);
+        show_answer('DEPOT SHIELDED', 'RAIDERS NEAR THE STATION · CLEAR THEM AND IT OPENS', 2);
         return;
     }
     docking_start(arcade_depot_open);

@@ -32,7 +32,7 @@ function formation_start(ship)
     mouse_drive.active = false;
     mouse_drive.following = false;
     mouse_drive.held = false;
-    show_toast('IN FORMATION', 'FOLLOWING THE CONVOY / STEER, CLICK OR PRESS G TO BREAK OFF', 3);
+    show_answer('IN FORMATION', 'FOLLOWING THE CONVOY / STEER, CLICK OR PRESS G TO BREAK OFF', 3);
 }
 
 function formation_stop(toast = true)
@@ -43,7 +43,7 @@ function formation_stop(toast = true)
     formation.leader = null;
     formation.prev = null;
     if (toast) {
-        show_toast('FORMATION OFF', 'YOU HAVE THE HELM', 2);
+        show_answer('FORMATION OFF', 'YOU HAVE THE HELM', 2);
     }
 }
 
@@ -64,7 +64,7 @@ function formation_toggle()
         formation_start(ship);
     }
     else {
-        show_toast('NOBODY TO FOLLOW', 'A CONVOY OF AN ESCORT CONTRACT CAN BE FOLLOWED', 2);
+        show_answer('NOBODY TO FOLLOW', 'A CONVOY OF AN ESCORT CONTRACT CAN BE FOLLOWED', 2);
     }
 }
 

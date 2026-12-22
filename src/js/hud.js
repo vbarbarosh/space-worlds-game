@@ -99,6 +99,21 @@ function show_toast(title, sub, duration = 2.5, kind = null)
     news_next();
 }
 
+// The answer to a key: on the line at once, over a banner and before all that waits, for a player who pressed it looks
+// now. What it takes the line from comes back after it, unless its time was up or it was of the same subject
+function show_answer(title, sub, duration = 2, kind = 'info')
+{
+    const {shown, queue, banner} = hud_news;
+    hud_news.shown = null;
+    hud_news.queue = [];
+    hud_news.banner = null;
+    shown?.element.remove();
+    show_toast(title, sub, duration, kind);
+    const back = shown && (shown.life > 0.8) && (news_topic(shown.title) !== news_topic(hud_news.shown.title));
+    hud_news.queue = back ? [shown, ...queue] : queue;
+    hud_news.banner = banner;
+}
+
 // A message's subject: its first word
 function news_topic(title)
 {

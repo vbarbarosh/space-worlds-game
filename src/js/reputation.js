@@ -110,7 +110,7 @@ function reputation_dock_refused()
         return false;
     }
     const names = neighbours.map(v => worlds[v].name.toUpperCase()).join(' OR ');
-    show_toast('DOCKING REFUSED', `WANTED IN ${worlds[id].name.toUpperCase()} · PAY THE FINE AT ${names}`, 5, 'danger');
+    show_answer('DOCKING REFUSED', `WANTED IN ${worlds[id].name.toUpperCase()} · PAY THE FINE AT ${names}`, 5, 'danger');
     return true;
 }
 

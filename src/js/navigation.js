@@ -194,7 +194,7 @@ function interact()
     const g = world_gates.find(v => distance(player, v) < gate_reach);
     if (g) {
         if (!allowed_world(g.destination)) {
-            show_toast('SHIP NOT READY', `${requirements(g.destination)} / DOCK AND OPEN MODULES`, 5);
+            show_answer('SHIP NOT READY', `${requirements(g.destination)} / DOCK AND OPEN MODULES`, 5);
             return;
         }
         start_jump({world: g.destination, color: g.color, label: `JUMP TO ${worlds[g.destination].name}`, gate: g});
@@ -213,7 +213,7 @@ function station_course()
     guide_flying = true;
     guide_path_key = '';
     refresh_guidance();
-    show_toast('COURSE SET', `${worlds[campaign.world].station.toUpperCase()} · R DOCKS ON ARRIVAL`, 2.5);
+    show_answer('COURSE SET', `${worlds[campaign.world].station.toUpperCase()} · R DOCKS ON ARRIVAL`, 2.5);
 }
 
 function start_jump(destination)

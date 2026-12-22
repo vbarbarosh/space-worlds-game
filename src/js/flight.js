@@ -343,13 +343,13 @@ function dash(held = false)
     const racing = race_calm();
     if (!racing && (campaign.world === 7) && (player.energy < 12)) {
         if (!held) {
-            show_toast('TURBO NEEDS 12 PULSE', 'COLLECT ENERGY OR INSTALL A PULSE REACTOR', 2);
+            show_answer('TURBO NEEDS 12 PULSE', 'COLLECT ENERGY OR INSTALL A PULSE REACTOR', 2);
         }
         return;
     }
     if (!racing && (campaign.world === 6) && (player.overheated || (player.heat > 85))) {
         if (!held) {
-            show_toast('ENGINE TOO HOT', 'COOL THE REACTOR BEFORE IGNITION', 2);
+            show_answer('ENGINE TOO HOT', 'COOL THE REACTOR BEFORE IGNITION', 2);
         }
         return;
     }
