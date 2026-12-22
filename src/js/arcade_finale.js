@@ -138,7 +138,7 @@ function finale_build()
         image.src = finale_sprite_url(`3d/flagship-${world_slug(id)}`);
         flags.append(image);
     }
-    document.getElementById('finale_ship').src = menu_sprite_url(ship_parts_svg(current_ship().id, {...ship_parts_loadout(), gun: current_weapon().id}));
+    document.getElementById('finale_ship').src = menu_sprite_url(ship_parts_svg(current_ship().id, {...ship_parts_loadout(), guns: ship_loadout()}));
     document.getElementById('finale_burst').src = ship_parts_url('worlds/haven/warp-burst');
     document.getElementById('finale_ring').src = ship_parts_url('worlds/haven/warp-ring');
     const mode = document.querySelector(`[data-mode="${difficulty}"] .tile-name`)?.textContent || '';

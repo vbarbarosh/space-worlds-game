@@ -23,9 +23,18 @@ function ship_mounts(ship = current_ship())
 function ship_loadout(ship = current_ship())
 {
     const f = ensure_career();
+    const out = ship_loadout_preview(ship);
     f.loadouts = f.loadouts || {};
+    f.loadouts[ship.id] = out;
+    return out;
+}
+
+// The same with nothing kept, for a ship only looked at: kept, a gun it shows now would hold its mount against a better
+// one bought before the ship is
+function ship_loadout_preview(ship)
+{
     const left = {...guns_owned()};
-    const saved = f.loadouts[ship.id] || [];
+    const saved = ensure_career().loadouts?.[ship.id] || [];
     const mounts = ship_mounts(ship);
     const out = mounts.map(function (size, i) {
         const v = weapon_by_id(saved[i]);
@@ -45,7 +54,6 @@ function ship_loadout(ship = current_ship())
             }
         }
     }
-    f.loadouts[ship.id] = out;
     return out;
 }
 
@@ -177,8 +185,7 @@ function set_mount_gun(index, id)
     sfx('upgrade');
 }
 
-// A new gun on a mount it fits that does not carry it: an empty one first, else the weakest gun there (with
-// weaker_only, only a gun weaker than it), which stays yours for another mount or ship
+// A new gun on the mount it takes (mount_for_gun); the gun it takes the place of stays yours for another mount or ship
 function mount_gun_anywhere(id, weaker_only = false)
 {
     const loadout = ship_loadout();
@@ -186,15 +193,23 @@ function mount_gun_anywhere(id, weaker_only = false)
     if (loadout.filter(v => v === id).length >= guns_owned()[id]) {
         return true;
     }
+    const index = mount_for_gun(id, loadout, weaker_only);
+    if (index < 0) {
+        return false;
+    }
+    loadout[index] = id;
+    return true;
+}
+
+// The mount of your ship a new gun takes, of those it fits that do not carry it: an empty one first, else the weakest
+// gun's (with weaker_only, only a gun weaker than it); -1 with none
+function mount_for_gun(id, loadout, weaker_only = false)
+{
     const mounts = ship_mounts();
     const rating = weapon_by_id(id).rating;
     const free = mounts.map((size, i) => i).filter(v => gun_fits(weapon_by_id(id), mounts[v]) && (loadout[v] !== id) && (!weaker_only || !loadout[v] || (weapon_by_id(loadout[v]).rating < rating)));
     free.sort((a, b) => (weapon_by_id(loadout[a])?.rating ?? -1) - (weapon_by_id(loadout[b])?.rating ?? -1));
-    if (!free.length) {
-        return false;
-    }
-    loadout[free[0]] = id;
-    return true;
+    return free[0] ?? -1;
 }
 
 // The weapon rating the gates check: your best gun's rating and tier, and two more for each gun past the first. (A

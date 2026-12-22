@@ -1339,24 +1339,25 @@ function arcade_depot_sync_hover()
     const after = document.getElementById('arcade_depot_after');
     after.className = (buyable && (salvage < item.price)) ? 'after is-short' : 'after';
     after.innerHTML = (!buyable || !item.price) ? '' : (salvage < item.price) ? `need <b>${ui_number(item.price - salvage)}</b>` : `after <b>${ui_number(salvage - item.price)}</b>`;
-    const base = {...ship_parts_loadout(), gun: current_weapon().id};
+    const base = {...ship_parts_loadout(), guns: ship_loadout()};
     const ship_id = current_ship().id;
     let preview = null;
     let pulse = '';
     if (buyable && item.part && item.installs) {
-        preview = {...ship_parts_loadout({...upgrades, [item.id]: upgrades[item.id] + 1}), gun: base.gun};
+        preview = {...ship_parts_loadout({...upgrades, [item.id]: upgrades[item.id] + 1}), guns: base.guns};
         // a level the drawing does not show (magnet 3, the second prism) lights the part it improves
         if (arcade_depot_ship_signature(ship_id, preview) === arcade_depot_ship_signature(ship_id, base)) {
             pulse = item.part;
         }
     }
     else if (buyable && (item.kind === 'weapon')) {
-        preview = {...base, gun: item.id};
+        const index = mount_for_gun(item.id, base.guns);
+        preview = {...base, guns: base.guns.map((v, i) => ((i === index) ? item.id : v))};
     }
-    // a ship shows as it would fly: your parts and gun on its hull
+    // a ship shows as it would fly: your parts on its hull, your guns on its mounts
     const ship = (buyable && (item.kind === 'ship')) ? ship_catalog.find(v => v.id === item.id) : null;
     if (ship) {
-        arcade_depot_ship_show(ship_parts_svg(ship.id, base));
+        arcade_depot_ship_show(ship_parts_svg(ship.id, {...base, guns: ship_loadout_preview(ship)}));
     }
     else {
         arcade_depot_ship_show(ship_parts_svg(ship_id, preview || base, preview ? base : null, pulse));

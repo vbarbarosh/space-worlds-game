@@ -65,13 +65,16 @@ function ship_parts_layout(ship_id, loadout)
     if (loadout.prism && a.nose) {
         out.push({sprite: 'prism', x: a.nose.x, y: a.nose.y - a.nose.r*0.6, size: a.nose.r*6.4, rot: 0});
     }
-    // the gun, on the turret marks the flight draws it on (the first two), its barrel to the nose as drawn
-    if (loadout.gun) {
+    // each mount's own gun at its mount's size, as in flight (render_ship_turrets), its barrel to the nose as drawn
+    if (loadout.guns) {
         const ship = ship_catalog.find(v => v.id === ship_id);
-        const size = (turret_box(ship)*sprite_span)/ship_sprite(ship).length;
-        const marks = ids.filter(v => v.startsWith('turret-')).sort().map(v => a[v]);
-        for (const m of marks.slice(0, 2)) {
-            out.push({sprite: `turret-${loadout.gun}`, art: `weapons/turret-${loadout.gun}`, x: m.x, y: m.y, size, rot: 0});
+        const unit = sprite_span/ship_sprite(ship).length;
+        const points = mount_points(ship);
+        for (let i = 0; i < points.length; ++i) {
+            if (loadout.guns[i]) {
+                const turret = `turret-${loadout.guns[i]}`;
+                out.push({sprite: turret, art: `weapons/${turret}`, x: 128 + points[i].y*unit, y: 128 - points[i].x*unit, size: gun_boxes[points[i].size]*unit, rot: 0});
+            }
         }
     }
     if (loadout.shield && a.shield) {
@@ -133,8 +136,8 @@ function ship_parts_draw(length, x, y, angle, alpha)
     ctx.restore();
 }
 
-// A ship with a loadout as one <svg> (the depot's preview): the hull, its parts, its gun (loadout.gun) and its orbiting
-// drones, as the designer's toSvg does; with base, what the loadout adds to it pulses gold, and so do the parts named
+// A ship with a loadout as one <svg> (the depot's preview): the hull, its parts, its guns (loadout.guns, a gun's id a
+// mount, null for an empty one) and its orbiting drones, as the designer's toSvg does; with base, what the loadout adds to it pulses gold, and so do the parts named
 // `pulse` (e.g. magnet), for a level that adds no drawing of its own
 function ship_parts_svg(ship_id, loadout, base = null, pulse = '')
 {
@@ -146,7 +149,7 @@ function ship_parts_svg(ship_id, loadout, base = null, pulse = '')
     });
     for (let i = 0; i < (loadout.drones || 0); ++i) {
         const ghost = base && (i >= (base.drones || 0)) ? ' parts-ghost' : '';
-        parts.push(`<g class="parts-orbit${ghost}" style="animation-delay: ${-i*2}s"><image href="${ship_parts_url('drones/orbit-drone')}" x="215" y="111" width="34" height="34"/></g>`);
+        parts.push(`<g class="parts-orbit${ghost}" style="animation-delay: ${-i*2}s"><image href="${ship_parts_clean_url('drones/orbit-drone')}" x="215" y="111" width="34" height="34"/></g>`);
     }
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-28 -20 312 300"><image href="${ship_parts_hull_url(ship_id)}" x="0" y="0" width="256" height="256"/>${parts.join('')}</svg>`;
 }
@@ -173,7 +176,7 @@ function ship_parts_hull_url(ship_id)
     return ship_parts_clean_url(`3d/ship-${ship_id}`);
 }
 
-// A drawing without its anchor marks (sprite() strips them) as an image URL: a hull, a turret
+// A drawing without its anchor marks (sprite() strips them) as an image URL: a hull, a turret, a drone
 function ship_parts_clean_url(name)
 {
     const key = `clean:${name}`;
