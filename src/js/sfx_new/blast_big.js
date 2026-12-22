@@ -2,7 +2,6 @@
 // large one
 const sfx_new_blast_big = {
     takes: 5,
-    own: true,
     level: 0,
     limit: 0.12,
     room: 0.7,

@@ -85,12 +85,12 @@ function sound_voices_graph(c)
     sound_track_start(c);
 }
 
-// The recordings in `folder` of src/sounds/ decoded for this graph (sound.samples by name); returns a promise that
-// settles when all are in: one not decoded yet, in a page's first moments, plays nothing
-function sound_samples_decode(c, folder)
+// The recordings of src/sounds/ decoded for this graph (sound.samples by name); returns a promise that settles when
+// all are in: one not decoded yet, in a page's first moments, plays nothing
+function sound_samples_decode(c)
 {
     const waits = [];
-    for (const name of Object.keys(sound_files).filter(v => v.startsWith(`${folder}/`))) {
+    for (const name of Object.keys(sound_files)) {
         const bytes = Uint8Array.from(atob(sound_files[name]), v => v.charCodeAt(0));
         waits.push(c.decodeAudioData(bytes.buffer).then(function (buffer) {
             if (sound.ctx === c) {

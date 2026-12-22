@@ -330,8 +330,8 @@ its edges and says each thing once, in the least room and for the least time.
   older one. A message stays long enough to read, 1.6 to 3.5 s, shorter while
   others wait. Danger is red, its dot blinks.
 - **The answer to a key** (`show_answer`) does not wait: turbo refused, a
-  course set, the soundtrack picked by 7. It takes the line at once, over a
-  banner and a danger, and what stood there comes back after it.
+  course set, nobody to follow. It takes the line at once, over a banner and a
+  danger, and what stood there comes back after it.
 - **Banners** (a world's arrival, a goal's step) come under the news line,
   smaller and for 3 s; the news waits while one shows, all but danger.
 - **The mission card** is two lines: the step, then its distance, arrow and

@@ -107,9 +107,9 @@ function source_from_game()
         'function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }',
         prefix(read('audio.js'), 'function sync_settings()'),
         // no recording is packed here: the new set's takes play nothing, and neither tool asks for them
-        'const sound_files = {}; const campaign = {world: 0}; let state = \'menu\'; function show_answer() {}',
+        'const sound_files = {}; const campaign = {world: 0}; let state = \'menu\';',
         read('sound_voices.js'),
-        read('sound_tracks.js'),
+        read('sound_track.js'),
         read('sound_ambience_worlds.js'),
         read('sound_ambience.js'),
         ...WORLDS.map(v => read(`worlds/${v.replaceAll('-', '_')}.js`)),

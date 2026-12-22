@@ -301,7 +301,7 @@ function update_audio_scene()
     const power = flight ? clamp(player.engine_thrust || 0, 0, 1) : 0;
     const boost = flight && player.turbo_active;
     const turn = flight ? Math.min(1, Math.abs(player.hull_turn || 0)/3) : 0;
-    // the new set's engine is recordings (sound_tracks.js), and its effects sound in the world's own room; the classic
+    // the new set's engine is recordings (sound_track.js), and its effects sound in the world's own room; the classic
     // set's is the two tones and the air under them
     sound_track_engine_watch(now, flight, power, boost, turn);
     if (fresh && (sound.room_world !== campaign.world)) {

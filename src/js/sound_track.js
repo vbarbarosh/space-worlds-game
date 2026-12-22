@@ -1,22 +1,12 @@
-// The new set's sounds are recordings (src/sounds/), several takes of each, so no two in a row are the same. What a
-// fight is made of (the guns, the hits, the blasts, salvage coming aboard) comes in three whole soundtracks, a folder
-// each; what they share (the brass of a wave, the alarms, docking, each world's debris and storms) is in `common`. One
-// soundtrack plays: 7 in flight steps to the next, the game says which and plays a few shots and a blast of it, and
-// Settings has a button for each. The pick is kept in this browser.
+// The new set's sounds are recordings (src/sounds/), several takes of each, so no two in a row are the same.
 //
 // Each sound's file in src/js/sfx_new/ says how it plays: `level` its loudness in dB against a ship's blast (0), as
-// every take is brought to one loudness when it is made; `takes` how many there are; `own` when each soundtrack has
-// its own; `vary` how far its pitch wanders (0.04 unless it says); `steps` for a pitch that climbs a scale through a
-// run of them (`streak` s apart at most); `tuned` for brass and bells, played in the world's own key; `most` how many
-// ring at once, the oldest let go; `duck` how far and how long the music gives way; `under` for what a blast covers
-// (the guns); `worlds` when each world has its own takes (`wreck_haven_1`); `delay` how long after its call it starts.
-const sound_track_key = 'pulse_drift_sound_track';
-const sound_tracks = {
-    cannons: {label: 'Cannons', about: 'real guns, real explosions'},
-    energy: {label: 'Energy', about: 'blasters of a film, charged blasts'},
-    thunder: {label: 'Thunder', about: 'everything deep, nothing sharp'},
-};
-let sound_track = sound_track_read();
+// every take is brought to one loudness when it is made; `takes` how many there are; `vary` how far its pitch wanders
+// (0.04 unless it says); `steps` for a pitch that climbs a scale through a run of them (`streak` s apart at most);
+// `tuned` for brass and bells, played in the world's own key; `most` how many ring at once, the oldest let go; `duck`
+// how far and how long the music gives way; `under` for what a blast covers (the guns); `worlds` when each world has
+// its own takes (`wreck_haven_1`); `delay` how long after its call it starts.
+
 // The music's level under the new set, against its own under the classic one: that set's effects are thinner
 const sound_track_music = 1.5;
 // A take's gain at level 0: the takes are at -16 LUFS over their loudest 150 ms
@@ -50,69 +40,19 @@ const sound_rooms = [
     {length: 3.4, bright: 0.24, dark: 0.03, wet: 0.75},
 ];
 
-function sound_track_read()
-{
-    try {
-        const kept = localStorage.getItem(sound_track_key);
-        if (Object.hasOwn(sound_tracks, kept)) {
-            return kept;
-        }
-    }
-    catch {
-    }
-    return Object.keys(sound_tracks)[0];
-}
-
-// The recordings start with the graph: the shared ones and the picked soundtrack's. A graph rendered offline (the
-// sound maker's, the packs of bin/) plays the classic sounds and has no use for them
+// The recordings start with the graph. A graph rendered offline (the sound maker's, the packs of bin/) plays the
+// classic sounds and has no use for them
 function sound_track_start(c)
 {
     sound.kits = {};
     sound.samples = {};
     sound.sample_starts = {};
-    sound.track = null;
     sound_music_level();
     if (c instanceof OfflineAudioContext) {
         return;
     }
-    const common = sound_samples_decode(c, 'common');
-    sound_track_load(c);
-    sound.samples_ready = Promise.all([common, sound.samples_ready]);
+    sound.samples_ready = sound_samples_decode(c);
     sound_track_engine_start(c);
-}
-
-// The picked soundtrack is decoded, and the one before it plays on until it is in and is let go then: a soundtrack is
-// some 20 MB of sound once decoded, so there is never more than one kept
-function sound_track_load(c)
-{
-    const name = sound_track;
-    sound.samples_ready = sound_samples_decode(c, name).then(function () {
-        if ((sound.ctx !== c) || (sound_track !== name)) {
-            return;
-        }
-        sound.track = name;
-        for (const v of Object.keys(sound.samples).filter(vv => !vv.startsWith('common/') && !vv.startsWith(`${name}/`))) {
-            delete sound.samples[v];
-            delete sound.sample_starts[v];
-        }
-    });
-}
-
-// Soundtrack `name` plays from now, and is kept
-function sound_track_choose(name)
-{
-    if (!Object.hasOwn(sound_tracks, name)) {
-        return;
-    }
-    sound_track = name;
-    if (sound.ctx) {
-        sound_track_load(sound.ctx);
-    }
-    try {
-        localStorage.setItem(sound_track_key, name);
-    }
-    catch {
-    }
 }
 
 function sound_ship()
@@ -250,7 +190,7 @@ function sound_track_play(kind, effect, o)
     const vary = effect.vary ?? 0.04;
     const far = o.far > sound_track_far;
     const voice = voice_sample({
-        name: `${effect.own ? sound.track : 'common'}/${kind}${effect.worlds ? `_${world_slug()}` : ''}_${state.last + 1}`,
+        name: `${kind}${effect.worlds ? `_${world_slug()}` : ''}_${state.last + 1}`,
         t,
         a: sound_track_gain*Math.pow(10, effect.level/20)*o.volume,
         rate: o.pitch*climb*key*(1 - vary + Math.random()*vary*2),
@@ -297,7 +237,7 @@ function sound_track_engine_start(c)
 {
     sound.engine = null;
     sound.samples_ready.then(function () {
-        if ((sound.ctx !== c) || !sound.samples['common/engine_1'] || !sound.samples['common/thrust_1']) {
+        if ((sound.ctx !== c) || !sound.samples.engine_1 || !sound.samples.thrust_1) {
             return;
         }
         const engine = {filter: c.createBiquadFilter()};
@@ -308,7 +248,7 @@ function sound_track_engine_start(c)
         for (const name of ['engine', 'thrust']) {
             const source = c.createBufferSource();
             const gain = c.createGain();
-            source.buffer = sound.samples[`common/${name}_1`];
+            source.buffer = sound.samples[`${name}_1`];
             source.loop = true;
             // each file holds 5 s of a period of 4: any 4 s of it join their own start
             source.loopStart = 0.5;
@@ -339,34 +279,3 @@ function sound_track_engine_watch(now, flight, power, boost, turn)
     v.thrust.source.playbackRate.setTargetAtTime(pitch*(boost ? 1.12 : 0.94), now, 0.25);
     v.filter.frequency.setTargetAtTime(420 + power*380 + (boost ? 1500 : 0), now, 0.2);
 }
-
-// A few shots landing and the blast they were for, so a soundtrack is heard as it is picked
-async function sound_track_hear()
-{
-    const name = sound_track;
-    await sound.samples_ready;
-    if (!sound.ctx || (sound_track !== name)) {
-        return;
-    }
-    const t = sound.ctx.currentTime + 0.05;
-    for (const kind of ['shot', 'impact', 'blast_big', 'kill']) {
-        delete sound.cues[kind];
-    }
-    for (let i = 0; i < 5; ++i) {
-        sfx('shot', 1, null, t + i*0.17);
-        sfx('impact', 1, null, t + 0.09 + i*0.17);
-    }
-    sfx('blast_big', 1, null, t + 0.95);
-    sfx('kill', 1, null, t + 0.95);
-}
-
-// 7 in flight or at a pause: the next soundtrack, as Settings' buttons give it; said on the screen and played
-addEventListener('keydown', function (event) {
-    if ((event.code !== 'Digit7') || event.repeat || event.ctrlKey || event.metaKey || event.altKey || (event.target instanceof HTMLInputElement) || !['playing', 'paused'].includes(state) || (sound_set !== 'new')) {
-        return;
-    }
-    const names = Object.keys(sound_tracks);
-    const next = names[(names.indexOf(sound_track) + 1) % names.length];
-    settings_set('sound_track', next);
-    show_answer(`Sounds: ${sound_tracks[next].label}`, `${sound_tracks[next].about} · ${names.indexOf(next) + 1} of ${names.length}`, 2.5);
-});

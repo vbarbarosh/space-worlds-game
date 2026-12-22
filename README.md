@@ -268,8 +268,7 @@ for the dev page.
                      play it with, src/js/music_drive.js)
     src/js/ships/    one file per ship class: catalog entry and hull profile
     src/js/sfx/      one file per sound effect: its cooldown and its synth calls
-    src/sounds/      the recordings the new sound set plays: a folder for each of its
-                     three soundtracks and one they share (src/js/sound_tracks.js),
+    src/sounds/      the recordings the new sound set plays (src/js/sound_track.js),
                      packed into the page; their sources and licences in its README
     src/js/sfx_new/  the new sound set's take of each effect, and the sounds only
                      it has; Settings, Sound set, plays it or the classic one

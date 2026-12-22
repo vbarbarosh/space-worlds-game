@@ -10,15 +10,14 @@ The game has two sets of sounds, chosen in Settings (Sound set):
 - **New**, the default: recordings of real things (`src/sounds/`, their
   sources and licences in its README), sounds for moments the classic set
   leaves silent, and a background of its own for each world. It is described
-  in [The new set](#the-new-set), and what a fight is made of comes in three
-  soundtracks.
+  in [The new set](#the-new-set).
 - **Classic:** all made in code, with the browser's Web Audio, one file per
   effect in `src/js/sfx/`. [The mix](#the-mix) and
   [The sound effects](#the-sound-effects) describe it.
 
 The code is in `src/js/audio.js` (the mix, `tone()`, `noise()`, the classic
 flight's steady sounds), `src/js/music.js` (`sfx()`, the calm themes),
-`src/js/sound_tracks.js` (the new set: its soundtracks, its way through the
+`src/js/sound_track.js` (the new set: its recordings, their way through the
 mix, its engine), `src/js/music_drive.js` (the arcade's and the flagship's
 music) and `src/js/music_voices.js` (the new music set: each world's
 instruments; the music has two sets of its own, Settings' Music set).
@@ -223,23 +222,12 @@ the game plays it, with a little synthesis under them (a blast's lowest
 octave). Only the worlds' backgrounds and the music are made in code as they
 play. Each recording's author and licence are in `src/sounds/README.md`.
 
-**Three soundtracks.** What a fight is made of (24 sounds: the guns, the
-hits, the blasts, a hull breaking up, the shield, the pulse, the turbo, the
-salvage coming aboard) is made three times over, a folder of `src/sounds/`
-each, and one of them plays:
-
-| Soundtrack | Your gun | A ship's blast | Salvage |
-|---|---|---|---|
-| Cannons (`cannons`), the first | heavy machine guns and rifles, whole | charges going off in the open, bits raining after | drawn in on a jet's rush, a latch shut on it |
-| Energy (`energy`) | a bolt of current over a gun's kick | a charge that tears, then burns out | drawn in on an electric arc |
-| Thunder (`thunder`) | the same guns slowed to a deep cough | thunder close by, nothing over 3 kHz | drawn in low, a dull thud |
-
-7 steps to the next one, in flight or at a pause: the game says which and
-plays a few shots landing and the blast they were for. Settings has a button
-for each (Soundtrack). The pick is kept in that browser
-(`pulse_drift_sound_track`). Only the soundtrack that plays is in memory, as
-each is some 20 MB once decoded. The other 45 sounds (`common`) are the same
-in all three.
+**Real guns, real explosions.** What a fight is made of is heavy: your gun is
+machine guns and rifles, whole; a ship's blast is charges going off in the
+open, with bits raining after; salvage is drawn in on a jet's rush, and a
+latch shuts on it. Two other ways were made beside this one and heard in the
+game (0.20.0): blasters of a film with charged blasts, and everything slowed
+to deep thunder. This one was chosen.
 
 **No two in a row are the same.** A sound heard often has two to six takes,
 each made of other recordings, or other moments of them; any but the one
@@ -335,8 +323,8 @@ which rises with the thrust and opens with the turbo
 ### How it measures
 
 The arcade's fourth wave in each of the eight worlds, flown by the same
-pilot and recorded through the game's whole mix, with Cannons (2026-12-22),
-beside the same fights in 0.19.1:
+pilot and recorded through the game's whole mix (2026-12-22), beside the
+same fights in 0.19.1:
 
 | | 0.19.1 | Now |
 |---|---:|---:|
@@ -359,13 +347,12 @@ to an ear.
 
 ### To change a sound or add one
 
-1. Put its takes in `src/sounds/<folder>/<kind>_<n>.mp3`, numbered from 1:
-   in `common`, or in all three soundtracks when its file says `own`. Bring
-   each to -16 LUFS over its loudest 150 ms, start it within 80 ms, and name
-   its sources in `src/sounds/README.md`.
+1. Put its takes in `src/sounds/<kind>_<n>.mp3`, numbered from 1. Bring each
+   to -16 LUFS over its loudest 150 ms, start it within 80 ms, and name its
+   sources in `src/sounds/README.md`.
 2. Say how it plays in `src/js/sfx_new/<kind>.js`; a new kind is also named
    in `sfx_new_by_kind` (`src/js/music.js`). What each word there means is
-   at the top of `src/js/sound_tracks.js`.
+   at the top of `src/js/sound_track.js`.
 3. `bin/build`, then `bin/play-check sound-sets`: it fails on a take with no
    file and on a file no take names.
 4. Hear it in a fight, not alone.
