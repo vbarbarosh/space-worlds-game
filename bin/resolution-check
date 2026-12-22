@@ -51,7 +51,8 @@ const usage = `usage: bin/resolution-check [check...]
     moved    the window moved to a screen at 100% and back to one at 200%, its size kept (no resize event comes): ×1,
              then ×1.7 again, each within a second
 
-    Timing on a busy machine can fail steady; run it alone again. Exits 1 on a failure.`;
+    A busy machine, or a second copy beside it, fails checks on timing alone (steady, remembered, futile, descent):
+    run them alone again. Exits 1 on a failure.`;
 const checks = {steady: check_steady, slow: check_slow, up: check_up, refresh: check_refresh, remembered: check_remembered, sharp: check_sharp, forced: check_forced, futile: check_futile, descent: check_descent, crawl: check_crawl, screen1: check_screen1, moved: check_moved};
 
 cli(main);
