@@ -83,6 +83,13 @@ function captain_status()
             const {stage, caught, chain, strain} = circuit_run;
             out.arcade.wire = {stage: circuit_stage_names[stage], caught: circuit_quota() ? `${caught} / ${circuit_quota()}` : caught, tied: chain.length, stretched: `${Math.round(strain*100)}%`, inside: circuit_catch().length};
         }
+        // Haven's great train (src/js/arcade_train.js): the stage, the wagons wrecked and got away, how many each train
+        // still pulls, how many stand loose and in how many seconds a train runs into them, and what to do next
+        if (train_on() && train_run.stage) {
+            const {stage, wagons, wrecked, lost, trains, rakes} = train_run;
+            const due = Math.min(...rakes.map(v => v.due));
+            out.arcade.train = {stage: train_stage_names[stage], wrecked: `${wrecked} / ${wagons}`, got_away: lost, pulled: trains.map(v => v.cars.length), loose: rakes.reduce((sum, v) => sum + v.cars.length, 0), crash_in: Number.isFinite(due) ? Math.round(due) : null, next: train_card().title};
+        }
     }
     out.enemies_near = enemies.filter(v => (v.hp > 0) && (distance(v, player) < 900)).length;
     out.run_time = format_time(run_time);
@@ -167,7 +174,8 @@ function captain_pilot_tick()
 
 // Keep raiders at gun range (the guns aim on their own), sidestep their fire, collect pickups when the sky is clear,
 // keep off gravity wells, arc pylons and magnetic spires, or outrun Nova Forge's star, or tie Ion Reach's pylons round
-// them; repair, EMP and pulse when survival needs them, since the agent thinks too slowly for that.
+// them, or wreck Haven's great train; repair, EMP and pulse when survival needs them, since the agent thinks too slowly
+// for that.
 function captain_arcade_pilot()
 {
     if ((player.hp < hull_max()*0.45) && supplies.medkit) {
@@ -181,6 +189,11 @@ function captain_arcade_pilot()
     // Ion Reach's pylons tied into loops round its raiders (circuit_pilot.js)
     if (circuit_on()) {
         captain_pilot_keys_set(circuit_pilot_keys());
+        return;
+    }
+    // Haven's great train, wrecked with its own wagons (train_pilot.js)
+    if (train_on()) {
+        captain_pilot_keys_set(train_pilot_keys());
         return;
     }
     let x = 0;

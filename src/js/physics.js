@@ -35,11 +35,13 @@ function generate_map()
     generate_drifting_debris();
     cliffs_generate();
     brood_nests_generate();
-    haulers_reset();
     juggernauts_reset();
-    // last: a world of another shape is laid over all of it (arcade_escape.js, arcade_circuit.js)
+    // last: a world of another shape is laid over all of it (arcade_escape.js, arcade_circuit.js, arcade_train.js), and
+    // the view is yours again until one asks for more
+    arcade_view_end();
     escape_generate();
     circuit_generate();
+    train_generate();
 }
 
 function expedition_base_reset_run(resume = false)

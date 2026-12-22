@@ -423,9 +423,8 @@ function hit_with_weapon(enemy, b)
     if (enemy.hp <= 0) {
         return;
     }
-    // a storm shield stops it, pushed off a little (arcade_circuit.js)
-    if (circuit_shield_stops(enemy)) {
-        circuit_shot_push(enemy, b);
+    // what a world's task has your shots do nothing to (arcade_tasks)
+    if (arcade_task()?.stops?.(enemy, b)) {
         return;
     }
     const armor = enemy.armor || 0;

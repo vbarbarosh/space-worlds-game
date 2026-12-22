@@ -223,7 +223,7 @@ function render_hostile_marks()
     ctx.globalAlpha = 0.75;
     ctx.lineCap = 'round';
     for (const enemy of enemies) {
-        if ((enemy.hp <= 0) || !in_view(enemy, enemy.r*2 + 40)) {
+        if ((enemy.hp <= 0) || enemy.task?.quiet || !in_view(enemy, enemy.r*2 + 40)) {
             continue;
         }
         const r = enemy_sprite(enemy).length*0.55 + 4;
@@ -270,9 +270,9 @@ function render_marksman_aims()
 function render_enemies()
 {
     for (const enemy of enemies) {
-        // a flagship's nest is drawn by its duel (boss_duels.js), a hauler and its containers by their task
-        // (arcade_haulers.js), and so is a juggernaut (arcade_juggernauts.js)
-        if (!in_view(enemy, enemy.r + 40) || enemy.duel_owner || enemy.hauler || enemy.juggernaut) {
+        // a flagship's nest is drawn by its duel (boss_duels.js), a raider of a world's task by the task (arcade_tasks),
+        // and so is a juggernaut (arcade_juggernauts.js)
+        if (!in_view(enemy, enemy.r + 40) || enemy.duel_owner || enemy.task || enemy.juggernaut) {
             continue;
         }
         const color = (enemy.flash > 0) ? '#e5faff' : enemy.color || pink;
@@ -311,13 +311,21 @@ function render_enemies()
             ctx.arc(enemy.x, enemy.y, enemy.r + 3, 0, Math.PI*0.55);
             ctx.stroke();
         }
-        if ((enemy.hp < enemy.max_hp) && (enemy.type !== 'boss')) {
-            ctx.fillStyle = '#101623';
-            ctx.fillRect(enemy.x - enemy.r, enemy.y - enemy.r - 13, enemy.r*2, 3);
-            ctx.fillStyle = color;
-            ctx.fillRect(enemy.x - enemy.r, enemy.y - enemy.r - 13, (enemy.r*2*enemy.hp)/enemy.max_hp, 3);
+        if (enemy.type !== 'boss') {
+            raider_bar(enemy, color);
         }
         ctx.restore();
+    }
+}
+
+// What is left of a raider's hull, a bar over it once it is hit
+function raider_bar(v, color)
+{
+    if (v.hp < v.max_hp) {
+        ctx.fillStyle = '#101623';
+        ctx.fillRect(v.x - v.r, v.y - v.r - 13, v.r*2, 3);
+        ctx.fillStyle = color;
+        ctx.fillRect(v.x - v.r, v.y - v.r - 13, (v.r*2*v.hp)/v.max_hp, 3);
     }
 }
 

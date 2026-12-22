@@ -224,9 +224,14 @@ function set_pause_icon(paused)
         : '<svg viewBox="0 0 16 16" fill="currentColor"><rect x="4" y="3" width="2.8" height="10" rx="1"/><rect x="9.2" y="3" width="2.8" height="10" rx="1"/></svg>';
 }
 
-// The nearest raider coming for you, while one is within 900 m: the card switches to the fight
+// The nearest raider coming for you, while one is within 900 m: the card switches to the fight. A world's task may name
+// another (arcade_tasks)
 function hud_threat()
 {
+    const task = arcade_task();
+    if (task?.threat) {
+        return task.threat();
+    }
     let best = null;
     for (const v of enemies) {
         if ((v.hp > 0) && !v.robot_raider && (!best || (distance(v, player) < distance(best, player)))) {
@@ -328,7 +333,7 @@ function sync_arcade_card()
 // The raiders within 1200 m of you
 function hud_near_count()
 {
-    return enemies.filter(v => (v.hp > 0) && (distance(v, player) < 1200)).length;
+    return enemies.filter(v => (v.hp > 0) && !v.task?.quiet && (distance(v, player) < 1200)).length;
 }
 
 function sync_mission_card()

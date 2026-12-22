@@ -104,6 +104,31 @@ ships. "Modes" is arcade, campaign or both.
   Arcade, Dustfall only. Where: `src/js/arcade_cliffs.js`; numbers in
   [balance.md](balance.md#dustfalls-cliffs).
 
+### The great train (arcade Haven, Free)
+
+- **Rails:** bars of light on the ground, by the line: an oval, an eight, two
+  rings with a switch from each to the other, an oval. Fly over them as you
+  like, but not before a train.
+- **The gate:** a train comes in by it, and leaves by it after its laps.
+- **The engine:** no gun, blast or pulse hurts it. It goes up with the last of
+  its wagons, or head on with another train.
+- **Wagons:** each has a hull by your kit. Break one, and all behind it comes
+  loose. Cargo throws out salvage; a tanker takes the wagon either side with
+  it; a gun wagon fires three shots at a time within 720 m; a dome wagon stops
+  your shots from outside its 200 m; a fighter wagon sends out raiders. Those
+  next to the engine are plated. An EMP has domes and guns out for 7 s.
+- **Loose wagons:** they stand on the rails until a train runs into them and
+  loses as many. Nothing of yours harms them; the push wave rolls them along.
+- **Tugs:** yellow and unarmed. Each takes hold of a loose wagon and jumps away
+  with it a few seconds later.
+- **Switches:** fly through one, and the next train over it changes to the
+  other ring. It stays thrown for 12 s, or until you throw the other.
+- A running train is solid: it hurts you and throws you off its rails. Loose
+  wagons are not: ships and shots pass over them. Arcade Free, Haven only.
+  Where: `src/js/arcade_train.js`, its rails `src/js/arcade_train_rails.js`,
+  drawn by `src/js/arcade_train_draw.js`; numbers in
+  [balance.md](balance.md#havens-great-train).
+
 ### The way out of the star (arcade Nova Forge, Free)
 
 - **The star's fire:** a front across the whole map, from the west, that never

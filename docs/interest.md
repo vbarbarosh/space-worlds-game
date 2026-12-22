@@ -60,6 +60,14 @@ to go round one more with the crowd behind. That is some fifty in five
 minutes, where a convoy to chase or leave is one, so the score takes no more
 of them than its aim of three.
 
+Haven's Free world has few raiders and a train (`train_sample`). Each of its
+guns within 700 m counts as a raider close by, and a train that will be at
+loose wagons within 3 s as four. New are the train, loose wagons, a crash, two
+trains meeting head on, a tug, a gun wagon, a tanker, a dome, a fighter wagon,
+two trains at once and a switch thrown, each once a run. A choice is each string
+cut loose, for where to cut is one, and each switch that can still be thrown in
+time.
+
 **The score**, 0 to 100, is the mean of seven parts, each 0 to 1 against
 its aim: peaks, spread, climax, dead, news, choices and close calls.
 `bin/playtest` prints it per world under the run's table, with the run's
@@ -129,3 +137,19 @@ four NORMAL runs each; its other numbers:
 
 The other seven worlds, Nova Forge with its star among them now, have a mean of
 54, 56 and 52 in the three.
+
+Haven's Free world as the chase of a great train in place of its haulers
+(2026-12-23; four NORMAL runs each; its other numbers:
+[balance.md](balance.md#havens-great-train)):
+
+| Haven | haulers, first | the train, first | haulers, second | the train, second |
+|---|---|---|---|---|
+| interest | 66 | 75 | 51 | 68 |
+| things new to the run | 14 | 18 | 13 | 18 |
+| the longest stretch with nothing new | 69 s | 56 s | 82 s | 46 s |
+| tension's peaks in five minutes | 6.6 | 4.2 | 2.6 | 2.0 |
+| the longest lull | 22 s | 22 s | 32 s | 36 s |
+| interest of the whole run | 57 | 59 | 55 | 59 |
+
+Tension peaks less often than with the haulers' waves: the train builds up for
+twenty seconds to one crash, where a wave threw squadron after squadron.

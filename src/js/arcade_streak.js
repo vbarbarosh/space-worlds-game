@@ -72,11 +72,11 @@ function streak_world_start()
     streak.grazes = 0;
 }
 
-// Whether the combo's time stands still: between two waves of an arcade run, and while a loop is on its way
-// (arcade_circuit.js)
+// Whether the combo's time stands still: between two waves of an arcade run, and while a world's task has something on its
+// way (arcade_tasks): a loop, a train
 function streak_held()
 {
-    return streak_on() && ((arcade.pause > 0) || circuit_loop_on());
+    return streak_on() && ((arcade.pause > 0) || !!arcade_task()?.held?.());
 }
 
 // Each raider shot that did not hit you this frame, in the arcade (update): one that came within streak_graze_band of

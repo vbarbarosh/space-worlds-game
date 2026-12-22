@@ -38,17 +38,44 @@ contracts and get your ship ready before you head out to the harder worlds.
 - ![An interceptor](haven/raider-interceptor.jpg) **Interceptor.** In the arcade: it bursts faster than you cruise. Turbo away, or shoot it down.
 - ![An elite raider](haven/raider-elite.jpg) **Elite.** In the arcade, elites lead some squadrons. Haven's fire short fans of plasma.
 
-## In the arcade: stop the haulers
+## In the arcade: chase the great train
 
-In the arcade's Free kind Haven gives you a task of its own from the first
-wave: the corsairs are towing the harbour's cargo away. Each wave a hauler
-comes in at one side of the map with three containers on a cable and runs for
-a gate in a far corner. It is slower than you: follow the arrow on the card
-and catch it. Each third of its hull you shoot away breaks a container loose,
-and its salvage flies your way. Bring the hauler down and the last container
-opens too. If it reaches its gate, it jumps away with whatever it still tows,
-and the wave goes on. The card counts the cargo you saved, out of 15, and the
-world's end pays for it.
+![The great train running into the wagons cut loose from it](haven/feature.jpg)
+
+In the arcade's Free kind the corsairs have laid rails of light beside the
+harbour, and their great train runs on them with everything they have stolen.
+No gun even scratches its engine. So let it wreck itself.
+
+- ![A cargo wagon](haven/train-cargo.svg) **Cut it.** Shoot a wagon, and all
+  that hangs behind it comes loose, rolls to a stop and stands on the rails.
+- ![The engine](haven/train-engine.svg) **Get clear.** The train comes round
+  and runs into it. Each wagon that stood there takes one of the train's with
+  it, one after another. What is left runs on, lighter and faster.
+- ![A gun wagon](haven/train-gun.svg) **Choose where.** A cut near its tail
+  wrecks little; half way along, nearly the whole train goes. Closer to the
+  engine the wagons are plated, and its guns ride there.
+- ![A tug](haven/train-tug.svg) **Keep the tugs off.** They fly in for loose
+  wagons and jump away with them, one each, so shoot them down. What gets away
+  comes back in the end, with guns on it.
+
+Your push wave rolls loose wagons along the rails: bring two strings together
+and one crash takes them all, which pays far more than two. And stay off the
+rails yourself. A train that runs over you hurts, and throws you aside.
+
+There are four lines to fly, each on rails of another shape:
+
+- **The mail.** One train on an oval, then a longer one. Shoot its tanker, and
+  the wagons on either side go up with it.
+- **The crossing.** A figure of eight and two trains, which just miss each
+  other where it crosses itself. Cut one, and it runs faster: now they meet.
+  One wagon carries a dome that stops your shots, so fly in under it. Another
+  sends out fighters for as long as it lasts.
+- **Two rings.** Two trains, each its own way round. Fly through a switch, and
+  the next train over it changes to the other's ring. They meet head on, and
+  nothing in Haven goes up like that.
+- **The Crescent.** See below.
+
+If you die you start again at the line you fell on. A run can begin here.
 
 ## The flagship: the Crescent
 
@@ -58,7 +85,11 @@ A corsair ship shaped like a crescent moon. It circles you, fans plasma from
 its wingtips and cuts across your path in strafing runs. Watch its wings
 light up before each fan and slip between the shots.
 
-In the arcade the Crescent is a chase. When it is hurt it runs for a gate,
+In the arcade's Free kind it pulls the last train itself. No gun hurts it
+until it runs into its own wagons: then it stands open for six seconds, and
+your guns do their work. When it has no wagons left it couples new ones.
+
+On a Scroll lane the Crescent is a chase. When it is hurt it runs for a gate,
 and if it gets there, it escapes. Stay on its tail and finish it before it
 reaches the gate.
 

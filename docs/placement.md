@@ -161,13 +161,14 @@ start line on the five places along it (298 m from its middle).
   flies into a ring or a rock. *Checked*; placed by `brood_nests_generate`,
   `src/js/arcade_nests.js` (one in each fifth of the valley east of the
   depot, either bank in turn, the same every visit).
-- **Haven's haulers (arcade Free) fly round the harbour, not through it: 60 m
-  from every rock's rim and 250 m outside the reach the depot's shield
-  watches.** A hauler passing never closes the depot, and its string of
-  containers, which follows its trail, never drags through a rock. Not
-  checked by `bin/map-check`: the way is found as each hauler comes in
-  (`hauler_path`, `src/js/arcade_haulers.js`), over the rocks as they then
-  stand; the five ways measured pass 1.76 km or more from the station.
+- **Haven's rails (arcade Free) are laid by dice each run, and their board is
+  kept empty: no rail within 200 m of the map's edge or the station or within
+  120 m of a rock, you set down 150 m or more from them, no bend tighter than
+  110 m, the two switches 270 m apart or more, and every train shorter than
+  the ring it runs on.** Nothing stands in a train's way but what you left
+  there, and you never begin on its rails. *Checked* over many sets of rails;
+  laid by `train_lay`, `src/js/arcade_train.js`, the rocks cleared by
+  `train_generate`.
 - **Nova Forge's way out (arcade Free) is laid by dice each run, and keeps
   itself clear: no rock within 50 m of a door's opening or a relay, or within
   40 m of a crew; no crew in the slag, by a door or within 120 m of the map's

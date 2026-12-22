@@ -8,8 +8,8 @@
 const arcade_break = {step: 'pick', cards: [], offers: [], chosen: -1, won: [], at: 0};
 // the world the last run began in, kept in this browser
 const arcade_first_key = 'pulse_drift_arcade_first';
-// the worlds a run can begin in that came later, the newest first: one you have not begun in yet is the one lit
-const arcade_firsts_newest = [3, 6, 0];
+// the worlds a run can begin in, the last one made anew first: one you have not begun in yet is the one lit
+const arcade_firsts_newest = [0, 3, 6];
 // a key this soon after the break opens is the cleared screen's
 const arcade_break_grace = 0.25;
 

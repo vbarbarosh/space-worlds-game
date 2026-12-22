@@ -215,6 +215,7 @@ function boss_duel_new(v, s)
         ...design,
         cycles: duel.cycles || design.cycles,
         gap: duel.gap || design.gap,
+        gun: (duel.gun === undefined) ? design.gun : duel.gun,
         attacks: {...design.attacks, ...duel.attacks},
         phase2: duel.phase2 || design.phase2,
         plates: null,

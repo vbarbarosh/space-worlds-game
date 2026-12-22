@@ -174,7 +174,7 @@ function base_render_screen_controls()
     if (player && (state === 'playing')) {
         for (const enemy of enemies) {
             // the radar marks what it sees (render_radar)
-            if (in_view(enemy, 0) || radar_sees(enemy) || !((enemy.type === 'boss') || ((spawn_left === 0) && (enemies.length < 7)))) {
+            if (enemy.task?.quiet || in_view(enemy, 0) || radar_sees(enemy) || !((enemy.type === 'boss') || ((spawn_left === 0) && (enemies.length < 7)))) {
                 continue;
             }
             // on the window's edge toward the raider, clear of the HUD (screen px, back in the scene's units)
@@ -204,10 +204,8 @@ function base_render_screen_controls()
     boss_duel_marker();
     render_arcade_jammer_marker();
     brood_nests_render_marks();
-    haulers_render_marks();
     juggernauts_render_marks();
-    escape_render_marks();
-    circuit_render_marks();
+    arcade_task_draw('marks');
 }
 
 function render()
@@ -242,8 +240,7 @@ function render()
     ctx.scale(zoom, zoom);
     ctx.translate(-camera.x, -camera.y);
     render_map();
-    escape_render_ground();
-    circuit_render_ground();
+    arcade_task_draw('ground');
     render_navigation_objects();
     race_rail_draw();
     race_render_course();
@@ -282,15 +279,13 @@ function render()
     render_hostile_marks();
     boss_render();
     render_raider_trails();
-    haulers_render();
+    arcade_task_draw('under');
     juggernauts_render();
     render_enemies();
     raider_jobs_render();
     boss_duel_render_over();
-    haulers_render_over();
     juggernauts_render_over();
-    escape_render_doors();
-    circuit_render_over();
+    arcade_task_draw('over');
     race_render_rivals();
     guards_render();
     render_explosions();
@@ -317,8 +312,7 @@ function render()
         }
     }
     render_hull_light();
-    // over the ships: what the fire holds is under it (arcade_escape_draw.js)
-    escape_render_fire();
+    arcade_task_draw('top');
     for (const label of labels) {
         if (!in_view(label, 100)) {
             continue;
@@ -357,8 +351,7 @@ function render()
     }
     render_blast_screen();
     render_radiation_edge();
-    escape_render_light();
-    circuit_render_light();
+    arcade_task_draw('light');
     render_boss_warning();
     ctx.restore();
 }
@@ -382,7 +375,7 @@ function update_equipment(dt)
             let near = 550*radar_reach_k();
             for (const enemy of enemies) {
                 const d = Math.hypot(enemy.x - x, enemy.y - y);
-                if ((enemy.hp > 0) && (d < near)) {
+                if ((enemy.hp > 0) && !enemy.task?.hard && (d < near)) {
                     near = d;
                     target = enemy;
                 }

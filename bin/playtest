@@ -6,8 +6,8 @@ const path = require('node:path');
 const {chromium} = require('playwright');
 
 const data_dir = path.join(__dirname, '..', 'data', 'playtest');
-// fly Nova Forge's way out and Ion Reach's circuit, in the game's scope beside the bot
-const pilots = ['star_pilot.js', 'circuit_pilot.js'].map(v => fs.readFileSync(path.join(__dirname, '..', 'src', 'js', 'agent', v), 'utf8')).join('\n');
+// fly Nova Forge's way out, Ion Reach's circuit and Haven's chase of a train, in the game's scope beside the bot
+const pilots = ['star_pilot.js', 'circuit_pilot.js', 'train_pilot.js'].map(v => fs.readFileSync(path.join(__dirname, '..', 'src', 'js', 'agent', v), 'utf8')).join('\n');
 const kinds = ['free', 'scroll'];
 const modes = ['chill', 'normal', 'overload'];
 const picks = ['boon', 'gamble', 'trade', 'random', 'none'];
@@ -40,17 +40,18 @@ const usage = `usage: bin/playtest [--mode=normal] [--kind=free] [--seeds=1,2,3]
 
     How it flies: it holds 320 m from the nearest raider and circles it, steps aside from shots coming at it, picks
     up salvage when fewer than three raiders are close, then goes for the nearest of Verdant's brood nests and circles
-    it close enough for its guns to take the nest (src/js/arcade_nests.js), goes for Haven's hauler while one is out
-    and circles it (src/js/arcade_haulers.js; a world's entry keeps the cargo it saved), leads Dustfall's juggernaut
-    across the zone of the nearest standing cliff and waits clear of it for the guns to take the crack
-    (src/js/arcade_juggernauts.js; a world's entry keeps the juggernauts buried and ground down), outruns Nova Forge's
-    star by its crews, relays, doors and covers (src/js/arcade_escape.js; a world's entry keeps the crews it saved and
-    lost), ties Ion Reach's pylons and closes loops of lightning round its raiders (src/js/arcade_circuit.js; a world's
-    entry keeps the raiders it caught, its loops and the most in one), waits by the station when no raider and no nest
-    is left, keeps off the radiation at the edge (on a Scroll lane, off the view's edges, and the salvage it picks up is
-    in the view), out of black holes' pulls and the arc pylons' rings of Ion Reach's Scroll lane (it does not seek the
-    charge fields), off Obsidian's magnetic spires (it does not seek their cover); a flagship's duel it flies as its
-    pilot says (boss_duel_pilot). The pulse at three raiders within 380 m, the push wave at four within 400 m (in Ion
+    it close enough for its guns to take the nest (src/js/arcade_nests.js), flies beside Haven's great train, cuts it
+    loose and keeps clear as it comes round into its wagons (src/js/arcade_train.js; a world's entry keeps the wagons
+    wrecked and got away, and the most in one crash), leads Dustfall's juggernaut across the zone of the nearest
+    standing cliff and waits clear of it for the guns to take the crack (src/js/arcade_juggernauts.js; a world's entry
+    keeps the juggernauts buried and ground down), outruns Nova Forge's star by its crews, relays, doors and covers
+    (src/js/arcade_escape.js; a world's entry keeps the crews it saved and lost), ties Ion Reach's pylons and closes
+    loops of lightning round its raiders (src/js/arcade_circuit.js; a world's entry keeps the raiders it caught, its
+    loops and the most in one), waits by the station when no raider and no nest is left, keeps off the radiation at the
+    edge (on a Scroll lane, off the view's edges, and the salvage it picks up is in the view), out of black holes' pulls
+    and the arc pylons' rings of Ion Reach's Scroll lane (it does not seek the charge fields), off Obsidian's magnetic
+    spires (it does not seek their cover); a flagship's duel it flies as its pilot says (boss_duel_pilot). The pulse at
+    three raiders within 380 m, the push wave at four within 400 m (in Ion
     Reach both at three and four within 150 m), a dash past a missile within 220 m, the EMP at six within 550 m or below
     a third of its hull (in Ion Reach that alone), stasis at eight, a repair kit below half. At the depot: a repair
     below 75% hull, two repair kits, then the build its reactor's power holds (src/js/arcade_power.js: Hotter plasma,
@@ -448,9 +449,9 @@ function page_bot(options)
     // alive, the deaths in this world so far
     function interest_sample() {
         const entry = world_entry();
-        // Haven's hauler (src/js/arcade_haulers.js) and Dustfall's juggernaut (src/js/arcade_juggernauts.js) are
-        // anchored, as each flies its own way, and are raiders to fight
-        const alive = enemies.filter(v => (v.hp > 0) && (!v.anchor || (v.hauler === 'tug') || v.juggernaut));
+        // Dustfall's juggernaut (src/js/arcade_juggernauts.js) is anchored, as it flies its own way, and is a raider to
+        // fight
+        const alive = enemies.filter(v => (v.hp > 0) && (!v.anchor || v.juggernaut));
         for (const v of alive) {
             if (distance(v, player) < 900) {
                 news((v.type === 'boss') ? ((v.hp < v.max_hp*0.5) ? 'flagship half' : 'flagship') : `${v.elite ? 'elite ' : ''}${v.job ? v.job.kind : v.type}`);
@@ -460,12 +461,13 @@ function page_bot(options)
         if ((typeof circuit_on === 'function') && circuit_on()) {
             circuit_sample(entry);
         }
+        const train = ((typeof train_on === 'function') && train_on()) ? train_sample(entry) : 0;
         B.second.frames++;
         if (B.second.frames < 60) {
             return;
         }
-        const near = star + alive.reduce((n, v) => n + ((distance(v, player) < 700) ? ((v.type === 'boss') ? 4 : 1) : 0), 0);
-        const far = !star && !alive.some(v => distance(v, player) < 900);
+        const near = star + train + alive.reduce((n, v) => n + ((distance(v, player) < 700) ? ((v.type === 'boss') ? 4 : 1) : 0), 0);
+        const far = !star && !train && !alive.some(v => distance(v, player) < 900);
         const lost = B.second.lost/(hull_max() + shield_max());
         entry.trace.push({t: Math.round(entry.time), n: near, far: far ? 1 : 0, lost: Number(lost.toFixed(3)), k: B.second.kills, e: B.second.earned, hp: Number((player.hp/hull_max()).toFixed(2)), w: arcade.wave, f: (alive.some(v => v.type === 'boss') || (star && escape_running())) ? 1 : 0, d: entry.deaths, c: combo, s: (typeof streak === 'object') ? streak.count : 0, g: (typeof streak === 'object') ? streak.grazes : 0});
         B.second = {lost: 0, kills: 0, earned: 0, frames: 0};
@@ -515,6 +517,37 @@ function page_bot(options)
         }
         B.circuit_tied = s.chain.length;
     }
+    // Haven's great train as the interest measures take it: each of its guns near you as a raider close by, and a train
+    // that will be at loose wagons within 3 s as 4; its things as you meet them as news; and as a choice each string cut
+    // loose, for where to cut it is one, and each switch that can still be thrown in time
+    function train_sample(entry) {
+        const s = train_run;
+        function seen(kind) {
+            return s.trains.some(v => v.cars.some(vv => (vv.kind === kind) && vv.body && (distance(vv, player) < 700)));
+        }
+        const parts = {
+            'train': s.trains.some(v => v.engine.came && (distance(v.engine, player) < 700)),
+            'loose wagons': s.rakes.length > 0,
+            'crash': s.crashes.length > 0,
+            'head on': s.crashes.some(v => v.n - v.wagons > 1),
+            'tug': enemies.some(v => v.task?.part === 'tug'),
+            'gun wagon': seen('g'),
+            'tanker': seen('t'),
+            'dome': seen('s'),
+            'fighter wagon': seen('f'),
+            'two trains': s.trains.filter(v => v.engine.came).length > 1,
+            'switch': s.switches.some(v => v.thrown > 0),
+        };
+        for (const what of Object.keys(parts).filter(v => parts[v])) {
+            news(what);
+        }
+        const open = !!train_points() && !s.switches.some(v => v.thrown > 0);
+        entry.choices += ((s.rakes.length > (B.train_loose || 0)) ? 1 : 0) + ((open && !B.train_open) ? 1 : 0);
+        B.train_loose = s.rakes.length;
+        B.train_open = open;
+        const guns = s.trains.flatMap(v => v.cars).filter(v => (v.kind === 'g') && v.body && (distance(v, player) < 700)).length;
+        return guns + (s.rakes.some(v => v.due < 3) ? 4 : 0);
+    }
     function steer(dx, dy) {
         keys.clear();
         const d = Math.hypot(dx, dy) || 1;
@@ -543,6 +576,10 @@ function page_bot(options)
         }
         if ((typeof circuit_on === 'function') && circuit_on()) {
             circuit_fly();
+            return;
+        }
+        if ((typeof train_on === 'function') && train_on()) {
+            train_fly();
             return;
         }
         // an anchored raider (a flagship's nest) is the duel's (below), not one to circle
@@ -623,42 +660,6 @@ function page_bot(options)
                 dy = station.y - player.y;
             }
         }
-        // Haven's haulers (src/js/arcade_haulers.js), where the build has them: it goes for the hauler out, as a pilot
-        // follows the card's arrow, whatever fights round it, unless a raider is within 200 m; far off, straight for it;
-        // then round it 150 to 260 m off, so the guns take it and its string, keeping off the rocks on the way; the
-        // salvage its containers throw out within 250 m it picks up first, with fewer than three raiders close
-        const hauler = ((typeof hauler_run === 'object') && hauler_run.ship && (hauler_run.ship.hp > 0)) ? hauler_run.ship : null;
-        if (typeof hauler_run === 'object') {
-            world_entry().cargo = (campaign.world === hauler_world) ? hauler_run.saved : world_entry().cargo;
-        }
-        if (hauler && !(nearest && (nearest !== hauler) && (distance(nearest, player) < 200))) {
-            const loot = (near(400) < 3) ? pickups.reduce((best, v) => (!best || (distance(v, player) < distance(best, player))) ? v : best, null) : null;
-            if (loot && (distance(loot, player) < 250)) {
-                dx = loot.x - player.x;
-                dy = loot.y - player.y;
-            }
-            else {
-                const d = Math.max(1, distance(hauler, player));
-                const gap = d - hauler.r;
-                const toward = (gap > 260) ? 1 : (gap < 150) ? -1 : 0;
-                const round = (gap > 600) ? 0 : 0.8;
-                dx = ((hauler.x - player.x)/d)*toward - ((hauler.y - player.y)/d)*round;
-                dy = ((hauler.y - player.y)/d)*toward + ((hauler.x - player.x)/d)*round;
-                // the chase crosses the map: away from a rock whose rim is within 110 m, harder the nearer, as a pilot
-                // steers round what is ahead (as it was, rocks cost it twice the hull they did before the haulers)
-                for (const v of ore_nodes) {
-                    const gap = (v.hp > 0) ? distance(v, player) - v.r - player.r : Infinity;
-                    if (gap < 110) {
-                        dx += ((player.x - v.x)/distance(v, player))*2*(1 - Math.max(0, gap)/110);
-                        dy += ((player.y - v.y)/distance(v, player))*2*(1 - Math.max(0, gap)/110);
-                    }
-                }
-                if (dodge) {
-                    dx += dodge.x*1.5;
-                    dy += dodge.y*1.5;
-                }
-            }
-        }
         // Dustfall's juggernauts (src/js/arcade_juggernauts.js), where the build has them: it leads the one out under
         // the standing cliff nearest it, as a pilot follows the card's arrow: to a place clear of the cliff's zone, past
         // the zone's middle from the juggernaut, so the juggernaut comes to it across the zone and the guns take the
@@ -723,7 +724,8 @@ function page_bot(options)
                     dy += dodge.y*1.5;
                 }
             }
-            // away from a rock whose rim is within 110 m, as on the hauler's chase; a cliff too
+            // away from a rock whose rim is within 110 m, harder the nearer, as a pilot steers round what is ahead; a cliff
+            // too
             for (const v of ore_nodes) {
                 const gap = (v.hp > 0) ? distance(v, player) - v.r - player.r : Infinity;
                 if (gap < 110) {
@@ -834,6 +836,24 @@ function page_bot(options)
             keys.add(code);
         }
         kit_use(v => enemies.filter(vv => (vv.hp > 0) && (distance(vv, player) < v)).length);
+    }
+    // Haven's great train (src/js/arcade_train.js), where the build has it, by the pilot an agent's autopilot has
+    // (src/js/agent/train_pilot.js), which fires the pulse and the push wave too; a choice every 7 frames, as a hand
+    // makes them
+    function train_fly() {
+        const entry = world_entry();
+        Object.assign(entry, {wrecked: train_run.total, escaped: train_run.escaped, best_crash: train_run.best});
+        B.train_frame = (B.train_frame || 0) + 1;
+        if (B.train_frame % 7) {
+            return;
+        }
+        const charges = push_ring.charges;
+        keys.clear();
+        for (const code of train_pilot_keys()) {
+            keys.add(code);
+        }
+        entry.pushes += (push_ring.charges < charges) ? 1 : 0;
+        kit_use(v => enemies.filter(vv => (vv.hp > 0) && !vv.task?.quiet && (distance(vv, player) < v)).length);
     }
     // Ion Reach's circuit (src/js/arcade_circuit.js), where the build has it, by the pilot an agent's autopilot has
     // (src/js/agent/circuit_pilot.js), which fires the pulse and the push wave too; a choice every 7 frames, as a hand

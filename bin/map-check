@@ -11,9 +11,11 @@ const modes = [
     // an arcade Scroll run's long world, stretched along its lane (src/js/arcade_shapes.js), its tricks along it
     {value: '&screen=arcade&kind=scroll', label: 'scroll'},
 ];
-// the worlds whose Free run is laid by dice, by their place in the order: Ion Reach's pylons (src/js/arcade_circuit.js)
-// and Nova Forge's way out (src/js/arcade_escape.js), each with what looks it over in the page, and over how many runs
+// the worlds whose Free run is laid by dice, by their place in the order: Haven's rails (src/js/arcade_train.js), Ion
+// Reach's pylons (src/js/arcade_circuit.js) and Nova Forge's way out (src/js/arcade_escape.js), each with what looks it
+// over in the page, and over how many runs
 const dice_worlds = {
+    0: {check: 'dev_train_lines', runs: 40, what: 'sets of rails'},
     3: {check: 'dev_circuit_webs', runs: 40, what: 'webs of pylons'},
     6: {check: 'dev_star_ways', runs: 40, what: 'ways out'},
 };
@@ -31,7 +33,9 @@ const usage = `usage: bin/map-check
     station's shelter, 150 m beyond every range, out of the pulls and the storms, a pylon's 400 m from another's, and no
     race ring in one; arcade Ion Reach's thirteen pylons (js/arcade_circuit.js), shaken by dice each run, keep the
     distance the wire asks, 300 m from the map's edge and 200 m from every rock, over ${dice_worlds[3].runs} runs
-    (window.dev_circuit_webs, src/js/dev/circuit.js);
+    (window.dev_circuit_webs, src/js/dev/circuit.js); arcade Haven's rails (js/arcade_train.js), laid by dice each run,
+    keep 200 m from the map's edge and the station, 120 m from every rock and 150 m from where you are set down, bend no
+    sharper than round 110 m and hold their trains, over ${dice_worlds[0].runs} runs (window.dev_train_lines, src/js/dev/train.js);
     Obsidian's magnetic spires (js/obsidian_spires.js) are there, their field keeps out of the same, 300 m from
     another's, their solid body a ship's width clear of every rock, and no race ring or leg crosses a field; arcade
     Verdant's five brood nests (js/arcade_nests.js) are there, 2 km from the station, 600 m inside the map's edge,

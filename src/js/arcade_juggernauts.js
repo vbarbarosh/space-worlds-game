@@ -1,12 +1,12 @@
 // Dustfall's task in the arcade's Free kind: bury the juggernauts (each world gets a task of its own: arcade_tasks;
-// Haven's is arcade_haulers.js, Verdant's arcade_nests.js). A wave is a juggernaut: as it begins, a Dune Marauder
-// juggernaut comes in, plated all round, and comes for you, slower than your cruise, so you lead it where you want
-// it. Your guns barely mark it: its hull is very thick by your kit. A cliff brought down on it (arcade_cliffs.js)
-// buries it at once. When it has you lined up it gives a sign and charges in a straight line; a rock or a cliff in
-// its way stuns it for a moment, the lesson the world's flagship then asks for. The wave's squadrons are its escort.
-// Buried, or ground down the slow way, the wave's crest comes, its escort's last squadron, then the breather and the
-// next juggernaut. After the fifth, the flagship, as in any world. Nothing fails: six cliffs stand for five
-// juggernauts, and with no cliff left the guns still grind one down.
+// Verdant's is arcade_nests.js). A wave is a juggernaut: as it begins, a Dune Marauder juggernaut comes in, plated all
+// round, and comes for you, slower than your cruise, so you lead it where you want it. Your guns barely mark it: its
+// hull is very thick by your kit. A cliff brought down on it (arcade_cliffs.js) buries it at once. When it has you
+// lined up it gives a sign and charges in a straight line; a rock or a cliff in its way stuns it for a moment, the
+// lesson the world's flagship then asks for. The wave's squadrons are its escort. Buried, or ground down the slow way,
+// the wave's crest comes, its escort's last squadron, then the breather and the next juggernaut. After the fifth, the
+// flagship, as in any world. Nothing fails: six cliffs stand for five juggernauts, and with no cliff left the guns
+// still grind one down.
 //
 // A juggernaut is a raider of `enemies` (its `juggernaut` set), so every gun, missile, pulse and blast finds it, the
 // radar and the map show it, and it is solid: a ship it rams bounces off. It is drawn here, not as a raider
@@ -39,9 +39,9 @@ const juggernaut_turn = 1.5;
 // waits 8 s for it there, not 17; near you it is as slow as it was, and the trap's timing with it
 const juggernaut_far = [700, 1100];
 const juggernaut_rush = 2.1;
-// A flight to a cliff leaves its escort behind, as a chase after a hauler does (hauler_regroup_after says what that
-// costs): through its build-up, with fewer raiders within reach of you (pace_reach) than the director wants for this
-// many s, those out of reach warp in round you, as a wave's stragglers do (pace_straggle_far)
+// A flight to a cliff leaves its escort behind, and a pilot with no raider near (docs/interest.md: dead seconds):
+// through its build-up, with fewer raiders within reach of you (pace_reach) than the director wants for this many s,
+// those out of reach warp in round you, as a wave's stragglers do (pace_straggle_far)
 const juggernaut_regroup_after = 3;
 // Its hull: this many s of your whole kit's fire as its wave begins (arcade_base_kit_damage), times the mode's hull,
 // as a raider's (arcade_modes: 1, 1.5, 1.8), and a card's factor on the raiders' hull; by the kit, as a brood nest's

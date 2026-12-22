@@ -251,9 +251,10 @@ function target_plate_name(target)
     if (target.ace) {
         return `WANTED · ${target.ace.toUpperCase()}`;
     }
-    // a hauler or a container of its string (arcade_haulers.js)
-    if (target.hauler) {
-        return hauler_plate_name(target);
+    // a raider of a world's task by the task's name for it (arcade_tasks)
+    const own = arcade_task()?.plate?.(target);
+    if (own) {
+        return own;
     }
     // Dustfall's juggernaut (arcade_juggernauts.js)
     if (target.juggernaut) {
@@ -275,8 +276,8 @@ function target_plate_name(target)
 function render_target_brackets()
 {
     const target = (state === 'playing') && player ? hud_threat() : null;
-    // none round a storm shield: the brackets say what your guns can hurt (arcade_circuit.js)
-    if (!target || circuit_shield_stops(target)) {
+    // none round what your guns do nothing to (arcade_tasks): the brackets say what they can hurt
+    if (!target || arcade_task()?.stops?.(target)) {
         return;
     }
     const x = ox + (target.x - camera.x)*zoom*scale;

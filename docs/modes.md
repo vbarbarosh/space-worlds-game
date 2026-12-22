@@ -7,16 +7,16 @@ player sees it is in [worlds/](worlds/README.md).
 ## Arcade
 
 One run through the eight worlds, about five minutes each: six waves, the
-world's flagship in the last (Nova Forge's and Ion Reach's Free worlds are
-other games, three to five minutes long: below). No stations or contracts: a
+world's flagship in the last (Haven's, Ion Reach's and Nova Forge's Free
+worlds are other games, three to five minutes long: below). No stations or contracts: a
 score, a combo and a best score (salvage left at the end scores 10 points
 each).
 
-A Free run asks first where it begins: in Haven, in Ion Reach among its
-pylons, or in Nova Forge ahead of its bursting star. As the question opens
-the newest of them you have not begun in yet is chosen, then the one you began
-in the longest ago. The run goes on from there through the worlds left, Haven
-among them, and ends in Eclipse in any case (`src/js/arcade_break.js`).
+A Free run asks first where it begins: in Haven after its great train, in Ion
+Reach among its pylons, or in Nova Forge ahead of its bursting star. As the
+question opens the newest of them you have not begun in yet is chosen, then the
+one you began in the longest ago. The run goes on from there through the worlds
+left and ends in Eclipse in any case (`src/js/arcade_break.js`).
 
 ### A wave's shape
 
@@ -46,27 +46,51 @@ stand**), and a kill drops a repair kit, one in 20 s at most.
 
 Each world is to get a task of its own for its waves, one world at a time;
 a world with none flies the waves above. A Scroll lane has no task. In
-Haven, Verdant and Dustfall the task is flown over the waves; Nova Forge's
-and Ion Reach's take their place.
+Verdant and Dustfall the task is flown over the waves; Haven's, Ion Reach's
+and Nova Forge's take their place.
 
-Haven's is **stop the haulers**. The Rim Corsairs tow the harbour's cargo
-away. As each of the five waves begins, a corsair hauler comes in at one
-side of the map with three containers in tow and runs round the harbour
-for the gate in a far corner, slower than you cruise; the sides and the
-gates are the same every visit. The wave's squadrons are its escort: while
-you are near it they come out ahead of it, on its way, else they jump
-ahead to you, and raiders a chase leaves behind regroup ahead of the
-hauler. Shoot
-the hauler or its string: at each third of its hull a container breaks off
-and bursts into salvage, thrown your way, and with the hauler down the
-last one opens. A hauler that reaches its gate jumps away with what it
-still tows. Either way the wave's crest comes, its escort's last squadron,
-then the breather and the next hauler; after the fifth, the Crescent.
-Nothing fails: a pilot who never chases flies the world as it was. The
-card counts the cargo saved, of 15, and points to the hauler, the map
-marks it and its gate, an arrow at the screen's edge points to it while it
-is out of view, and the world's cleared screen pays for the cargo in
-score.
+Haven's is **chase the great train**: no waves, no depot. One long train runs
+round and round on rails of light, and you wreck it with its own wagons. Break
+a wagon, and all that hangs behind it comes loose, rolls to a stop and stands
+on the rails; then the train comes round and runs into it. The crash goes one
+for one: all that stood there goes up and as many wagons from behind the
+engine, one after another, each with its blast and a note above the last. What
+is left closes up behind the engine and runs on, up to half again as fast. No
+gun breaks the engine.
+
+So the fight is about where you cut. A cut near the tail leaves little
+standing; half way along, the crash takes nearly the whole train. The half next
+to the engine is plated, three times the fire, and its guns ride there, until a
+crash shakes the plates off what is left. Then you have some twenty seconds
+until the train is back (on the crossing six, for there another comes close
+behind), a bell ringing faster as it comes: yellow tugs fly in and jump away
+with loose wagons, one each, unless you shoot them, and the push wave (V)
+rolls loose wagons along the rails, so that two strings go up in one crash,
+which pays more than two (points and salvage grow with the square of its
+wagons). A train that runs over you hurts and throws you off its rails. One
+that nobody cuts leaves by its gate after four to six laps, and what it takes
+with it hangs behind the Crescent in the end, as guns.
+
+Four lines, each on rails of another shape, laid anew each run, and each with
+something of its own:
+
+- **the mail**: an oval, a train of eight wagons, then one of twelve; a tanker
+  among them takes the wagon either side with it when it breaks;
+- **the crossing**: an eight, and two trains that pass each other where it
+  crosses itself, until you cut one and it runs faster: then they meet there. A
+  dome on a wagon stops your shots from outside it, so you fly in under it and
+  shoot from there; another wagon sends out fighters until it is broken;
+- **two rings**: two trains run opposite ways round two rings. Fly through a
+  switch, and the next train over it within 12 s changes to the other's ring
+  and meets it head on: both go, engines and all. Then two longer ones come;
+- **the Crescent**: the flagship pulls the last train itself. No gun hurts it.
+  Running into its own wagons does, the more the more there are, and then it
+  stands open to your guns for 6.5 s. It couples new wagons when it has none.
+
+A death costs a life and starts again at the line it came in. The card says
+what to do next, and its arrow alone is enough to learn the world by. The map
+shows the rails, the trains and what stands loose, the plate at a wagon says how
+many hang behind it, and the cleared screen pays for every wagon wrecked.
 
 Verdant's is **burn the nests**. Five brood nests of the Thorn Swarm stand down the valley, the
 same every visit, and the world's raiders hatch from them: through a
@@ -198,7 +222,9 @@ Each world's flagship is a fight of its own: its own attacks, each shown
 before it lands, its own way of moving, a second half below 50%, and its
 own way to be won:
 
-- the Crescent (Haven) runs for a gate and gets away if it reaches it;
+- the Crescent (Haven) pulls the last train and opens to your guns when it
+  runs into its own wagons; on a Scroll lane it runs for a gate and gets away
+  if it reaches it;
 - its own nests shield the Thorn Beetle (Verdant), apart from the brood
   nests of its world's task;
 - the Sawtooth (Dustfall) stuns itself on a rock it charges into;
@@ -230,8 +256,8 @@ Three worlds change the fight, in the arcade and the campaign alike:
 
 Each arcade world has a shape of its own: its size (up to Dustfall's 7.6 ×
 6.6 km) and proportions (Verdant 9.6 × 4.4 km long, Obsidian 5.6 × 8 km
-tall, Nova Forge a corridor of 21.6 × 3.6 km, Ion Reach a board of 4.6 ×
-2.8 km), its station in the middle, at an end or
+tall, Nova Forge a corridor of 21.6 × 3.6 km, Haven and Ion Reach boards of
+4.6 × 3 and 4.6 × 2.8 km), its station in the middle, at an end or
 on a rim, and its rock fields strewn, in a band, a ring, a belt, columns or
 outcrops.
 
@@ -268,9 +294,9 @@ one and retries its world from the first wave, as you began it, the depot
 opening first so you can try another kit; the last ends the run, its score
 against your best. A save keeps the score, salvage, gear and lives, and
 loading it starts its world again from the first wave. In Nova Forge's Free
-world both begin at the last door passed, in Ion Reach's at the stage you were
-in. A flagship that got away stays dim
-in the cleared screens' row to the run's end.
+world both begin at the last door passed, in Haven's and Ion Reach's at the
+stage you were in. A flagship that got away stays dim in the cleared screens'
+row to the run's end.
 
 ### Streak, rival and rank
 
@@ -292,7 +318,8 @@ Three reasons for one more go, in both kinds (`src/js/arcade_streak.js`,
   a streak of 30, a quarter of the hull lost at most, and on a lane a tenth
   of the raiders let through at most, in Free the flagship down in 30 s (in
   Nova Forge twelve crews saved instead, in Ion Reach a whole crowd in one
-  loop, 15 on NORMAL as the run's first world, more with each step);
+  loop, 15 on NORMAL as the run's first world, in Haven twelve wagons in one
+  crash, more with each step);
   the best of each world kept for each kind. The run's last world ends in
   the run's finale, with no rank.
 

@@ -48,6 +48,32 @@ const arcade_lane_cache_gap = 2400;
 const arcade_cluster_r = 330;
 const arcade_cluster_apart = 540;
 
+// the zoom you had before a world showed more of itself (arcade_view_begin), null while it is yours
+let arcade_view_mine = null;
+
+// A world whose task needs more in view than you have: at least `half` m above and below you, and no closer than the zoom
+// `most`. Your own comes back with the next map (arcade_view_end)
+function arcade_view_begin(half, most)
+{
+    if (arcade_view_mine === null) {
+        arcade_view_mine = zoom_target ?? zoom;
+    }
+    const wide = clamp(Math.round(H/2/half*100)/100, 0.5, most);
+    if (wide < arcade_view_mine) {
+        zoom_target = null;
+        zoom_apply(wide);
+        sync_zoom_controls(wide);
+    }
+}
+
+function arcade_view_end()
+{
+    if (arcade_view_mine !== null) {
+        set_zoom(arcade_view_mine, true);
+        arcade_view_mine = null;
+    }
+}
+
 // The shape of the world being flown in the arcade: its own, or the one its task gives it in Free (arcade_tasks)
 function arcade_shape()
 {

@@ -134,7 +134,8 @@ there is a decision to make.
 
 `ARCADE` is a run through the eight worlds, about five minutes each: six
 waves of raiders in each (three on a Scroll lane), the world's flagship in the
-last, and a break and the depot between worlds.
+last, and a break and the depot between worlds. Three Free worlds have no
+waves and are games of their own: Haven, Ion Reach and Nova Forge (below).
 A Free run begins where you say: `Where does the run begin?` (screen
 `arcade_break`) offers Haven, Ion Reach and Nova Forge; press a world, then
 `Begin in <World>` (`Menu` goes back). A Scroll run begins in Haven. Every run
@@ -142,23 +143,34 @@ ends in Eclipse; the worlds between come in an order you choose, and the
 raiders grow with the step of the run, not with the world. A
 wave ends when its raiders are down; in Free the first five bring theirs
 over 48 s each. Each flagship is a fight of its own,
-said when it arrives and in `status` (its `flagship` line): the Crescent
-runs for a gate and gets away with its bounty if it reaches it; nests
+said when it arrives and in `status` (its `flagship` line): nests
 shield the Thorn Beetle; the Sawtooth's blade turns your shots until it rams a
 rock; the Iron Stair is hurt at its one glowing weak point; the Frost Crystal
-while it glows; on a Scroll lane the Storm Wheel through the gaps of its
-turning shell, and the Furnace's ring of fire closes in and burns outside; the
+while it glows; on a Scroll lane the Crescent runs for a gate and gets away
+with its bounty if it reaches it, the Storm Wheel is hurt through the gaps of
+its turning shell, and the Furnace's ring of fire closes in and burns outside; the
 Eclipse Eye's
-dome opens only while you are at the hole's edge. In Haven's Free world each
-of the first five waves brings a corsair hauler towing three containers to
-a gate: shooting it breaks the containers loose, and at its gate it jumps
-away with the rest. It and its containers are raiders on the radar, but
-the autopilot does not go after them: fly to the hauler yourself. In
+dome opens only while you are at the hole's edge. In
 Dustfall's Free world each of the first five waves brings a juggernaut, a
 plated raider your guns barely mark, which comes for you and charges in a
 straight line: lead it into the fall zone of a cliff and stand clear, and
 your guns bring the cliff down on it. The autopilot does not lead it: fly
 to a cliff yourself.
+
+Haven's Free world has four stages, no waves and no depot. A long train runs
+round on rails, and no gun breaks its engine. Shoot a wagon and all behind it
+comes loose and stands on the rails; the train comes round and runs into it,
+and each wagon that stood there takes one of the train's with it. Cut it as
+near to the engine as you can (the half next to it is plated, and its guns are
+there), keep the yellow tugs off the loose wagons, and be off the rails when
+the train comes. A dome stops your shots from outside: fly in under it. In the
+third stage fly through a switch and the two trains meet head on. The Crescent
+pulls the last train: running into its own wagons hurts it and opens it to your
+guns for 6.5 s. The autopilot flies all of it, and `status` says under
+`arcade.train` the stage, how many wagons are wrecked and got away, how many the
+trains still pull and how many stand loose, how soon a train runs into them, and
+what to do next. A death starts again at the stage it came in. `dock` does
+nothing there.
 
 Nova Forge's Free world has no waves and no depot: the star has burst, its
 fire comes from the west and kills in two seconds, and the way out is 20 km

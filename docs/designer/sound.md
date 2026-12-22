@@ -341,7 +341,10 @@ part of the game has to call for most of these.
 | `crest` | a wave's crest breaking (`src/js/arcade_pace.js`) |
 | `wave_clear` | a wave cleared, its breather begun |
 | `nest_hatch`, `nest_burst` | Verdant's nests in the arcade (`src/js/arcade_nests.js`): a raider hatching from one, and a nest burnt; the nests' hunters come with `event_danger` |
-| `cargo_loose` | Haven's haulers in the arcade (`src/js/arcade_haulers.js`): a container breaking off a hauler's string and bursting open; the hauler comes in with `event_danger`, leaves through its gate with `portal`, and all fifteen saved ring `upgrade` |
+| `train_rails`, `train_horn`, `train_gate`, `train_run` | Haven's great train in the arcade's Free kind (`src/js/arcade_train.js`, `src/js/arcade_train_sound.js`): the rails laid as a stage begins; its horn before it comes out of its gate, and on its last lap; the gate as it comes and goes; the train as it runs, a loop louder and faster with how near and how fast it is |
+| `train_couple`, `train_cut`, `train_brakes`, `train_bell` | the same train's wagons: a coupling knocking home, as what is left closes up; a wagon broken and the string behind it let go; the string's brakes as it rolls to a stop; a bell as a train comes to it, faster the nearer it is |
+| `train_crash`, `train_blow`, `train_note`, `cargo_loose` | a crash: the engine striking the first wagon; each wagon that goes up, and a note with it, one step up the scale from the last; a wagon that goes up by itself, its cargo bursting open |
+| `train_tug`, `train_switch` | a tug taking hold of a loose wagon (it jumps away with it by `portal`); a switch thrown |
 | `juggernaut_charge`, `juggernaut_stun`, `juggernaut_plate`, `juggernaut_buried` | Dustfall's juggernauts in the arcade (`src/js/arcade_juggernauts.js`): its drive winding up before a charge; the charge ending in a rock; a shot its plating shrugs off; a cliff come down on it. It arrives with `event_danger`, and five buried ring `upgrade` |
 | `star_burst`, `star_fire`, `star_rise`, `star_tongue`, `star_flash` | Nova Forge's star in the arcade's Free kind (`src/js/arcade_escape.js`, `src/js/arcade_escape_sound.js`): the star bursting as you arrive; the fire behind you, a loop that grows as it nears; a surge in it as it closes in; a tongue striking; a flash. A flash is told with `event_danger` |
 | `relay_lit`, `door_open`, `door_shut`, `door_burst`, `crew_aboard` | the same world's doors and crews: a relay lit (all of them ring `upgrade`); a door sliding open, shutting behind you, and giving way to the fire, as a bulkhead does; a crew taken aboard |
@@ -546,9 +549,14 @@ over the root.
   Events: convoy, ace.
 - **Flagship, the Crescent:** circles you at 380 m fanning plasma from its
   wingtips, strafes in a charge (`boost`); in its second phase a ring with one
-  gap and two chasers. In the arcade it runs for a gate: each third of its
-  hull lost stalls its engine (`kill`), and at the gate it escapes (`portal`)
-  with its bounty.
+  gap and two chasers. On an arcade Scroll lane it runs for a gate: each third
+  of its hull lost stalls its engine (`kill`), and at the gate it escapes
+  (`portal`) with its bounty. In Free it pulls a train of its own, and running
+  into its wagons opens it (`train_crash`).
+- **In the arcade's Free kind** the first thing you hear is a train: a horn far
+  off, then the wheels over the joints of its rails. A bell rings by the wagons
+  you cut loose, faster as the train comes, and the crash runs up a scale, a
+  note a wagon (`train_note`), so a large one ends high.
 - **Music:** C major, warm and open (chords I, IV, vi, V with added ninths; a
   pentatonic tune): an electric piano over a warm pad, a round bass, a soft
   kick.

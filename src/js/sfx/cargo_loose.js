@@ -1,4 +1,4 @@
-// A hauler's container torn loose: steel on steel, and its load
+// A wagon of the great train broken by guns (Haven): steel on steel, and its load
 const sfx_cargo_loose = {
     takes: 2,
     level: -5,

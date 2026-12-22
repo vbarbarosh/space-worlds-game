@@ -22,7 +22,7 @@ function update_raider_trails(dt)
     raider_trail_due = 1/30;
     for (let i = 0; i < enemies.length; ++i) {
         const enemy = enemies[i];
-        if ((enemy.hp <= 0) || !in_view(enemy, 300)) {
+        if ((enemy.hp <= 0) || enemy.task?.quiet || !in_view(enemy, 300)) {
             raider_trails.delete(enemy);
             continue;
         }

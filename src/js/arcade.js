@@ -58,7 +58,7 @@ const arcade_modes = {
 // A world's task: its own way through a Free world's six waves (a run of eight worlds flew as the same six waves
 // eight times, so each world gets a task of its own, one world at a time). A task is its world's entry here (by the
 // world's number, Haven 0), a set of hooks the waves ask; each may be left out, and a world with no task flies its
-// waves as it always did. A Scroll lane has none. arcade_haulers.js is Haven's, arcade_nests.js Verdant's,
+// waves as it always did. A Scroll lane has none. arcade_train.js is Haven's, arcade_nests.js Verdant's,
 // arcade_juggernauts.js Dustfall's, arcade_circuit.js Ion Reach's, arcade_escape.js Nova Forge's.
 //   wave_start(n)   a wave begins (the first one: the world)
 //   update(dt)      each frame of the world after its first, between waves too
@@ -79,7 +79,7 @@ const arcade_modes = {
 //   events          the kinds a wave's event is drawn from here, in place of the world's pool (arcade_events.js); an
 //                   empty list for none, and no headlines either (arcade_news.js)
 // A task can make a world of another shape than six waves round a depot (Nova Forge's is a way out, flown once; Ion
-// Reach's a hunt among its pylons):
+// Reach's a hunt among its pylons; Haven's a chase of trains):
 //   shape           the world's shape, in place of its own (arcade_shapes)
 //   waves, names    how many waves it has and what each is called; word: what the HUD calls a wave (Leg); flagship:
 //                   the wave its flagship comes in, when that is not the last
@@ -91,6 +91,29 @@ const arcade_modes = {
 //                   is laid by the run's dice, with none of the storms and arc pylons of its file (map_files.js)
 //   duel            the flagship's duel here, in place of the world's (boss_duels); down: what is said as it falls,
 //                   [title, line]
+// It can have raiders of a kind of its own, who carry `task` or `storm`, what it keeps of them, and other rules for hits:
+//   steer(v, move, d)  how one of them flies, in place of its type's way (arcade_role_steer)
+//   art(v)          the drawing it breaks into, {name, length}, and the length its trail and marks go by (enemy_sprite);
+//                   the task draws it. task.quiet: the task marks it on the map and the screen's edge, so neither the
+//                   radar nor a hostile's ring does, and it is no raider near you; task.hard: no gun breaks it, so
+//                   seekers and drones pass it by
+//   target(v)       what your guns aim at, where v is the nearest raider; null for nothing (update)
+//   threat()        the raider the brackets and the card name, in place of the nearest (hud_threat)
+//   plate(v)        its name on its plate, null for its type's (target_plate_name)
+//   stops(v, shot)  whether a hit of yours does nothing to v; with the shot, where it was one (hit_with_weapon,
+//                   damage_enemy)
+//   wave(v, kind)   a ring of yours reaches v (pulse_hit): the share of its damage that is done, all of it when it says
+//                   nothing; holds(v): whether v stands still and holds its fire (stasis_scale)
+//   ram(v)          what running into v takes of your hull, null for its type's (update)
+//   draws_in()      whether all salvage comes to you, from anywhere (update_pickups)
+//   held()          whether the streak's time stands still (streak_held)
+//   counts()        whether the task says a count of its own, so the chain's is not shown (pulse_chain_update)
+//   push            what the push wave is for here, in words, for the run's first crowd (arcade_update)
+// And it draws and sounds what it has:
+//   draw            by layer (arcade_task_draw): ground (on the map, under all that flies), under and over (the raiders),
+//                   top (over your ship), light (over the whole view), marks (on the screen's edge), and
+//                   map(draw, sx, sy, w, h, left, top), what the chart and the minimap show of it
+//   sound(now, flight)  its sounds that go on, each frame, in other worlds too, so that they end (update_audio_scene)
 const arcade_tasks = [];
 // the task's source of the squadron being formed (arcade_squad_spawn), or null: its raiders warp in round you
 let arcade_squad_source = null;
@@ -302,6 +325,12 @@ function arcade_task()
     return (arcade.active && !arcade_lane_kind() && arcade_tasks[campaign.world]) || null;
 }
 
+// One layer of what the world's task draws (arcade_tasks: draw)
+function arcade_task_draw(layer, ...args)
+{
+    arcade_task()?.draw?.[layer]?.(...args);
+}
+
 // Whether the depot is closed for the whole of this world, to open after it: a Scroll run's lane passes it by, and a
 // way out leaves it behind (arcade_tasks: one_way)
 function arcade_depot_closed()
@@ -421,7 +450,7 @@ function arcade_update(dt)
     // the run's first crowd of four close by says what the push wave is for (pulse.js)
     if (!arcade.push_hint && (push_ring.charges > 0) && (enemies.filter(v => (v.hp > 0) && (distance(v, player) < 420)).length >= 4)) {
         arcade.push_hint = true;
-        show_toast(touch_screen.matches ? 'PUSH WAVE' : 'PUSH WAVE · V', circuit_on() ? 'THROW THEM WHERE YOU WANT THEM · THEN CLOSE THE LOOP' : 'THROW THEM INTO EACH OTHER · EVERY CRASH AND BLAST GOES ON THE CHAIN', 4);
+        show_toast(touch_screen.matches ? 'PUSH WAVE' : 'PUSH WAVE · V', arcade_task()?.push || 'THROW THEM INTO EACH OTHER · EVERY CRASH AND BLAST GOES ON THE CHAIN', 4);
     }
     if (arcade.world !== campaign.world) {
         arcade.world = campaign.world;
@@ -855,9 +884,9 @@ function arcade_role_steer(v, move, d)
     if (v.path) {
         return arcade_scroll_path_steer(v);
     }
-    // a raider of Ion Reach's circuit (arcade_circuit.js)
-    if (v.storm) {
-        return circuit_steer(v, move, d);
+    // a raider of the world's task (arcade_tasks)
+    if (v.task || v.storm) {
+        return arcade_task()?.steer?.(v, move, d) ?? 0;
     }
     if (v.hold) {
         return arcade_scroll_hold_steer(v);

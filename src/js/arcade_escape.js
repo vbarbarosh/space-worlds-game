@@ -252,6 +252,8 @@ arcade_tasks[escape_world] = {
         phase2: {title: 'MELTDOWN', line: 'TWIN FLAMES AND MORE SLAG · THE FIRE IS COMING'},
         down: ['THE FURNACE IS DOWN', 'THE LAST GATE OPENS · GO'],
     },
+    draw: {ground: escape_render_ground, over: escape_render_doors, top: escape_render_fire, light: escape_render_light, marks: escape_render_marks, map: escape_render_map},
+    sound: escape_sound_watch,
 };
 
 // The Furnace at the last gate: it keeps before it, a flash opens its core (escape_flash_burns), the fire burns it as

@@ -4,9 +4,8 @@
 
 // a bolt's shape changes this many times a second
 const circuit_flicker = 16;
-// The soft lights and the storm shield's bubble are painted once and kept: a gradient made for each of twenty raiders a
-// frame costs more than all the rest
-const circuit_paint = {glow: {}, bubble: null};
+// The storm shield's bubble, painted once (arcade_canvas)
+const circuit_paint = {bubble: null};
 
 // Under the ships: the loop as it would close, the pylons, the links and the wire
 function circuit_render_ground()
@@ -47,12 +46,12 @@ function circuit_render_loop()
     }
     ctx.fillStyle = circuit_colors.wire;
     if (loop.length > 2) {
-        circuit_path(loop);
+        arcade_path(loop);
         ctx.globalAlpha = Math.min(0.26, 0.1 + circuit_catch().length*0.014);
         ctx.fill('evenodd');
     }
     if (!circuit_inside(player, loop)) {
-        circuit_path([loop[0], loop[loop.length - 1], player]);
+        arcade_path([loop[0], loop[loop.length - 1], player]);
         ctx.globalAlpha = 0.07;
         ctx.fill();
     }
@@ -81,7 +80,7 @@ function circuit_render_pylon(v)
     const beat = 0.5 + 0.5*Math.sin(clock*4 + v.x);
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    circuit_glow(v.x, v.y, tied ? 140 : v.gold ? 130 : 90, light, tied ? 0.75 : ready ? 0.36 + beat*0.14 + (v.gold ? 0.35 : 0) : 0.1);
+    arcade_glow(v.x, v.y, tied ? 140 : v.gold ? 130 : 90, light, tied ? 0.75 : ready ? 0.36 + beat*0.14 + (v.gold ? 0.35 : 0) : 0.1);
     ctx.restore();
     const art = world_art('coil');
     const alpha = (tied || ready) ? 1 : (v.state === 'rest') ? 0.5 : 0.35;
@@ -91,7 +90,7 @@ function circuit_render_pylon(v)
     if (tied) {
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
-        circuit_glow(v.x, v.y, 38, circuit_colors.core, 0.95);
+        arcade_glow(v.x, v.y, 38, circuit_colors.core, 0.95);
         ctx.restore();
     }
     ctx.lineWidth = 2;
@@ -147,7 +146,7 @@ function circuit_render_bolt()
         }
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
-        circuit_glow(s.struck.x, s.struck.y, 190, circuit_colors.amber, k*0.9);
+        arcade_glow(s.struck.x, s.struck.y, 190, circuit_colors.amber, k*0.9);
         ctx.restore();
     }
 }
@@ -181,7 +180,7 @@ function circuit_wheel_draw(v, s, d)
         return;
     }
     const told = d.rolls ? 1 : clamp(1 - d.left/circuit_wheel_tell, 0, 1);
-    circuit_path(to.pylons);
+    arcade_path(to.pylons);
     ctx.closePath();
     ctx.fillStyle = circuit_colors.strain;
     ctx.globalAlpha = 0.05 + 0.08*told;
@@ -239,7 +238,12 @@ function circuit_render_over()
         circuit_render_strike(strike);
     }
     circuit_render_web();
-    for (const strike of s.strikes) {
+}
+
+// Over the blasts too: how many each loop caught, or the bursts would hide it
+function circuit_render_top()
+{
+    for (const strike of circuit_run.strikes) {
         circuit_render_count(strike);
     }
 }
@@ -255,27 +259,9 @@ function circuit_render_count(strike)
     const open = !!wheel && (wheel.hp > 0);
     const text = open ? 'IT IS OPEN' : wheel ? 'IT IS DOWN' : `${count} AT ONCE`;
     const line = open ? 'FIRE' : [strike.points_won && `+${ui_number(strike.points_won)}`, strike.pay && `◆ +${strike.pay}`].filter(Boolean).join('  ');
-    const size = (24 + Math.min(20, count)*1.8)*(1.4 - 0.4*Math.min(1, t/0.12))/zoom;
-    const x = points.reduce((sum, v) => sum + v.x, 0)/points.length;
-    const y = points.reduce((sum, v) => sum + v.y, 0)/points.length - t*16/zoom;
-    const at = {x: clamp(x, camera.x + 160/zoom, camera.x + (W - 160)/zoom), y: clamp(y, camera.y + 190/zoom, camera.y + (H - 150)/zoom)};
-    ctx.save();
-    ctx.globalAlpha = clamp((1.7 - t)/0.5, 0, 1);
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.lineJoin = 'round';
-    ctx.strokeStyle = '#080c23d0';
-    ctx.lineWidth = size*0.16;
-    ctx.fillStyle = wheel ? circuit_colors.near : (count >= circuit_crowd_most()) ? circuit_colors.gold : circuit_colors.core;
-    ctx.font = `800 ${size}px Inter, system-ui, sans-serif`;
-    ctx.strokeText(text, at.x, at.y);
-    ctx.fillText(text, at.x, at.y);
-    if (line) {
-        ctx.font = `700 ${size*0.45}px "JetBrains Mono", ui-monospace, monospace`;
-        ctx.strokeText(line, at.x, at.y + size*0.78);
-        ctx.fillText(line, at.x, at.y + size*0.78);
-    }
-    ctx.restore();
+    const at = {x: points.reduce((sum, v) => sum + v.x, 0)/points.length, y: points.reduce((sum, v) => sum + v.y, 0)/points.length};
+    const color = wheel ? circuit_colors.near : (count >= circuit_crowd_most()) ? circuit_colors.gold : circuit_colors.core;
+    arcade_count_draw(at, text, line, {size: 24 + Math.min(20, count)*1.8, pop: t, rise: t, alpha: clamp((1.7 - t)/0.5, 0, 1), color, dark: '#080c23d0'});
 }
 
 // A storm shield: a bubble that no gun breaks; lit while the loop would catch it, crackling while lightning holds it
@@ -304,7 +290,7 @@ function circuit_render_shield(v, lit)
         for (let i = 0; i < 3; ++i) {
             const a = random()*Math.PI*2;
             const b = a + 0.8 + random()*1.4;
-            circuit_path(circuit_jag({x: v.x + Math.cos(a)*r, y: v.y + Math.sin(a)*r}, {x: v.x + Math.cos(b)*r, y: v.y + Math.sin(b)*r}, random, 7, 4));
+            arcade_path(circuit_jag({x: v.x + Math.cos(a)*r, y: v.y + Math.sin(a)*r}, {x: v.x + Math.cos(b)*r, y: v.y + Math.sin(b)*r}, random, 7, 4));
             ctx.stroke();
         }
         ctx.restore();
@@ -320,7 +306,7 @@ function circuit_render_strike(strike)
     const seed = strike.seed*7919 + Math.floor(t*24);
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    circuit_path(points);
+    arcade_path(points);
     ctx.closePath();
     ctx.fillStyle = color;
     ctx.globalAlpha = (t < 0.09) ? 0.75 : k*k*0.42;
@@ -462,7 +448,7 @@ function circuit_mark_spot(spot, half, size)
 
 // On the minimap and the map (charting.js), under their icons, `x` and `y` their scale: the pylons, the chain
 // with its wire to you
-function circuit_render_map(draw, x, y, left = 0, top = 0)
+function circuit_render_map(draw, x, y, w, h, left = 0, top = 0)
 {
     const s = circuit_run;
     if (!circuit_on() || !s.stage) {
@@ -508,14 +494,14 @@ function circuit_bolt(a, b, seed, {width = 1, alpha = 1, color = circuit_colors.
     ctx.globalCompositeOperation = 'lighter';
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
-    circuit_path(main);
+    arcade_path(main);
     for (const [stroke, wide, light] of [[color, 13, 0.13], [color, 6, 0.36], [circuit_colors.core, 2.3, 0.95]]) {
         ctx.strokeStyle = stroke;
         ctx.lineWidth = width*wide;
         ctx.globalAlpha = alpha*light;
         ctx.stroke();
     }
-    circuit_path(thin);
+    arcade_path(thin);
     ctx.strokeStyle = color;
     ctx.lineWidth = width*1.3;
     ctx.globalAlpha = alpha*0.6;
@@ -548,42 +534,10 @@ function circuit_jag(a, b, random, jag, steps = 0)
     return out;
 }
 
-function circuit_path(points)
-{
-    ctx.beginPath();
-    for (let i = 0; i < points.length; ++i) {
-        if (i) {
-            ctx.lineTo(points[i].x, points[i].y);
-        }
-        else {
-            ctx.moveTo(points[i].x, points[i].y);
-        }
-    }
-}
-
-// A soft round light of a colour, r its radius
-function circuit_glow(x, y, r, color, alpha)
-{
-    let art = circuit_paint.glow[color];
-    if (!art) {
-        art = circuit_paint.glow[color] = circuit_canvas(128, function (draw) {
-            const g = draw.createRadialGradient(64, 64, 0, 64, 64, 64);
-            g.addColorStop(0, color);
-            g.addColorStop(0.35, `${color}77`);
-            g.addColorStop(1, `${color}00`);
-            draw.fillStyle = g;
-            draw.fillRect(0, 0, 128, 128);
-        });
-    }
-    ctx.globalAlpha = alpha;
-    ctx.drawImage(art, x - r, y - r, r*2, r*2);
-    ctx.globalAlpha = 1;
-}
-
 // The storm shield's bubble
 function circuit_bubble()
 {
-    circuit_paint.bubble = circuit_paint.bubble || circuit_canvas(128, function (draw) {
+    circuit_paint.bubble = circuit_paint.bubble || arcade_canvas(128, function (draw) {
         const g = draw.createRadialGradient(44, 40, 4, 64, 64, 58);
         g.addColorStop(0, '#ffe6fa33');
         g.addColorStop(0.7, '#d96fff22');
@@ -597,12 +551,4 @@ function circuit_bubble()
         draw.stroke();
     });
     return circuit_paint.bubble;
-}
-
-function circuit_canvas(size, paint)
-{
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = size;
-    paint(canvas.getContext('2d'));
-    return canvas;
 }

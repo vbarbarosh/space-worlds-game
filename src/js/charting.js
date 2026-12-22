@@ -296,7 +296,7 @@ function map_things(every_layer = false)
         add('contracts', beacons[i], 'beacon', null, `SCAN BEACON ${i + 1}`, {target: {...beacons[i], label: `SCAN BEACON ${i + 1}`}});
     }
     for (const v of enemies) {
-        if (v.hp <= 0) {
+        if ((v.hp <= 0) || v.task?.quiet) {
             continue;
         }
         // the radar's contacts show bigger, charted or not (`blip`); none counts toward the layer's total (`small`)
@@ -481,8 +481,7 @@ function render_chart_local(map)
     draw.fillRect(0, edge.y + edge.h, 960, Math.max(0, 620 - edge.y - edge.h));
     draw.fillRect(0, 0, Math.max(0, edge.x), 620);
     draw.fillRect(edge.x + edge.w, 0, Math.max(0, 960 - edge.x - edge.w), 620);
-    escape_render_map(draw, sx, sy, 960, 620, b.x, b.y);
-    circuit_render_map(draw, sx, sy, b.x, b.y);
+    arcade_task_draw('map', draw, sx, sy, 960, 620, b.x, b.y);
     const things = map_things();
     draw.save();
     draw.setLineDash([5, 5]);
@@ -607,7 +606,7 @@ function render_minimap()
         ctx.fillStyle = '#ffb36e';
         ctx.fillText('JAMMED', gw/2, gh/2 + 3);
         for (const v of enemies) {
-            if ((v.hp > 0) && radar_sees(v)) {
+            if ((v.hp > 0) && !v.task?.quiet && radar_sees(v)) {
                 const p = point(v);
                 map_icon(ctx, 'raiders', p.x, p.y, 10);
             }
@@ -616,8 +615,7 @@ function render_minimap()
         ctx.restore();
         return;
     }
-    escape_render_map(ctx, sx, sy, gw, gh);
-    circuit_render_map(ctx, sx, sy);
+    arcade_task_draw('map', ctx, sx, sy, gw, gh);
     const home = point(station);
     map_icon(ctx, 'station', home.x, home.y, 11);
     for (const v of map_things()) {

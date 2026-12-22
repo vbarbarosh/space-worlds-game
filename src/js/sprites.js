@@ -484,6 +484,11 @@ function enemy_sprite(enemy)
         const name = `flagship-${world_slug()}`;
         return {name: sprite(name) ? name : 'flagship', length: enemy.r*sprite_sizes.flagship};
     }
+    // a raider of a world's task by the task's drawing of it (arcade_tasks)
+    const own = enemy.task && arcade_task()?.art?.(enemy);
+    if (own) {
+        return own;
+    }
     return {name: `enemy-${enemy.type}${enemy.elite ? '-elite' : ''}`, length: enemy.r*sprite_sizes.raider};
 }
 

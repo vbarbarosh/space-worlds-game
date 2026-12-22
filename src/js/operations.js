@@ -394,8 +394,8 @@ function damage_enemy(enemy, damage)
         enemy.flash = 0.08;
         return;
     }
-    // Ion Reach's storm shields let only lightning through (arcade_circuit.js)
-    if (circuit_shield_stops(enemy)) {
+    // Ion Reach's storm shields let only lightning through, and the engine of Haven's train nothing (arcade_tasks)
+    if (arcade_task()?.stops?.(enemy)) {
         return;
     }
     const health = play_log_health(enemy);

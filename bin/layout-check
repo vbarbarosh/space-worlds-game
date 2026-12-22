@@ -27,9 +27,16 @@ const screens = [
     // Verdant's task (src/js/arcade_nests.js): its arrival's title and its card, all five nests left, then one
     {value: 'arcade', label: 'hud-arcade-brood-nests', world: 'verdant', phone: true},
     {value: 'arcade', label: 'hud-arcade-brood-nests-last', world: 'verdant', query: '&wave=5', phone: true},
-    // Haven's task (src/js/arcade_haulers.js): its arrival's title and its card with nothing saved are hud-arcade's;
-    // here its fifth hauler, the card's count at its longest
-    {value: 'arcade', label: 'hud-arcade-haulers-last', world: 'haven', query: '&wave=5', phone: true},
+    // Haven's task (src/js/arcade_train.js): its arrival's title and its card are hud-arcade's; here wagons cut loose; a
+    // tug that has hold of one; the crash and its count; a dome, two trains and the card's arrow; the two rings' news and
+    // the card at their switch; two trains nose to nose; and the Crescent open in its wreck
+    {value: 'arcade', label: 'hud-arcade-train-cut', world: 'haven', query: '&step=1&train=cut', phone: true},
+    {value: 'arcade', label: 'hud-arcade-train-tug', world: 'haven', query: '&step=1&train=tug', phone: true},
+    {value: 'arcade', label: 'hud-arcade-train-crash', world: 'haven', query: '&step=1&train=crash', phone: true},
+    {value: 'arcade', label: 'hud-arcade-train-dome', world: 'haven', query: '&step=1&wave=2&train=dome', phone: true},
+    {value: 'arcade', label: 'hud-arcade-train-rings', world: 'haven', query: '&step=1&wave=3', phone: true},
+    {value: 'arcade', label: 'hud-arcade-train-head', world: 'haven', query: '&step=1&wave=3&train=head', phone: true},
+    {value: 'arcade', label: 'hud-arcade-train-open', world: 'haven', query: '&step=1&wave=flagship&train=open', phone: true},
     // Dustfall's task (src/js/arcade_juggernauts.js): its arrival's title and its card with the first juggernaut
     // out, then its fifth, the card's count at its longest
     {value: 'arcade', label: 'hud-arcade-juggernauts', world: 'dustfall', phone: true},

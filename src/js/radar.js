@@ -74,7 +74,7 @@ function radar_contacts()
     const seen = [];
     const blind = arcade_event_blind();
     for (const enemy of enemies) {
-        if ((enemy.hp > 0) && !in_view(enemy, 0) && (!blind || enemy.jammer)) {
+        if ((enemy.hp > 0) && !enemy.task?.quiet && !in_view(enemy, 0) && (!blind || enemy.jammer)) {
             const d = distance(player, enemy);
             if (d < range) {
                 seen.push({enemy, d});

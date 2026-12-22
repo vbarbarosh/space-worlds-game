@@ -146,8 +146,9 @@ function update_audio_scene()
     const turn = flight ? Math.min(1, Math.abs(player.hull_turn || 0)/3) : 0;
     // the engine is recordings, and every effect sounds in the world's own room (sound_track.js)
     sound_track_engine_watch(now, flight, power, boost, turn);
-    escape_sound_watch(now, flight);
-    circuit_sound_watch(now, flight);
+    for (const v of arcade_tasks) {
+        v?.sound?.(now, flight);
+    }
     if (sound.room_world !== campaign.world) {
         sound_room_enter(campaign.world);
     }

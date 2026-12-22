@@ -171,9 +171,9 @@ const circuit_wheel_gaps = {chill: [2.6, 2.2], normal: [2.6, 2.2], overload: [3.
 const circuit_wheel_share = 0.2;
 const circuit_wheel_open = 6;
 
-// The view shows this far above and below you (m), so that a loop fits the screen: the zoom it takes, and no closer
-// than this. Your own zoom comes back with the next map
-const circuit_view = {mine: null, half: 560, most: 0.85};
+// The view shows this far above and below you (m), so that a loop fits the screen, and is no closer than this
+// (arcade_view_begin)
+const circuit_view = [560, 0.85];
 
 const circuit_colors = {wire: '#8d9cff', core: '#e8edff', near: '#6cf8ec', gold: '#ffd27a', amber: '#ff9a1f', storm: '#ff8fe0', strain: '#ff7a5c'};
 
@@ -216,6 +216,19 @@ arcade_tasks[circuit_world] = {
         phase2: {title: 'THE WHEEL SPINS UP', line: 'IT ROLLS FASTER · LAY THE LOOP BEFORE IT COMES'},
         down: ['THE STORM WHEEL IS DOWN', 'THE STORM IS YOURS'],
     },
+    // its raiders under their storm shields (arcade_tasks)
+    steer: circuit_steer,
+    target: circuit_target,
+    stops: circuit_stops,
+    wave: circuit_wave,
+    holds: circuit_holds,
+    ram: circuit_ram,
+    draws_in: circuit_draws_in,
+    held: circuit_loop_on,
+    counts: circuit_strikes_on,
+    push: 'THROW THEM WHERE YOU WANT THEM · THEN CLOSE THE LOOP',
+    draw: {ground: circuit_render_ground, over: circuit_render_over, top: circuit_render_top, light: circuit_render_light, marks: circuit_render_marks, map: circuit_render_map},
+    sound: circuit_sound_watch,
 };
 
 function circuit_no_squadron()
@@ -246,7 +259,6 @@ function circuit_generate()
     const s = circuit_run;
     Object.assign(s, {stage: 0, from: 1, t: 0, pylons: [], links: [], cells: [], chain: [], strikes: [], web: null, caught: 0, total: 0, best: 0, loops: 0, lesson: 0, snapped: null, bolt: null, struck: null});
     if (!circuit_on()) {
-        circuit_view_end();
         return;
     }
     const random = visual_random_from_seed((arcade.seed % 1e6)*17 + 905);
@@ -303,27 +315,6 @@ function circuit_linked(a, b)
     return circuit_run.links.some(v => v.includes(a) && v.includes(b));
 }
 
-function circuit_view_begin()
-{
-    if (circuit_view.mine === null) {
-        circuit_view.mine = zoom_target ?? zoom;
-    }
-    const wide = clamp(Math.round(H/2/circuit_view.half*100)/100, 0.5, circuit_view.most);
-    if (wide < circuit_view.mine) {
-        zoom_target = null;
-        zoom_apply(wide);
-        sync_zoom_controls(wide);
-    }
-}
-
-function circuit_view_end()
-{
-    if (circuit_view.mine !== null) {
-        set_zoom(circuit_view.mine, true);
-        circuit_view.mine = null;
-    }
-}
-
 // The stage an arcade run of this world begins at (arcade_update): the first, or the one a death or a save came in
 // (circuit_kept)
 function circuit_resume(kept)
@@ -370,7 +361,7 @@ function circuit_wave_start(n)
     if (!through) {
         Object.assign(s, {t: 0, chain: [], strikes: [], snapped: null, struck: null, lesson: (n > 1) ? 9 : 0});
         Object.assign(player, {x: circuit_start.x, y: circuit_start.y, vx: 0, vy: 0, angle: 0});
-        circuit_view_begin();
+        arcade_view_begin(...circuit_view);
         update_camera(0, true);
     }
     let woke = false;
@@ -1038,8 +1029,18 @@ function circuit_shield_stops(v)
     return (v.type === 'boss') ? !(boss_states.get(v)?.exposed > 0) : !v.storm.down;
 }
 
-// A shot of yours on a storm shield (hit_with_weapon): the raider is pushed off along its way; one the push wave throws
-// faster than shots can is not slowed by them
+// Whether a hit of yours does nothing (arcade_tasks): a shot on a storm shield pushes the raider off
+function circuit_stops(v, shot = null)
+{
+    const out = circuit_shield_stops(v);
+    if (out && shot) {
+        circuit_shot_push(v, shot);
+    }
+    return out;
+}
+
+// A shot of yours on a storm shield: the raider is pushed off along its way; one the push wave throws faster than shots
+// can is not slowed by them
 function circuit_shot_push(v, shot)
 {
     const speed = Math.hypot(shot.vx, shot.vy) || 1;
@@ -1071,9 +1072,12 @@ function circuit_wave(v, kind)
     }
 }
 
-// What one of the crowd takes of your hull as it runs into you (update)
-function circuit_ram()
+// What one of the crowd takes of your hull as it runs into you (update); null for another raider: as anywhere
+function circuit_ram(v)
 {
+    if (v.storm?.kind !== 'swarm') {
+        return null;
+    }
     const [ram, more] = arcade_mode_pick(circuit_rams);
     return ram + more*arcade_level();
 }

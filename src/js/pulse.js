@@ -233,8 +233,8 @@ function pulse_update(dt)
 // front has crossed the view (as the field always held), at full speed before
 function stasis_scale(target)
 {
-    // held by lightning (arcade_circuit.js)
-    if (circuit_holds(target)) {
+    // held by a world's task (arcade_tasks): by lightning
+    if (arcade_task()?.holds?.(target)) {
         return 0;
     }
     if (stasis_time <= 0) {
@@ -277,7 +277,9 @@ function pulse_hit(wave, target, kind)
     wave.hit.add(target);
     const d = distance(wave, target);
     const fall = wave.falloff ? 1 - pulse_falloff*Math.min(1, d/wave.reach) : 1;
-    const damage = ((target.type === 'boss') ? wave.boss_damage : wave.damage)*(wave.falloff ? fall/pulse_falloff_mean : 1);
+    // (a world's task may have the ring do something else to a raider of its own, and less harm: arcade_tasks)
+    const share = (kind === 'raider') ? arcade_task()?.wave?.(target, wave.kind) ?? 1 : 1;
+    const damage = ((target.type === 'boss') ? wave.boss_damage : wave.damage)*(wave.falloff ? fall/pulse_falloff_mean : 1)*share;
     const nx = (target.x - wave.x)/(d || 1);
     const ny = (target.y - wave.y)/(d || 1);
     const push = wave.push*fall;
@@ -287,7 +289,6 @@ function pulse_hit(wave, target, kind)
         target.push_vx = (target.push_vx || 0) + nx*push*heft;
         target.push_vy = (target.push_vy || 0) + ny*push*heft;
         target.flash = 0.12;
-        circuit_wave(target, wave.kind);
     }
     // the push wave moves the arcade's ore rocks, by their weight (rocks.js)
     if ((kind === 'ore') && (wave.kind === 'push') && push) {
@@ -428,11 +429,11 @@ function pulse_sparks_update(dt)
 }
 
 // The gold ×N CHAIN counter over the HUD: up from the second kill, it pops on each and fades 1.2 s after the last; not
-// for a chain a loop of lightning is in, for the loop says its own count (circuit_render_count)
+// for a chain that a world's task says its own count of: a loop of lightning, a train's crash (arcade_tasks)
 function pulse_chain_update(dt)
 {
     pulse_chain.timer = Math.max(0, pulse_chain.timer - dt);
-    pulse_chain.quiet = (pulse_chain.timer > 0) && (pulse_chain.quiet || circuit_strikes_on());
+    pulse_chain.quiet = (pulse_chain.timer > 0) && (pulse_chain.quiet || !!arcade_task()?.counts?.());
     pulse_chain_box = pulse_chain_box || document.getElementById('pulse_chain');
     if (!pulse_chain_box) {
         return;

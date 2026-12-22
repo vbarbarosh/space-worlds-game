@@ -29,11 +29,15 @@ glance.
   same way, in full colour with a dark outline and a cast shadow. Burnt, it
   leaves a husk drawn flat and dim with no outline, as the background is:
   nothing stops on it (`src/js/arcade_nests.js`).
-- A hauler and the containers it tows (Haven's task in the arcade) are
-  raiders, solid as any raider and hit by all that hits one, drawn in full
-  colour with a dark outline. A container has no hull of its own: what hits
-  it comes off the hauler's. The hauler flies a way found round the rocks,
-  its string on its trail (`src/js/arcade_haulers.js`).
+- The engine and the wagons of Haven's great train (arcade) are raiders, solid
+  as any raider and drawn in full colour with a dark outline. They run on their
+  rails: a shove does not move them, a portal does not take them, stasis slows
+  the whole train, and who is in their way is thrown aside. A wagon cut loose is
+  neither hit nor crashed into until a train is there: ships and shots pass
+  over it, a yellow line round it says that it is loose. Solid, a string of
+  eight would wall you off right where the train is about to come in. The rails
+  are light on the ground, and nothing stops on them
+  (`src/js/arcade_train.js`).
 - A juggernaut (Dustfall's task in the arcade) is a raider too, solid as any
   raider and hit by all that hits one, drawn in full colour with a dark
   outline. Its plating is a thick hull, not a closed one: every hit counts,
@@ -159,6 +163,12 @@ shows a health bar (its armour or energy, and how much is left as it is hit).
     no harm. A bar over it once hit, and its glowing sacs go out one by one
     as it burns. Burnt, it bursts and leaves a husk
     (`src/js/arcade_nests.js`).
+  - **Haven's great train** (arcade Free): every wagon has a hull and a bar over
+    it once hit, a plated one three times the hull; the wagon your guns are on
+    has its name and how many hang behind it on its plate. No gun, blast or
+    pulse hurts the engine: a shot glances off it with a spark, and it has no
+    bar. A shot from outside a dome stops at it and does no harm
+    (`src/js/arcade_train.js`).
   - **Nova Forge's doors, bulkheads and slag rocks** (arcade Free): solid, and
     no shot harms them, so none has a bar; only the star's fire takes them. A
     door says how long it still holds the fire. The crews' pods are not solid
@@ -259,6 +269,9 @@ so the eye sees the wave do the work.
   the station. A tongue of it, a slag river and a flash act only where they
   are drawn, the flash in all that no rock's drawn shadow covers
   (`escape_burn_update`, `escape_flash_burns` in `src/js/arcade_escape.js`).
+- A crash of Haven's train (arcade) runs along it: one wagon after another from
+  where it struck, 0.12 s apart, a large crash within 1.5 s, each with a blast of
+  its own (`train_crash_start` in `src/js/arcade_train.js`).
 - A loop of lightning (arcade Ion Reach) burns what is inside it one raider
   after another, the nearest to you first, all within 0.8 s; the whole web's
   discharge as a stage ends is a front that runs out from you at 2.2 km/s

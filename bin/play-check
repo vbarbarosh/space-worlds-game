@@ -258,7 +258,7 @@ const cases = [
             // the recordings and what plays them name each other: a take with no file is a silent shot, a file with no
             // take is weight for nothing
             const takes = await t(`(function () {
-                const named = ['engine_1', 'thrust_1', 'star_fire_1', 'star_rise_1', 'wire_live_1'];
+                const named = ['engine_1', 'thrust_1', 'star_fire_1', 'star_rise_1', 'wire_live_1', 'train_run_1'];
                 for (const [kind, effect] of Object.entries(sfx_by_kind)) {
                     const names = effect.worlds ? worlds.map((_, i) => kind + '_' + world_slug(i)) : [kind];
                     for (let i = 1; i <= effect.takes; ++i) {
@@ -302,25 +302,25 @@ const cases = [
         run: async function ({page, t}) {
             const out = [];
             const line = '({shown: hud_news.shown?.title, waiting: hud_news.queue.map(v => v.title), on_screen: [...document.querySelectorAll(\'#toasts .toast b\')].map(v => v.textContent), banner: Boolean(hud_news.banner)})';
-            await t(`start_audio(); ${run_start}; state = 'playing'; player.x = station.x; player.y = station.y; Object.assign(spawn_enemy('chaser'), {x: station.x + 600, y: station.y}); depot_shield.level = 1`);
-            await t('toasts_clear(); show_toast(\'HAULER INBOUND\', \'FROM THE WEST\', 4, \'danger\'); show_toast(\'BREATHER\', \'NEXT WAVE IN 6 S\', 2.5, \'info\'); show_banner(\'goal\', \'WAVE\', \'Wave 2\', \'\', 8)');
+            await t(`start_audio(); menu_start('arcade'); arcade_start(7); state = 'playing'; player.x = station.x; player.y = station.y; Object.assign(spawn_enemy('chaser'), {x: station.x + 600, y: station.y}); depot_shield.level = 1`);
+            await t('toasts_clear(); show_toast(\'CARRIER INBOUND\', \'FROM THE WEST\', 4, \'danger\'); show_toast(\'BREATHER\', \'NEXT WAVE IN 6 S\', 2.5, \'info\'); show_banner(\'goal\', \'WAVE\', \'Wave 2\', \'\', 8)');
             await page.keyboard.press('KeyR');
             const first = await t(line);
-            if ((first.shown !== 'Depot shielded') || (first.on_screen.join() !== first.shown) || (first.waiting.join() !== 'Hauler inbound,Breather') || !first.banner) {
-                out.push(`R over a danger and a banner: the line shows ${first.on_screen.join(', ') || 'nothing'}, waiting ${first.waiting.join(', ') || 'none'}, the banner ${first.banner ? 'stays' : 'gone'} (Depot shielded, then Hauler inbound and Breather, the banner stays)`);
+            if ((first.shown !== 'Depot shielded') || (first.on_screen.join() !== first.shown) || (first.waiting.join() !== 'Carrier inbound,Breather') || !first.banner) {
+                out.push(`R over a danger and a banner: the line shows ${first.on_screen.join(', ') || 'nothing'}, waiting ${first.waiting.join(', ') || 'none'}, the banner ${first.banner ? 'stays' : 'gone'} (Depot shielded, then Carrier inbound and Breather, the banner stays)`);
             }
             await page.keyboard.press('KeyR');
             const second = await t(line);
-            if ((second.shown !== first.shown) || (second.waiting.join() !== 'Hauler inbound,Breather')) {
+            if ((second.shown !== first.shown) || (second.waiting.join() !== 'Carrier inbound,Breather')) {
                 out.push(`R once more: the line shows ${second.shown}, waiting ${second.waiting.join(', ')} (Depot shielded, then the same two)`);
             }
             await page.keyboard.press('KeyG');
             const third = await t(line);
-            if ((third.shown !== 'Nobody to follow') || (third.waiting.join() !== `${second.shown},Hauler inbound,Breather`)) {
-                out.push(`G with nobody near: the line shows ${third.shown}, waiting ${third.waiting.join(', ')} (Nobody to follow, then ${second.shown}, Hauler inbound and Breather)`);
+            if ((third.shown !== 'Nobody to follow') || (third.waiting.join() !== `${second.shown},Carrier inbound,Breather`)) {
+                out.push(`G with nobody near: the line shows ${third.shown}, waiting ${third.waiting.join(', ')} (Nobody to follow, then ${second.shown}, Carrier inbound and Breather)`);
             }
             const later = await t('(function () { hud_news.queue = hud_news.queue.filter(v => !v.title.startsWith(\'Depot\')); toasts_update(9); return hud_news.shown?.title; })()');
-            if (later !== 'Hauler inbound') {
+            if (later !== 'Carrier inbound') {
                 out.push(`when the answer's time is up the line shows ${later}, not the danger it took the line from`);
             }
             return out;
@@ -436,7 +436,7 @@ const cases = [
             await t('menu_start(\'arcade\')');
             await page.waitForTimeout(500);
             await page.keyboard.press('Enter');
-            await expect('Enter in it', 'flies Haven, world 1, wave 1 of 6');
+            await expect('Enter in it', 'flies Haven, world 1, wave 1 of 4');
             await t('document.getElementById(\'restart_button\').click()');
             await expect('New run from a flight begun in Haven', 'asks Haven, Ion Reach, Nova Forge: Ion Reach');
             await page.keyboard.press('Enter');
@@ -981,163 +981,83 @@ const cases = [
         },
     },
     {
-        name: 'haven-haulers',
-        about: 'Haven\'s Free world: a hauler down opens its containers and brings its wave\'s crest, one let go leaves with its cargo, the fifth the flagship; a load starts the count again',
+        name: 'train',
+        about: 'Haven\'s Free world: no gun or blast hurts the engine; a wagon broken lets go all behind it, the last one nothing; the train comes round, and the crash takes what stood there and as many behind the engine, and the plates off the rest; the push wave rolls loose wagons, a tug takes one away; a dome covers its wagons from outside, not from under it; a switch sends one train at the other, and both go; a load and a retry begin at the stage; a train let run leaves, and what it had comes back with the Crescent, which no gun opens, only its own wagons; flown only where the card\'s arrow points, a train runs into its wagons',
         page: 'dev',
-        query: 'world=haven&screen=arcade',
+        query: 'world=haven&screen=arcade&step=1&god=0',
         run: async function ({page, t}) {
             const out = [];
-            if (await t('typeof hauler_run') !== 'object') {
-                out.push('Haven\'s Free world has no haulers');
-                return out;
-            }
-            // the hauler and its string, the world's count, the wave, its crest and the card; your hull kept full
             function now() {
-                return t(`player.hp = hull_max(); ({
-                    wave: arcade.wave,
-                    crest: !!arcade.pace?.crest,
-                    pause: arcade.pause > 0,
-                    out: !!hauler_run.ship,
-                    boxes: hauler_run.boxes.length,
-                    parts: enemies.filter(v => v.hauler && (v.hp > 0)).length,
-                    saved: hauler_run.saved,
-                    taken: hauler_run.taken,
-                    end: hauler_run.end,
-                    way: \`\${hauler_run.side} to \${hauler_run.gate?.x},\${hauler_run.gate?.y}\`,
-                    pickups: pickups.length,
-                    flagship: enemies.some(v => (v.type === 'boss') && (v.hp > 0)),
-                    card: document.getElementById('mc_title').textContent,
-                })`);
+                return t('({state, stage: train_run.stage, wave: arcade.wave, wagons: train_run.wagons, wrecked: train_run.wrecked, lost: train_run.lost, total: train_run.total, escaped: train_run.escaped, best: train_run.best, lives: arcade.lives})');
             }
-            // the hauler hurt as a shot hurts it, by a share of its whole hull (all that is left: more than 1)
-            async function hurt(share) {
-                await t(`damage_enemy(hauler_run.ship, (${share} > 1) ? hauler_run.ship.hp + 1 : hauler_run.ship.max_hp*${share})`);
-                await page.waitForTimeout(1000);
-                return now();
-            }
-            // the hauler put by its gate on its last leg, and the jump waited for
-            async function let_go() {
-                await t(`(function () {
-                    const s = hauler_run;
-                    s.leg = s.way.length - 1;
-                    s.ship.event_goal = s.gate;
-                    s.ship.x = s.gate.x;
-                    s.ship.y = s.gate.y + ((s.gate.y > world.h/2) ? -1 : 1)*(s.gate.r + s.ship.r + 130);
-                })()`);
-                await page.waitForFunction(() => window.__t('!!hauler_run.end'), null, {timeout: 15000});
-                await page.waitForTimeout(1000);
-                return now();
-            }
-            // the wave's raiders down, the breather cut short, the next wave begun
-            async function next_wave() {
-                for (let i = 0; (i < 20) && await t('enemies.some(v => v.hp > 0)'); ++i) {
-                    await t('for (const v of enemies) { if (v.hp > 0) { damage_enemy(v, 1e9); } }');
-                    await page.waitForTimeout(150);
-                }
-                await page.waitForTimeout(300);
-                const rest = await now();
-                await t('arcade.pause = Math.min(arcade.pause, 0.2)');
-                await page.waitForTimeout(700);
-                return rest;
+            // one of the page's functions below, with the flight they share
+            function play(v) {
+                return t(`${page_train_fly}; (${v})()`);
             }
             const start = await now();
-            if ((start.wave !== 1) || !start.out || (start.boxes !== 3) || (start.parts !== 4) || !start.card.startsWith('Stop the hauler: cargo saved 0 of 15')) {
-                out.push(`the world's start: wave ${start.wave}, ${start.out ? 'a hauler out' : 'no hauler'}, ${start.boxes} containers in tow, ${start.parts} of its 4 parts on the map, card "${start.card}"`);
+            if ((start.stage !== 1) || (start.wave !== 1) || start.total || (start.wagons !== 20) || (await t('arcade_wave_count()') !== 4)) {
+                out.push(`the world's start: ${JSON.stringify(start)}`);
             }
-            const third = await hurt(0.34);
-            if ((third.boxes !== 2) || (third.saved !== 1) || third.crest || (third.pickups < start.pickups + 3) || !third.card.startsWith('Stop the hauler: cargo saved 1 of 15')) {
-                out.push(`a third of its hull gone: ${third.boxes} containers in tow, ${third.saved} saved, crest ${third.crest ? 'come' : 'not come'}, ${third.pickups - start.pickups} pickups more, card "${third.card}"`);
+            const cut = await play(page_train_cut);
+            if (!cut.engine || (cut.plated !== '11110000') || (cut.tail.cars !== 7) || cut.tail.loose || (cut.cut.said !== 2) || (cut.cut.cars !== 4) || (cut.cut.loose !== 2)) {
+                out.push(`the first train: its engine ${cut.engine ? 'whole' : 'hurt'} after a blow, its plates ${cut.plated}; its last wagon broken, ${JSON.stringify(cut.tail)}; one with two behind it, ${JSON.stringify(cut.cut)}`);
             }
-            const down = await hurt(2);
-            if ((down.wave !== 1) || !down.crest || down.out || (down.saved !== 3) || (down.taken !== 0) || (down.parts !== 0) || !down.card.startsWith('Destroy its escort')) {
-                out.push(`a hauler down: wave ${down.wave}, crest ${down.crest ? 'come' : 'not come'}, ${down.saved} saved, ${down.taken} taken, ${down.parts} parts left on the map, card "${down.card}"`);
+            if ((cut.crash.wagons !== 4) || (cut.crash.cars !== 2) || cut.crash.plated || (cut.crash.points !== 360) || (cut.crash.pay !== 16)) {
+                out.push(`it runs into the two: ${JSON.stringify(cut.crash)}, expected 4 wagons, 2 left with no plates, 360 points and 16 salvage`);
             }
-            const rest = await next_wave();
-            if (!rest.pause || (rest.card !== 'Cargo saved 3 of 15 · next hauler soon')) {
-                out.push(`its escort down: ${rest.pause ? 'a breather' : 'no breather'}, card "${rest.card}"`);
+            if (!(cut.push > 60) || (cut.tug.loose !== 0) || (cut.tug.escaped !== 1)) {
+                out.push(`one more wagon loose: the push wave rolls it ${cut.push} m; a tug beside it leaves ${cut.tug.loose} loose, ${cut.tug.escaped} got away`);
             }
-            // the second chased with its escort left behind: the ship kept at the hauler's beam, every raider of the
-            // wave put 2 km off; within 5 s they are in reach again, ahead of the hauler
+            await play(page_train_wreck);
             const second = await now();
-            const chase = `(function () {
-                const ship = hauler_run.ship;
-                player.x = ship.x + Math.sin(hauler_run.heading)*220;
-                player.y = ship.y - Math.cos(hauler_run.heading)*220;
-                player.vx = 0;
-                player.vy = 0;
-                player.hp = hull_max();
-                return enemies.filter(v => (v.hp > 0) && !v.anchor && !v.event_kind && (distance(v, player) >= pace_reach)).length;
-            })()`;
-            for (let i = 0; (i < 40) && !await t('enemies.some(v => (v.hp > 0) && !v.anchor && !v.event_kind)'); ++i) {
-                await t(chase);
-                await page.waitForTimeout(200);
+            if ((second.stage !== 2) || (second.wave !== 2) || second.wrecked || (second.total !== 19) || (second.escaped !== 1)) {
+                out.push(`the first stage's trains gone: ${JSON.stringify(second)}`);
             }
-            await t(chase);
-            const left_behind = await t(`(function () {
-                let out = 0;
-                for (const v of enemies) {
-                    if ((v.hp > 0) && !v.anchor && !v.event_kind) {
-                        v.x = clamp(player.x + ((player.x > world.w/2) ? -2000 : 2000), 40, world.w - 40);
-                        v.y = clamp(player.y + ((player.y > world.h/2) ? -2000 : 2000), 40, world.h - 40);
-                        out++;
-                    }
-                }
-                return out;
-            })()`);
-            let behind = left_behind;
-            for (let i = 0; (i < 25) && (behind || (i < 3)); ++i) {
-                await page.waitForTimeout(200);
-                behind = await t(chase);
+            const dome = await play(page_train_dome);
+            if ((dome.covered < 3) || (dome.outside !== 1) || !(dome.under < 1) || !(dome.emp.off > 5) || (dome.emp.share !== dome.emp.before)) {
+                out.push(`a dome over ${dome.covered} wagons: the guns from outside leave the weakest ${dome.outside} of its hull, from under it ${dome.under}; an EMP takes it down for ${dome.emp.off} s and leaves ${dome.emp.share} of ${dome.emp.before}`);
             }
-            if (!left_behind || behind) {
-                out.push(`an escort left behind a chase: ${left_behind} raiders put 2 km off, ${behind} still out of reach 5 s later`);
-            }
-            // then let go with all it tows: it leaves, the crest comes all the same, the count says so
-            const gone = await let_go();
-            if ((second.wave !== 2) || !second.out || (second.boxes !== 3) || (gone.wave !== 2) || (gone.end !== 'gone') || !gone.crest || (gone.saved !== 3) || (gone.taken !== 3) || (gone.parts !== 0) || !gone.card.startsWith('Destroy its escort')) {
-                out.push(`a hauler let go: wave ${second.wave} began with ${second.boxes} containers in tow; then ${gone.end || 'still running'}, crest ${gone.crest ? 'come' : 'not come'}, ${gone.saved} saved, ${gone.taken} taken, ${gone.parts} parts left on the map, card "${gone.card}"`);
-            }
-            // saved in the second wave, the third hauler hurt, then the slot loaded: the world again from its first
-            // wave, its first hauler whole on its way, the count from nothing, no part left over from before the load
+            // saved on the second stage, wagons broken there, then the slot loaded: the stage again from its start
             await t('save_to_slot(0)');
-            await next_wave();
-            await hurt(0.7);
+            await t(`${page_train_fly}; for (const v of train_run.trains[0].cars) { v.body.hp = 0; } page_train_fly(0.1)`);
+            const more = await now();
             await t('load_from_slot(0)');
             await page.waitForTimeout(800);
             const loaded = await now();
-            if ((loaded.wave !== 1) || loaded.crest || !loaded.out || (loaded.boxes !== 3) || (loaded.parts !== 4) || (loaded.saved !== 0) || (loaded.taken !== 0) || (loaded.way !== start.way) || !loaded.card.startsWith('Stop the hauler: cargo saved 0 of 15')) {
-                out.push(`after a load: wave ${loaded.wave}, crest ${loaded.crest ? 'on' : 'off'}, ${loaded.boxes} containers in tow, ${loaded.parts} parts on the map, ${loaded.saved} saved, ${loaded.taken} taken, ${(loaded.way === start.way) ? 'on its way' : `${loaded.way}, not ${start.way}`}, card "${loaded.card}"`);
+            if ((more.total < 24) || (loaded.state !== 'playing') || (loaded.stage !== 2) || (loaded.wave !== 2) || loaded.wrecked || (loaded.total !== 19) || (loaded.escaped !== 1)) {
+                out.push(`saved on stage 2 with 19 wrecked, a train broken (${more.total}), then loaded: ${JSON.stringify(loaded)}`);
             }
-            // the five: four down, the fourth let go with one container left; then the breather says the flagship
-            // comes, and it does, with no hauler
-            let fifth = null;
-            for (let n = 1; n <= 5; ++n) {
-                if (n === 4) {
-                    await hurt(0.7);
-                    await let_go();
-                }
-                else {
-                    await hurt(2);
-                }
-                fifth = await next_wave();
+            await t('player.invincible = 0; player.shield = 0; damage_player(1e6)');
+            await page.waitForFunction(() => window.__t('state') === 'dead', null, {timeout: 8000});
+            await t('arcade_retry()');
+            await page.waitForTimeout(500);
+            await t('document.getElementById(\'arcade_depot_launch\')?.click()');
+            await page.waitForTimeout(800);
+            const again = await now();
+            if ((again.state !== 'playing') || (again.stage !== 2) || (again.total !== 19) || (again.lives !== loaded.lives - 1)) {
+                out.push(`a death on stage 2 with ${loaded.lives} lives, then a retry: ${JSON.stringify(again)}`);
             }
-            if (!fifth.pause || (fifth.card !== 'Cargo saved 14 of 15 · now the flagship')) {
-                out.push(`the fifth hauler's escort down: ${fifth.pause ? 'a breather' : 'no breather'}, card "${fifth.card}"`);
+            await play(page_train_wreck);
+            const rings = await play(page_train_switch);
+            if ((rings.stage !== 3) || (rings.one !== 12) || (rings.other !== 12) || rings.first || (rings.wagons !== 9) || (rings.engines !== 2) || rings.left) {
+                out.push(`two rings: ${JSON.stringify(rings)}, expected one switch thrown at a time and two trains gone with their nine wagons`);
             }
-            const last = await now();
-            if ((last.wave !== 6) || !last.flagship || last.out || (last.parts !== 0) || (last.saved !== 14) || (last.taken !== 1)) {
-                out.push(`after the breather: wave ${last.wave}, ${last.flagship ? 'the flagship out' : 'no flagship'}, ${last.out ? 'a hauler out' : 'no hauler'}, ${last.saved} saved, ${last.taken} taken`);
+            const arrow = await play(page_train_arrow);
+            if (!arrow.crash) {
+                out.push(`flown only where the card's arrow points, no train ran into its wagons in ${arrow.seconds} s: ${arrow.said.join(' / ')}`);
             }
-            // the flagship down with its wave's raiders spent: the world's end pays the cargo in score and says it
-            const before = await t('score');
-            const pays = await t('arcade_task().cleared().points');
-            await t('spawn_left = 0');
-            await next_wave();
-            await page.waitForFunction(() => window.__t('state === \'finale\''), null, {timeout: 20000}).catch(() => null);
-            await page.waitForTimeout(300);
-            const end = {state: await t('state'), line: await page.evaluate(() => document.getElementById('finale_line').textContent), paid: await t('score') - before};
-            if ((end.state !== 'finale') || !end.line.includes('cargo saved 14 of 15') || (pays !== 2800) || (end.paid < pays)) {
-                out.push(`the world's end: state ${end.state}, its line "${end.line.slice(0, 80)}", the cargo pays ${pays} (2800), the score rose ${end.paid}`);
+            const leave = await play(page_train_leave);
+            if ((leave.stage !== 2) || (leave.escaped !== 20) || (leave.crescent !== 14)) {
+                out.push(`the first stage's trains let run: ${JSON.stringify(leave)}, expected 20 wagons away and 4 of them hung behind the Crescent's ten`);
+            }
+            const boss = await play(page_train_crescent);
+            if ((boss.guns !== 1) || (boss.crash.wagons !== 8) || !(boss.crash.hull < 0.8) || !(boss.crash.hull > 0.75) || !(boss.crash.open > 5) || !(boss.open < boss.crash.hull) || (boss.crashes > 7) || (boss.kits !== 1)) {
+                out.push(`the Crescent: ${boss.guns} of its hull after the guns, ${JSON.stringify(boss.crash)} after it ran into four of its wagons, ${boss.open} after two seconds of the guns as it stands open; down after ${boss.crashes} crashes, ${boss.kits} repair kits`);
+            }
+            await page.waitForFunction(() => window.__t('state') === 'finale', null, {timeout: 15000});
+            const line = await t('document.getElementById(\'finale_line\').textContent');
+            if (!/^Flagship down · \d+ wagons wrecked, \d+ at once \+/.test(line)) {
+                out.push(`the world cleared: "${line}"`);
             }
             return out;
         },
@@ -1955,12 +1875,234 @@ function page_circuit_wheel()
     return out;
 }
 
-// An arcade run in Haven, no raiders let near: the nearest rock under the guns until it breaks, each hit counted, and
+// Haven's great train run on for so many seconds, or until `until` says so: no fighter and no tug comes, you are unhurt and
+// kept where `at` gives, far off the rails without it
+function page_train_fly(seconds, until = null, at = null)
+{
+    for (let t = 0; (t < seconds) && !until?.(); t += 1/60) {
+        Object.assign(train_run, {fighters: 0, tug_left: 9});
+        enemies = enemies.filter(v => v.task || (v.type === 'boss'));
+        hostile = [];
+        Object.assign(player, at ? at() : {x: 250, y: 2850}, {vx: 0, vy: 0, push_vx: 0, push_vy: 0, hp: hull_max()});
+        update(1/60);
+    }
+}
+
+// Haven's first train, all of it out: a blow to its engine; its last wagon broken, then the one with two behind it, and on
+// until it has run into those; then one more cut loose, the push wave fired behind it and a tug put beside it
+function page_train_cut()
+{
+    const s = train_run;
+    const [train] = s.trains;
+    const out = {};
+    function broken(i) {
+        train.cars[i].body.hp = 0;
+        page_train_fly(0.05);
+        return {cars: train.cars.length, loose: s.rakes[0]?.cars.length || 0};
+    }
+    page_train_fly(20, () => train.cars.every(v => v.came));
+    const {body} = train.engine;
+    damage_enemy(body, 1e6);
+    out.engine = body.hp === body.max_hp;
+    out.plated = train.cars.map(v => v.plated ? 1 : 0).join('');
+    out.tail = broken(7);
+    const said = train_behind(train.cars[4].body);
+    out.cut = {said, ...broken(4)};
+    page_train_fly(40, () => s.crashes.some(v => v.done === v.n));
+    const [{wagons, points, pay}] = s.crashes;
+    out.crash = {wagons, points, pay, cars: train.cars.length, plated: train.cars.some(v => v.plated)};
+    broken(0);
+    const [rake] = s.rakes;
+    page_train_fly(8, () => rake.marks);
+    const [car] = rake.cars;
+    const {x, y} = car;
+    push_ring.charges = 2;
+    page_train_fly(0.02, null, () => ({x: car.x - Math.cos(car.a)*200, y: car.y - Math.sin(car.a)*200}));
+    push_ring_fire();
+    page_train_fly(3, null, () => ({x: x - Math.cos(car.a)*200, y: y - Math.sin(car.a)*200}));
+    out.push = Math.round(Math.hypot(car.x - x, car.y - y));
+    // (its train is kept from it while the tug works)
+    page_train_fly(8, function () {
+        train.stall = 1;
+        return rake.marks;
+    });
+    train_tug_come(car);
+    const tug = enemies[enemies.length - 1];
+    Object.assign(tug, {x: car.x - Math.sin(car.a)*66, y: car.y + Math.cos(car.a)*66});
+    page_train_fly(8, function () {
+        train.stall = 1;
+        return s.escaped;
+    });
+    out.tug = {loose: s.rakes.length, escaped: s.escaped};
+    return out;
+}
+
+// Every wagon of Haven's stage broken as it comes, until the next stage begins
+function page_train_wreck()
+{
+    const s = train_run;
+    const {stage} = s;
+    page_train_fly(120, function () {
+        for (const v of s.trains.flatMap(vv => vv.cars)) {
+            if (v.body) {
+                v.body.hp = 0;
+            }
+        }
+        return s.stage !== stage;
+    });
+}
+
+// The dome of Haven's second stage: the weakest wagon under it after 4 s of the guns from outside it, then from under it,
+// and what an EMP does to it
+function page_train_dome()
+{
+    const [train] = train_run.trains;
+    page_train_fly(30, () => train.cars.every(v => v.came));
+    const dome = train.cars.find(v => v.kind === 's');
+    const under = train.cars.filter(v => distance(v, dome) < train_dome - 12);
+    function share() {
+        return Math.min(...under.map(v => v.body ? v.body.hp/v.body.max_hp : 0));
+    }
+    function beside(off) {
+        return function () {
+            return {x: dome.x - Math.sin(dome.a)*off, y: dome.y + Math.cos(dome.a)*off};
+        };
+    }
+    const out = {covered: under.length};
+    page_train_fly(4, null, beside(train_dome + 60));
+    out.outside = share();
+    page_train_fly(1.5, null, beside(train_dome*0.6));
+    out.under = share();
+    bullets = [];
+    out.emp = {before: share()};
+    supplies.emp = 1;
+    use_supply('emp');
+    page_train_fly(1, function () {
+        bullets = [];
+        return dome.off_line;
+    }, beside(train_dome + 60));
+    out.emp.off = dome.off_line;
+    out.emp.share = share();
+    return out;
+}
+
+// Haven's two rings: one switch flown through, then the other, which puts the first one back; and the first train sent
+// over the second's ring
+function page_train_switch()
+{
+    const s = train_run;
+    const [one, other] = s.switches;
+    const trains = s.trains.slice(0, 2);
+    const out = {stage: s.stage};
+    page_train_fly(4);
+    page_train_fly(0.02, null, () => ({x: one.x, y: one.y}));
+    out.one = Math.round(one.thrown);
+    page_train_fly(0.02, null, () => ({x: other.x, y: other.y}));
+    out.other = Math.round(other.thrown);
+    out.first = one.thrown;
+    page_train_fly(0.02);
+    page_train_fly(60, () => s.crashes.some(v => v.done === v.n), () => one.thrown ? {x: 250, y: 2850} : {x: one.x, y: one.y});
+    const crash = s.crashes.find(v => v.done === v.n);
+    Object.assign(out, {wagons: crash?.wagons, engines: crash ? crash.n - crash.wagons : 0, left: s.trains.filter(v => trains.includes(v)).length});
+    return out;
+}
+
+// Haven's first stage by a newcomer who flies only where the card's arrow points and stops as it is close, hurt by
+// nothing: whether a train runs into its own wagons within two minutes, and what the card said till then
+function page_train_arrow()
+{
+    arcade_wave_start(1);
+    const s = train_run;
+    const said = new Set();
+    let seconds = 0;
+    while ((seconds < 120) && !s.crashes.length) {
+        const {title, target} = train_card();
+        said.add(title);
+        keys.clear();
+        const far = target ? distance(target, player) : 0;
+        if ((far > 230) && (Math.abs(target.x - player.x) > far*0.38)) {
+            keys.add((target.x > player.x) ? 'KeyD' : 'KeyA');
+        }
+        if ((far > 230) && (Math.abs(target.y - player.y) > far*0.38)) {
+            keys.add((target.y > player.y) ? 'KeyS' : 'KeyW');
+        }
+        player.hp = hull_max();
+        update(1/60);
+        seconds += 1/60;
+    }
+    keys.clear();
+    return {crash: s.crashes.length > 0, seconds: Math.round(seconds), said: [...said]};
+}
+
+// Haven's first stage begun again and its trains let run until they leave; then the last stage's train as it comes
+function page_train_leave()
+{
+    const s = train_run;
+    s.escaped = 0;
+    arcade_wave_start(1);
+    page_train_fly(240, () => s.stage === 2);
+    const out = {stage: s.stage, escaped: s.escaped};
+    enemies = [];
+    arcade_wave_start(4);
+    out.crescent = s.trains[0].cars.length;
+    return out;
+}
+
+// The Crescent: the share of its hull left after a blow while it is shut, after it ran into four of its wagons, and after
+// two seconds of the ship's guns as it stands open; then crash after crash until it is down, and the repair kits it lets go
+function page_train_crescent()
+{
+    const s = train_run;
+    const [train] = s.trains;
+    const {boss} = train;
+    function share() {
+        return Math.round(Math.max(0, boss.hp)/boss.max_hp*1000)/1000;
+    }
+    // it cuts itself loose of all but the first few, and runs into them
+    function crash(i) {
+        const n = s.crashes.length;
+        page_train_fly(30, () => (train.cars.length > i + 1) && train.cars.every(v => v.came) && !s.rakes.length && !s.wrecks.length);
+        const at = s.t;
+        train.cars[i].body.hp = 0;
+        page_train_fly(60, () => s.crashes.some(v => v.at > at) || (boss.hp <= 0));
+        return s.crashes[s.crashes.length - 1] || n;
+    }
+    page_train_fly(20, () => train.cars.every(v => v.came) && boss_states.get(boss)?.duel);
+    const out = {};
+    damage_enemy(boss, 1e5);
+    out.guns = share();
+    // the last five of its fourteen broken first: four behind the ninth, and as many in front
+    for (let i = 13; i > 8; --i) {
+        train.cars[i].body.hp = 0;
+    }
+    page_train_fly(0.05);
+    const {wagons} = crash(4);
+    out.crash = {wagons, hull: share(), open: boss_states.get(boss).exposed};
+    const {hp} = boss;
+    page_train_fly(2, null, () => ({x: boss.x + 230, y: boss.y + 120}));
+    out.open = share();
+    bullets = [];
+    boss.hp = hp;
+    out.crashes = 1;
+    const kits = pickups.filter(v => v.type === 'medkit').length;
+    out.kits = 0;
+    while ((boss.hp > 0) && (out.crashes < 9)) {
+        crash(1);
+        out.crashes++;
+        page_train_fly(0.1);
+        out.kits = Math.max(out.kits, pickups.filter(v => v.type === 'medkit').length - kits);
+    }
+    page_train_fly(2);
+    return out;
+}
+
+// An arcade run in Ion Reach, no raiders let near: the nearest rock under the guns until it breaks, each hit counted, and
 // a push wave over the rocks round the ship
 function page_arcade_rocks()
 {
     menu_start('arcade');
-    arcade_break_choose(0);
+    // (the second of the worlds a run may begin in)
+    arcade_break_choose(1);
     arcade_break_go();
     arcade.pause = 1e9;
     const rock = ore_nodes.filter(v => (v.type === 'ore') && (v.hp > 0)).reduce((a, b) => ((distance(a, player) < distance(b, player)) ? a : b));

@@ -254,10 +254,10 @@ function dev_screen_open()
         // widest
         Object.assign(streak, dev_screen_long ? {best: 12345, grazes: 99999, hull_lost: hull_max()*99, missed: 9999} : {best: 42, grazes: 23, hull_lost: hull_max()*0.4, missed: 2});
         rank_rival.flagship_at = run_time - (dev_screen_long ? 9999 : 24);
-        // Haven's task (arcade_haulers.js): some of its cargo saved, said on the cleared screen's line; &long=1 the line
-        // at its longest, one container short of all and the flagship away
+        // Haven's task (arcade_train.js): some of its wagons wrecked, said on the cleared screen's line; &long=1 the line
+        // at its longest, and the flagship away
         if (arcade_task()?.cleared) {
-            hauler_run.saved = dev_screen_long ? haulers_cargo() - 1 : 7;
+            Object.assign(train_run, dev_screen_long ? {total: 9999, best: 999} : {total: 41, best: 14});
             // Dustfall's (arcade_juggernauts.js): some buried; &long=1 one short of all
             juggernaut_run.buried = dev_screen_long ? juggernaut_count - 1 : 3;
             // Nova Forge's (arcade_escape.js): some of its crews saved; &long=1 all, and the Furnace burnt at its gate

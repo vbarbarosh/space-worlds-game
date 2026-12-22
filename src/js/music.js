@@ -326,6 +326,19 @@ const sfx_by_kind = {
     web_burst: sfx_web_burst,
     storm_gather: sfx_storm_gather,
     cutter_dash: sfx_cutter_dash,
+    // Haven's great train (arcade_train.js)
+    train_rails: sfx_train_rails,
+    train_horn: sfx_train_horn,
+    train_gate: sfx_train_gate,
+    train_couple: sfx_train_couple,
+    train_cut: sfx_train_cut,
+    train_brakes: sfx_train_brakes,
+    train_bell: sfx_train_bell,
+    train_crash: sfx_train_crash,
+    train_blow: sfx_train_blow,
+    train_note: sfx_train_note,
+    train_tug: sfx_train_tug,
+    train_switch: sfx_train_switch,
 };
 // The sound that plays for `kind`: a gun with none of its own fires with the raiders'
 function sfx_kind(kind)

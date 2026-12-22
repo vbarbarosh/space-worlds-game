@@ -819,7 +819,7 @@ an ore rock cuts it by its damage (the arcade's rocks break and drop salvage,
 
   | World | The duel | Its fight changes | Escorts |
   |---|---|---|---|
-  | Haven, the Crescent | runs for the portal farthest from you 1.8 to 4.2 km off, there in 62, 46, 40 s unhurt (CHILL, NORMAL, OVERLOAD); each third of its hull lost slows it ×0.8 and opens it 2.5 s; at the gate it gets away: the wave goes on, no flagship bounty, the cleared screen says so | 2 s between attacks (the campaign's 1.1); two fans, then a wide fan, its ring and a fan; no strafe | 50%, no last stand |
+  | Haven, the Crescent | in Free it is the engine of a train, and only a crash into its own wagons opens it ([Haven's great train](#havens-great-train)); on a lane it runs for the portal farthest from you 1.8 to 4.2 km off, there in 62, 46, 40 s unhurt (CHILL, NORMAL, OVERLOAD); each third of its hull lost slows it ×0.8 and opens it 2.5 s; at the gate it gets away: the wave goes on, no flagship bounty, the cleared screen says so | 2 s between attacks (the campaign's 1.1); two fans, then a wide fan, its ring and a fan; no strafe | 50%, no last stand |
   | Verdant, the Thorn Beetle | 2, 3, 3 nests 600 m round it, unarmed, a tenth of its hull each; while one stands grown, a shield round the Beetle stops every hit; at half its hull 1, 2, 2 more sprout, and the shield rises again 2.5 s later | as the campaign's | 50%, no last stand |
   | Dustfall, the Sawtooth | its blade lets half of a shot through; a charge that ends on a rock stuns it 4.5, 3.6, 3.2 s, hits ×2; the rock in its lane is lit while it winds up | saw charge, hatch missiles, charge, flak; then two charges in a row, more missiles; two lancers at half | 40%, no last stand |
   | Ion Reach, the Storm Wheel | in Free it rolls over the web and only a loop of lightning opens it ([Ion Reach's web of pylons](#ion-reachs-web-of-pylons)); on a lane a shell of six plates with two gaps turns round its core at 0.32 rad/s and stops your shots; below half eight plates, two gaps, 0.45 rad/s, turning back every 6 s; lit lanes show the gaps | its spokes become arcs: lightning out to 700 m across each plate's side, 12 a hit and your pulse drained, safe in the gaps; no pods | 50%, no last stand |
@@ -1078,9 +1078,9 @@ an ore rock cuts it by its damage (the arcade's rocks break and drop salvage,
   | Jammer | a gunner with twice the hull, 900–1300 m off; while it lives the minimap and the radar show only it | Verdant, Dustfall, Obsidian |
   | Heat surge | every 6 s a line of 8 vents, 1400 m long, across your way; each warns for 1.4 s, then bursts for 22 within 80 m | Nova Forge, Eclipse |
 
-  Nova Forge and Ion Reach draw their events on a Scroll lane only: the first's
-  Free world has its star's flashes in their place, the second's the storm
-  striking its pylons.
+  Haven, Ion Reach and Nova Forge draw their events on a Scroll lane only: in
+  their Free worlds Haven's trains, the storm striking Ion Reach's pylons and
+  the flashes of Nova Forge's star stand in their place.
   The ion storm (your shield at 0 for the wave, wherever you were) went on
   2026-10-15: there was no answer to it, and it undid Ion Reach's own storms.
 - A ship that explodes sends a front 900 m/s over 1.8 × its blast size; each
@@ -1312,128 +1312,83 @@ both sides, and a pull to fly against.
   20 s more, the shots of both sides drawn into spires), and in one Free run
   of six the flagship's duel ran 115 s against 41.
 
-## Haven's haulers
+## Haven's great train
 
-Haven's task in the arcade's Free kind (`src/js/arcade_haulers.js`; none on
-a Scroll lane, none in the campaign): stop the Rim Corsairs' five haulers,
-each a wave, then the flagship. The world's arrival says it: Stop the
-haulers · 5 haulers of the Rim Corsairs, cargo in tow · then its flagship.
+Haven's task in the arcade's Free kind (`src/js/arcade_train.js`; none on a
+Scroll lane, none in the campaign) takes the place of the waves: shoot a wagon
+of a train, and the train runs into what comes loose behind it. The world's
+arrival says it: CHASE THE GREAT TRAIN · SHOOT A WAGON · ALL BEHIND IT COMES
+LOOSE · THE TRAIN COMES ROUND INTO IT. Three values in a row are CHILL, NORMAL
+and OVERLOAD, four the stages: the mail, the crossing, two rings, the Crescent.
 
 | What | Value | Where |
 |---|---|---|
-| haulers | 5, one a wave before the flagship's, each towing 3 containers: 15 in the world | `hauler_count`, `hauler_boxes` |
-| their ways | in at the middle of a side (west, east, north, south, west), along the map's rim to the gate in the far corner, 5.5 to 6.1 km, the same every visit; found round every rock, 60 m from its rim, and 250 m outside the reach the depot's shield watches ([placement.md](placement.md#round-them)) | `hauler_routes`, `hauler_path`, `hauler_room`, `hauler_depot_room` |
-| speed | 90, 120 and 140 m/s on CHILL, NORMAL and OVERLOAD (your cruise is 285): at its gate in 61 to 68 s, 46 to 51 and 39 to 44 | `hauler_speeds` |
-| hull | 15 s of the whole kit's fire as its wave begins × the mode's raider hull (1, 1.5, 1.8) × a card's raider hull: 15, 22.5 and 27 s; by the kit, as a brood nest's | `hauler_burn`, `hauler_hull_now` |
-| the string | a container 72 m behind the hauler, the next two 62 m apart, on its trail; what hits a container comes off the hauler's hull, the most any one took in a frame (a blast over the string counts once) | `hauler_tow`, `hauler_boxes_follow` |
-| a container breaks off | at each third of the hull lost, the last with the hauler down: 3 pieces of salvage of 3 ◆ (2 more a step of the run), thrown 70 to 150 m your way; the hauler down with none lost, a repair too where the mode lets repairs drop | `hauler_box_pieces`, `hauler_piece_value`, `hauler_throw` |
-| its escort | the wave's squadrons, as the director calls them: while you are within 1.5 km of the hauler they come out 280 to 380 m ahead of it on its way; farther, they warp in round you as in any world | `hauler_escort_near`, `hauler_escort_place` |
-| an escort left behind | while you are within 1.5 km of the hauler, with fewer raiders within 900 m of you or of it than the director wants for 3 s, those farther than that from both regroup: they jump ahead of the hauler, as its escort comes out | `hauler_regroup_after`, `hauler_regroup` |
-| at its gate | it jumps 90 m short of the ring with what it still tows, said 700 m before; no score, no salvage | `hauler_jump_at`, `hauler_warn_at`, `hauler_jump` |
-| the crest | 0.6 s after the hauler is down or gone: the wave's crest as in any wave, round you | `hauler_crest_delay` |
-| the world's end | 200 points a container saved, 2,000 more for all 15, said on the cleared screen's line | `hauler_points`, `hauler_points_all` |
-| events | a fleeing ace in waves 2 to 5; no convoy here, the prize wave's neither | `arcade_tasks`: `events` |
+| the rails | a board of 4.6 × 3 km, the station at its west end; an oval of 1.96 × 1.18 km in the first stage and the last, an eight of 2.12 × 1 km (larger for longer trains), two rings of 2.24 × 1.36 km and half of that; shaken by the run's dice | `train_shape`, `train_oval`, `train_eight`, `train_rings`, `train_inner`, `train_lay` |
+| the trains | 8 wagons, then 12; two of 8; 5 and 4, then two of 9; the Crescent's 10, then 6 as it couples more, 8 in its second half; in the first three stages one more on each a step of the run | `train_strings`, `train_boss_strings` |
+| when the later ones come | 26 s after the first in the first stage, 34 s in the third, or once those have two wagons left; and only with room at the gate for the whole of them, so two that nobody has cut never meet | `train_second` |
+| their pace | 150, 172, 188 m/s, up to 55% more with nothing left behind the engine (a Scout cruises at 285, a Cruiser at 222) | `train_paces`, `train_light` |
+| a wagon's hull | so long under the whole kit's fire: a tanker 1 s, cargo 1.35, a gun, a dome or fighters 1.9; × 3 plated, which the half next to the engine is; × the mode's raider hull (1, 1.5, 1.8) and a card's | `train_kinds`, `train_plated`, `train_hull` |
+| from the cut to the crash | a train cut in its middle: 23, 20, 19 s in the first stage; 6 in the second, by the other train; 27, 24, 22 on the third's outer ring | |
+| a crash | one for one: the wagons that stood there, those within 150 m of them in turn, and as many from behind the engine; 0.12 s apart, all within 1.5 s; the train stands for 2.4 s, closes up and has lost its plates | `train_crash`, `train_beside`, `train_blow_gap`, `train_blow_most`, `train_stall` |
+| a wagon's blast | 175 m, 70 to a raider, 35% more a step, 11 to you in its middle × the mode's blast; a tanker's and an engine's half as much again | `train_blast` |
+| two trains | a front into the other's side or tail wrecks one for one with what hung there; front to front both go, engines too | `train_meet_update`, `train_head_on` |
+| the switches | thrown from within 85 m, for 12 s, one at a time; the trains meet 4 s after the outer ring's sends one across, 13 s after the inner's | `train_switch_reach`, `train_switch_time` |
+| the tugs | the first 6 s after wagons came loose, the next no sooner than 4.5 s after it; at once 1, 1, 1, 1; 1, 2, 2, 1; 2, 2, 3, 2; each has a hull of 0.7 s of the kit's fire and jumps away with its wagon after 5.5, 4.5, 3.8 s | `train_tug_first`, `train_tug_gap`, `train_tugs`, `train_tug_burn`, `train_tug_times` |
+| a gun wagon | three shots at you within 720 m, shown 0.55 s before, then 3.6, 2.7, 2.3 s of rest | `train_gun_reach`, `train_gun_tell`, `train_gun_rests` |
+| a dome | 200 m round; an EMP has domes and guns out for 7 s and breaks nothing; the pulse does half its damage to a wagon | `train_dome`, `train_emp_off`, `train_wave` |
+| the fighters | about at once 2, 3, 3, 1; 4, 5, 5, 2; 5, 6, 6, 3; in all 6, 9, 9, 6; 11, 13, 13, 8; 13, 16, 16, 10; one more of each a step | `train_fighters`, `train_fighters_all` |
+| a train that runs over you | 14 of your hull, the engine 22, 2 more a step; it throws you aside at 430 m/s, and no part of it hurts you again for 1.1 s | `train_rams`, `train_throw` |
+| what gets away | a train leaves by its gate after 4, 5, 6 laps, once nothing stands on its rails; for every three wagons gone, by tug or by gate, one gun more hangs on the Crescent's first train, four at the most | `train_laps`, `train_boss_more` |
+| the push wave | rolls loose wagons at 260 m/s from close by, half that from its rim | `train_push` |
+| the Crescent | 1.5 of a flagship's hull; running into its own wagons takes 8% of it and 1.8% more for each in the crash, 30% at the most, and opens it to your guns for 6.5 s; at its half it drops a repair kit | the task's `duel`, `train_boss_share`, `train_boss_open` |
+| what it pays | a crash of n wagons n × (n − 1) × 30 points and n × n ◆, a quarter more a step: 64 ◆ for eight, 256 for sixteen; a wagon your guns break three pieces of 3 ◆, 1.5 more a step | `train_crash_points`, `train_crash_pay`, `train_loot` |
+| the world's end | 60 points a wagon wrecked | `train_points_end` |
+| its mark for the rank | the most wagons in one crash, 12, two more a step | `train_rank_mark` |
 
-Measured (`bin/playtest`'s bot, Free, Haven, the run's first world, cut as
-its second begins; before the haulers and with them in alternating batches
-of four seeds, the bot not being repeatable; means of a world). The bot
-goes for the hauler while one is out and circles it 150 to 260 m off; it
-does not use the turbo for the chase.
+Flown by scripted pilots faster than real time, six flights each: as the run's
+first world in the first ship, later with the kit the bot's won run brought
+into its world of that step (`arcade_trial_kits`). The first steers anew every
+frame, the slow one three times a second; both cut the train where the card
+says, and hold the tugs off. How many cleared the world, with the lives all six
+lost, and the middle one's seconds. Haven comes in the first three worlds of a
+run or not at all:
 
-| NORMAL | before | hull 27 s, 105 m/s | 22.5 s, 120 m/s | escort behind it | escort ahead (kept) |
-|---|---|---|---|---|---|
-| runs | 16 | 16 | 8 | 16 | 16 |
-| worlds cleared | 16 | 16 | 8 | 16 | 16 |
-| minutes in Haven | 5.2 | 5.7 | 5.3 | 5.5 | 5.5 |
-| deaths | 0 | 0 | 0 | 0 | 0 |
-| containers saved of 15 | | 13.6 | 13.1 | 13.1 | 13.0 (10 to 15) |
-| raiders down | 275 | 246 | 240 | 211 | 226 |
-| salvage at the depot | 944 | 1063 | 1072 | 1071 | 1079 |
-| interest | 70 | 64 | 69 | 63 | 66 |
-| seconds with no raider within 900 m | 20% | 28% | 17% | 21% | 19% |
+| The run's world | NORMAL | s | NORMAL, slow | s | OVERLOAD | OVERLOAD, slow | CHILL, slow |
+|---|---|---|---|---|---|---|---|
+| first | 6 of 6 | 271 | 6 of 6 | 248 | 4 of 6, 5 lives | 0 of 6, 12 lives | 6 of 6 |
+| second | 6 of 6 | 219 | 6 of 6 | 208 | 6 of 6 | 6 of 6 | 6 of 6 |
+| third | 6 of 6 | 247 | 6 of 6 | 255 | 5 of 6, 4 lives | 6 of 6, 1 life | 6 of 6 |
 
-The first column of haulers counted no hauler as a raider near; the others
-count it. With a hull of 27 s a world took 5.7 minutes. An escort that came
-out beside the hauler on the pilot's side cost the bot 0.9 lives in an
-OVERLOAD Haven against 0.25 before (8 runs a side); behind the hauler, the
-raiders, slower than it, never reached a pilot who kept up, and the kills
-and the interest fell; ahead of it the chase flies into them. Interest
-stays 3 under the world before the haulers: the bot's fire goes into the
-hauler, and the measure counts raiders down, not containers.
+The largest crash grew from 17 wagons in the first world to 22 in the third,
+the salvage from 900 to 1 870. Ten wagons got away in all 90 flights.
 
-| the kept numbers | CHILL before | CHILL | OVERLOAD before | OVERLOAD | NORMAL, never chasing |
-|---|---|---|---|---|---|
-| runs | 8 | 8 | 8 | 8 | 8 |
-| worlds cleared | 8 | 8 | 8 | 8 | 8 |
-| minutes in Haven | 5.1 | 4.5 | 6.4 | 7.4 | 6.2 |
-| deaths | 0 | 0 | 0.25 | 0.38 | 0 |
-| containers saved of 15 | | 15 in every run | | 10.6 (7 to 13) | 2.5 (0 to 7) |
-| interest | 52 | 51 | 74 | 66 | 65 |
+A third pilot stands for a newcomer: it flies only where the card's arrow
+points, dodges nothing and uses no pulse. As the run's first world it cleared
+CHILL 6 times of 6 without losing a life, in 264 s, and NORMAL 6 of 6 with
+three lives lost, in 324 s: the train comes round by itself, so whoever shoots a
+wagon and waits sees the crash.
 
-A pilot who never goes for a hauler flies a world of 6.2 minutes: a wave
-lasts until its hauler is at its gate, 46 to 51 s on NORMAL against the 36
-of a build-up, with the raiders the director keeps in play as in any wave.
+Then by `bin/playtest`'s bot, whole NORMAL runs in Free, four each: Haven as the
+run's first world and as its second (begun in Ion Reach), with the five haulers
+it had over its waves (version 0.22.0) and with its train.
 
-Where the seconds with nobody near fell (the bot's trace, each second
-placed in the task, 64 runs of the haulers as they landed, NORMAL): 30% of
-a Haven world's seconds had no raider within 900 m. Of those, 31% were the
-breather; 29% at the hauler, all but a hundredth of them with raiders
-alive out of reach; 23% on the way to a hauler, five sixths of them with
-raiders alive out of reach; 14% in a crest; 2% in the flagship's wave. A
-raider flies at 95 m/s where the hauler runs at 120, so a chase leaves its
-escort behind, and a raider out of reach still counts for the director:
-it had as many alive as it wanted, and fewer than that within reach, for
-16 s of a hauler's 35 s build-up, and a third of the gaps between two
-squadrons were 10 s or more.
-
-So raiders a chase leaves behind regroup ahead of the hauler. Measured as
-above, the landed haulers against each change, in alternating batches:
-
-| NORMAL | haulers as landed | left behind, they regroup (kept) | only as many as the director is short of | out of reach, they do not count for the director |
+| | haulers, first | the train, first | haulers, second | the train, second |
 |---|---|---|---|---|
-| runs | 64 | 48 | 16 | 16 |
-| worlds cleared | 64 | 48 | 16 | 16 |
+| seconds in the world | 296 (272 to 354) | 252 (220 to 267) | 366 (353 to 393) | 223 (197 to 235) |
 | deaths | 0 | 0 | 0 | 0 |
-| minutes in Haven | 5.41 | 5.20 | 5.15 | 5.75 |
-| seconds with no raider within 900 m | 30% | 22% | 24% | 21% |
-| of the seconds at the hauler | 26% | 5% | 7% | 12% |
-| of the seconds on the way to it | 32% | 30% | 29% | 12% |
-| the director held by raiders out of reach, s a wave | 16.3 | 8.4 | 9.2 | 8.5 |
-| gaps of 10 s or more between two squadrons | 34% | 13% | 18% | 7% |
-| raiders down | 217 | 272 | 249 | 281 |
-| hull lost (hull and shield) | 257 (495) | 315 (573) | | |
-| containers saved of 15 | 13.6 | 12.4 | 12.7 | 12.4 |
-| salvage at the depot | 1099 | 1039 | 1057 | 1015 |
-| interest | 66 | 65 | 64 | 65 |
+| raiders and wagons down by your guns | 263 | 78 | 508 | 76 |
+| salvage earned | 1098 | 860 | 1572 | 1472 |
+| things new to the run | 14 | 18 | 13 | 18 |
+| the longest stretch with none, s | 69 (61 to 82) | 56 (49 to 62) | 82 (74 to 95) | 46 (40 to 57) |
+| tension's peaks in five minutes | 6.6 | 4.2 | 2.6 | 2.0 |
+| the longest lull, s | 22 | 22 | 32 | 36 |
+| seconds with no raider within 900 m | 20% | 16% | 20% | 25% |
+| interest | 66 | 75 | 51 | 68 |
 
-The regroup fills the chase: a second at the hauler with no raider near
-is one in twenty, where it was one in four, the bot shoots down a quarter
-more raiders and saves one container fewer, never dies, and the world is
-0.2 minutes shorter. The interest score does not move, and four samples of
-the landed haulers alone read 64, 67, 64 and 67: its parts go both ways,
-tension 0.32 to 0.39, peaks in five minutes 4.2 to 5.7, the longest lull
-25 s to 20, against a climax of 1.83 to 1.36, the flagship's wave standing
-out less over fuller waves. The first 32 of the kept rule's runs judged
-"left behind" from the ship alone; the last 16, from the hauler too (so a
-raider that has regrouped is not called again while the pilot is still
-1 km off), read the same: 5.11 minutes, 22% and 5%. Regrouping only as
-many as the director is short of did no better on any line but the cargo,
-so the simpler rule stays. With raiders out of reach not counted, new
-squadrons warp in round a pilot on the way to the hauler, but the seconds
-at the hauler stay emptier, the world is 0.3 minutes longer and pays less:
-dropped. What is still empty is the breather (44% of the empty seconds),
-meant as a rest, and the way to the next hauler (33%), which a raider at
-95 m/s cannot fill beside a ship at 285.
-
-| the kept rule | CHILL as landed | CHILL | OVERLOAD as landed | OVERLOAD |
-|---|---|---|---|---|
-| runs | 8 | 8 | 8 | 8 |
-| worlds cleared | 8 | 8 | 8 | 8 |
-| deaths | 0 | 0 | 0.25 | 0.25 |
-| minutes in Haven | 4.53 | 4.18 | 6.69 | 6.56 |
-| containers saved of 15 | 15 in every run | 15 in every run | 10.8 | 9.4 |
-| raiders down | 167 | 207 | 304 | 345 |
-| interest | 58 | 60 | 65 | 66 |
+It wrecked 80 wagons as the first world and 81 as the second, 20 in the largest
+crash, and 0.2 a world got away. What the interest counts there is in
+[interest.md](interest.md#the-measures). On OVERLOAD, begun in Haven, two runs of
+three were won, with two deaths there and two in Eclipse.
 
 ## Verdant's nests
 

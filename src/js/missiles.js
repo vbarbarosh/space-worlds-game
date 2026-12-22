@@ -147,7 +147,7 @@ function missile_lock_find(from, angle, range, cone = missile_cone)
     for (const enemy of enemies) {
         const d = distance(from, enemy);
         const off = Math.abs(angle_delta(angle, Math.atan2(enemy.y - from.y, enemy.x - from.x)));
-        if ((enemy.hp > 0) && (d < range) && (off < cone) && (d*(1 + off) < best)) {
+        if ((enemy.hp > 0) && !enemy.task?.hard && (d < range) && (off < cone) && (d*(1 + off) < best)) {
             out = enemy;
             best = d*(1 + off);
         }

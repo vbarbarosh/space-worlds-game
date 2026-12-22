@@ -305,9 +305,8 @@ let radiation_briefed_world = null;
 // lining, and a race is not a test of one)
 function radiation_rate()
 {
-    // nor on the way out of Nova Forge, nor among Ion Reach's pylons: the danger there is another (arcade_escape.js,
-    // arcade_circuit.js)
-    if (race_mode.active || escape_on() || circuit_on()) {
+    // nor in a world whose task has no depot to shelter at: the danger there is another (arcade_tasks: one_way)
+    if (race_mode.active || arcade_task()?.one_way) {
         return 0;
     }
     const c = expedition_conditions[campaign.world];

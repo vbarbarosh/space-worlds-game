@@ -32,13 +32,14 @@ Three modes ([docs/modes.md](docs/modes.md) has each in detail):
 - **Arcade**: one run through the eight worlds, about five minutes each:
   six waves of raiders, each building to a crest and a breather, something
   new from the third, the world's flagship in the last, each flagship a
-  fight of its own. Two worlds are games of their own. In Nova Forge the star
-  has burst, and you outrun its fire through four doors, picking up the crews
-  left behind. In Ion Reach the raiders' shields stop your guns: you fly from
-  pylon to pylon with a live wire behind you, and all that is inside the loop
-  you close burns at once. A run begins in Haven or in either of them, as you
-  choose. A world may set a task of its own: in Haven each wave is a corsair
-  hauler towing cargo to a gate, to stop before it gets there; in Verdant the
+  fight of its own. Three worlds are games of their own, and a run begins in
+  the one you choose. In Haven a great train runs on rails of light: shoot a
+  wagon, all behind it comes loose, and the train comes round and wrecks
+  itself on its own wagons. In Ion Reach the raiders' shields stop your guns:
+  you fly from pylon to pylon with a live wire behind you, and all that is
+  inside the loop you close burns at once. In Nova Forge the star has burst,
+  and you outrun its fire through four doors, picking up the crews left
+  behind. A world may set a task of its own over its waves: in Verdant the
   raiders hatch from five nests, and each nest burnt is a wave's crest; in
   Dustfall each wave is a plated juggernaut that guns barely mark, to lead
   under a cliff and bury.
@@ -97,15 +98,14 @@ Three modes ([docs/modes.md](docs/modes.md) has each in detail):
                      needs Playwright's Chromium and ffmpeg
     bin/perf         frame times, garbage and drawing costs over 58 scenes
                      (every world calm and in a fight, zoom 100% and 50%,
-                     the arcade from Dustfall on, Ion Reach with a loop
+                     the arcade in seven worlds, Haven beside the Crescent
+                     as it runs into its wagons, Ion Reach with a loop
                      closed on the Storm Wheel, Nova Forge at its last
-                     gate with the fire close behind, Haven's haulers,
-                     Verdant's nests, Scroll lanes in Dustfall, Obsidian,
-                     Nova Forge
-                     and Eclipse, a ring race and drifting debris close by
-                     in Haven and Eclipse), at any window size, pixel ratio
-                     and difficulty; see
-                     docs/performance-2026-10-05.md
+                     gate with the fire close behind, Verdant's nests,
+                     Scroll lanes in Dustfall, Obsidian, Nova Forge and
+                     Eclipse, a ring race and drifting debris close by in
+                     Haven and Eclipse), at any window size, pixel ratio
+                     and difficulty; see docs/performance-2026-10-05.md
     bin/playtest     a bot plays arcade runs on a virtual clock (about a
                      minute each) and counts per world and wave the hull
                      lost, kills off the screen, salvage left and, for
@@ -144,9 +144,10 @@ Three modes ([docs/modes.md](docs/modes.md) has each in detail):
                      of each other, gates and portals where the rules put
                      them, race courses clear of all of it, Ion Reach's
                      pylons and charge fields, Obsidian's spires and arcade
-                     Verdant's brood nests out of every range, arcade Nova
-                     Forge's way out and arcade Ion Reach's web of pylons
-                     clear over 40 throws of their dice; exit 1 on a failure
+                     Verdant's brood nests out of every range, and arcade
+                     Haven's rails, Ion Reach's web of pylons and Nova
+                     Forge's way out clear over 40 throws of their dice;
+                     exit 1 on a failure
     bin/play-check   the game's rules played through its own functions, in
                      build/index.html and build/dev.html: what a run keeps
                      and what it must not, the save, the keys; a page error
@@ -188,8 +189,10 @@ With Obsidian (`world=obsidian`, the same scenes), `&spire=near|pull|cover|bend`
 outside its field, inside it drawn in, behind it with three shooters held beyond it, or firing past it at a tank.
 In Verdant's Free world (`world=verdant&screen=arcade`) a wave past the first finds as many brood nests burnt as the
 waves before it, so `&wave=5` leaves the last nest standing.
-In Haven's Free world (`world=haven&screen=arcade`) a wave past the first counts the haulers before it as stopped,
-so `&wave=5` brings the fifth with 12 containers of 15 saved.
+In Haven's Free world (`world=haven&screen=arcade`) the waves are the lines of its train: `&wave=2` the crossing, `3` the
+two rings, `4` the Crescent; `&train=cut` has wagons cut loose and the train on its way to them, `&train=tug` a tug that
+has hold of one, `&train=crash` the crash, `&train=dome` you under a dome (wave 2), `&train=head` two trains about to
+meet head on (wave 3), `&train=open` the Crescent open in its own wreck (`&wave=flagship`).
 In Dustfall's Free world (`world=dustfall&screen=arcade`) a wave past the first counts the juggernauts before it as
 buried, so `&wave=5` brings the fifth with 4 of 5 buried and all six cliffs standing.
 In Nova Forge's Free world (`world=nova-forge&screen=arcade`) the waves are the legs of its way out: `&wave=2` the slag

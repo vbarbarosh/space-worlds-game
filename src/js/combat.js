@@ -266,8 +266,9 @@ function base_spawn_enemy(type)
         unarmed: false,
         event_kind: null,
         event_goal: null,
-        // a hauler's part: 'tug' or 'box' (arcade_haulers.js)
-        hauler: null,
+        // a raider of a kind the world's task has: what the task keeps of it (arcade_tasks), as a wagon of Haven's train
+        // (arcade_train.js)
+        task: null,
         // Dustfall's juggernaut (arcade_juggernauts.js)
         juggernaut: false,
         // its storm shield and what lightning does to it in Ion Reach's circuit (arcade_circuit.js)
