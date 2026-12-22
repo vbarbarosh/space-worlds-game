@@ -3,7 +3,7 @@
 // (lines from the nozzle, as long as a full-thrust flame) and points (turrets, muzzles, berths, beam).
 const sprite_cache = new Map();
 // How big things are drawn, in game units, in one place so the proportions are tuned together: ship classes by
-// length, from the 42-unit interceptor to the 104-unit cruiser; raiders and flagships by their radius; the rest
+// length, from the 40-unit interceptor to the 120-unit cruiser; raiders and flagships by their radius; the rest
 // across. The hit radii stay as they are; a ship is drawn a little larger than it is hit.
 // Every ship's drawn length in metres, on one scale with the station (station_size): fighters 40-50, the warships up to
 // 120, a flagship 300, the freighter 400. Raiders and flagships are a factor of their hit radius.
