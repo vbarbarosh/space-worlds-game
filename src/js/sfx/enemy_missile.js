@@ -1,7 +1,8 @@
+// A raider's missile fired: a rising motor, a warning as much as a shot
 const sfx_enemy_missile = {
+    takes: 3,
+    level: -10,
     limit: 0.18,
-    play: function (note, air, t) {
-        air(0.36, 0.11, 650);
-        note(82, 0.32, 0.055, 145, 'triangle', 0, 600);
-    },
+    room: 0.5,
+    most: 3,
 };

@@ -1,9 +1,9 @@
+// Your hull struck, a wall hit in a race: heavy steel, close, with nothing else in its way
 const sfx_hit = {
+    takes: 3,
+    level: -3,
     limit: 0.18,
-    play: function (note, air, t) {
-        air(0.16, 0.12, 950);
-        note(105, 0.22, 0.095, 38);
-        note(210, 0.13, 0.025, 82, 'triangle', 0, 900);
-        sound.duck_until = t + 0.55;
-    },
+    room: 0.5,
+    most: 2,
+    duck: [0.5, 0.2],
 };

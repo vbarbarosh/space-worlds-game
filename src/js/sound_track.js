@@ -1,13 +1,13 @@
-// The new set's sounds are recordings (src/sounds/), several takes of each, so no two in a row are the same.
+// The game's sounds are recordings (src/sounds/), several takes of each, so no two in a row are the same.
 //
-// Each sound's file in src/js/sfx_new/ says how it plays: `level` its loudness in dB against a ship's blast (0), as
+// Each sound's file in src/js/sfx/ says how it plays: `level` its loudness in dB against a ship's blast (0), as
 // every take is brought to one loudness when it is made; `takes` how many there are; `vary` how far its pitch wanders
 // (0.04 unless it says); `steps` for a pitch that climbs a scale through a run of them (`streak` s apart at most);
 // `tuned` for brass and bells, played in the world's own key; `most` how many ring at once, the oldest let go; `duck`
 // how far and how long the music gives way; `under` for what a blast covers (the guns); `worlds` when each world has
 // its own takes (`wreck_haven_1`); `delay` how long after its call it starts.
 
-// The music's level under the new set, against its own under the classic one: that set's effects are thinner
+// The music's level under the recordings, against the one its notes are written at
 const sound_track_music = 1.5;
 // A take's gain at level 0: the takes are at -16 LUFS over their loudest 150 ms
 const sound_track_gain = 0.85;
@@ -40,14 +40,13 @@ const sound_rooms = [
     {length: 3.4, bright: 0.24, dark: 0.03, wet: 0.75},
 ];
 
-// The recordings start with the graph. A graph rendered offline (the sound maker's, the packs of bin/) plays the
-// classic sounds and has no use for them
+// The recordings start with the graph. A graph rendered offline (the sound maker's, the tools' of bin/) plays none
 function sound_track_start(c)
 {
     sound.kits = {};
     sound.samples = {};
     sound.sample_starts = {};
-    sound_music_level();
+    sound.music_duck.gain.value = sound_track_music;
     if (c instanceof OfflineAudioContext) {
         return;
     }
@@ -66,7 +65,7 @@ function sound_size_pitch(size, middle)
     return clamp(Math.pow(middle/Math.max(1, size), 0.28), 0.74, 1.22);
 }
 
-// The part of the graph the new set plays through, made with the graph itself (sound_voices_graph)
+// The part of the graph the recordings play through, made with the graph itself (sound_voices_graph)
 function sound_track_graph(c)
 {
     // the glue: every effect goes through one quick compressor and a soft clip, so a fight is one dense sound and not a
@@ -90,7 +89,7 @@ function sound_track_graph(c)
     sound.glue = c.createGain();
     sound.glue.connect(glue);
     glue.connect(clip);
-    // the glue lifts what it presses: brought back to the level the classic set plays at
+    // the glue lifts what it presses: brought back down
     level.gain.value = 0.64;
     // the top taken down a little: a hundred shots a minute are heard for an hour, and it is their edge that tires
     top.type = 'highshelf';
@@ -225,13 +224,6 @@ function sound_duck(node, level, depth, t, hold)
     node.gain.setTargetAtTime(level, t + hold, 0.18);
 }
 
-// The music at its level under the set that plays
-function sound_music_level()
-{
-    sound.music_duck.gain.cancelScheduledValues(0);
-    sound.music_duck.gain.setTargetAtTime((sound_set === 'new') ? sound_track_music : 1, sound.ctx.currentTime, 0.1);
-}
-
 // The engine as two recordings that run on, the reactor's and the burn's: started once their files are in
 function sound_track_engine_start(c)
 {
@@ -271,10 +263,9 @@ function sound_track_engine_watch(now, flight, power, boost, turn)
     if (!v) {
         return;
     }
-    const on = flight && (sound_set === 'new');
-    const pitch = on ? sound_ship().engine : 1;
-    v.engine.gain.gain.setTargetAtTime(on ? 0.1 + power*0.05 : 0, now, 0.25);
-    v.thrust.gain.gain.setTargetAtTime(on ? power*0.13 + turn*0.04 + (boost ? 0.34 : 0) : 0, now, boost ? 0.08 : 0.2);
+    const pitch = flight ? sound_ship().engine : 1;
+    v.engine.gain.gain.setTargetAtTime(flight ? 0.1 + power*0.05 : 0, now, 0.25);
+    v.thrust.gain.gain.setTargetAtTime(flight ? power*0.13 + turn*0.04 + (boost ? 0.34 : 0) : 0, now, boost ? 0.08 : 0.2);
     v.engine.source.playbackRate.setTargetAtTime(pitch*(1 + power*0.05 + (boost ? 0.1 : 0)), now, 0.3);
     v.thrust.source.playbackRate.setTargetAtTime(pitch*(boost ? 1.12 : 0.94), now, 0.25);
     v.filter.frequency.setTargetAtTime(420 + power*380 + (boost ? 1500 : 0), now, 0.2);

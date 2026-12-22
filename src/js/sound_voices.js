@@ -1,38 +1,10 @@
-// The new sound set's instruments (the first set's are tone() and noise() of audio.js): recordings (src/sounds/,
-// voice_sample), full-band noise, a room of their own for effects, a tone with a modulator and a drive, and noise in
-// three colours. The first set's noise holds
-// next to nothing over 1 kHz, so its cracks and hisses were the filter ringing; these have the air themselves.
+// What the game's sounds are made of: recordings (src/sounds/, voice_sample), full-band noise in three colours, a tone
+// with a modulator and a drive, and a room of their own for effects.
 
-// Which set plays: 'new', or 'classic' for the game's sounds as they were before it (Settings, Sounds)
-let sound_set = 'new';
-const sound_set_key = 'pulse_drift_sound_set';
 // No more voices than this at once: a layer marked `extra` is left out over it
 const sound_voice_limit = 96;
 
-try {
-    if (localStorage.getItem(sound_set_key) === 'classic') {
-        sound_set = 'classic';
-    }
-}
-catch {
-}
-
-function sound_set_choose(value)
-{
-    sound_set = (value === 'classic') ? 'classic' : 'new';
-    try {
-        localStorage.setItem(sound_set_key, sound_set);
-    }
-    catch {
-    }
-    if (sound.ctx) {
-        sound.cues = {};
-        sound_music_level();
-        update_audio_scene();
-    }
-}
-
-// The new set's part of the graph, made with the graph itself (create_audio_graph)
+// Their part of the graph, made with the graph itself (create_audio_graph)
 function sound_voices_graph(c)
 {
     let seed = 40961;

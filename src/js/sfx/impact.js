@@ -1,9 +1,9 @@
-// Your shot landing on a raider: a short metal knock and a tick, quiet, so a stream of hits ticks under the shots
+// A shot landing on a hull: six short knocks on armour, the most frequent sound after the shot
 const sfx_impact = {
+    takes: 6,
+    level: -18,
     limit: 0.05,
-    play: function (note, air, t) {
-        const r = 0.9 + Math.random()*0.2;
-        note(190*r, 0.07, 0.04, 90, 'square', 0, 1400);
-        air(0.03, 0.05, 6000*r);
-    },
+    room: 0.25,
+    most: 5,
+    under: true,
 };

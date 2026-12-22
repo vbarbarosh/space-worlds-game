@@ -70,17 +70,16 @@ const world_dustfall = {
         ],
         scale: [0, 3, 5, 7, 10],
         motif: [0, null, 2, 3, null, 1, 2, null],
-        cutoff: 850,
         air: 0.5,
         rhythm: 2,
-        // the new music set's instruments (music_voices.js), and how loud each plays in the calm theme (`fight` the
-        // drums of a campaign fight), in the drive and in a boss fight, so the new set is as loud as the classic one
+        // its instruments (music_voices.js), and how loud each plays, set by measure: in the calm theme (`fight` the drums
+        // of a campaign fight), in the drive and in a boss fight
         voices: {
             lead: 'pluck',
             pad: 'drone',
             bass: 'string',
             kit: 'hand',
-            // its bar in the drive: the drums, the bass and the arpeggio, a character a slot (music_voices_groove)
+            // its bar in the drive: the drums, the bass and the arpeggio, a character a slot (music_drive_groove)
             groove: {
                 grid: 12,
                 low: 'X..x..X..x..',
@@ -94,6 +93,6 @@ const world_dustfall = {
             boss: {lead: 1.7, bass: 1.53, kit: 0.66},
         },
         // the arcade's and a flagship fight's (music_drive.js)
-        drive: {bpm: 132, lead: 'sawtooth', bass: 'gallop', kit: 'four', arp: [0, 1, 2, 3]},
+        drive: {bpm: 132, arp: [0, 1, 2, 3]},
     },
 };

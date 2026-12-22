@@ -1,10 +1,10 @@
+// A flagship down, a goal or a mission's step reached: full brass
 const sfx_win = {
+    takes: 1,
+    level: -6,
     limit: 0.5,
-    play: function (note, air, t) {
-        const semitones = [0, 7, 12, 16];
-        for (let i = 0, end = semitones.length; i < end; ++i) {
-            const ratio = Math.pow(2, semitones[i]/12);
-            note(261.63*ratio, 0.65, 0.035, null, 'sine', i*0.14);
-        }
-    },
+    room: 0.9,
+    vary: 0,
+    tuned: true,
+    duck: [0.3, 2],
 };

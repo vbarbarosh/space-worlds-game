@@ -1,9 +1,8 @@
+// The pulse let go, an EMP charge: a deep blast going outward, the music down for it
 const sfx_pulse = {
+    takes: 1,
+    level: 1,
     limit: 0.08,
-    play: function (note, air, t) {
-        air(0.95, 0.19, 450);
-        note(155, 0.85, 0.17, 30);
-        note(310, 0.65, 0.06, 62);
-        sound.duck_until = t + 1.1;
-    },
+    room: 0.8,
+    duck: [0.35, 0.55],
 };

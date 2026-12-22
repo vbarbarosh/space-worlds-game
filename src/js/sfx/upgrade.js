@@ -1,10 +1,9 @@
+// A gun, a module or a ship bought or fitted: the ratchet, the latch, and the ship better for it
 const sfx_upgrade = {
+    takes: 1,
+    level: -10,
     limit: 0.25,
-    play: function (note, air, t) {
-        const semitones = [0, 7, 12];
-        for (let i = 0, end = semitones.length; i < end; ++i) {
-            const ratio = Math.pow(2, semitones[i]/12);
-            note(261.63*ratio, 0.65, 0.035, null, 'sine', i*0.14);
-        }
-    },
+    room: 0.6,
+    vary: 0,
+    tuned: true,
 };

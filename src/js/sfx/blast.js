@@ -1,11 +1,11 @@
-// A small blast (a missile's, a mine's, a raider's death): a crack, a boom falling from bright to dull, a thump
+// A small blast (a missile's, a mine's, a drone's); a chain of them is heard blast by blast (queue)
 const sfx_blast = {
+    takes: 6,
+    level: -4,
     limit: 0.07,
-    play: function (note, air, t) {
-        const r = 0.9 + Math.random()*0.2;
-        air(0.04, 0.085, 4500);
-        air(0.5, 0.14, 2600*r, 0, 260, 'lowpass');
-        note(80*r, 0.35, 0.085, 32);
-        air(0.3, 0.025, 5200, 0.04, 2200);
-    },
+    room: 0.6,
+    most: 4,
+    queue: 4,
+    vary: 0.06,
+    duck: [0.72, 0.1],
 };

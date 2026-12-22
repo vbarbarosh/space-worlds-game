@@ -1,15 +1,15 @@
-// The sound maker: `?screen=sound-maker` (`&sound=blast` opens that one) makes the game's sound effects, and new ones,
-// by ear. A sound is its layers, as its file of src/js/sfx/ plays them: tones (note) and noises (air), each a row of
-// sliders. It plays through the game's own sfx(), so what it plays is what the game plays, and its picture is that
-// sound rendered offline through the game's whole mix. Each change is kept in this browser; Fly with it is an arcade
-// run with the changed sounds in place of the game's (&sounds=made), Copy gives the sound as its sfx file, WAV
-// downloads it. The game stays paused behind it, its music and hum stopped.
+// The sound maker: `?screen=sound-maker` (`&sound=blast` opens that one) makes sound effects by ear. A sound is its
+// layers, tones (note) and noises (air), each a row of sliders; it starts from one of the 28 of sound_recipes.js, or
+// from nothing. It plays through the game's own sfx() and mix, and its picture is that sound rendered offline through
+// them. Each change is kept in this browser; Fly with it is an arcade run with the changed sounds in place of the
+// game's recordings (&sounds=made), Copy gives the sound as a recipe, WAV downloads it, a take for src/sounds/. The game
+// stays paused behind it, its music and hum stopped.
 const dev_maker_params = new URLSearchParams(location.search);
 const dev_maker = {
     open: false,
     // &sounds=made: this browser's changed sounds played in place of the game's (dev_maker_sounds_apply)
     made: dev_maker_params.get('sounds') === 'made',
-    // the sound open: a kind of sfx_by_kind, or a new sound's id ('new:3'); its model, {name, limit, spread, layers}
+    // the sound open: a recipe's name, or a new sound's id ('new:3'); its model, {name, limit, spread, layers}
     id: '',
     sound: null,
     undo: [],
@@ -20,8 +20,6 @@ const dev_maker = {
     drawn: 0,
     message: '',
 };
-// the game's sounds as their files have them, read before &sounds=made puts this browser's changes in their place
-const dev_maker_game = {...sfx_by_kind};
 // a sound holds at most this many layers: each a voice, and a held gun plays several at once
 const dev_maker_max_layers = 32;
 const dev_maker_sample_rate = 48000;
@@ -137,10 +135,10 @@ function dev_maker_key(event)
     }
 }
 
-// The sounds the list shows: the game's, then this browser's new ones
+// The sounds the list shows: the recipes, then this browser's new ones
 function dev_maker_ids()
 {
-    return [...Object.keys(dev_maker_game), ...dev_maker_new_get().map(v => v.id)];
+    return [...Object.keys(dev_sound_recipes), ...dev_maker_new_get().map(v => v.id)];
 }
 
 function dev_maker_is_new(id)
@@ -148,11 +146,11 @@ function dev_maker_is_new(id)
     return id.startsWith('new:');
 }
 
-// Opens a sound: this browser's change of it, else the game's
+// Opens a sound: this browser's change of it, else its recipe
 function dev_maker_select(id)
 {
     dev_maker.id = id;
-    dev_maker.sound = dev_maker_is_new(id) ? dev_maker_new_get().find(v => v.id === id).sound : (dev_maker_edit_get(id) || dev_maker_from_game(id));
+    dev_maker.sound = dev_maker_is_new(id) ? dev_maker_new_get().find(v => v.id === id).sound : (dev_maker_edit_get(id) || dev_maker_from_recipe(id));
     dev_maker.undo = [];
     dev_maker.redo = [];
     dev_maker.message = '';
@@ -163,14 +161,14 @@ function dev_maker_select(id)
     dev_maker_fill();
 }
 
-// A game's sound as its layers: its play() run with note() and air() writing down what they are asked for; run again
-// with the lowest and the highest Math.random() to see which pitches its random factor moves, and how far
-function dev_maker_from_game(kind)
+// A recipe as its layers: its play() run with note() and air() writing down what they are asked for; run again with the
+// lowest and the highest Math.random() to see which pitches its random factor moves, and how far
+function dev_maker_from_recipe(kind)
 {
-    const effect = dev_maker_game[kind];
+    const effect = dev_sound_recipes[kind];
     function calls(random) {
         const out = [];
-        const was = {random: Math.random, duck_until: sound.duck_until};
+        const was = Math.random;
         Math.random = function () {
             return random;
         };
@@ -184,8 +182,7 @@ function dev_maker_from_game(kind)
             }, 0);
         }
         finally {
-            Math.random = was.random;
-            sound.duck_until = was.duck_until;
+            Math.random = was;
         }
         return out;
     }
@@ -208,7 +205,7 @@ function dev_maker_from_game(kind)
     return {name: kind, limit: effect.limit, spread: dev_maker_round(spread), layers};
 }
 
-// This browser's change of a game's sound, or null; a sound read from storage is checked whole (dev_maker_clean)
+// This browser's change of a recipe, or null; a sound read from storage is checked whole (dev_maker_clean)
 function dev_maker_edit_get(kind)
 {
     try {
@@ -219,7 +216,7 @@ function dev_maker_edit_get(kind)
     }
 }
 
-// Keeps the change of a game's sound (null forgets it); whether storage took it
+// Keeps the change of a recipe (null forgets it); whether storage took it
 function dev_maker_edit_set(kind, sound_model)
 {
     try {
@@ -305,18 +302,19 @@ function dev_maker_clamp(field, value)
     return dev_maker_round(clamp(value, scale.min, scale.max));
 }
 
-// six significant digits: every number of the sfx files as written (1174.66 Hz); a slider lands on four (629.5 Hz)
+// six significant digits: every number of the recipes as written (1174.66 Hz); a slider lands on four (629.5 Hz)
 function dev_maker_round(value, digits = 6)
 {
     return Number(Number(value).toPrecision(digits));
 }
 
-// The sound open as an sfx effect, {limit, play}: each layer that is on, its pitches moved by one random factor a play
+// The sound open as one of sfx_by_kind, {limit, play}: each layer that is on, its pitches moved by one random factor a
+// play; o as sfx() gives it: {t, volume, pan}
 function dev_maker_effect(sound_model)
 {
     return {
         limit: sound_model.limit,
-        play: function (note, air, t) {
+        play: function (kind, effect, o) {
             const r = 1 + sound_model.spread*(Math.random()*2 - 1);
             for (const v of sound_model.layers) {
                 if (!v.on) {
@@ -325,30 +323,29 @@ function dev_maker_effect(sound_model)
                 function pitch(key) {
                     return v.vary.includes(key) ? v[key]*r : v[key];
                 }
+                const at = {a: v.a*o.volume, t: o.t + v.delay, pan: o.pan};
                 if (v.kind === 'tone') {
-                    note(pitch('f'), v.d, v.a, v.end ? pitch('end') : null, v.type, v.delay, v.cutoff);
+                    dev_maker_tone({...v, ...at, f: pitch('f'), end: v.end ? pitch('end') : 0});
                 }
                 else {
-                    air(v.d, v.a, pitch('f'), v.delay, v.sweep ? pitch('sweep') : 0, v.filter);
+                    dev_maker_noise({...v, ...at, f: pitch('f'), sweep: v.sweep ? pitch('sweep') : 0});
                 }
             }
         },
     };
 }
 
-// On the dev page with &sounds=made: every game's sound this browser changed plays in place of the game's
+// On the dev page with &sounds=made: every sound this browser changed plays in place of the game's recording
 function dev_maker_sounds_apply()
 {
     if (!dev_maker.made) {
         return [];
     }
     const out = [];
-    for (const kind of Object.keys(dev_maker_game)) {
+    for (const kind of Object.keys(dev_sound_recipes)) {
         const edit = dev_maker_edit_get(kind);
         if (edit) {
             sfx_by_kind[kind] = dev_maker_effect(edit);
-            // a made sound is heard whichever set plays: the new set's take of it steps aside
-            delete sfx_new_by_kind[kind];
             out.push(kind);
         }
     }
@@ -378,9 +375,9 @@ function dev_maker_audio()
         sound.timer = null;
     }
     const now = sound.ctx.currentTime;
-    for (const gain of [sound.music_trim.gain, sound.ambient_bus.gain, sound.flight.engine.gain, sound.flight.air_gain.gain]) {
-        gain.cancelScheduledValues(now);
-        gain.setTargetAtTime(0, now, 0.03);
+    for (const v of [sound.music_trim, sound.ambient_bus, sound.engine?.engine.gain, sound.engine?.thrust.gain]) {
+        v?.gain.cancelScheduledValues(now);
+        v?.gain.setTargetAtTime(0, now, 0.03);
     }
     return true;
 }
@@ -460,7 +457,7 @@ function dev_maker_commit(before, play)
     }
 }
 
-// The sound open into storage: a game's as its change (the same as the game's: none), a new one in its list
+// The sound open into storage: a recipe's as its change (the same as the recipe: none), a new one in its list
 function dev_maker_store()
 {
     let kept;
@@ -468,7 +465,7 @@ function dev_maker_store()
         kept = dev_maker_new_set(dev_maker_new_get().map(v => (v.id === dev_maker.id) ? {id: v.id, sound: dev_maker.sound} : v));
     }
     else {
-        const same = JSON.stringify(dev_maker.sound) === JSON.stringify(dev_maker_from_game(dev_maker.id));
+        const same = JSON.stringify(dev_maker.sound) === JSON.stringify(dev_maker_from_recipe(dev_maker.id));
         kept = dev_maker_edit_set(dev_maker.id, same ? null : dev_maker.sound);
     }
     if (!kept) {
@@ -504,7 +501,7 @@ function dev_maker_add(kind)
     dev_maker_say(last ? '' : 'A first layer: its sliders change it, Space plays it.');
 }
 
-// Reset: a game's sound back to its file (this browser's change forgotten); a new sound deleted
+// Reset: a sound back to its recipe (this browser's change forgotten); a new sound deleted
 function dev_maker_reset()
 {
     const id = dev_maker.id;
@@ -517,18 +514,18 @@ function dev_maker_reset()
         return;
     }
     if (!dev_maker_edit_get(id)) {
-        dev_maker_say(`${id} is the game's own: nothing to reset.`);
+        dev_maker_say(`${id} is as it was: nothing to reset.`);
         return;
     }
-    if (!confirm(`Forget this browser's change of ${id} and go back to src/js/sfx/${id}.js?`)) {
+    if (!confirm(`Forget this browser's change of ${id}?`)) {
         return;
     }
     dev_maker_edit_set(id, null);
     dev_maker_select(id);
-    dev_maker_say(`${id}: the game's own again.`);
+    dev_maker_say(`${id}: as it was.`);
 }
 
-// A new sound: a copy of the one open (`copy`), or one plain tone; it has no place in the game until its file is
+// A new sound: a copy of the one open (`copy`), or one plain tone; it has no place in the game until its take is
 function dev_maker_new(copy)
 {
     const list = dev_maker_new_get();
@@ -555,14 +552,14 @@ function dev_maker_fly()
     location.assign(`${location.pathname}?${params.toString()}`);
 }
 
-// The sound as its file of src/js/sfx/: the layers that are on, the pitches its spread moves written `*r`
-function dev_maker_file_text(sound_model, id)
+// The sound as an entry of dev_sound_recipes: the layers that are on, the pitches its spread moves written `*r`
+function dev_maker_recipe_text(sound_model, id)
 {
     const name = dev_maker_is_new(id) ? sound_model.name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'new' : id;
     const lines = [];
     if (sound_model.layers.some(v => v.on && v.vary.length)) {
         const s = sound_model.spread;
-        lines.push(`        const r = ${dev_maker_round(1 - s)} + Math.random()*${dev_maker_round(2*s)};`);
+        lines.push(`            const r = ${dev_maker_round(1 - s)} + Math.random()*${dev_maker_round(2*s)};`);
     }
     const layers_on = sound_model.layers.filter(v => v.on);
     for (const v of layers_on) {
@@ -577,26 +574,26 @@ function dev_maker_file_text(sound_model, id)
         while ((args.length > 3) && (String(args.at(-1)) === defaults[args.length - 1])) {
             args.pop();
         }
-        lines.push(`        ${(v.kind === 'tone') ? 'note' : 'air'}(${args.join(', ')});`);
+        lines.push(`            ${(v.kind === 'tone') ? 'note' : 'air'}(${args.join(', ')});`);
     }
     return [
-        `// ${sound_model.name}: made in the sound maker of the dev page`,
-        `const sfx_${name} = {`,
-        `    limit: ${sound_model.limit},`,
-        '    play: function (note, air, t) {',
+        `    // ${sound_model.name}: made in the sound maker of the dev page`,
+        `    ${name}: {`,
+        `        limit: ${sound_model.limit},`,
+        '        play: function (note, air, t) {',
         ...lines,
+        '        },',
         '    },',
-        '};',
         '',
     ].join('\n');
 }
 
-// Copy: the sound's file on the clipboard
+// Copy: the sound's recipe on the clipboard
 function dev_maker_copy()
 {
-    const text = dev_maker_file_text(dev_maker.sound, dev_maker.id);
+    const text = dev_maker_recipe_text(dev_maker.sound, dev_maker.id);
     function done(ok) {
-        dev_maker_say(ok ? `Copied ${dev_maker.sound.name} as its sfx file: paste it into a message.` : 'The clipboard said no: use WAV, or try again.');
+        dev_maker_say(ok ? `Copied ${dev_maker.sound.name} as a recipe: paste it into a message.` : 'The clipboard said no: use WAV, or try again.');
     }
     try {
         navigator.clipboard.writeText(text).then(() => done(true), () => done(false));
@@ -795,7 +792,7 @@ function dev_maker_readout()
     readout.textContent = `Peak ${db} · heard for ${(last/buffer.sampleRate).toFixed(2)} s · ${layers}${loud}`;
 }
 
-// The list of sounds: the game's (a dot on those this browser changed), this browser's new ones, and New
+// The list of sounds: the recipes (a dot on those this browser changed), this browser's new ones, and New
 function dev_maker_side_fill()
 {
     const side = document.getElementById('sm_side');
@@ -816,10 +813,10 @@ function dev_maker_side_fill()
         button.addEventListener('click', () => dev_maker_select(id));
         return button;
     }
-    const game = document.createElement('h3');
-    game.textContent = 'The game\'s';
-    side.append(game);
-    for (const kind of Object.keys(dev_maker_game)) {
+    const starts = document.createElement('h3');
+    starts.textContent = 'To start from';
+    side.append(starts);
+    for (const kind of Object.keys(dev_sound_recipes)) {
         side.append(row(kind, kind, !!dev_maker_edit_get(kind)));
     }
     const mine = document.createElement('h3');
@@ -860,7 +857,7 @@ function dev_maker_fill_bar()
 {
     const is_new = dev_maker_is_new(dev_maker.id);
     const changed = !is_new && !!dev_maker_edit_get(dev_maker.id);
-    const where = is_new ? 'new, this browser' : (changed ? 'changed, this browser' : `src/js/sfx/${dev_maker.id}.js`);
+    const where = is_new ? 'new, this browser' : (changed ? 'changed, this browser' : 'as it was');
     document.getElementById('sm_title').textContent = `SOUND · ${dev_maker.sound.name} · ${where}`;
     document.getElementById('sm_undo').disabled = !dev_maker.undo.length;
     document.getElementById('sm_redo').disabled = !dev_maker.redo.length;
@@ -1078,4 +1075,82 @@ function dev_maker_text(tag, text)
     const out = document.createElement(tag);
     out.textContent = text;
     return out;
+}
+
+// A layer's tone, as the game's first sounds were made: {f, d, type, a, t, end, cutoff, pan} its pitch (Hz), sliding to
+// `end` when given, how long (s), its wave, how loud, when, muffled above `cutoff`, where from left (-1) to right (1)
+function dev_maker_tone(o)
+{
+    if (o.a <= 0) {
+        return;
+    }
+    const c = sound.ctx;
+    const osc = c.createOscillator();
+    const filter = c.createBiquadFilter();
+    const attack = Math.min(o.d*0.4, 0.008);
+    const release = Math.min(o.d - attack, o.d*0.75);
+    osc.type = o.type;
+    osc.frequency.setValueAtTime(Math.max(20, o.f), o.t);
+    if (o.end) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.end), o.t + o.d);
+    }
+    filter.type = 'lowpass';
+    filter.frequency.value = o.cutoff;
+    filter.Q.value = 0.55;
+    osc.connect(filter);
+    dev_maker_voice(osc, filter, o, function (gain) {
+        gain.setValueAtTime(0, o.t);
+        gain.linearRampToValueAtTime(o.a, o.t + attack);
+        gain.linearRampToValueAtTime(o.a*0.72, Math.max(o.t + attack, o.t + o.d - release));
+        gain.exponentialRampToValueAtTime(0.0001, o.t + o.d);
+        gain.linearRampToValueAtTime(0, o.t + o.d + 0.02);
+    });
+}
+
+// A layer's noise: {f, d, a, t, sweep, filter, pan} its band (Hz), sliding to `sweep` when given (a whoosh); filter
+// 'lowpass' for all under it, 'highpass' for all over it, a band round it when ''
+function dev_maker_noise(o)
+{
+    if (o.a <= 0) {
+        return;
+    }
+    const c = sound.ctx;
+    const source = c.createBufferSource();
+    const filter = c.createBiquadFilter();
+    source.buffer = sound.noise;
+    source.loop = true;
+    filter.type = o.filter || 'bandpass';
+    filter.frequency.setValueAtTime(o.f, o.t);
+    filter.Q.value = 0.65;
+    if (o.sweep) {
+        filter.frequency.exponentialRampToValueAtTime(o.sweep, o.t + o.d);
+    }
+    source.connect(filter);
+    dev_maker_voice(source, filter, o, function (gain) {
+        gain.setValueAtTime(0, o.t);
+        gain.linearRampToValueAtTime(o.a, o.t + Math.min(0.025, o.d*0.15));
+        gain.exponentialRampToValueAtTime(0.0001, o.t + o.d);
+        gain.linearRampToValueAtTime(0, o.t + o.d + 0.02);
+    });
+}
+
+// A layer's way on from its filter: its level over time (`shape`), its place, the effects' bus; its nodes let go when it
+// ends (voice_end)
+function dev_maker_voice(source, filter, o, shape)
+{
+    const gain = sound.ctx.createGain();
+    const nodes = [source, filter, gain];
+    shape(gain.gain);
+    filter.connect(gain);
+    // in the middle it needs no panner, which would take 3 dB off it
+    if (o.pan) {
+        const pan = sound.ctx.createStereoPanner();
+        pan.pan.value = clamp(o.pan, -1, 1);
+        gain.connect(pan);
+        nodes.push(pan);
+    }
+    nodes.at(-1).connect(sound.fx_bus);
+    source.start(o.t);
+    source.stop(o.t + o.d + 0.03);
+    voice_end(source, nodes);
 }

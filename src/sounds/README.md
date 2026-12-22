@@ -1,15 +1,15 @@
-# The recordings the new sound set plays
+# The recordings the game plays
 
 A file is one take of one sound: `shot_3.mp3` is the third take of `shot`, `wreck_haven_2.mp3` the second of what
-Haven makes of a wreck; how each sound plays, and how many takes it has, is in its file of `src/js/sfx_new/`.
+Haven makes of a wreck; how each sound plays, and how many takes it has, is in its file of `src/js/sfx/`.
 `engine_1` and `thrust_1` are the engine's two loops: a period of 4 s, 5 s long, so any 4 s of it join their own start.
 
 `bin/build` packs them into the page (the `<!-- sounds sounds as sound_files -->` line of `src/index.html`), and
-`src/js/sound_track.js` plays them. `bin/play-check sound-sets` fails on a take with no file and on a file no take
+`src/js/sound_track.js` plays them. `bin/play-check recordings` fails on a take with no file and on a file no take
 names.
 
 Every take is brought to one loudness when it is made, -16 LUFS over its loudest 150 ms, so a file's own level says
-nothing: the level each plays at is `level` in its file of `src/js/sfx_new/`. Stereo, 32 kHz at 64 kbit/s for what a
+nothing: the level each plays at is `level` in its file of `src/js/sfx/`. Stereo, 32 kHz at 64 kbit/s for what a
 fight is made of (the guns, the hits, the blasts, salvage coming aboard), 24 kHz at 40 kbit/s for the rest: nothing in
 it reaches higher. What has a pitch is in D and in open fifths, for the game to play it in the world's own key
 (`tuned`).

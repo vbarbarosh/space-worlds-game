@@ -1,8 +1,7 @@
-// Each world's background, in the new sound set: a bed that never stops (surf, wind, a hum, a drone: noise and tones
-// with slow tides in them) and calls that come now and then out of the distance (a radio, a bubble, thunder, a clank,
-// a chime of ice, an ember, a voice from the void), and what is heard by its nearness or its strength: a flagship, a
-// spire's field, a black hole, Verdant's current. It plays on the ambience bus over the space hum and the reactor's
-// tone that both sets have, quieter by the station, silent out of flight. The classic set has none of it.
+// Each world's background: a bed that never stops (surf, wind, a hum, a drone: noise and tones with slow tides in them)
+// and calls that come now and then out of the distance (a radio, a bubble, thunder, a clank, a chime of ice, an ember, a
+// voice from the void), and what is heard by its nearness or its strength: a flagship, a spire's field, a black hole,
+// Verdant's current. It plays on the ambience bus over the space hum, quieter by the station, silent out of flight.
 const sound_ambience = {
     world: -1,
     // the bed playing: {level, pan, nodes} its own way into the mix and the nodes that run on (sound_ambience_group)
@@ -181,7 +180,7 @@ function sound_ambience_watch()
     const c = sound.ctx;
     const now = c.currentTime;
     const audition = (now < sound_ambience.audition) && !muted;
-    const flight = audition || ((sound_set === 'new') && (state === 'playing') && !settings_open && !document.hidden && !muted && !!player);
+    const flight = audition || ((state === 'playing') && !settings_open && !document.hidden && !muted && !!player);
     const sheltered = flight && !audition && (distance(player, station) < station_shelter);
     sound.ambience_in.gain.setTargetAtTime(flight ? (sheltered ? 0.4 : 1) : 0, now, 0.5);
     if (!flight) {

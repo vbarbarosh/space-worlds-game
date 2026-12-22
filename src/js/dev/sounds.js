@@ -1,7 +1,7 @@
-// Sounds tab: every sound effect of both sets (src/js/sfx/, src/js/sfx_new/), played through the game's own sfx() in
-// the set its button names, with a button opening a classic one in the sound maker (dev/sound_maker.js); and under
-// them each world's background (sound_ambience.js): its bed for a while, and each of its calls. Every row takes a
-// mark and a word, and Copy the notes gives them all as text.
+// Sounds tab: every sound effect (src/js/sfx/), played through the game's own sfx(), with a button that opens the sound
+// maker on the one made of tones to take its place (dev/sound_maker.js); and under them each world's background
+// (sound_ambience.js): its bed for a while, and each of its calls. Every row takes a mark and a word, and Copy the
+// notes gives them all as text.
 
 // How long a world's bed plays from its button (s)
 const dev_sound_bed_time = 12;
@@ -115,28 +115,21 @@ function dev_sound_notes_copy()
 function dev_sounds_fill()
 {
     const rows = [];
-    const kinds = Object.keys(sfx_by_kind).concat(Object.keys(sfx_new_by_kind).filter(v => !sfx_by_kind[v]));
+    const kinds = Object.keys(sfx_by_kind);
     for (const kind of kinds) {
-        const fresh = sfx_new_by_kind[kind];
-        // a sound the new set split off another plays that other one in the classic set; one only the new set has is
-        // silent there
-        const classic = sfx_by_kind[kind] || ((fresh && fresh.classic) ? sfx_by_kind[fresh.classic] : null);
-        const play_new = fresh ? dev_button('New', function () {
-            dev_sound_play(kind, 'new');
-        }) : '';
-        const play_classic = classic ? dev_button('Classic', function () {
-            dev_sound_play(kind, 'classic');
-        }) : 'silent';
+        const play = dev_button('Play', function () {
+            dev_sound_play(kind);
+        });
         let make = '';
-        if (sfx_by_kind[kind]) {
+        if (dev_sound_recipes[kind]) {
             make = dev_button('Make', function () {
                 dev_sound_make(kind);
             });
-            make.title = `Open the classic ${kind} in the sound maker`;
+            make.title = `Make a ${kind} of your own, of tones, in the sound maker`;
         }
-        rows.push({value: kind, cells: [kind, `${(fresh || classic).limit} s`, play_new, play_classic, make]});
+        rows.push({value: kind, cells: [kind, `${sfx_by_kind[kind].limit} s`, play, make]});
     }
-    dev_table_fill(document.getElementById('dev_sounds'), ['Sound', 'Cooldown', 'New set', 'Classic set', ''], rows, null, null);
+    dev_table_fill(document.getElementById('dev_sounds'), ['Sound', 'Cooldown', '', ''], rows, null, null);
     dev_sound_mark_rows('dev_sounds', kinds);
     document.getElementById('dev_sound_notes').replaceChildren(dev_button('Copy the notes', dev_sound_notes_copy));
     const beds = [];
@@ -153,7 +146,7 @@ function dev_sounds_fill()
     }
     dev_table_fill(document.getElementById('dev_sound_worlds'), ['Background', `${dev_sound_bed_time} s of it`, 'From the distance', '', ''], beds, null, null);
     dev_sound_mark_rows('dev_sound_worlds', worlds.map(v => `background ${v.name}`));
-    // the music is heard in the game (Scenario picks the world, Settings the music set): its marks only
+    // the music is heard in the game (Scenario picks the world): its marks only
     dev_table_fill(document.getElementById('dev_sound_music'), ['Music, heard in the game'], worlds.map((v, i) => ({value: i, cells: [v.name]})), null, null);
     dev_sound_mark_rows('dev_sound_music', worlds.map(v => `music ${v.name}`));
 }
@@ -184,8 +177,8 @@ function dev_sound_ready()
     return true;
 }
 
-// Plays `kind` as the set `set` plays it, whichever set the game is on
-function dev_sound_play(kind, set)
+// Plays `kind` as the game plays it
+function dev_sound_play(kind)
 {
     if (!dev_sound_ready()) {
         return;
@@ -194,13 +187,9 @@ function dev_sound_play(kind, set)
     const volume = Number(document.getElementById('dev_sound_volume').value);
     const pan = Number(document.getElementById('dev_sound_pan').value);
     const position = player ? {x: player.x + pan*750, y: player.y} : null;
-    const now = sound_set;
-    sound_set = set;
-    const played = sfx_kind(kind);
-    const skipped = sound.ctx.currentTime < (sound.cues[played] || 0);
+    const skipped = sound.ctx.currentTime < (sound.cues[kind] || 0);
     sfx(kind, volume, position);
-    sound_set = now;
-    status.textContent = skipped ? `${kind}: skipped, still in its cooldown` : `${kind}: played, ${set} set${(played === kind) ? '' : ` (it plays ${played} there)`}`;
+    status.textContent = `${kind}: ${skipped ? 'skipped, still in its cooldown' : 'played'}`;
 }
 
 // World i's bed for a while, in flight or out of it

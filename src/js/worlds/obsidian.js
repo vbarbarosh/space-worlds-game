@@ -71,17 +71,16 @@ const world_obsidian = {
         ],
         scale: [0, 3, 5, 7, 10],
         motif: [0, null, null, 2, null, 1, 3, null],
-        cutoff: 640,
         air: 0.4,
         rhythm: 4,
-        // the new music set's instruments (music_voices.js), and how loud each plays in the calm theme (`fight` the
-        // drums of a campaign fight), in the drive and in a boss fight, so the new set is as loud as the classic one
+        // its instruments (music_voices.js), and how loud each plays, set by measure: in the calm theme (`fight` the drums
+        // of a campaign fight), in the drive and in a boss fight
         voices: {
             lead: 'anvil',
             pad: 'iron',
             bass: 'growl',
             kit: 'iron',
-            // its bar in the drive: the drums, the bass and the arpeggio, a character a slot (music_voices_groove)
+            // its bar in the drive: the drums, the bass and the arpeggio, a character a slot (music_drive_groove)
             groove: {
                 grid: 16,
                 low: 'X.......x.x.....',
@@ -95,6 +94,6 @@ const world_obsidian = {
             boss: {lead: 1.93, bass: 0.61, kit: 0.72},
         },
         // the arcade's and a flagship fight's (music_drive.js)
-        drive: {bpm: 112, lead: 'sawtooth', bass: 'offbeat', kit: 'half', arp: [0, 0, 2, 1]},
+        drive: {bpm: 112, arp: [0, 0, 2, 1]},
     },
 };

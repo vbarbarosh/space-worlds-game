@@ -71,17 +71,16 @@ const world_eclipse = {
         ],
         scale: [0, 2, 3, 5, 7, 8, 10],
         motif: [0, null, null, 4, null, 2, null, 1],
-        cutoff: 700,
         air: 0.8,
         rhythm: 7,
-        // the new music set's instruments (music_voices.js), and how loud each plays in the calm theme (`fight` the
-        // drums of a campaign fight), in the drive and in a boss fight, so the new set is as loud as the classic one
+        // its instruments (music_voices.js), and how loud each plays, set by measure: in the calm theme (`fight` the drums
+        // of a campaign fight), in the drive and in a boss fight
         voices: {
             lead: 'piano',
             pad: 'choir',
             bass: 'deep',
             kit: 'void',
-            // its bar in the drive: the drums, the bass and the arpeggio, a character a slot (music_voices_groove)
+            // its bar in the drive: the drums, the bass and the arpeggio, a character a slot (music_drive_groove)
             groove: {
                 grid: 16,
                 low: 'X..x............X..x......x.....',
@@ -95,6 +94,6 @@ const world_eclipse = {
             boss: {lead: 1.58, bass: 0.29, kit: 1.03},
         },
         // the arcade's and a flagship fight's (music_drive.js)
-        drive: {bpm: 120, lead: 'square', bass: 'eighths', kit: 'half', arp: [0, 3, 1, 2]},
+        drive: {bpm: 120, arp: [0, 3, 1, 2]},
     },
 };

@@ -64,18 +64,17 @@ const world_verdant = {
         ],
         scale: [0, 2, 3, 5, 7, 9, 10],
         motif: [0, 2, null, 4, 5, null, 3, 1],
-        cutoff: 1250,
         air: 1.1,
         rhythm: 1,
-        // the new music set's instruments (music_voices.js), and how loud each plays in the calm theme (`fight` the
-        // drums of a campaign fight), in the drive and in a boss fight, so the new set is as loud as the classic one
+        // its instruments (music_voices.js), and how loud each plays, set by measure: in the calm theme (`fight` the drums
+        // of a campaign fight), in the drive and in a boss fight
         voices: {
             lead: 'marimba',
             pad: 'breath',
             bass: 'wood',
             kit: 'wood',
             arp: true,
-            // its bar in the drive: the drums, the bass and the arpeggio, a character a slot (music_voices_groove)
+            // its bar in the drive: the drums, the bass and the arpeggio, a character a slot (music_drive_groove)
             groove: {
                 grid: 16,
                 low: 'X..x..x...x..x..',
@@ -89,6 +88,6 @@ const world_verdant = {
             boss: {lead: 1.32, bass: 1.26, kit: 0.99},
         },
         // the arcade's and a flagship fight's (music_drive.js)
-        drive: {bpm: 118, lead: 'triangle', bass: 'offbeat', kit: 'break', arp: [0, 2, 1, 3]},
+        drive: {bpm: 118, arp: [0, 2, 1, 3]},
     },
 };

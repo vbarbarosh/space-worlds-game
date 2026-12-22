@@ -1,8 +1,9 @@
-// Through a race's ring: a quick rising pair, brighter than a pickup
+// A ring flown through: a bell and the air in it
 const sfx_ring = {
+    takes: 1,
+    level: -11,
     limit: 0.2,
-    play: function (note, air, t) {
-        note(783.99, 0.14, 0.07, null, 'triangle');
-        note(1174.66, 0.22, 0.06, null, 'triangle', 0.06);
-    },
+    room: 0.5,
+    vary: 0,
+    tuned: true,
 };

@@ -1,7 +1,7 @@
+// A flare or a vent going up: fire, roaring
 const sfx_flare = {
+    takes: 2,
+    level: -6,
     limit: 1.5,
-    play: function (note, air, t) {
-        air(0.9, 0.09, 480);
-        note(61, 0.7, 0.05, 32);
-    },
+    room: 0.7,
 };

@@ -1,5 +1,5 @@
 // The driving music: the arcade's, and any flagship fight's. Each world's theme (its chords, scale and tune, music.js)
-// played fast over a drum kit, a running bass, an arpeggio and a lead of the world's own sound (its music.drive). A
+// played fast on the world's own instruments (music_voices.js), over a bar of drums, bass and arpeggio of its own. A
 // flagship in reach turns it into a piece of its own at once: a hit on the spot, the tempo up, the kit doubled, the
 // bass in sixteenths, the world's tune, pad and arpeggio gone for the boss's riff (the author heard the boss's layers
 // over the drive's tune as two musics at once); gone, the music drops back to the drive at the next step.
@@ -10,6 +10,10 @@ const music_boss_reach = 1800;
 const music_boss_tempo = 1.08;
 // The boss's riff, in eighths: semitones over the chord's root, dark with its half steps and a tritone
 const music_boss_riff = [0, 0, 1, 0, 3, 0, 1, 6];
+// How hard a slot of a groove's row is played
+const music_groove_hits = {X: 1, x: 0.65, o: 0.35};
+// The bass's note in a groove's row, over the chord's root: the root, its fifth, the octave up
+const music_groove_notes = {r: 0, f: 7, u: 12};
 
 // 0 the world's calm theme, 1 the drive (the arcade), 2 a boss fight: from a flagship in reach until it is down, wherever
 // it goes, so the music does not swing to and fro at the reach's edge
@@ -28,141 +32,147 @@ function music_drive_bpm(p, level)
     return p.drive.bpm*((level === 2) ? music_boss_tempo : 1);
 }
 
-// The boss fight begins: a low boom, a crash and the chord stabbed, at once
+// The boss fight begins, at once: a boom under the kit's low drum, a crash, the chord stabbed on the world's lead
 function music_drive_hit(p, t)
 {
-    if (music_set === 'new') {
-        music_voices_drive_hit(p, t);
-        return;
-    }
-    const bus = sound.music_bus;
+    const kit = music_kits[p.voices.kit];
     const chord = p.chords[0];
-    tone(120, 0.9, 'sine', 0.13, t, 32, 400, bus);
-    noise(1.4, 0.045, 6000, t, bus, {filter: 'highpass'});
+    music_voices_level = p.voices.boss.kit;
+    music_tone({t, d: 0.9, a: 0.11, f: 120, f_end: 32, attack: 0.004});
+    kit.low(t, 0.07);
+    music_air({t, d: 1.4, a: 0.03, cutoff: 6000, filter: 'highpass', attack: 0.01});
+    music_voices_level = p.voices.boss.lead;
     for (let i = 0, end = chord.length; i < end; ++i) {
-        tone(midi_frequency(p.root + 12 + chord[i]), 0.7, 'sawtooth', 0.016, t, null, 1600, bus, {pan: (i % 2) ? 0.35 : -0.35, release: 0.5});
+        music_leads[p.voices.lead]({f: midi_frequency(p.root + 12 + chord[i]), t, d: 0.7, a: 0.02, pan: (i % 2) ? 0.35 : -0.35, beat: 60/p.drive.bpm});
     }
 }
 
-// One eighth of the drive at step `step`, played at t; `eighth` long (s)
+// One eighth of the drive at step `step`, played at t; `eighth` long (s): the world's own bar of drums, bass and
+// arpeggio (its voices.groove), its tune from the second section on, its pad. In a boss fight its riff over the kit and
+// the bass in sixteenths, jumping octaves, and a stab of the chord on its change and on the and of three: the world's
+// arpeggio, tune and pad gone
 function music_drive_step(p, step, t, eighth, level)
 {
-    // the new set plays the same figures on the world's own instruments (music_voices.js)
-    if (music_set === 'new') {
-        music_voices_drive_step(p, step, t, eighth, level);
-        return;
-    }
     const d = p.drive;
+    const v = p.voices;
     const s = step % 256;
-    const boss = (level === 2);
     const chord = p.chords[Math.floor(s/16) % 4];
     const section = Math.floor(s/64);
     const root = p.root + chord[0] + ((p.root + chord[0] < 36) ? 12 : 0);
     const half = eighth/2;
-    music_drive_kit(d.kit, s, t, half, boss);
-    // the bass: the chord's root, by the world's figure; in a boss fight in sixteenths, jumping octaves
-    function bass(note, when, length) {
-        music_note(note, length, 'sawtooth', 0.042, when, boss ? 760 : 460, {attack: 0.005, release: length*0.6});
-        music_note(note, length, 'sine', 0.05, when, 300, {attack: 0.005, release: length*0.6});
-    }
-    if (boss) {
-        bass(root, t, half*0.9);
-        bass(root + ((s % 2) ? 12 : 0), t + half, half*0.9);
-    }
-    else if (d.bass === 'offbeat') {
-        if (s % 2) {
-            bass(root + 12, t, eighth*0.8);
-        }
-        else {
-            music_note(root, eighth*1.6, 'sine', 0.06, t, 260, {attack: 0.005});
-        }
-    }
-    else if (d.bass === 'gallop') {
-        bass(root, t, half*0.9);
-        if (s % 2) {
-            bass(root, t + half, half*0.9);
-        }
-    }
-    else {
-        bass(root + ((s % 8 === 7) ? 12 : 0), t, eighth*0.85);
-    }
-    // a boss fight: its riff over the kit and the bass, and a stab of the chord on its change and on the and of three;
-    // the world's arpeggio, tune and pad gone
-    if (boss) {
+    const beat = eighth*2;
+    const lead = music_leads[v.lead];
+    if (level === 2) {
+        music_voices_level = v.boss.kit;
+        music_drive_boss_kit(music_kits[v.kit], s, t, half);
+        music_voices_level = v.boss.bass;
+        music_basses[v.bass]({f: midi_frequency(root), t, d: half*0.9, a: 0.075});
+        music_basses[v.bass]({f: midi_frequency(root + ((s % 2) ? 12 : 0)), t: t + half, d: half*0.9, a: 0.075});
+        // its riff on the world's lead with an edge of sawtooth under it, the chord stabbed
+        music_voices_level = v.boss.lead;
         const note = root + 24 + music_boss_riff[s % music_boss_riff.length];
-        music_note(note, eighth*0.8, 'sawtooth', 0.022, t, 2200, {attack: 0.004, release: eighth*0.5, pan: -0.15});
-        music_note(note - 12, eighth*0.8, 'square', 0.01, t, 1200, {attack: 0.004, release: eighth*0.5, pan: 0.15});
+        lead({f: midi_frequency(note), t, d: eighth*0.8, a: 0.03, pan: -0.15, beat});
+        music_tone({t, d: eighth*0.8, a: 0.012, f: midi_frequency(note - 12), type: 'sawtooth', cutoff: 1500, attack: 0.004, pan: 0.15});
         if ((s % 16 === 0) || (s % 16 === 5)) {
             for (let i = 0, end = chord.length; i < end; ++i) {
-                music_note(p.root + 12 + chord[i], eighth*0.9, 'sawtooth', 0.012, t, 1900, {attack: 0.004, release: eighth*0.6});
+                lead({f: midi_frequency(p.root + 12 + chord[i]), t, d: eighth*0.9, a: 0.014, pan: (i % 2) ? 0.3 : -0.3, beat});
             }
         }
         return;
     }
-    // the arpeggio: the chord's notes in sixteenths, all along
-    for (const k of [0, 1]) {
-        const i = d.arp[(s*2 + k) % d.arp.length] % chord.length;
-        music_note(p.root + 24 + chord[i], half*0.9, d.lead, 0.008, t + k*half, 2800, {
-            attack: 0.004,
-            release: half*0.7,
-            pan: k ? 0.35 : -0.35,
-        });
+    music_drive_groove(p, s, t, eighth, chord, root);
+    music_voices_level = v.drive.kit;
+    if (s % 64 === 0) {
+        music_air({t, d: 1.2, a: 0.016, cutoff: 5500, filter: 'highpass', attack: 0.01, pan: -0.3});
     }
-    // the tune: the world's motif in quarters, doubled a little out of tune, from the second section on
+    music_voices_level = v.drive.lead;
     if ((section > 0) && (s % 2 === 0)) {
         const degree = p.motif[(s/2) % p.motif.length];
         if (degree !== null) {
-            const note = p.root + 24 + p.scale[degree % p.scale.length];
-            for (const detune of [-7, 7]) {
-                music_note(note, eighth*1.8, d.lead, 0.014, t, 3200, {attack: 0.01, release: eighth, detune, pan: detune/40});
-            }
+            lead({f: midi_frequency(p.root + 24 + p.scale[degree % p.scale.length]), t, d: eighth*1.8, a: 0.03, pan: -0.15, beat, tune: true});
         }
     }
-    // a pad under it all
+    music_voices_level = v.drive.pad;
     if (s % 16 === 0) {
         for (let i = 0, end = chord.length; i < end; ++i) {
-            music_note(p.root + 12 + chord[i], eighth*15, 'sawtooth', 0.005, t, 900, {attack: 0.3, release: eighth*6, pan: (i % 2) ? 0.4 : -0.4});
+            music_pads[v.pad]({f: midi_frequency(p.root + 12 + chord[i]), t, d: eighth*16 + 0.6, a: 0.008, pan: (i % 2) ? 0.4 : -0.4, i, beat});
         }
     }
 }
 
-// The drums of one eighth: 'four' a kick on every beat, 'break' a broken kick, 'half' a heavy half-time; a boss fight
-// plays four on the floor with sixteenth hats and a snare roll into every fourth bar
-function music_drive_kit(kit, s, t, half, boss)
+// One eighth of the world's own bar in the drive (its voices.groove): rows of slots, `grid` of them a bar (16
+// sixteenths, or 12 for a bar in triplets), a row one bar long or several. The drums' rows low, mid and high, and
+// stab (the chord on the lead): X a full hit, x a lighter one, o a ghost. bass: r the chord's root, f its fifth, u
+// the octave up, held for each - after it. arp: x the next note of the chord's arpeggio (the drive's arp)
+function music_drive_groove(p, s, t, eighth, chord, root)
 {
-    const bus = sound.music_bus;
+    const v = p.voices;
+    const g = v.groove;
+    const kit = music_kits[v.kit];
+    const lead = music_leads[v.lead];
+    const slot = eighth*8/g.grid;
+    const bar = Math.floor(s/8);
+    const e = s % 8;
+    // each slot of the row that starts within this eighth: play(the slot's character, when, its place in the row)
+    function row(pattern, play) {
+        if (!pattern) {
+            return;
+        }
+        const from = (bar % (pattern.length/g.grid))*g.grid;
+        for (let k = Math.ceil(e*g.grid/8), end = Math.ceil((e + 1)*g.grid/8); k < end; ++k) {
+            if (pattern[from + k] !== '.') {
+                play(pattern[from + k], t + (k - e*g.grid/8)*slot, from + k);
+            }
+        }
+    }
+    music_voices_level = v.drive.kit;
+    row(g.low, (c, when) => kit.low(when, 0.1*music_groove_hits[c]));
+    row(g.mid, (c, when) => kit.mid(when, 0.05*music_groove_hits[c], 0));
+    row(g.high, (c, when, k) => kit.high(when, 0.014*music_groove_hits[c], (k % 2) ? -0.2 : 0.2));
+    music_voices_level = v.drive.bass;
+    row(g.bass, function (c, when, k) {
+        if (c === '-') {
+            return;
+        }
+        let length = 1;
+        while (g.bass[k + length] === '-') {
+            length++;
+        }
+        music_basses[v.bass]({f: midi_frequency(root + music_groove_notes[c]), t: when, d: length*slot*0.92, a: 0.075});
+    });
+    music_voices_level = v.drive.lead;
+    row(g.arp, function (c, when, k) {
+        const i = p.drive.arp[(bar*g.grid + k) % p.drive.arp.length] % chord.length;
+        lead({f: midi_frequency(p.root + 24 + chord[i]), t: when, d: slot*0.9, a: 0.012, pan: (k % 2) ? 0.35 : -0.35, beat: eighth*2});
+    });
+    row(g.stab, function (c, when) {
+        for (let i = 0, end = chord.length; i < end; ++i) {
+            lead({f: midi_frequency(p.root + 12 + chord[i]), t: when, d: slot*1.8, a: 0.014*music_groove_hits[c], pan: (i % 2) ? 0.3 : -0.3, beat: eighth*2});
+        }
+    });
+}
+
+// The drums of one eighth of a boss fight, on the world's kit: four on the floor with sixteenth hats and a snare roll
+// into every fourth bar
+function music_drive_boss_kit(kit, s, t, half)
+{
     const bar = s % 8;
-    const kick = boss
-        ? (bar % 2 === 0)
-        : (kit === 'break')
-            ? [0, 3, 5].includes(bar)
-            : (kit === 'half')
-                ? [0, 5].includes(bar)
-                : (bar % 2 === 0);
-    const snare = ((kit === 'half') && !boss) ? (bar === 4) : ((bar === 2) || (bar === 6));
-    if (kick) {
-        tone(150, 0.26, 'sine', 0.1, t, 42, 400, bus, {attack: 0.002});
-        noise(0.012, 0.03, 3500, t, bus);
+    if (bar % 2 === 0) {
+        kit.low(t, 0.1);
     }
-    if (boss && (bar === 7)) {
-        tone(150, 0.2, 'sine', 0.07, t + half, 42, 400, bus, {attack: 0.002});
+    if (bar === 7) {
+        kit.low(t + half, 0.07);
     }
-    if (snare) {
-        noise(0.16, 0.05, 1900, t, bus, {q: 0.8});
-        tone(200, 0.1, 'triangle', 0.022, t, 150, 900, bus);
+    if ((bar === 2) || (bar === 6)) {
+        kit.mid(t, 0.05, 0);
     }
-    if (boss && (s % 64 >= 60)) {
-        noise(0.08, 0.03, 2100, t, bus, {q: 0.8});
-        noise(0.08, 0.034, 2100, t + half, bus, {q: 0.8});
+    if (s % 64 >= 60) {
+        kit.mid(t, 0.03, -0.2);
+        kit.mid(t + half, 0.034, 0.2);
     }
-    // the hats: on the offbeats; every eighth in a broken or half-time kit; sixteenths in a boss fight
-    if (boss || (kit !== 'four') || (s % 2)) {
-        noise(0.035, 0.014, 8000, t, bus, {filter: 'highpass', pan: 0.2});
-    }
-    if (boss) {
-        noise(0.03, 0.009, 9000, t + half, bus, {filter: 'highpass', pan: -0.2});
-    }
+    kit.high(t, 0.014, 0.2);
+    kit.high(t + half, 0.009, -0.2);
     if (s % 64 === 0) {
-        noise(1.2, 0.02, 5500, t, bus, {filter: 'highpass', pan: -0.3});
+        music_air({t, d: 1.2, a: 0.016, cutoff: 5500, filter: 'highpass', attack: 0.01, pan: -0.3});
     }
 }

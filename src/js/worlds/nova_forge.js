@@ -71,17 +71,16 @@ const world_nova_forge = {
         ],
         scale: [0, 2, 3, 5, 7, 8, 10],
         motif: [0, 4, null, 2, 5, null, 3, 1],
-        cutoff: 1250,
         air: 0.65,
         rhythm: 6,
-        // the new music set's instruments (music_voices.js), and how loud each plays in the calm theme (`fight` the
-        // drums of a campaign fight), in the drive and in a boss fight, so the new set is as loud as the classic one
+        // its instruments (music_voices.js), and how loud each plays, set by measure: in the calm theme (`fight` the drums
+        // of a campaign fight), in the drive and in a boss fight
         voices: {
             lead: 'brass',
             pad: 'swell',
             bass: 'tuba',
             kit: 'big',
-            // its bar in the drive: the drums, the bass and the arpeggio, a character a slot (music_voices_groove)
+            // its bar in the drive: the drums, the bass and the arpeggio, a character a slot (music_drive_groove)
             groove: {
                 grid: 16,
                 low: 'X..xX...X..xX.x.',
@@ -96,6 +95,6 @@ const world_nova_forge = {
             boss: {lead: 2.34, bass: 0.7, kit: 0.94},
         },
         // the arcade's and a flagship fight's (music_drive.js)
-        drive: {bpm: 136, lead: 'sawtooth', bass: 'gallop', kit: 'break', arp: [0, 2, 1, 2, 3, 2]},
+        drive: {bpm: 136, arp: [0, 2, 1, 2, 3, 2]},
     },
 };

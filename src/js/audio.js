@@ -1,4 +1,4 @@
-// Offline synthesis: warm voices, a shared room and a separate flight ambience bus.
+// The mix: the master, its compressor and limiter, the buses of the effects, the music and the ambience, the music's room.
 const sound = {
     ctx: null,
     master: null,
@@ -17,9 +17,8 @@ const sound = {
     voices: 0,
     peak_voices: 0,
     cues: {},
-    // each sound of the new set: the take it played last, its run of calls and its way into the mix (sound_track_play)
+    // each sound: the take it played last, its run of calls and its way into the mix (sound_track_play)
     kits: {},
-    duck_until: 0,
     combat: 0,
     // the driving music now: 0 none, 1 the arcade's, 2 a boss fight's (music_drive_level)
     drive: 0,
@@ -113,157 +112,10 @@ function start_audio()
     }
 }
 
-function tone(frequency, duration, type, volume, when, end_frequency, filter_frequency, bus, shape = {})
-{
-    if (!sound.ctx || muted || (volume <= 0)) {
-        return;
-    }
-    const c = sound.ctx;
-    const t = (when === undefined) ? c.currentTime : when;
-    const osc = c.createOscillator();
-    const gain = c.createGain();
-    const nodes = [osc, gain];
-    osc.type = type || 'sine';
-    osc.frequency.setValueAtTime(Math.max(20, frequency), t);
-    osc.detune.value = shape.detune || 0;
-    if (end_frequency) {
-        osc.frequency.exponentialRampToValueAtTime(Math.max(20, end_frequency), t + duration);
-    }
-    const attack = Math.min(duration*0.4, shape.attack || 0.008);
-    const release = Math.min(duration - attack, shape.release || (duration*0.75));
-    const hold = t + duration - release;
-    gain.gain.setValueAtTime(0, t);
-    gain.gain.linearRampToValueAtTime(volume, t + attack);
-    gain.gain.linearRampToValueAtTime(volume*0.72, Math.max(t + attack, hold));
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
-    gain.gain.linearRampToValueAtTime(0, t + duration + 0.02);
-    let output = osc;
-    if (filter_frequency) {
-        const filter = c.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.value = filter_frequency;
-        filter.Q.value = 0.55;
-        output.connect(filter);
-        output = filter;
-        nodes.push(filter);
-    }
-    output.connect(gain);
-    output = gain;
-    if (shape.pan) {
-        const pan = c.createStereoPanner();
-        pan.pan.value = clamp(shape.pan, -1, 1);
-        output.connect(pan);
-        output = pan;
-        nodes.push(pan);
-    }
-    output.connect(bus || sound.fx_bus);
-    osc.start(t);
-    osc.stop(t + duration + 0.03);
-    sound.voices++;
-    sound.peak_voices = Math.max(sound.peak_voices, sound.voices);
-    osc.onended = function () {
-        for (const node of nodes) {
-            node.disconnect();
-        }
-        sound.voices--;
-    };
-}
-
-function noise(duration, volume, frequency, when, bus, shape = {})
-{
-    if (!sound.ctx || muted || (volume <= 0)) {
-        return;
-    }
-    const c = sound.ctx;
-    const t = (when === undefined) ? c.currentTime : when;
-    const source = c.createBufferSource();
-    const gain = c.createGain();
-    const filter = c.createBiquadFilter();
-    const nodes = [source, gain, filter];
-    source.buffer = sound.noise;
-    source.loop = true;
-    source.playbackRate.value = shape.rate || 1;
-    filter.type = shape.filter || 'bandpass';
-    filter.frequency.setValueAtTime(frequency, t);
-    filter.Q.value = shape.q || 0.65;
-    // a whoosh: the band slides to `sweep` over the sound
-    if (shape.sweep) {
-        filter.frequency.exponentialRampToValueAtTime(shape.sweep, t + duration);
-    }
-    source.connect(filter);
-    filter.connect(gain);
-    gain.gain.setValueAtTime(0, t);
-    gain.gain.linearRampToValueAtTime(volume, t + Math.min(0.025, duration*0.15));
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
-    gain.gain.linearRampToValueAtTime(0, t + duration + 0.02);
-    let output = gain;
-    if (shape.pan) {
-        const pan = c.createStereoPanner();
-        pan.pan.value = clamp(shape.pan, -1, 1);
-        gain.connect(pan);
-        output = pan;
-        nodes.push(pan);
-    }
-    output.connect(bus || sound.fx_bus);
-    source.start(t);
-    source.stop(t + duration + 0.03);
-    sound.voices++;
-    sound.peak_voices = Math.max(sound.peak_voices, sound.voices);
-    source.onended = function () {
-        for (const node of nodes) {
-            node.disconnect();
-        }
-        sound.voices--;
-    };
-}
-
+// The hum of space, the game's noise played slow under a lowpass, by world (update_audio_scene)
 function create_flight_audio()
 {
     const c = sound.ctx;
-    const engine = c.createGain();
-    engine.gain.value = 0;
-    engine.connect(sound.fx_bus);
-    const filter = c.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.value = 700;
-    filter.Q.value = 0.5;
-    filter.connect(engine);
-    const body = c.createOscillator();
-    const overtone = c.createOscillator();
-    body.type = 'sine';
-    overtone.type = 'sine';
-    body.frequency.value = 62;
-    overtone.frequency.value = 220;
-    const body_gain = c.createGain();
-    const overtone_gain = c.createGain();
-    body_gain.gain.value = 0.34;
-    overtone_gain.gain.value = 0.11;
-    body.connect(body_gain);
-    body_gain.connect(filter);
-    overtone.connect(overtone_gain);
-    overtone_gain.connect(filter);
-    body.start();
-    overtone.start();
-    const shimmer = c.createOscillator();
-    const shimmer_depth = c.createGain();
-    shimmer.frequency.value = 0.23;
-    shimmer_depth.gain.value = 11;
-    shimmer.connect(shimmer_depth);
-    shimmer_depth.connect(overtone.detune);
-    shimmer.start();
-    const air = c.createBufferSource();
-    const air_filter = c.createBiquadFilter();
-    const air_gain = c.createGain();
-    air.buffer = sound.noise;
-    air.loop = true;
-    air_filter.type = 'bandpass';
-    air_filter.frequency.value = 650;
-    air_filter.Q.value = 0.5;
-    air_gain.gain.value = 0;
-    air.connect(air_filter);
-    air_filter.connect(air_gain);
-    air_gain.connect(sound.fx_bus);
-    air.start();
     const space = c.createBufferSource();
     const space_filter = c.createBiquadFilter();
     const space_gain = c.createGain();
@@ -277,15 +129,7 @@ function create_flight_audio()
     space_filter.connect(space_gain);
     space_gain.connect(sound.ambient_bus);
     space.start();
-    const reactor = c.createOscillator();
-    const reactor_gain = c.createGain();
-    reactor.type = 'sine';
-    reactor.frequency.value = 62;
-    reactor_gain.gain.value = 0;
-    reactor.connect(reactor_gain);
-    reactor_gain.connect(sound.ambient_bus);
-    reactor.start();
-    sound.flight = {engine, body, overtone, filter, air_gain, air_filter, space_gain, space_filter, reactor, reactor_gain};
+    sound.flight = {space_gain, space_filter};
 }
 
 function update_audio_scene()
@@ -297,29 +141,19 @@ function update_audio_scene()
     }
     const now = c.currentTime;
     const flight = (state === 'playing') && !settings_open && !document.hidden && !muted && !!player;
-    const fresh = sound_set === 'new';
     const power = flight ? clamp(player.engine_thrust || 0, 0, 1) : 0;
     const boost = flight && player.turbo_active;
     const turn = flight ? Math.min(1, Math.abs(player.hull_turn || 0)/3) : 0;
-    // the new set's engine is recordings (sound_track.js), and its effects sound in the world's own room; the classic
-    // set's is the two tones and the air under them
+    // the engine is recordings, and every effect sounds in the world's own room (sound_track.js)
     sound_track_engine_watch(now, flight, power, boost, turn);
-    if (fresh && (sound.room_world !== campaign.world)) {
+    if (sound.room_world !== campaign.world) {
         sound_room_enter(campaign.world);
     }
-    // Thrust changes field intensity; the reactor pitch stays steady.
-    f.engine.gain.setTargetAtTime((flight && !fresh) ? 0.012 + power*0.036 + (boost ? 0.022 : 0) : 0, now, 0.28);
-    f.filter.frequency.setTargetAtTime(700 + power*250 + (boost ? 450 : 0), now, 0.35);
-    // held, the turbo is a deep roar, not a hiss
-    f.air_gain.gain.setTargetAtTime((flight && !fresh) ? power*0.014 + (boost ? 0.04 : 0) + turn*0.006 : 0, now, 0.32);
-    f.air_filter.frequency.setTargetAtTime(boost ? 700 : 1200, now, 0.5);
     const id = campaign.world;
     const sheltered = player && (distance(player, station) < station_shelter);
     const ambient = flight ? [0.014, 0.034, 0.025, 0.042, 0.035, 0.018, 0.05, 0.028][id]*(sheltered ? 0.35 : 1) : 0;
     f.space_gain.gain.setTargetAtTime(ambient, now, 0.5);
     f.space_filter.frequency.setTargetAtTime([420, 950, 380, 1500, 260, 1100, 650, 190][id], now, 0.8);
-    f.reactor_gain.gain.setTargetAtTime((flight && !fresh) ? 0.008 : 0, now, 0.3);
-    f.reactor.frequency.setTargetAtTime([62, 73, 55, 82, 46, 88, 65, 38][id], now, 0.7);
     sound.combat = (flight && enemies.some(v => (v.hp > 0) && (distance(v, player) < 850))) ? 1 : 0;
 }
 
@@ -428,12 +262,10 @@ function test_audio_mix()
     const t = sound.ctx.currentTime;
     const notes = [48, 55, 62, 64];
     for (let i = 0, end = notes.length; i < end; ++i) {
-        const n = notes[i];
-        tone(midi_frequency(n), 2.8, 'sine', 0.035, t + i*0.06, null, 1600, sound.music_trim, {attack: 0.25, release: 1.2, pan: (i % 2) ? 0.3 : -0.3});
+        voice_tone({f: midi_frequency(notes[i]), t: t + i*0.06, d: 2.8, a: 0.035, attack: 0.25, hold: 1, pan: (i % 2) ? 0.3 : -0.3, bus: sound.music_trim});
     }
     sfx('pickup');
-    tone(65, 0.8, 'sine', 0.065, t + 1.1, 90, 550);
-    noise(0.5, 0.07, 800, t + 1.1);
+    sfx('blast', 1, null, t + 1.1);
 }
 for (const id of ['settings_button', 'pause_audio', 'station_audio']) {
     document.getElementById(id).addEventListener('click', toggle_audio_settings);

@@ -1,7 +1,9 @@
+// A black hole's pull taking hold: a slow deep beating; it comes again every second and a half inside, so two ring at
+// most
 const sfx_gravity = {
+    takes: 1,
+    level: -8,
     limit: 1.2,
-    play: function (note, air, t) {
-        note(196, 0.26, 0.06, null, 'triangle', 0, 1800);
-        note(146.83, 0.34, 0.056, null, 'triangle', 0.31, 1800);
-    },
+    room: 0.8,
+    most: 2,
 };

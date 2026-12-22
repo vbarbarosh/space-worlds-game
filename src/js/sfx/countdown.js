@@ -1,7 +1,8 @@
-// A count before a race's start: one short square beep a second
+// A second before a race: one stroke of the timpani
 const sfx_countdown = {
+    takes: 1,
+    level: -9,
     limit: 0.5,
-    play: function (note, air, t) {
-        note(587.33, 0.16, 0.05, null, 'square', 0, 1800);
-    },
+    room: 0.4,
+    vary: 0,
 };

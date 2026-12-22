@@ -1,10 +1,9 @@
-// The player's missile leaving the launcher: a thump, then the motor's rising hiss
+// Your missile leaving its rail: the kick, then its motor going away
 const sfx_missile = {
+    takes: 2,
+    level: -12,
     limit: 0.12,
-    play: function (note, air, t) {
-        note(72, 0.16, 0.06, 40);
-        air(0.12, 0.05, 700);
-        air(0.4, 0.03, 2400, 0.1);
-        note(160, 0.42, 0.016, 480, 'sawtooth', 0.1, 900);
-    },
+    room: 0.5,
+    most: 4,
+    under: true,
 };

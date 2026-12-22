@@ -115,15 +115,13 @@ Three modes ([docs/modes.md](docs/modes.md) has each in detail):
                      music, an arcade fight and a flagship fight, as WebM
                      files with their peak and mean levels (ffmpeg), in
                      data/sound/<label>/; --page records a build kept from
-                     before a change, for before and after; --set=new or
-                     classic plays that sound set, --music-set=new or
-                     classic that music set
-    bin/sound-pack   generate the sound brief as WAV, MP3 and Ogg assets:
-                     every effect, new explosion takes, full world music
-                     loops, flight stems and listening demos; --label=name
-                     writes data/sound/<name>/ with a playlist and manifest.
-                     Requires Playwright Chromium and ffmpeg; see
-                     docs/designer/sound.md. Does not change game playback.
+                     before a change, for before and after
+    bin/sound-pack   the music as files (WAV, MP3 and Ogg): each world's
+                     calm, campaign fight, arcade and boss music as loops,
+                     and the stinger its boss arrives with; --label=name
+                     writes data/sound/<name>/ with a playlist and manifest;
+                     needs Playwright's Chromium and ffmpeg; see
+                     docs/designer/sound.md
     bin/lint         the rulebook's linter over src/, docs/assets/ and bin/;
                      see AGENTS.md
     bin/map-check    every world's map, campaign and arcade, against
@@ -217,13 +215,14 @@ millions, the guide's longest step); `&screen=station-intel` opens TRADE INTEL.
 `&screen=map-editor` is the map editor: the world's campaign map from above (`&kind=free` or `scroll` its
 arcade map), its things to move, add and delete, the rules of docs/placement.md checked as you go; Play flies the edit,
 Export downloads the file to put in src/maps/ ([src/maps/README.md](src/maps/README.md)).
-`&screen=sound-maker` is the sound maker (`&sound=blast` opens that one; the Sounds tab's Make does too): each sound
+`&screen=sound-maker` is the sound maker (`&sound=blast` opens that one; the Sounds tab's Make does too): a sound
 effect as its layers, tones and noises, a row of sliders each, played through the game's own mix, with its picture and
-peak; new sounds start from a tone or a copy. Fly with it is an arcade run with this browser's changed sounds
-(`&sounds=made`), Copy gives the sound as its file of src/js/sfx/, WAV downloads it
-([docs/designer/sound.md](docs/designer/sound.md)). The Sounds tab plays every sound as the new set or the classic one
-has it, and each world's background: its bed and its calls from the distance; each takes a mark (no, maybe, yes) and
-a word, and Copy the notes gives them as text.
+peak; it starts from one of 28 made of tones, from one tone or from a copy. Fly with it is an arcade run with this
+browser's changed sounds in place of the recordings (`&sounds=made`), Copy gives the sound as a recipe
+(src/js/dev/sound_recipes.js), WAV downloads it, a take for src/sounds/
+([docs/designer/sound.md](docs/designer/sound.md)). The Sounds tab plays every sound of the game, and each world's
+background: its bed and its calls from the distance; each takes a mark (no, maybe, yes) and a word, and Copy the notes
+gives them as text.
 `&dpr=1.3` draws the canvas at that pixel ratio, whatever Settings → Resolution
 says; `&slow=20` stands in for a slow graphics card, each frame waiting 20 ms
 for every million pixels of the canvas, so Auto steps down;
@@ -267,12 +266,10 @@ for the dev page.
                      calm theme, and the drive the arcade and a flagship fight
                      play it with, src/js/music_drive.js)
     src/js/ships/    one file per ship class: catalog entry and hull profile
-    src/js/sfx/      one file per sound effect: its cooldown and its synth calls
-    src/sounds/      the recordings the new sound set plays (src/js/sound_track.js),
-                     packed into the page; their sources and licences in its README
-    src/js/sfx_new/  the new sound set's take of each effect, and the sounds only
-                     it has; Settings, Sound set, plays it or the classic one
-                     (docs/designer/sound.md)
+    src/js/sfx/      one file per sound effect: how many takes it has and how they
+                     play (docs/designer/sound.md)
+    src/sounds/      the takes, recordings (src/js/sound_track.js plays them), packed
+                     into the page; their sources and licences in its README
     src/maps/        map files: a world's map as the map editor left it, packed into the page
     src/sprites/     drawings (SVG): ships in 3d/ (the shaded set), weapons, pickups, worlds/<world>; a
                      `<!-- svgs sprites as sprite_svgs -->` line packs them

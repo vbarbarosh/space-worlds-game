@@ -70,17 +70,16 @@ const world_cryosphere = {
         ],
         scale: [0, 2, 3, 7, 9, 10],
         motif: [0, null, 3, null, 4, 2, null, 1],
-        cutoff: 2200,
         air: 1.25,
         rhythm: 5,
-        // the new music set's instruments (music_voices.js), and how loud each plays in the calm theme (`fight` the
-        // drums of a campaign fight), in the drive and in a boss fight, so the new set is as loud as the classic one
+        // its instruments (music_voices.js), and how loud each plays, set by measure: in the calm theme (`fight` the drums
+        // of a campaign fight), in the drive and in a boss fight
         voices: {
             lead: 'celesta',
             pad: 'glass',
             bass: 'soft',
             kit: 'ice',
-            // its bar in the drive: the drums, the bass and the arpeggio, a character a slot (music_voices_groove)
+            // its bar in the drive: the drums, the bass and the arpeggio, a character a slot (music_drive_groove)
             groove: {
                 grid: 16,
                 low: 'X.........................x.....',
@@ -94,6 +93,6 @@ const world_cryosphere = {
             boss: {lead: 2.51, bass: 1.01, kit: 1.28},
         },
         // the arcade's and a flagship fight's (music_drive.js)
-        drive: {bpm: 126, lead: 'triangle', bass: 'offbeat', kit: 'four', arp: [3, 2, 1, 0]},
+        drive: {bpm: 126, arp: [3, 2, 1, 0]},
     },
 };

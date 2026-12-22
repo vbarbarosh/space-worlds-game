@@ -1,8 +1,8 @@
 // The moments that had no sound of their own: a button, docking, the shield breaking and closing, a low hull, a life
 // lost or won back, a wave coming, cresting and cleared, the guns locked by heat, the combo climbing, a graze, a
-// streak broken, an arcade event, radiation, the pulse charged, the turbo ready, a run begun, a world cleared. Each is told by what changed since the last look
-// (sound_moments_watch, on the music's clock, 16 times a second), so no part of the game has to call for them. Their
-// sounds are the new set's (src/js/sfx_new/): in the classic set these moments stay silent, as they were.
+// streak broken, an arcade event, radiation, the pulse charged, the turbo ready, a run begun, a world cleared. Each is
+// told by what changed since the last look (sound_moments_watch, on the music's clock, 16 times a second), so no part
+// of the game has to call for them.
 const sound_moments = {
     state: 'menu',
     shield: null,

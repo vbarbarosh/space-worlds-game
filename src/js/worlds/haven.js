@@ -64,17 +64,16 @@ const world_haven = {
         ],
         scale: [0, 2, 4, 7, 9],
         motif: [2, null, 4, 3, null, 2, 1, null],
-        cutoff: 1600,
         air: 0.9,
         rhythm: 0,
-        // the new music set's instruments (music_voices.js), and how loud each plays in the calm theme (`fight` the
-        // drums of a campaign fight), in the drive and in a boss fight, so the new set is as loud as the classic one
+        // its instruments (music_voices.js), and how loud each plays, set by measure: in the calm theme (`fight` the drums
+        // of a campaign fight), in the drive and in a boss fight
         voices: {
             lead: 'epiano',
             pad: 'warm',
             bass: 'round',
             kit: 'soft',
-            // its bar in the drive: the drums, the bass and the arpeggio, a character a slot (music_voices_groove)
+            // its bar in the drive: the drums, the bass and the arpeggio, a character a slot (music_drive_groove)
             groove: {
                 grid: 16,
                 low: 'X......x..X.....',
@@ -88,6 +87,6 @@ const world_haven = {
             boss: {lead: 2.29, bass: 0.62, kit: 1.17},
         },
         // the arcade's and a flagship fight's (music_drive.js)
-        drive: {bpm: 124, lead: 'square', bass: 'eighths', kit: 'four', arp: [0, 1, 2, 1]},
+        drive: {bpm: 124, arp: [0, 1, 2, 1]},
     },
 };

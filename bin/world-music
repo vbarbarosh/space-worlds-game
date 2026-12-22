@@ -19,9 +19,9 @@ const bars = 120;
 const loudness = -16;
 const usage = `usage: bin/world-music [world...]
 
-    Composes each world's five-minute track for its page, docs/worlds/<world>/music.mp3, with the game's own music and
-    instruments of the classic music set (src/js/music.js, audio.js): the world's calm theme, from a fade-in to an
-    ending on its home chord, through the game's mix and room; and music.json beside it, the waveform the page draws.
+    Composes each world's five-minute track for its page, docs/worlds/<world>/music.mp3, with the game's own music on the
+    world's instruments (src/js/music.js, music_voices.js): its calm theme, from a fade-in to an ending on its home
+    chord, through the game's mix and room; and music.json beside it, the waveform the page draws.
     The WAV master stays in data/world-music/. Needs Playwright's Chromium and ffmpeg. Exits 1 on any failure.
 
     worlds: ${worlds.join(', ')}`;
@@ -88,7 +88,7 @@ function source_from_game()
         'let muted = false; const volume_settings = {master: 0.85, effects: 0.85, music: 0.65, ambience: 0.7};',
         'function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }',
         prefix(read('audio.js'), 'function sync_settings()'),
-        // no recording is packed here: the new set's takes play nothing, and neither tool asks for them
+        // no recording is packed here, and none is asked for
         'const sound_files = {}; const campaign = {world: 0}; let state = \'menu\';',
         read('sound_voices.js'),
         read('sound_track.js'),
@@ -97,12 +97,9 @@ function source_from_game()
         ...worlds.map(v => read(`worlds/${v.replaceAll('-', '_')}.js`)),
         'const world_audio = [world_haven, world_verdant, world_dustfall, world_ion_reach, world_obsidian, world_cryosphere, world_nova_forge, world_eclipse].map(v => v.music);',
         ...folder('sfx'),
-        ...folder('sfx_new'),
         read('music_voices.js'),
         prefix(read('music.js'), 'function expedition_base_update_hud()'),
         read('music_drive.js'),
-        // the tracks are the classic set's music, the one they were approved with, at that set's level
-        "sound_set = 'classic'; music_set = 'classic';",
     ].join('\n');
 }
 
@@ -198,26 +195,31 @@ async function track_render(job)
         sound.music_bus.gain.setValueAtTime(0.8, t);
     }
 
-    // The ending, `seconds` long to the track's end: the calm theme's pad on the world's first chord, its bass twice,
-    // its tune slow, and the root an octave up to end on, the pad and that note ringing out through the room to the end
+    // The ending, `seconds` long to the track's end: the world's pad on its first chord, its bass twice, its tune slow,
+    // and the root an octave up to end on, the pad and that note ringing out through the room to the end
     function music_ending(t, seconds) {
         music_swap(t, 0.4);
+        const v = p.voices;
         const beat = 60/p.bpm;
         const chord = p.chords[0];
+        music_voices_level = v.calm.pad;
         for (let i = 0, end = chord.length; i < end; ++i) {
             const pan = ((i % 2) ? 1 : -1)*(0.3 + i*0.12);
-            music_note(p.root + chord[i] + 12, seconds - 1, 'sine', 0.022, t + i*0.045, p.cutoff, {attack: 0.85, release: 6, pan, detune: (i % 2) ? 4 : -4});
-            music_note(p.root + chord[i] + 12, seconds - 1.5, 'triangle', 0.006, t + i*0.055, p.cutoff*0.65, {attack: 1.1, release: 6, pan: -pan, detune: (i % 2) ? -6 : 6});
+            music_pads[v.pad]({f: midi_frequency(p.root + chord[i] + 12), t: t + i*0.045, d: seconds - 1, a: 0.022, pan, i, beat});
         }
-        music_note(p.root + chord[0], beat*3.8, 'sine', 0.055, t, 350, {attack: 0.12, release: 0.9, pan: 0});
-        music_note(p.root + chord[0], beat*6, 'sine', 0.055, t + beat*4, 350, {attack: 0.12, release: 3, pan: 0});
-        const tune = p.motif.filter(v => v !== null);
+        music_voices_level = v.calm.bass;
+        music_basses[v.bass]({f: midi_frequency(p.root + chord[0]), t, d: beat*3.8, a: 0.055});
+        music_basses[v.bass]({f: midi_frequency(p.root + chord[0]), t: t + beat*4, d: beat*6, a: 0.055});
+        music_voices_level = v.calm.lead;
+        const tune = p.motif.filter(vv => vv !== null);
+        function sing(note, when, d, pan) {
+            music_leads[v.lead]({f: midi_frequency(p.root + 24 + note), t: when, d, a: 0.039*p.air, pan, beat, tune: true});
+        }
         for (let k = 0, end = tune.length; k < end; ++k) {
-            const when = t + beat*2 + k*beat*1.5;
-            music_note(p.root + 24 + p.scale[tune[k] % p.scale.length], beat*1.7, 'sine', 0.039*p.air, when, p.cutoff*2, {attack: 0.025, release: beat, pan: (k % 2) ? 0.32 : -0.32});
+            sing(p.scale[tune[k] % p.scale.length], t + beat*2 + k*beat*1.5, beat*1.7, (k % 2) ? 0.32 : -0.32);
         }
         const last = t + beat*2 + tune.length*beat*1.5;
-        music_note(p.root + 24, t + seconds - 1 - last, 'sine', 0.039*p.air, last, p.cutoff*2, {attack: 0.05, release: t + seconds - 3 - last, pan: 0});
+        sing(0, last, t + seconds - 1 - last, 0);
     }
 }
 

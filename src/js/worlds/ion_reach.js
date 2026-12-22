@@ -71,18 +71,17 @@ const world_ion_reach = {
         ],
         scale: [0, 2, 3, 7, 9, 10],
         motif: [0, 3, null, 2, 4, null, 1, 3],
-        cutoff: 1900,
         air: 0.85,
         rhythm: 3,
-        // the new music set's instruments (music_voices.js), and how loud each plays in the calm theme (`fight` the
-        // drums of a campaign fight), in the drive and in a boss fight, so the new set is as loud as the classic one
+        // its instruments (music_voices.js), and how loud each plays, set by measure: in the calm theme (`fight` the drums
+        // of a campaign fight), in the drive and in a boss fight
         voices: {
             lead: 'digital',
             pad: 'thin',
             bass: 'sub',
             kit: 'tight',
             arp: true,
-            // its bar in the drive: the drums, the bass and the arpeggio, a character a slot (music_voices_groove)
+            // its bar in the drive: the drums, the bass and the arpeggio, a character a slot (music_drive_groove)
             groove: {
                 grid: 16,
                 low: 'X.....x.X..x....',
@@ -96,6 +95,6 @@ const world_ion_reach = {
             boss: {lead: 2.3, bass: 0.75, kit: 1.18},
         },
         // the arcade's and a flagship fight's (music_drive.js)
-        drive: {bpm: 140, lead: 'square', bass: 'eighths', kit: 'break', arp: [0, 2, 3, 1, 2, 0]},
+        drive: {bpm: 140, arp: [0, 2, 3, 1, 2, 0]},
     },
 };
