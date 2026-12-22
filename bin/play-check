@@ -704,6 +704,55 @@ const cases = [
         },
     },
     {
+        name: 'depot-ship-picture',
+        about: 'the depot draws each mount\'s own gun and no marks on the drones, and a ship looked at there keeps no guns',
+        page: 'index',
+        run: async function ({t}) {
+            const out = [];
+            const v = await t(`(${page_depot_ship_picture})()`);
+            for (const ship of v.ships) {
+                if (ship.drawn.join() !== ship.guns.join()) {
+                    out.push(`the ${ship.id} carries ${ship.guns.join(', ')}, the picture shows ${ship.drawn.join(', ') || 'no gun'}`);
+                }
+                if (ship.off > 0.5) {
+                    out.push(`the ${ship.id}: a gun is drawn ${ship.off.toFixed(1)} units off its mount\'s mark`);
+                }
+            }
+            if (v.bought.join() !== v.shown.join()) {
+                out.push(`a missile rack under the pointer shows ${v.shown.join(', ')}; bought, the ship carries ${v.bought.join(', ')}`);
+            }
+            if (v.marks) {
+                out.push('the orbit drone is drawn with its marks');
+            }
+            if (v.kept) {
+                out.push(`the cruiser was only looked at, and its guns are kept: ${v.kept}`);
+            }
+            return out;
+        },
+    },
+    {
+        name: 'ore-names',
+        about: 'the names of rich rocks close together never lie on each other, the nearest one shows; none in the arcade',
+        page: 'index',
+        run: async function ({t}) {
+            const out = [];
+            const v = await t(`(${page_ore_names})()`);
+            if (!v.nearest) {
+                out.push('the nearest rock has no name');
+            }
+            if ((v.names < 2) || (v.names >= v.rocks)) {
+                out.push(`${v.names} of ${v.rocks} rocks in a heap are named`);
+            }
+            if (v.over) {
+                out.push(`${v.over} pairs of names lie on each other`);
+            }
+            if (v.arcade) {
+                out.push(`the arcade, with no hold, names ${v.arcade} rocks`);
+            }
+            return out;
+        },
+    },
+    {
         name: 'haven-haulers',
         about: 'Haven\'s Free world: a hauler down opens its containers and brings its wave\'s crest, one let go leaves with its cargo, the fifth the flagship; a load starts the count again',
         page: 'dev',
@@ -1320,6 +1369,108 @@ function page_arcade_rocks()
         update(1/60);
     }
     out.shoved = ore_nodes.filter(v => Math.hypot(v.vx, v.vy) > 0).length;
+    return out;
+}
+
+// Each ship's picture in the arcade's depot with guns for all its mounts, a gun and a ship under the pointer
+function page_depot_ship_picture()
+{
+    menu_start('arcade');
+    const fleet = ensure_career();
+    fleet.weapons = ['plasma', 'missile', 'rail'];
+    fleet.gun_count = {plasma: 1, missile: 2, rail: 2};
+    const out = {ships: []};
+    function guns_drawn(ship_id, guns) {
+        return ship_parts_layout(ship_id, {...ship_parts_loadout(), guns}).filter(v => v.art);
+    }
+    for (const ship of ship_catalog) {
+        const guns = ship_loadout_preview(ship);
+        const drawn = guns_drawn(ship.id, guns);
+        const anchors = ship_parts_anchors(sprite_svgs['3d'][`ship-${ship.id}`]);
+        const marks = Object.keys(anchors).filter(v => v.startsWith('turret-')).map(v => anchors[v]);
+        const off = Math.max(...drawn.map(v => Math.min(...marks.map(vv => Math.hypot(v.x - vv.x, v.y - vv.y)))));
+        out.ships.push({id: ship.id, guns: guns.filter(Boolean), drawn: drawn.map(v => v.sprite.slice('turret-'.length)), off});
+    }
+    out.marks = decodeURIComponent(ship_parts_svg('scout', {...ship_parts_loadout(), drones: 1})).includes('id="anchors"');
+    fleet.ships = ['scout', 'gunship'];
+    fleet.ship_id = 'gunship';
+    fleet.gun_count = {plasma: 2, missile: 0, rail: 1};
+    fleet.weapons = ['plasma', 'rail'];
+    fleet.loadouts = {};
+    // every gun and ship on sale, whatever the world
+    world_reached = function () {
+        return arcade_worlds - 1;
+    };
+    salvage = 1e6;
+    state = 'arcade_depot';
+    let shown = null;
+    const base_show = arcade_depot_ship_show;
+    arcade_depot_ship_show = function (svg) {
+        shown = [...svg.matchAll(/<image[^>]*href="([^"]*)"/g)].map(v => v[1]);
+        return base_show(svg);
+    };
+    // the guns of the picture, in the catalog's order
+    function guns_shown() {
+        const out = [];
+        for (const weapon of weapon_catalog) {
+            const url = ship_parts_clean_url(`weapons/turret-${weapon.id}`);
+            for (const image of shown) {
+                if (image === url) {
+                    out.push(weapon.id);
+                }
+            }
+        }
+        return out;
+    }
+    arcade_depot_view.hover = 'ship:cruiser';
+    arcade_depot_sync_hover();
+    out.kept = fleet.loadouts.cruiser ? JSON.stringify(fleet.loadouts.cruiser) : '';
+    arcade_depot_view.hover = 'weapon:missile';
+    arcade_depot_sync_hover();
+    out.shown = guns_shown();
+    arcade_weapon_take(weapon_catalog.find(v => v.id === 'missile'));
+    const carried = ship_loadout();
+    out.bought = weapon_catalog.flatMap(v => carried.filter(vv => vv === v.id));
+    return out;
+}
+
+// A heap of rich rocks round the ship: the names the scanner writes, and which of them touch
+function page_ore_names()
+{
+    menu_start('campaign');
+    const rocks = [];
+    for (let i = 0; i < 9; ++i) {
+        rocks.push(ore_node_new({x: player.x + 90 + (i % 3)*45, y: player.y - 60 + Math.floor(i/3)*40, r: 30, hp: 100, max_hp: 100, type: 'ore', field: 1, angle: 0, flash: 0, resource: world_resource(campaign.world).key, amount: 2}));
+    }
+    function names_written() {
+        const out = [];
+        const base_text = ctx.fillText;
+        ctx.fillText = function (text, x, y) {
+            out.push({x, y, w: ctx.measureText(text).width});
+        };
+        render_ore_scanner();
+        delete ctx.fillText;
+        if (ctx.fillText !== base_text) {
+            throw new Error('the canvas did not get its fillText back');
+        }
+        return out;
+    }
+    camera.x = player.x - W/zoom/2;
+    camera.y = player.y - H/zoom/2;
+    ore_nodes = rocks;
+    const names = names_written();
+    const near = rocks.reduce((a, b) => ((distance(a, player) <= distance(b, player)) ? a : b));
+    const out = {rocks: rocks.length, names: names.length, nearest: names.some(v => (v.x === near.x) && (v.y > near.y) && (v.y < near.y + near.r + 30)), over: 0};
+    for (let i = 0; i < names.length; ++i) {
+        for (let j = i + 1; j < names.length; ++j) {
+            const v = names[i];
+            const vv = names[j];
+            out.over += ((Math.abs(v.x - vv.x) < (v.w + vv.w)/2) && (Math.abs(v.y - vv.y) < 11)) ? 1 : 0;
+        }
+    }
+    arcade.active = true;
+    out.arcade = names_written().length;
+    arcade.active = false;
     return out;
 }
 
