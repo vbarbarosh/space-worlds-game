@@ -110,6 +110,8 @@ let minimap_on = true;
 let difficulty = 'normal';
 let muted = false;
 let full_fx = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+// a touch screen has no keys: a line that names one leaves it out there, as css/base.css hides the key chips
+const touch_screen = matchMedia('(pointer: coarse)');
 let time = 0;
 let last_frame = 0;
 let clock = 0;

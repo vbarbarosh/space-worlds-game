@@ -265,6 +265,8 @@ function dev_screen_open()
                 v.state = (dev_screen_long || (i < 9)) ? 'aboard' : 'lost';
             }
             escape_count();
+            // Ion Reach's (arcade_circuit.js): its raiders caught, the most in one loop; &long=1 at their widest
+            Object.assign(circuit_run, dev_screen_long ? {total: 99999, best: 999} : {total: 104, best: 16});
             arcade.flagship_escaped = dev_screen_long;
         }
         // the two worlds offered next, which the line names, are not left to the run's dice; &long=1 the longest names

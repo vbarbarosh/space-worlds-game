@@ -528,7 +528,7 @@ function escape_door_draw(door)
     const top = camera.y;
     const bottom = camera.y + H/zoom;
     const held = (door.state === 'holds') && door.reached;
-    const heat = held ? clamp(1 - door.hold/escape_mode(escape_holds), 0, 1) : 0;
+    const heat = held ? clamp(1 - door.hold/arcade_mode_pick(escape_holds), 0, 1) : 0;
     const color = (door.state === 'shut') ? '#ff5a4a' : (door.state === 'holds') ? '#ffcf6a' : '#7dffb0';
     const jolt = (heat > 0.6) ? Math.sin(clock*70)*(heat - 0.6)*9 : 0;
     const x = door.x + jolt;

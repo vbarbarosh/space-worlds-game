@@ -275,7 +275,8 @@ function target_plate_name(target)
 function render_target_brackets()
 {
     const target = (state === 'playing') && player ? hud_threat() : null;
-    if (!target) {
+    // none round a storm shield: the brackets say what your guns can hurt (arcade_circuit.js)
+    if (!target || circuit_shield_stops(target)) {
         return;
     }
     const x = ox + (target.x - camera.x)*zoom*scale;

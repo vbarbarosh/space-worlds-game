@@ -37,8 +37,9 @@ function generate_map()
     brood_nests_generate();
     haulers_reset();
     juggernauts_reset();
-    // last: it lays its way over all of it (arcade_escape.js)
+    // last: a world of another shape is laid over all of it (arcade_escape.js, arcade_circuit.js)
     escape_generate();
+    circuit_generate();
 }
 
 function expedition_base_reset_run(resume = false)

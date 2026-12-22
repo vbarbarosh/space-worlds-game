@@ -423,6 +423,11 @@ function hit_with_weapon(enemy, b)
     if (enemy.hp <= 0) {
         return;
     }
+    // a storm shield stops it, pushed off a little (arcade_circuit.js)
+    if (circuit_shield_stops(enemy)) {
+        circuit_shot_push(enemy, b);
+        return;
+    }
     const armor = enemy.armor || 0;
     if (b.weapon === 'ion') {
         const shield_before = enemy.shield || 0;

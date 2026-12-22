@@ -210,10 +210,11 @@ function ui_sentence_names(text)
     return out;
 }
 
-// A capitalised line in sentence case: CONTRACT COMPLETE becomes Contract complete
+// A capitalised line in sentence case: CONTRACT COMPLETE becomes Contract complete. A key stays as the keyboard has it: a
+// letter that is a part of its own, or comes before a TO (PUSH WAVE · V, PRESS G TO BREAK OFF), and a function key
 function ui_sentence(text)
 {
-    return /[a-z]/.test(text) ? text : text.toLowerCase().replace(/^\w/, v => v.toUpperCase());
+    return /[a-z]/.test(text) ? text : text.toLowerCase().replace(/^\w/, v => v.toUpperCase()).replace(/(?<=· )([a-z]|f\d+)(?=$| ·)|\b[b-z](?= to\b)/g, v => v.toUpperCase());
 }
 
 function set_pause_icon(paused)

@@ -124,6 +124,26 @@ ships. "Modes" is arcade, campaign or both.
   `src/js/arcade_escape_draw.js`; numbers in
   [balance.md](balance.md#nova-forges-star).
 
+### The web of pylons (arcade Ion Reach, Free)
+
+- **Pylons:** thirteen coils in three rows, each 540 m from those beside it.
+  Fly through one to take its live wire, or to tie the wire you have. Those of
+  a loop that struck rest 5 s, dim, with a ring that fills as they wake.
+- **The live wire:** from the last pylon tied to your ship. What it crosses
+  stands still 0.9 s, and shots that meet it burn. It grows red as it is
+  stretched, and snaps past 1 150 m.
+- **Links:** the wire between two tied pylons. They hold and burn as the wire
+  does, until the loop closes, a cutter dashes through one or the Storm Wheel
+  rolls over it.
+- **Gold pylons:** one the storm has just struck, gold for 11 s: a loop with
+  it strikes 380 m outside itself too.
+- **Storm shields:** pink, on every raider but the cutters. Lightning alone
+  goes through them; a gun's shot pushes what wears one.
+- Not solid: ships, shots and raiders pass through pylons and wires. Arcade
+  Free, Ion Reach only. Where: `src/js/arcade_circuit.js`, drawn by
+  `src/js/arcade_circuit_draw.js`; numbers in
+  [balance.md](balance.md#ion-reachs-web-of-pylons).
+
 ### Drifting asteroids and wrecks
 
 - Moving obstacles: they raise the difficulty a little and add noise, so
@@ -175,7 +195,8 @@ ships. "Modes" is arcade, campaign or both.
   shield loses 12 a second. Nova Forge solar flares: heat +15 a second and a hit
   of 10 every second. Both warn before they turn on; up to four per world.
 - Not solid. Both modes in those two worlds, but not in the arcade's Free
-  Nova Forge, where the star itself flares. Where: `generate_environment`,
+  kind: there Nova Forge's star itself flares, and Ion Reach's storm strikes
+  its pylons. Where: `generate_environment`,
   `zone_state` in `src/js/environment.js`; `src/js/flight.js`.
 
 ### Arc pylons and charge fields (Ion Reach)
@@ -189,9 +210,10 @@ ships. "Modes" is arcade, campaign or both.
   fills the pulse 12 a second while you are in it. Two pylons of three have a
   field beside them, most of it inside the pylon's ring; a few lie alone.
 - Not solid; not damageable; drawn as light. Raiders are neither struck nor
-  charged. Both modes, Ion Reach only (8 pylons round the campaign's station,
-  6 round the arcade's depot or along its Scroll lane), none in the Races
-  mode. Where: `src/js/ion_pylons.js`; numbers in
+  charged. The campaign and the arcade's Scroll lanes, Ion Reach only (8 pylons
+  round the campaign's station, 6 along the lane), none in the Races mode, and
+  none in the arcade's Free kind, whose pylons are another thing (above).
+  Where: `src/js/ion_pylons.js`; numbers in
   [balance.md](balance.md#ion-reachs-arc-pylons-and-charge-fields).
 
 ### Magnetic spires (Obsidian)

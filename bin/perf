@@ -7,8 +7,8 @@ const {chromium} = require('playwright');
 
 const data_dir = path.join(__dirname, '..', 'data', 'perf');
 // Every world in calm flight and in a heavy fight, and the arcade's Dustfall (its cliffs) and worlds from Ion Reach on
-// in their flagship's wave, at both zooms (Nova Forge at its last gate, the fire at your heels); and a ring race in
-// Haven and in Eclipse
+// in their flagship's wave, at both zooms (Nova Forge at its last gate, the fire at your heels; Ion Reach with three
+// pylons tied round you and a loop closed every two seconds); and a ring race in Haven and in Eclipse
 const scenes = [];
 for (const zoom of [1, 0.5]) {
     for (let world = 0; world < 8; ++world) {
@@ -59,6 +59,7 @@ const layer_names = [
     'render_hazards', 'render_teleport', 'render_screen_controls', 'render_minimap', 'render_radar',
     'render_target_brackets', 'render_world_labels', 'render_radiation_edge', 'race_render_course', 'race_render_rivals',
     'escape_render_ground', 'escape_render_doors', 'escape_render_fire', 'escape_render_light',
+    'circuit_render_ground', 'circuit_render_over', 'circuit_render_light',
 ];
 const modes = ['frames', 'raster', 'split', 'layers', 'profile', 'shots'];
 const usage = `usage: bin/perf [--dpr=2] [--size=1920x1080] [--difficulty=normal] [--mode=frames] [--label=name] [--frames=300] [--page=build/index.html] [--gpu] [--wrap=name,...] [scene...]
@@ -590,6 +591,9 @@ function page_scene(scene)
     const flagship_wave = (typeof arcade_flagship_wave === 'function') ? arcade_flagship_wave() : arcade_wave_count();
     // Nova Forge's bursting star (src/js/arcade_escape.js): the ship between the Furnace at its gate and the fire
     const star = (scene.kind === 'arcade') && (typeof escape_on === 'function') && escape_on();
+    // Ion Reach's circuit (src/js/arcade_circuit.js): the ship among its pylons, three of them tied
+    const circuit = (scene.kind === 'arcade') && (typeof circuit_on === 'function') && circuit_on();
+    let loop_t = 2;
     window.__perf.drive = function () {
         t += 1/60;
         // a lane 3 km along: past its start, where Eclipse's planet by the depot costs as much as it does in Free
@@ -672,6 +676,9 @@ function page_scene(scene)
         if (star) {
             escape_run.front = player.x - 320;
         }
+        if (circuit && circuit_run.stage) {
+            circuit_drive();
+        }
         pulse_t -= 1/60;
         emp_t -= 1/60;
         if (state !== 'playing') {
@@ -686,6 +693,30 @@ function page_scene(scene)
             emp_t = 3;
         }
     };
+    // The triangle of pylons nearest you tied, and you kept by it; its loop closed every two seconds on whoever is in it,
+    // the flagship kept from falling
+    function circuit_drive() {
+        const s = circuit_run;
+        const cell = s.cells.reduce((best, v) => (distance(v, player) < distance(best, player)) ? v : best);
+        if (distance(cell, player) > 500) {
+            player.x = cell.x;
+            player.y = cell.y;
+        }
+        if (s.chain.length < 3) {
+            s.chain = cell.pylons.slice();
+            for (const v of s.chain) {
+                v.state = 'tied';
+            }
+        }
+        for (const v of enemies.filter(vv => vv.type === 'boss')) {
+            v.hp = v.max_hp;
+        }
+        loop_t -= 1/60;
+        if (loop_t <= 0) {
+            circuit_close(0);
+            loop_t = 2;
+        }
+    }
     // A race taken and started at once: its contract here, you in your place, green given
     function race_begin() {
         const offer = race_offer(scene.world, 1);

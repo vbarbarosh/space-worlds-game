@@ -8,6 +8,8 @@
 const arcade_break = {step: 'pick', cards: [], offers: [], chosen: -1, won: [], at: 0};
 // the world the last run began in, kept in this browser
 const arcade_first_key = 'pulse_drift_arcade_first';
+// the worlds a run can begin in that came later, the newest first: one you have not begun in yet is the one lit
+const arcade_firsts_newest = [3, 6, 0];
 // a key this soon after the break opens is the cleared screen's
 const arcade_break_grace = 0.25;
 
@@ -93,25 +95,36 @@ function arcade_first_open()
     document.getElementById('brk_go').focus();
 }
 
+// The world lit as the screen opens: a new player's is the first of them; one who has flown gets the newest they have
+// not begun in yet, or the one they began in the longest ago
 function arcade_first_chosen()
 {
-    let last = null;
+    const {offers} = arcade_break;
+    const flown = arcade_firsts_flown();
+    if (!flown.length) {
+        return 0;
+    }
+    const fresh = arcade_firsts_newest.find(v => offers.includes(v) && !flown.includes(v));
+    return Math.max(0, offers.indexOf(fresh ?? flown.find(v => offers.includes(v))));
+}
+
+// The worlds your runs began in, each once, the last one last; runs flown before there was a choice all began in Haven
+function arcade_firsts_flown()
+{
+    let kept = null;
     try {
-        last = localStorage.getItem(arcade_first_key);
+        kept = localStorage.getItem(arcade_first_key);
     }
     catch {
     }
-    // runs flown before there was a choice all began in Haven
-    const before = (last !== null) ? Number(last) : best ? 0 : -1;
-    const next = arcade_break.offers.findIndex(v => v !== before);
-    return (before < 0) ? 0 : Math.max(0, next);
+    return (kept === null) ? (best ? [0] : []) : kept.split(',').map(Number).filter(v => worlds[v]);
 }
 
 // The run begins in the world chosen
 function arcade_first_go(world)
 {
     try {
-        localStorage.setItem(arcade_first_key, String(world));
+        localStorage.setItem(arcade_first_key, [...arcade_firsts_flown().filter(v => v !== world), world].join(','));
     }
     catch {
     }
@@ -228,7 +241,7 @@ function arcade_break_fill()
     go.innerHTML = `<span>${ui_escape(label)}</span><span class="key">Enter</span>`;
     document.getElementById('brk_hint').textContent = pick
         ? 'Click a card or press its number; Enter takes it.'
-        : (arcade_break.offers.length > 1) ? 'Either way the raiders are as strong: they grow with the step, not the world.' : (arcade_break.offers[0] === arcade_worlds - 1) ? `${worlds[arcade_break.offers[0]].name} is the last world.` : `${worlds[arcade_break.offers[0]].name} is the only world for this step.`;
+        : (arcade_break.offers.length > 1) ? 'The raiders are as strong in each: they grow with the step, not the world.' : (arcade_break.offers[0] === arcade_worlds - 1) ? `${worlds[arcade_break.offers[0]].name} is the last world.` : `${worlds[arcade_break.offers[0]].name} is the only world for this step.`;
 }
 
 // The three cards: each a button with its number, kind, how long it lasts, glyph, title, lines and price
@@ -259,5 +272,7 @@ function arcade_break_route_html()
         const last = world === arcade_worlds - 1;
         return `<button type="button" class="route-card${on ? ' is-chosen' : ''}" data-choice="${i}" aria-pressed="${on}" style="--world:var(--w-${world_slug(world)})"><span class="rc-head"><span class="key">${i + 1}</span><span class="rc-step">World ${step} of ${arcade_worlds}${last ? ' · the last' : ''}</span></span><span class="rc-world"><img src="${arcade_route_planet(world)}" alt=""><b>${ui_escape(worlds[world].name)}</b></span>${card.task ? `<span class="rc-task"><b>${ui_escape(card.task.title)}</b><span>${ui_escape(card.task.line)}</span></span>` : ''}<dl class="rc-lines"><div><dt>Raiders</dt><dd>${ui_escape(card.gun)}</dd></div></dl><span class="rc-rules">${card.rules.map(v => ui_badge(ui_escape(ui_sentence(v)))).join('')}</span></button>`;
     });
-    return `<div class="route-map">${arcade_route_map_html(route, offers, chosen)}</div><div class="route-cards${(offers.length === 1) ? ' is-one' : ''}">${worlds_html.join('')}</div>`;
+    // three worlds to begin in need the room of the map on a narrow screen (arcade-break.css)
+    const three = offers.length > 2;
+    return `<div class="route-map${three ? ' is-first' : ''}">${arcade_route_map_html(route, offers, chosen)}</div><div class="route-cards${(offers.length === 1) ? ' is-one' : three ? ' is-three' : ''}">${worlds_html.join('')}</div>`;
 }

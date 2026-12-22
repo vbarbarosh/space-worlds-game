@@ -207,6 +207,7 @@ function base_render_screen_controls()
     haulers_render_marks();
     juggernauts_render_marks();
     escape_render_marks();
+    circuit_render_marks();
 }
 
 function render()
@@ -242,6 +243,7 @@ function render()
     ctx.translate(-camera.x, -camera.y);
     render_map();
     escape_render_ground();
+    circuit_render_ground();
     render_navigation_objects();
     race_rail_draw();
     race_render_course();
@@ -288,6 +290,7 @@ function render()
     haulers_render_over();
     juggernauts_render_over();
     escape_render_doors();
+    circuit_render_over();
     race_render_rivals();
     guards_render();
     render_explosions();
@@ -355,6 +358,7 @@ function render()
     render_blast_screen();
     render_radiation_edge();
     escape_render_light();
+    circuit_render_light();
     render_boss_warning();
     ctx.restore();
 }

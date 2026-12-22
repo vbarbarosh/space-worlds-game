@@ -14,7 +14,7 @@ let chain_striking = false;
 let blast_striking = false;
 // the HUD's chain counter: the kills in a row, each a chain's (or of a raider still thrown loose) and within chain_gap
 // of the one before, and how long it stays up after the last one; another kill starts a count its blast can go on with
-const pulse_chain = {count: 0, timer: 0, shown: ''};
+const pulse_chain = {count: 0, timer: 0, shown: '', quiet: false};
 const chain_gap = 1.2;
 // a blast's or a crash's kill scores ×(1 + 0.25 × its place in the chain past the first), ×3 at most: the ninth ×3
 const chain_step_score = 0.25;
@@ -233,6 +233,10 @@ function pulse_update(dt)
 // front has crossed the view (as the field always held), at full speed before
 function stasis_scale(target)
 {
+    // held by lightning (arcade_circuit.js)
+    if (circuit_holds(target)) {
+        return 0;
+    }
     if (stasis_time <= 0) {
         return 1;
     }
@@ -283,6 +287,7 @@ function pulse_hit(wave, target, kind)
         target.push_vx = (target.push_vx || 0) + nx*push*heft;
         target.push_vy = (target.push_vy || 0) + ny*push*heft;
         target.flash = 0.12;
+        circuit_wave(target, wave.kind);
     }
     // the push wave moves the arcade's ore rocks, by their weight (rocks.js)
     if ((kind === 'ore') && (wave.kind === 'push') && push) {
@@ -422,15 +427,17 @@ function pulse_sparks_update(dt)
     pulse_sparks = pulse_sparks.filter(v => v.life > 0);
 }
 
-// The gold ×N CHAIN counter over the HUD: up from the second kill, it pops on each and fades 1.2 s after the last
+// The gold ×N CHAIN counter over the HUD: up from the second kill, it pops on each and fades 1.2 s after the last; not
+// for a chain a loop of lightning is in, for the loop says its own count (circuit_render_count)
 function pulse_chain_update(dt)
 {
     pulse_chain.timer = Math.max(0, pulse_chain.timer - dt);
+    pulse_chain.quiet = (pulse_chain.timer > 0) && (pulse_chain.quiet || circuit_strikes_on());
     pulse_chain_box = pulse_chain_box || document.getElementById('pulse_chain');
     if (!pulse_chain_box) {
         return;
     }
-    const on = (pulse_chain.count > 1) && (pulse_chain.timer > 0);
+    const on = (pulse_chain.count > 1) && (pulse_chain.timer > 0) && !pulse_chain.quiet;
     const shown = on ? `×${pulse_chain.count}` : '';
     if (shown !== pulse_chain.shown) {
         // the counter heads the toasts, where a banner high in the middle would cover it: the banner fades out

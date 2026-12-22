@@ -29,13 +29,52 @@ bolts that drain your pulse, and their shields keep coming back.
 - ![A jump gate](ion-reach/jump-gate.svg) **Portals.** Ways across the storm.
 - ![A world gate](ion-reach/world-gate.svg) **World gates.** The way on.
 
-![An arc pylon and a charge field](ion-reach/feature.jpg)
+![An arc pylon and a charge field](ion-reach/arc-pylon.jpg)
 
 **Arc pylons and charge fields.** Violet charge fields, most of them beside
 a pylon, fill your pulse while you stay inside them. The pylon next to them
-punishes you for staying too long. Dip in, charge, and get out.
+punishes you for staying too long. Dip in, charge, and get out. In the
+arcade's Free kind the pylons are of another make, and they are yours: see
+below.
 
 ![Arc Spire close up](ion-reach/station.jpg)
+
+## In the arcade: catch them in lightning
+
+![A loop of lightning closing on a crowd of raiders](ion-reach/feature.jpg)
+
+In the arcade's Free kind Ion Reach turns the fight round. The raiders wear
+storm shields, pink bubbles that stop every gun, every blast, even your
+pulse. Only lightning goes through them. And you can make lightning.
+
+- ![A pylon of the web](ion-reach/coil.svg) **The pylons.** Thirteen stand on
+  one great board. Fly through one and its live wire holds on to you. Fly
+  through the next and the wire is tied there, and goes on with you.
+- ![A loop round four raiders, about to close](ion-reach/loop.svg) **The
+  loop.** Come back to a pylon of your chain and the loop closes. All inside
+  it burns at once. The raiders come straight at you and are slower than you,
+  so you can lead a whole crowd inside.
+- ![Close now on two, or go one pylon further](ion-reach/choice.svg) **The
+  choice.** Close it now on five, or go round one pylon more for fifteen, with
+  the crowd at your heels. The more a loop holds, the more it pays, in points
+  and in salvage. The mark at your first pylon says how many would burn now.
+
+Do not stretch the wire too far: past 1,150 metres it snaps. Your guns push a
+raider off, your pulse holds a crowd still for a moment, an EMP takes their
+shields down, and a push wave throws them where you want them.
+
+Each of its five stages brings one thing more:
+
+- **The swarm.** Six more pylons wake, and twice the crowd comes.
+- **The overcharge.** The storm strikes a pylon and leaves it gold. A loop
+  with a gold pylon in it strikes far outside itself too.
+- **The cutters.** They have no shields. They fly through your links and cut
+  them, so here your guns have work again.
+- **The Storm Wheel.** See below.
+
+At the end of each stage the whole web goes off at once, the field is clear
+and the salvage flies to you. If you die you start again at the stage you
+fell in. A run can begin here.
 
 ## Who you fight
 
@@ -55,7 +94,12 @@ A wheel with a hub and four pods. It keeps its distance, jumps through the
 storm and sweeps the space around it with spokes of lightning. Once it is
 half broken it sends its pods out to shield the hub.
 
-In the arcade its shell turns, and only the gaps in it let your shots
+In the arcade's Free kind it rolls over the web of pylons, from triangle to
+triangle, and cuts every link it crosses. It shows its way before it goes. No
+gun hurts it until you close a loop round it: then it stands open for six
+seconds, and your guns do their work.
+
+On a Scroll lane its shell turns, and only the gaps in it let your shots
 through. Time your fire to the gaps.
 
 ## Before you go

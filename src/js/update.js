@@ -67,7 +67,7 @@ function base_update_hud()
     document.getElementById('quick_magnet').title = `Magnet level ${upgrades.magnet} of 7: ${format_reading(magnetic_radius())} px reach. Always on; upgrade it at a station.`;
     hud_text(el.map_coordinates, `X ${Math.round(player.x)} / Y ${Math.round(player.y)} · ${world.w} × ${world.h}`);
     const danger = black_holes.some(v => distance(v, player) < gravity_reach(v));
-    const steering = formation.leader ? 'IN FORMATION · G TO BREAK OFF' : `FOLLOW ${mouse_drive.following ? 'ON · DOUBLE CLICK TO STOP' : 'OFF · DOUBLE CLICK TO START'}`;
+    const steering = formation.leader ? `IN FORMATION · ${touch_screen.matches ? 'STEER' : 'G'} TO BREAK OFF` : `FOLLOW ${mouse_drive.following ? 'ON · DOUBLE CLICK TO STOP' : 'OFF · DOUBLE CLICK TO START'}`;
     const warning = danger ? ' / GRAVITY WELL · CORE FATAL' : (player.portal_cd > 0) ? ` / GATE COOLDOWN ${player.portal_cd.toFixed(1)}s` : '';
     hud_text(el.navigation_status, `${steering}${warning}`);
     el.navigation_status.classList.toggle('danger', danger);
@@ -291,6 +291,11 @@ function update(dt, frame_dt = dt)
             near = distance(other, player);
         }
     }
+    // and over a storm shield, for a raider without one (arcade_circuit.js)
+    if (target && target.storm) {
+        target = circuit_target(target);
+        near = distance(target, player);
+    }
     // Verdant's brood nests (arcade): a nest is a target as a raider is, the nearer of the two by its rim, or the one
     // you point at (arcade_nests.js)
     const nest = arcade.active && brood_nest_target(near);
@@ -462,7 +467,7 @@ function update(dt, frame_dt = dt)
         }
         // an escort keeps its place in its squadron, a lurker waits in the rocks, a pack hunts together, a raider with a
         // job does it, a freighter keeps to its way, an anchored raider stays put (arcade_role_steer)
-        if (v.guard || v.lurk || v.pack || v.job || v.event_goal || v.anchor || v.path || v.hold) {
+        if (v.guard || v.lurk || v.pack || v.job || v.event_goal || v.anchor || v.path || v.hold || v.storm) {
             move = arcade_role_steer(v, move, d);
             // a held formation's raider faces you and moves its own way (arcade_scroll_hold_steer)
             heading = v.hold ? v.hold.heading : v.angle;
@@ -492,7 +497,7 @@ function update(dt, frame_dt = dt)
             if (arcade.active) {
                 crash_ram(v);
             }
-            damage_player((v.type === 'boss') ? 35 : (v.type === 'tank') ? 25 : 16, false, 'ram', v);
+            damage_player((v.type === 'boss') ? 35 : (v.type === 'tank') ? 25 : (v.storm?.kind === 'swarm') ? circuit_ram() : 16, false, 'ram', v);
             if (player.dash_time > 0) {
                 damage_enemy(v, 35*dt);
             }
@@ -724,6 +729,8 @@ function update(dt, frame_dt = dt)
 function update_pickups(dt)
 {
     const list = pickups;
+    // all of it comes to you after a stage of Ion Reach's circuit (arcade_circuit.js)
+    const reach = circuit_draws_in() ? Infinity : magnetic_radius();
     for (let i = 0; i < list.length; ++i) {
         const pickup = list[i];
         pickup.life -= dt;
@@ -733,7 +740,7 @@ function update_pickups(dt)
             pickup.full_said = true;
             label(pickup.x, pickup.y, 'CARGO FULL', gold);
         }
-        if (takes && (d < magnetic_radius())) {
+        if (takes && (d < reach)) {
             const pull = 1 - Math.exp(-(4 + upgrades.magnet*1.7)*dt);
             pickup.x += (player.x - pickup.x)*pull;
             pickup.y += (player.y - pickup.y)*pull;

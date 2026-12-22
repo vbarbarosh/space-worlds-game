@@ -59,7 +59,7 @@ const arcade_modes = {
 // eight times, so each world gets a task of its own, one world at a time). A task is its world's entry here (by the
 // world's number, Haven 0), a set of hooks the waves ask; each may be left out, and a world with no task flies its
 // waves as it always did. A Scroll lane has none. arcade_haulers.js is Haven's, arcade_nests.js Verdant's,
-// arcade_juggernauts.js Dustfall's, arcade_escape.js Nova Forge's.
+// arcade_juggernauts.js Dustfall's, arcade_circuit.js Ion Reach's, arcade_escape.js Nova Forge's.
 //   wave_start(n)   a wave begins (the first one: the world)
 //   update(dt)      each frame of the world after its first, between waves too
 //   source(size)    where the build-up's next squadron comes from and how many of its `size` come now:
@@ -78,7 +78,8 @@ const arcade_modes = {
 //   mark()          the third mark of the world's rank, in place of the flagship's time (arcade_rank.js)
 //   events          the kinds a wave's event is drawn from here, in place of the world's pool (arcade_events.js); an
 //                   empty list for none, and no headlines either (arcade_news.js)
-// A task can make a world of another shape than six waves round a depot (Nova Forge's is a way out, flown once):
+// A task can make a world of another shape than six waves round a depot (Nova Forge's is a way out, flown once; Ion
+// Reach's a hunt among its pylons):
 //   shape           the world's shape, in place of its own (arcade_shapes)
 //   waves, names    how many waves it has and what each is called; word: what the HUD calls a wave (Leg); flagship:
 //                   the wave its flagship comes in, when that is not the last
@@ -86,7 +87,8 @@ const arcade_modes = {
 //   fit(enemy)      puts a raider that warps in, or the flagship, where one can be
 //   kept()          what a retry and a save keep of it (arcade_snapshot's task); resume(kept) takes it up again as the
 //                   world begins and gives the wave to begin at; again: where a retry starts, in words
-//   one_way         no way back: no depot to dock at, and a raider left behind stays there (pace_stragglers)
+//   one_way         no way back: no depot to dock at, and a raider left behind stays there (pace_stragglers); the map
+//                   is laid by the run's dice, with none of the storms and arc pylons of its file (map_files.js)
 //   duel            the flagship's duel here, in place of the world's (boss_duels); down: what is said as it falls,
 //                   [title, line]
 const arcade_tasks = [];
@@ -288,6 +290,12 @@ function arcade_mode()
     return arcade_modes[difficulty] || arcade_modes.normal;
 }
 
+// A world's number that goes by the mode: {chill, normal, overload}
+function arcade_mode_pick(values)
+{
+    return values[difficulty] ?? values.normal;
+}
+
 // The task of the world being flown, or null: a Free run's, where the world has one (arcade_tasks)
 function arcade_task()
 {
@@ -413,7 +421,7 @@ function arcade_update(dt)
     // the run's first crowd of four close by says what the push wave is for (pulse.js)
     if (!arcade.push_hint && (push_ring.charges > 0) && (enemies.filter(v => (v.hp > 0) && (distance(v, player) < 420)).length >= 4)) {
         arcade.push_hint = true;
-        show_toast('PUSH WAVE · V', 'THROW THEM INTO EACH OTHER · EVERY CRASH AND BLAST GOES ON THE CHAIN', 4);
+        show_toast(touch_screen.matches ? 'PUSH WAVE' : 'PUSH WAVE · V', circuit_on() ? 'THROW THEM WHERE YOU WANT THEM · THEN CLOSE THE LOOP' : 'THROW THEM INTO EACH OTHER · EVERY CRASH AND BLAST GOES ON THE CHAIN', 4);
     }
     if (arcade.world !== campaign.world) {
         arcade.world = campaign.world;
@@ -846,6 +854,10 @@ function arcade_role_steer(v, move, d)
     // a Scroll lane's formation keeps to its way across the screen, a held one to its places on it (arcade_scroll.js)
     if (v.path) {
         return arcade_scroll_path_steer(v);
+    }
+    // a raider of Ion Reach's circuit (arcade_circuit.js)
+    if (v.storm) {
+        return circuit_steer(v, move, d);
     }
     if (v.hold) {
         return arcade_scroll_hold_steer(v);

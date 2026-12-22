@@ -270,6 +270,8 @@ function base_spawn_enemy(type)
         hauler: null,
         // Dustfall's juggernaut (arcade_juggernauts.js)
         juggernaut: false,
+        // its storm shield and what lightning does to it in Ion Reach's circuit (arcade_circuit.js)
+        storm: null,
         operation_id: null,
         operation_stage: null,
         escort_raider: false,

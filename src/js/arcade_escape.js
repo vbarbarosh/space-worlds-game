@@ -309,11 +309,6 @@ function escape_on()
     return arcade_task() === arcade_tasks[escape_world];
 }
 
-function escape_mode(values)
-{
-    return values[difficulty] ?? values.normal;
-}
-
 // A new world's map (generate_map): the way laid out over it, or nothing outside Nova Forge's Free world. By the run's
 // dice, so a way is the same again after a death and another in the next run
 function escape_generate()
@@ -531,7 +526,7 @@ function escape_wave_start(n)
     if (n === escape_legs) {
         escape_run_out();
     }
-    s.quiet = (n > 1) ? escape_mode(escape_holds) : 2;
+    s.quiet = (n > 1) ? arcade_mode_pick(escape_holds) : 2;
     arcade.squad_timer = s.quiet;
     if (through) {
         // a death from here on starts again at this door
@@ -557,7 +552,7 @@ function escape_set_down(n)
         door.state = (i < n - 2) ? 'gone' : (i > n - 2) ? 'shut' : (n === escape_legs) ? 'passed' : 'holds';
         door.open = (door.state === 'passed') ? 1 : 0;
         door.wait = door.full = escape_door_wait.all;
-        door.hold = escape_mode(escape_holds);
+        door.hold = arcade_mode_pick(escape_holds);
         door.reached = i === n - 2;
         for (const v of door.relays) {
             v.lit = i < n - 1;
@@ -717,15 +712,15 @@ function escape_pace()
         return s.surge_pace;
     }
     if (escape_running()) {
-        return clamp(escape_mode(escape_run_paces) + (player.x - s.front - escape_run_near)*escape_run_catch, 120, escape_run_most);
+        return clamp(arcade_mode_pick(escape_run_paces) + (player.x - s.front - escape_run_near)*escape_run_catch, 120, escape_run_most);
     }
-    const own = escape_mode(escape_paces)[s.leg];
-    const left = escape_mode(escape_door_clocks)[s.leg] - s.door_t;
+    const own = arcade_mode_pick(escape_paces)[s.leg];
+    const left = arcade_mode_pick(escape_door_clocks)[s.leg] - s.door_t;
     if (s.at_door && (left > 1)) {
-        return Math.max(own*escape_mode(escape_door_least), (escape_door_ahead().x - escape_door_half - s.front)/left);
+        return Math.max(own*arcade_mode_pick(escape_door_least), (escape_door_ahead().x - escape_door_half - s.front)/left);
     }
     const far = clamp((player.x - s.front - escape_far[0])/(escape_far[1] - escape_far[0]), 0, 1);
-    return own + (escape_mode(escape_paces_far) - own)*(s.at_door ? 0 : far);
+    return own + (arcade_mode_pick(escape_paces_far) - own)*(s.at_door ? 0 : far);
 }
 
 function escape_slow()
@@ -903,7 +898,7 @@ function escape_door_passed(door, last)
     }
     door.state = 'holds';
     door.at = s.t;
-    door.hold = escape_mode(escape_holds);
+    door.hold = arcade_mode_pick(escape_holds);
     door.reached = false;
     door.rush = (door.x - escape_door_half - s.front)/escape_reach_time;
     shake = Math.max(shake, 8);

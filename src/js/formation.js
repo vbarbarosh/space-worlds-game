@@ -32,7 +32,7 @@ function formation_start(ship)
     mouse_drive.active = false;
     mouse_drive.following = false;
     mouse_drive.held = false;
-    show_answer('IN FORMATION', 'FOLLOWING THE CONVOY / STEER, CLICK OR PRESS G TO BREAK OFF', 3);
+    show_answer('IN FORMATION', `FOLLOWING THE CONVOY / STEER${touch_screen.matches ? '' : ', CLICK OR PRESS G'} TO BREAK OFF`, 3);
 }
 
 function formation_stop(toast = true)

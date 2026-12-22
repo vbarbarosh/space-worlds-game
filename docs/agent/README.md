@@ -136,7 +136,7 @@ there is a decision to make.
 waves of raiders in each (three on a Scroll lane), the world's flagship in the
 last, and a break and the depot between worlds.
 A Free run begins where you say: `Where does the run begin?` (screen
-`arcade_break`) offers Haven and Nova Forge; press a world, then
+`arcade_break`) offers Haven, Ion Reach and Nova Forge; press a world, then
 `Begin in <World>` (`Menu` goes back). A Scroll run begins in Haven. Every run
 ends in Eclipse; the worlds between come in an order you choose, and the
 raiders grow with the step of the run, not with the world. A
@@ -145,9 +145,9 @@ over 48 s each. Each flagship is a fight of its own,
 said when it arrives and in `status` (its `flagship` line): the Crescent
 runs for a gate and gets away with its bounty if it reaches it; nests
 shield the Thorn Beetle; the Sawtooth's blade turns your shots until it rams a
-rock; the Storm Wheel is hurt through the gaps of its turning shell; the
-Iron Stair at its one glowing weak point; the Frost Crystal while it glows;
-on a Scroll lane the Furnace's ring of fire closes in and burns outside; the
+rock; the Iron Stair is hurt at its one glowing weak point; the Frost Crystal
+while it glows; on a Scroll lane the Storm Wheel through the gaps of its
+turning shell, and the Furnace's ring of fire closes in and burns outside; the
 Eclipse Eye's
 dome opens only while you are at the hole's edge. In Haven's Free world each
 of the first five waves brings a corsair hauler towing three containers to
@@ -170,6 +170,19 @@ five openings. The autopilot flies all of it, crews first, and `status` says
 under `arcade.star` which leg it is on, the crews aboard and how far behind
 the fire is. A death starts again at the last door passed. `dock` does
 nothing there: the fire takes the depot as you arrive.
+
+Ion Reach's Free world has five stages, no waves and no depot. Its raiders
+wear storm shields that stop every gun; only lightning goes through. Fly
+through a pylon and a live wire holds on to you, through the next and it is
+tied there; come back to a pylon of the chain and all inside the loop burns.
+A stage ends when enough are caught. The wire snaps past 1 150 m from its
+pylon; a gold pylon makes a loop strike far outside itself; cutters, which
+have no shield, cut your links, and your guns do hurt them. The Storm Wheel
+opens to your guns for 6 s when a loop closes round it. The autopilot flies
+all of it, and `status` says under `arcade.wire` the stage, how many it has
+caught, the pylons tied, how far the wire is stretched and how many are inside
+the loop if you closed it now. A death starts again at the stage it came in.
+`dock` does nothing there.
 
 In the arcade the autopilot flies for you: it keeps the nearest raider at gun range,
 sidesteps, collects pickups when the sky is clear, flies the flagship's

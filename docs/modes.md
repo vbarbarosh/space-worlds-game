@@ -7,14 +7,16 @@ player sees it is in [worlds/](worlds/README.md).
 ## Arcade
 
 One run through the eight worlds, about five minutes each: six waves, the
-world's flagship in the last (Nova Forge's Free world is another game, about
-three minutes long: below). No stations or contracts: a score, a combo
-and a best score (salvage left at the end scores 10 points each).
+world's flagship in the last (Nova Forge's and Ion Reach's Free worlds are
+other games, three to five minutes long: below). No stations or contracts: a
+score, a combo and a best score (salvage left at the end scores 10 points
+each).
 
-A Free run asks first where it begins: in Haven, or in Nova Forge ahead of
-its bursting star. The world the last run did not begin in is chosen as the
-question opens. The run goes on from there through the worlds left, Haven
-among them, and ends in Eclipse either way (`src/js/arcade_break.js`).
+A Free run asks first where it begins: in Haven, in Ion Reach among its
+pylons, or in Nova Forge ahead of its bursting star. As the question opens
+the newest of them you have not begun in yet is chosen, then the one you began
+in the longest ago. The run goes on from there through the worlds left, Haven
+among them, and ends in Eclipse in any case (`src/js/arcade_break.js`).
 
 ### A wave's shape
 
@@ -45,7 +47,7 @@ stand**), and a kill drops a repair kit, one in 20 s at most.
 Each world is to get a task of its own for its waves, one world at a time;
 a world with none flies the waves above. A Scroll lane has no task. In
 Haven, Verdant and Dustfall the task is flown over the waves; Nova Forge's
-takes their place.
+and Ion Reach's take their place.
 
 Haven's is **stop the haulers**. The Rim Corsairs tow the harbour's cargo
 away. As each of the five waves begins, a corsair hauler comes in at one
@@ -130,6 +132,51 @@ at the last door passed with the crews aboard then. The card says what to do
 next and points there, the map shows the fire, the doors and the crews, and
 the cleared screen pays for the crews in score.
 
+Ion Reach's is **catch them in lightning**: no waves, no depot, and little use
+for your guns. The raiders wear storm shields that stop every shot, blast and
+pulse; only lightning goes through them, and you make it. Thirteen pylons
+stand about 540 m from each other, so a loop's corners are on the screen at
+once. Fly through one and its live wire holds on to you; fly through the next
+and the wire is tied there and goes on with you; come back to a pylon of the
+chain and the loop closes: all inside it burns at once, and its pylons rest
+5 s.
+
+So the fight is about where you fly. The crowd comes straight at you, slower
+than you, and gathers inside your turn. Close the loop now on the few in it,
+or go round one pylon more for twice as many, with the crowd at your heels:
+each raider past the second in a loop is worth more than the one before, in
+points and in salvage. The wire stops what it crosses for a moment and burns
+the shots that meet it; stretched past 1 150 m it snaps, and the chain is
+lost. The mark at your first pylon says how many you would catch if you closed
+the loop now, and each of them wears a cyan ring. Your other tools change
+their work here: the guns push a raider off, the pulse holds the crowd still,
+the EMP takes the shields down for 7 s, and the push wave throws them where
+you want them.
+
+Five stages, each with something of its own, and each ends with the whole web
+discharging, the field cleared and the salvage flying to you:
+
+- **first light**: the seven pylons in the middle, a small crowd;
+- **the swarm**: the other six wake, the crowd is twice as large, and gunners
+  come with it;
+- **the overcharge**: the storm strikes a pylon and leaves it gold, and a loop
+  with a gold pylon in it strikes far outside itself too; tanks come, which
+  take two loops or a gold one;
+- **the cutters**: raiders with no shield that dash through your links and cut
+  them, so your guns have work again;
+- **the Storm Wheel**: it rolls from triangle to triangle of the web, shows
+  its way before it goes, and cuts every link it crosses. No gun hurts it
+  until a loop closes round it: then it stands open for 6 s, and your guns
+  work on it. Five loops take it down with no gun at all, a gold one counting
+  as two; with your guns on it while it is open, two to four do.
+
+A death costs a life and starts again at the stage it came in. The map shows
+the pylons, and the cleared screen pays for every raider caught. The card says
+what to do next, and its arrow alone is enough to learn the world by: it leads
+from pylon to pylon and back to the one that closes the loop. Round the Storm
+Wheel it leaves open the side the Wheel comes in by, so the loop is laid
+before the Wheel is in it, and then says to wait.
+
 ### The raiders
 
 Raiders come in squadrons; elites lead some of them, from Haven on (from
@@ -155,7 +202,9 @@ own way to be won:
 - its own nests shield the Thorn Beetle (Verdant), apart from the brood
   nests of its world's task;
 - the Sawtooth (Dustfall) stuns itself on a rock it charges into;
-- the Storm Wheel (Ion Reach) is hurt through the gaps of its turning shell;
+- the Storm Wheel (Ion Reach) opens to your guns when a loop of lightning
+  closes round it; on a Scroll lane it is hurt through the gaps of its turning
+  shell;
 - the Iron Stair (Obsidian) at one weak point at a time;
 - the Frost Crystal (Cryosphere) while it glows;
 - the Furnace (Nova Forge) holds the last gate, and a flash of the star opens
@@ -172,7 +221,8 @@ Three worlds change the fight, in the arcade and the campaign alike:
 - **Ion Reach**, the lightning world: an arc pylon strikes a ship that comes
   inside its ring once a gold ring has closed on it (1.1 s to get clear; 18
   damage, the shield first), and violet charge fields, most of them beside a
-  pylon, fill the pulse while you stay in them.
+  pylon, fill the pulse while you stay in them. In the arcade's Free kind its
+  pylons are yours instead, to tie your wire to (above).
 - **Obsidian**, the magnetic world: its dark spires draw ships in within
   280 m and bend the shots that pass into themselves, yours and the raiders'
   alike, so a spire covers whoever keeps it between them and the guns; a
@@ -180,7 +230,8 @@ Three worlds change the fight, in the arcade and the campaign alike:
 
 Each arcade world has a shape of its own: its size (up to Dustfall's 7.6 ×
 6.6 km) and proportions (Verdant 9.6 × 4.4 km long, Obsidian 5.6 × 8 km
-tall, Nova Forge a corridor of 21.6 × 3.6 km), its station in the middle, at an end or
+tall, Nova Forge a corridor of 21.6 × 3.6 km, Ion Reach a board of 4.6 ×
+2.8 km), its station in the middle, at an end or
 on a rim, and its rock fields strewn, in a band, a ring, a belt, columns or
 outcrops.
 
@@ -217,7 +268,8 @@ one and retries its world from the first wave, as you began it, the depot
 opening first so you can try another kit; the last ends the run, its score
 against your best. A save keeps the score, salvage, gear and lives, and
 loading it starts its world again from the first wave. In Nova Forge's Free
-world both begin at the last door passed. A flagship that got away stays dim
+world both begin at the last door passed, in Ion Reach's at the stage you were
+in. A flagship that got away stays dim
 in the cleared screens' row to the run's end.
 
 ### Streak, rival and rank
@@ -239,7 +291,8 @@ Three reasons for one more go, in both kinds (`src/js/arcade_streak.js`,
 - **a rank** for each world on its cleared screen, S to C, by three marks:
   a streak of 30, a quarter of the hull lost at most, and on a lane a tenth
   of the raiders let through at most, in Free the flagship down in 30 s (in
-  Nova Forge twelve crews saved instead);
+  Nova Forge twelve crews saved instead, in Ion Reach a whole crowd in one
+  loop, 15 on NORMAL as the run's first world, more with each step);
   the best of each world kept for each kind. The run's last world ends in
   the run's finale, with no rank.
 

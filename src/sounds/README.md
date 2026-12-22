@@ -2,9 +2,9 @@
 
 A file is one take of one sound: `shot_3.mp3` is the third take of `shot`, `wreck_haven_2.mp3` the second of what
 Haven makes of a wreck; how each sound plays, and how many takes it has, is in its file of `src/js/sfx/`.
-`engine_1` and `thrust_1`, the engine's, and `star_fire_1`, the roar of Nova Forge's bursting star, are loops: a period
-of 4 s, 5 s long, so any 4 s of it join their own start. `star_rise_1`, the seconds before a flash of that star, is
-played by `src/js/arcade_escape_sound.js` on the flash's own clock.
+`engine_1` and `thrust_1`, the engine's, `star_fire_1`, the roar of Nova Forge's bursting star, and `wire_live_1`, the hum
+of Ion Reach's live wire, are loops: a period of 4 s, 5 s long, so any 4 s of it join their own start. `star_rise_1`,
+the seconds before a flash of that star, is played by `src/js/arcade_escape_sound.js` on the flash's own clock.
 
 `bin/build` packs them into the page (the `<!-- sounds sounds as sound_files -->` line of `src/index.html`), and
 `src/js/sound_track.js` plays them. `bin/play-check recordings` fails on a take with no file and on a file no take
@@ -26,7 +26,9 @@ page is `https://freesound.org/s/<number>/`.
 
 | Freesound | By | Its title |
 |---|---|---|
+| 2689 | Pingel | th_loud.wav |
 | 38245 | nednednerb | thunder2.wav |
+| 45198 | stomachache | brokenfridge.WAV |
 | 67464 | qubodup | explosion_7.flac |
 | 67470 | qubodup | m67_fragmentation_grenade_explosion_2.flac |
 | 67473 | qubodup | m67_fragmentation_grenade_explosion_3_no_echo.flac |
@@ -60,10 +62,13 @@ page is `https://freesound.org/s/<number>/`.
 | 214456 | Quaker540 | HQ Flamethrower - Burning |
 | 215447 | laribum | ps_fast_flighby_01.wav |
 | 237974 | Zovex | Large Rocket Engine |
+| 242013 | Samulis | Thunder Powerful (mono) |
 | 244238 | chewiesmissus | Glass Smash.wav |
 | 244394 | Werra | Bang/Explosion Metallic |
 | 249931 | hintringer | pressing a light toggle switch |
 | 251759 | misosound | BOOMING PUNCHY EXPLOSION - close, big SCHOEPS MK41.wav |
+| 253953 | Yoyodaman234 | Thunder 1 |
+| 254866 | blukotek | swish twig.wav |
 | 256308 | Kodack | Lighter |
 | 267341 | coolguy244e | Bullet hit |
 | 267573 | cognito perceptu | sharp smashing ice.wav |
@@ -112,6 +117,8 @@ page is `https://freesound.org/s/<number>/`.
 | 386213 | ldezem | Steel - Chain drop |
 | 386218 | ldezem | Steel - Combination drop short |
 | 386404 | ldezem | Tool-case - Big Tool-case close |
+| 388281 | deleted_user_6479820 | Single Swish |
+| 394099 | deleted_user_6479820 | Whip Crack Swish |
 | 394959 | parabolix | thunder boomer_raw.wav |
 | 396240 | weaveofkev | Welding_Electric Sparks.wav |
 | 396325 | SuperPhat | SemiAutoRifle1 |
@@ -133,9 +140,11 @@ page is `https://freesound.org/s/<number>/`.
 | 422633 | Aurelon | Break something (ice/glass/...) |
 | 425704 | moogy73 | Woosh_Low_Short_01.wav |
 | 426586 | MootMcnoodles | Door close medium distance.wav |
+| 427417 | s-light | Thunder big (wav) |
 | 431825 | moosegravy | Medium distance shotgun 1.wav |
 | 431831 | moosegravy | Sauer 404 close shot 3.wav |
 | 433591 | jacklmurr27 | Car Trunk |
+| 434344 | draftcraft | Buzzing old fridge |
 
 The orchestra (tubas, trombones, horns, cellos, timpani, gongs, cymbals, harp and marimba: the brass of a wave, a win,
 a warning, and the notes of a pickup) is the Versilian Studios Chamber Orchestra 2: Community Edition, uploaded by

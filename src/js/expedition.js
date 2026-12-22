@@ -305,8 +305,9 @@ let radiation_briefed_world = null;
 // lining, and a race is not a test of one)
 function radiation_rate()
 {
-    // nor on the way out of Nova Forge: its fire is the danger there (arcade_escape.js)
-    if (race_mode.active || escape_on()) {
+    // nor on the way out of Nova Forge, nor among Ion Reach's pylons: the danger there is another (arcade_escape.js,
+    // arcade_circuit.js)
+    if (race_mode.active || escape_on() || circuit_on()) {
         return 0;
     }
     const c = expedition_conditions[campaign.world];

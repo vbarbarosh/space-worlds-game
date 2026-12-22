@@ -345,6 +345,8 @@ part of the game has to call for most of these.
 | `juggernaut_charge`, `juggernaut_stun`, `juggernaut_plate`, `juggernaut_buried` | Dustfall's juggernauts in the arcade (`src/js/arcade_juggernauts.js`): its drive winding up before a charge; the charge ending in a rock; a shot its plating shrugs off; a cliff come down on it. It arrives with `event_danger`, and five buried ring `upgrade` |
 | `star_burst`, `star_fire`, `star_rise`, `star_tongue`, `star_flash` | Nova Forge's star in the arcade's Free kind (`src/js/arcade_escape.js`, `src/js/arcade_escape_sound.js`): the star bursting as you arrive; the fire behind you, a loop that grows as it nears; a surge in it as it closes in; a tongue striking; a flash. A flash is told with `event_danger` |
 | `relay_lit`, `door_open`, `door_shut`, `door_burst`, `crew_aboard` | the same world's doors and crews: a relay lit (all of them ring `upgrade`); a door sliding open, shutting behind you, and giving way to the fire, as a bulkhead does; a crew taken aboard |
+| `wire_tie`, `wire_live`, `wire_snap` | Ion Reach's live wire in the arcade's Free kind (`src/js/arcade_circuit.js`, `src/js/arcade_circuit_sound.js`): the wire tied to a pylon, a step up the scale with each; its hum while it is on you, a loop that rises as it is stretched; the wire snapping, or a link cut |
+| `loop_close`, `storm_gather`, `web_burst`, `cutter_dash` | the same world's strikes: a loop closing on what is inside it, deeper and louder the more it holds; the storm gathering over the pylon it is about to strike (then `storm`); the whole web's discharge as a stage ends; a cutter dashing at a link |
 | `overheat`, `guns_ready` | your guns locked by heat, and free again |
 | `combo` | the combo one higher, a step up the scale with each |
 | `graze`, `streak_lost` | a raider's shot that just missed you (`src/js/arcade_streak.js`), climbing through a run of them; a streak long enough for the game to call out, broken |
@@ -600,15 +602,22 @@ over the root.
 - **Storms:** four ion fields round the station on a 16 s cycle (3 s of
   warning, then 4 s active; `storm` every 2.5 s inside): they charge the
   pulse and drain the shield.
-- **Arc pylons:** eight (six in the arcade); come within 230 m and one charges
-  for 1.1 s (`enemy_beam`) and strikes for 18 (`storm`, quieter if you got
-  clear), then rests 2.4 s. Violet fields round them charge the pulse.
+- **Arc pylons:** eight (six on an arcade Scroll lane); come within 230 m and
+  one charges for 1.1 s (`enemy_beam`) and strikes for 18 (`storm`, quieter if
+  you got clear), then rests 2.4 s. Violet fields round them charge the pulse.
+- **In the arcade's Free kind** the pylons are yours: a live wire hums behind
+  you, ties to each with a note higher than the one before (`wire_tie`), and
+  the loop you close goes off as a crack with thunder under it
+  (`loop_close`), one burst after another inside it. Your guns only tap at
+  the storm shields.
 - **Raiders:** the Volt Collective, with ion guns (`enemy_ion`) that drain
   the pulse; a third are marksmen. Elites blink 300 m. Events: ace, convoy.
 - **Flagship, the Storm Wheel:** spins at range; four-way ion volleys,
   lightning spokes sweeping a quarter turn, blink jumps; pods shield its hub
-  in its second phase. In the arcade a turning shell with two gaps; its arcs
-  light every plate but the gaps (`enemy_beam`, then `storm`).
+  in its second phase. On an arcade Scroll lane a turning shell with two gaps;
+  its arcs light every plate but the gaps (`enemy_beam`, then `storm`). In
+  Free it rolls over the web, its drive winding up before each roll
+  (`juggernaut_charge`), and a loop closed round it opens it.
 - **Music:** A minor, a brisk rain of notes: glassy digital notes with two
   echoes and an arpeggio between them, a sub bass, a thin pad, tight hats.
 - **Its sounds can carry:** electricity: crackle, hum, thunder.

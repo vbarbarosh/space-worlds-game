@@ -509,6 +509,12 @@
     justify-content: center;
 }
 
+/* three to choose from, where a run begins */
+.ui .route-cards.is-three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
 .ui .route-card {
     display: flex;
     flex-direction: column;
@@ -521,6 +527,11 @@
     text-align: left;
     cursor: pointer;
     transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+}
+
+.ui .is-three .route-card {
+    gap: 10px;
+    padding: 14px 18px 16px;
 }
 
 .ui .route-card:hover {
@@ -731,8 +742,17 @@
     }
 
     .ui .pick-cards,
-    .ui .route-cards {
+    .ui .route-cards,
+    .ui .route-cards.is-three {
         grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* three one under another, all in sight: what each asks of you is enough to choose by */
+    .ui .route-map.is-first,
+    .ui .is-three .rc-head,
+    .ui .is-three .rc-lines,
+    .ui .is-three .rc-rules {
+        display: none;
     }
 
     .ui .pick-card {

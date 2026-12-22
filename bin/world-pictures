@@ -11,19 +11,25 @@ const page_file = path.join(__dirname, '..', 'build', 'dev.html');
 const sprites_dir = path.join(__dirname, '..', 'src', 'sprites', 'worlds');
 const worlds = ['haven', 'verdant', 'dustfall', 'ion-reach', 'obsidian', 'cryosphere', 'nova-forge', 'eclipse'];
 // The world's own sprites shown on its page: the planet, the station, rocks, scenery, gates, and what only some worlds
-// have (Haven's satellites, Ion Reach's pylon, Obsidian's spire, Eclipse's black hole, Nova Forge's way out)
+// have (Haven's satellites, Ion Reach's arc pylon and the pylon of its live wire, Obsidian's spire, Eclipse's black hole,
+// Nova Forge's way out)
 const sprites = ['planet-{world}', 'station', 'asteroid-1', 'asteroid-rich-1', 'scenery-1', 'scenery-2', 'scenery-3',
     'debris-wreck-1', 'beacon', 'jump-gate', 'world-gate', 'satellite-1', 'pylon', 'spire'];
-const sprites_by_world = {'nova-forge': ['door', 'relay', 'crew-pod'], 'eclipse': ['black-hole']};
+const sprites_by_world = {'ion-reach': ['coil'], 'nova-forge': ['door', 'relay', 'crew-pod'], 'eclipse': ['black-hole']};
 // Each world's special thing in the arcade, the shot of it centred on the first one (the game's list of them): Dustfall's
-// cliffs, Ion Reach's arc pylons, Obsidian's magnetic spires, Eclipse's black hole; Nova Forge's is its star's fire at a
-// door, a scene of its own with the ship and the fire set in their places (page_star)
+// cliffs, Obsidian's magnetic spires, Eclipse's black hole; Ion Reach's is a loop about to close round its raiders, a
+// moment of the dev page, and Nova Forge's its star's fire at a door, the ship and the fire set in their places
+// (page_star), each taken so long after it opens (ms). Ion Reach has a second one, an arc pylon as the campaign and its
+// Scroll lane have them
 const features = {
-    'dustfall': {list: 'cliffs.map(v => v.rock)', zoom: 1.4},
-    'ion-reach': {list: 'pylons', zoom: 2},
-    'obsidian': {list: 'spires', zoom: 1.6},
-    'nova-forge': {query: '&wave=2&star=door', star: {at: 'door', lead: 430}, list: '[{x: player.x + 120, y: player.y}]', zoom: 0.9},
-    'eclipse': {list: 'black_holes', zoom: 1.2},
+    'dustfall': [{list: 'cliffs.map(v => v.rock)', zoom: 1.4}],
+    'ion-reach': [
+        {query: '&wave=3&circuit=loop', wait: 600, list: '[{x: (circuit_run.chain[0].x + circuit_run.chain[2].x)/2 + 80, y: (circuit_run.chain[0].y + circuit_run.chain[2].y)/2}]', zoom: 0.95},
+        {name: 'arc-pylon', query: '&kind=scroll', list: 'pylons', zoom: 2},
+    ],
+    'obsidian': [{list: 'spires', zoom: 1.6}],
+    'nova-forge': [{query: '&wave=2&star=door', star: {at: 'door', lead: 430}, wait: 1500, list: '[{x: player.x + 120, y: player.y}]', zoom: 0.9}],
+    'eclipse': [{list: 'black_holes', zoom: 1.2}],
 };
 // where a world's station and its raiders are taken, when its Free world is not the place: Nova Forge's fire takes the
 // station in the first seconds, and its star's burst whitens all of the first
@@ -39,8 +45,8 @@ const usage = `usage: bin/world-pictures [world...]
     Takes the pictures of each world's page of the docs (docs/worlds/<world>/) from build/dev.html, as the game draws
     them, with no HUD: the world in an arcade fight (world.jpg), its station (station.jpg), each kind of raider it
     sends and an elite, frozen in open space (raider-<kind>.jpg), its flagship in its wave (flagship.jpg), and its
-    special thing when it has one (feature.jpg); and copies the world's sprites there (src/sprites/worlds/). Run it
-    after bin/build, when a world's look changes. Exits 1 on any failure.
+    special thing when it has one (feature.jpg; Ion Reach's arc pylon besides, arc-pylon.jpg); and copies the world's
+    sprites there (src/sprites/worlds/). Run it after bin/build, when a world's look changes. Exits 1 on any failure.
 
     worlds: ${worlds.join(', ')}`;
 
@@ -125,15 +131,16 @@ async function world_shots(page, hooked, world, out_dir)
     await run(page_view, {zoom: 0.5});
     await jpeg('world');
     // its special thing
-    if (features[world]) {
-        const {query, star, list, zoom} = features[world];
-        if (star) {
+    for (const {name, query, star, wait, list, zoom} of features[world] || []) {
+        if (query) {
             await open(query);
-            await run(page_star, star);
-            await page.waitForTimeout(1500);
         }
+        if (star) {
+            await run(page_star, star);
+        }
+        await page.waitForTimeout(wait || 0);
         await run(page_view, {zoom, at: list});
-        await jpeg('feature');
+        await jpeg(name || 'feature');
     }
     // its raiders in a row in open space, each cut out
     await open(scenes.raiders);
@@ -217,7 +224,7 @@ function page_raiders(options)
     const kinds = ['chaser', 'tank', 'shooter', 'splitter', 'lancer'].filter((v, i) => worlds[campaign.world].mix[i] > 0);
     const job = Object.keys(raider_kinds).find(v => raider_kinds[v].world === campaign.world);
     // the station counts at its full size, with its shelter round it
-    const things = [{x: station.x, y: station.y, r: station_size*1.5}, ...ore_nodes, ...scenery, ...black_holes, ...world_zones, ...pylons, ...spires, ...world_gates, ...portals, ...drifting_debris];
+    const things = [{x: station.x, y: station.y, r: station_size*1.5}, ...ore_nodes, ...scenery, ...black_holes, ...world_zones, ...pylons, ...circuit_run.pylons, ...spires, ...world_gates, ...portals, ...drifting_debris];
     let best = null;
     for (let i = 0; i < 400; ++i) {
         const p = {x: rand(world.w*0.1, world.w*0.9), y: rand(world.h*0.1, world.h*0.9)};

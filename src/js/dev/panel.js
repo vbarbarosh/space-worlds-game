@@ -29,7 +29,9 @@ window.dev_state = function () {
         gates: world_gates.map(v => ({x: Math.round(v.x), y: Math.round(v.y), r: v.r, to: worlds[v.destination].name, bearing: galaxy_bearing(campaign.world, v.destination)})),
         portals: portals.map(v => ({x: Math.round(v.x), y: Math.round(v.y), r: v.r, label: v.label, destination: v.destination})),
         beacons: beacons.map(v => ({x: Math.round(v.x), y: Math.round(v.y)})), combat_zone: {...combat_zone},
-        // Ion Reach's arc pylons with their reach and its charge fields (ion_pylons.js), and the storms they keep clear of
+        // whether the world asks for arc pylons and charge fields, Ion Reach's but in a Free run; those with their reach
+        // (ion_pylons.js), and the storms they keep clear of
+        pylons_asked: (campaign.world === pylon_world) && !circuit_on(),
         pylons: pylons.map(v => ({x: Math.round(v.x), y: Math.round(v.y), reach: pylon_reach, phase: v.phase})),
         charge_fields: charge_fields.map(v => ({x: Math.round(v.x), y: Math.round(v.y), r: v.r, beside: !!v.pylon})),
         storms: world_zones.map(v => ({x: Math.round(v.x), y: Math.round(v.y), r: v.r})),
@@ -124,6 +126,7 @@ function dev_panel_init()
         dev_pylon_open();
         dev_spire_open();
         dev_star_open();
+        dev_circuit_open();
         dev_map_play_note();
         dev_maker_fly_note(sounds_made);
     }, 0);

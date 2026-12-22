@@ -482,6 +482,7 @@ function render_chart_local(map)
     draw.fillRect(0, 0, Math.max(0, edge.x), 620);
     draw.fillRect(edge.x + edge.w, 0, Math.max(0, 960 - edge.x - edge.w), 620);
     escape_render_map(draw, sx, sy, 960, 620, b.x, b.y);
+    circuit_render_map(draw, sx, sy, b.x, b.y);
     const things = map_things();
     draw.save();
     draw.setLineDash([5, 5]);
@@ -616,6 +617,7 @@ function render_minimap()
         return;
     }
     escape_render_map(ctx, sx, sy, gw, gh);
+    circuit_render_map(ctx, sx, sy);
     const home = point(station);
     map_icon(ctx, 'station', home.x, home.y, 11);
     for (const v of map_things()) {

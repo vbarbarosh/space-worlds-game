@@ -394,6 +394,10 @@ function damage_enemy(enemy, damage)
         enemy.flash = 0.08;
         return;
     }
+    // Ion Reach's storm shields let only lightning through (arcade_circuit.js)
+    if (circuit_shield_stops(enemy)) {
+        return;
+    }
     const health = play_log_health(enemy);
     // a flagship takes more while its hull is exposed, less while its pods guard it (boss_hit_factor)
     expedition_base_damage_enemy(enemy, (enemy.type === 'boss') ? damage*boss_hit_factor(enemy) : damage);

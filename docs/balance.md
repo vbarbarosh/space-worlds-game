@@ -822,7 +822,7 @@ an ore rock cuts it by its damage (the arcade's rocks break and drop salvage,
   | Haven, the Crescent | runs for the portal farthest from you 1.8 to 4.2 km off, there in 62, 46, 40 s unhurt (CHILL, NORMAL, OVERLOAD); each third of its hull lost slows it ×0.8 and opens it 2.5 s; at the gate it gets away: the wave goes on, no flagship bounty, the cleared screen says so | 2 s between attacks (the campaign's 1.1); two fans, then a wide fan, its ring and a fan; no strafe | 50%, no last stand |
   | Verdant, the Thorn Beetle | 2, 3, 3 nests 600 m round it, unarmed, a tenth of its hull each; while one stands grown, a shield round the Beetle stops every hit; at half its hull 1, 2, 2 more sprout, and the shield rises again 2.5 s later | as the campaign's | 50%, no last stand |
   | Dustfall, the Sawtooth | its blade lets half of a shot through; a charge that ends on a rock stuns it 4.5, 3.6, 3.2 s, hits ×2; the rock in its lane is lit while it winds up | saw charge, hatch missiles, charge, flak; then two charges in a row, more missiles; two lancers at half | 40%, no last stand |
-  | Ion Reach, the Storm Wheel | a shell of six plates with two gaps turns round its core at 0.32 rad/s and stops your shots; below half eight plates, two gaps, 0.45 rad/s, turning back every 6 s; lit lanes show the gaps | its spokes become arcs: lightning out to 700 m across each plate's side, 12 a hit and your pulse drained, safe in the gaps; no pods | 50%, no last stand |
+  | Ion Reach, the Storm Wheel | in Free it rolls over the web and only a loop of lightning opens it ([Ion Reach's web of pylons](#ion-reachs-web-of-pylons)); on a lane a shell of six plates with two gaps turns round its core at 0.32 rad/s and stops your shots; below half eight plates, two gaps, 0.45 rad/s, turning back every 6 s; lit lanes show the gaps | its spokes become arcs: lightning out to 700 m across each plate's side, 12 a hit and your pulse drained, safe in the gaps; no pods | 50%, no last stand |
   | Obsidian, the Iron Stair | stands still and turns its bow to you at 0.3 rad/s; armour stops your shots but at one weak point, each a quarter of its hull, opening in turn at its stern, a flank, the other flank, its bow; a broken one opens the hull 2 s | three rail sights, never five; they hold fire while you are more than 1.1 rad off its bow; 1.8 s between attacks | 50%, no last stand |
   | Cryosphere, the Frost Crystal | ice lets 15% of a hit through; it glows (×1.5) after its spiral, while it gathers its nova and 3 s after it, and while it roars at half | no plates; its nova gathers 2.4 s (the campaign's 1.4) | 66%, 33% |
   | Nova Forge, the Furnace | in Free it holds the last gate ([Nova Forge's star](#nova-forges-star)); on a lane a ring of fire 1400 m round the fight closes to 620, 500, 440 m as it heats (75% of its hull lost and the time: 240 s, 150 s in its second half); outside it, 10 a hit and your guns heat 30 a second; it keeps inside | as the campaign's | 50%, 20% |
@@ -1078,8 +1078,9 @@ an ore rock cuts it by its damage (the arcade's rocks break and drop salvage,
   | Jammer | a gunner with twice the hull, 900–1300 m off; while it lives the minimap and the radar show only it | Verdant, Dustfall, Obsidian |
   | Heat surge | every 6 s a line of 8 vents, 1400 m long, across your way; each warns for 1.4 s, then bursts for 22 within 80 m | Nova Forge, Eclipse |
 
-  Nova Forge draws its events on a Scroll lane only: its Free world has its
-  star's flashes in their place.
+  Nova Forge and Ion Reach draw their events on a Scroll lane only: the first's
+  Free world has its star's flashes in their place, the second's the storm
+  striking its pylons.
   The ion storm (your shield at 0 for the wave, wherever you were) went on
   2026-10-15: there was no answer to it, and it undid Ion Reach's own storms.
 - A ship that explodes sends a front 900 m/s over 1.8 × its blast size; each
@@ -1230,15 +1231,15 @@ shoot what flies over it (`src/js/arcade_cliffs.js`; the campaign has none).
 
 ## Ion Reach's arc pylons and charge fields
 
-Ion Reach's own trick, in the campaign and in both kinds of the arcade
-(`src/js/ion_pylons.js`; none in the Races mode). The world rules' summary
-and the arcade's route card say it (Arc pylons), and the arcade's arrival says
-it once: ARC PYLONS · THEY STRIKE A SHIP INSIDE THEIR RING · VIOLET FIELDS
-FILL YOUR PULSE.
+Ion Reach's own trick, in the campaign and on the arcade's Scroll lane
+(`src/js/ion_pylons.js`; none in the Races mode, and none in the arcade's Free
+kind, whose [web of pylons](#ion-reachs-web-of-pylons) is another thing). The
+world rules' summary and the lane's route card say it (Arc pylons), and the
+lane's arrival says it once: ARC PYLONS · THEY STRIKE A SHIP INSIDE THEIR
+RING · VIOLET FIELDS FILL YOUR PULSE.
 
-- **Where:** 8 pylons round the campaign's station 2.6 to 4.4 km out, 6 round
-  the arcade's depot 1.5 to 2.7 km out (`pylon_rings`); on a Scroll lane one
-  every 1.7 km (`pylon_lane_gap`) from 1.8 km along to 1.2 km before its end,
+- **Where:** 8 pylons round the campaign's station 2.6 to 4.4 km out
+  (`pylon_round`); on a Scroll lane one every 1.7 km (`pylon_lane_gap`) from 1.8 km along to 1.2 km before its end,
   150 to 300 m either side of its middle in turn (`pylon_lane_across`), 6 on
   Ion Reach's 13 km. Out of the shelter, every range, pull and storm
   ([placement.md](placement.md#round-them)); two pylons' rings 400 m apart.
@@ -1259,7 +1260,8 @@ FILL YOUR PULSE.
   takes first, so a field that filled it would cancel its own risk.
 - Raiders are neither struck nor charged.
 - Measured (`bin/playtest`'s bot, NORMAL, Ion Reach its fourth world, no
-  Ion Reach death in any run before or after). The bot as it was, blind to
+  Ion Reach death in any run before or after; Free had them then, 6 round its
+  depot). The bot as it was, blind to
   the pylons: struck for 13 to 25 in Free (seeds 1 to 3) and 38 to 63 on a
   Scroll lane (seeds 1, 2) a world, out of 199 to 450 taken there. Steering
   out of a ring as it steers out of a pull (as now): Free seeds 1 to 9 no
@@ -1670,6 +1672,92 @@ The bot saved all fifteen crews in each. What the interest counts there is in
 [interest.md](interest.md#the-measures). On OVERLOAD, begun in Nova Forge,
 three runs of three were won, with two deaths there.
 
+## Ion Reach's web of pylons
+
+Ion Reach's task in the arcade's Free kind (`src/js/arcade_circuit.js`; none
+on a Scroll lane, none in the campaign) takes the place of the waves: tie a
+live wire from pylon to pylon and close it round the raiders, whose storm
+shields stop everything else. The world's arrival says it: CATCH THEM IN
+LIGHTNING · THEIR SHIELDS STOP YOUR GUNS · FLY PYLON TO PYLON · CLOSE THE LOOP
+ROUND THEM. Three values in a row are CHILL, NORMAL and OVERLOAD.
+
+| What | Value | Where |
+|---|---|---|
+| the board | 4.6 × 2.8 km, the station at its west end; thirteen pylons in rows of four, five and four, each 540 m from those beside it and shaken up to 34 m each way by the run's dice: fourteen triangles, about 6 s to fly round one | `circuit_shape`, `circuit_rows`, `circuit_step`, `circuit_shaken` |
+| the wire | taken or tied within 95 m of a pylon; it snaps past 1 150 m; what it or a link crosses stands still 0.9 s, and again no sooner than 1.9 s after it was caught | `circuit_touch`, `circuit_wire_most`, `circuit_hold`, `circuit_hold_again` |
+| a loop | burns what is inside it and within 70 m of its links, the nearest to you first, 0.055 s apart, all within 0.8 s; its pylons rest 5 s | `circuit_side`, `circuit_burn_gap`, `circuit_burn_most`, `circuit_rest` |
+| the raiders to catch, by stage | 8, 18, 20, 22; 10, 24, 26, 28; 11, 26, 28, 30; 4.5% more a step of the run; then the Storm Wheel | `circuit_quotas`, `circuit_quota_more` |
+| the crowd about at once | as a stage begins and 30 s into it: CHILL 6 to 7, 8 to 11, 8 to 11, 8 to 12, with the Wheel 5 to 7; NORMAL 7 to 9, 9 to 14, 9 to 14, 10 to 15, 6 to 8; OVERLOAD 7 to 9, 10 to 14, 10 to 14, 11 to 15, 5 to 7; and 0.6, 0.9, 1.4 more a step | `circuit_crowds`, `circuit_grow`, `circuit_more` |
+| its pace | 105, 128, 136 m/s, 5, 9, 9 more a step, each raider within 12% of it (a Scout cruises at 285, a Cruiser at 222) | `circuit_paces` |
+| its rams | 8, 11, 12 of your hull, 1, 2.5, 2.5 more a step; elsewhere a ram takes 16, but here there are many | `circuit_rams` |
+| gunners and tanks | one gunner at a time from the second stage; past the run's first world two in the fourth on NORMAL, in the third and fourth on OVERLOAD, and one more in each from the run's fourth world on; one tank in the third and fourth | `circuit_gunners`, `circuit_gunners_wanted`, `circuit_tanks` |
+| a tank | a loop takes 55% of its hull, a gold one all of it; its shield is down 6 s after | `circuit_tank_share`, `circuit_shield_down` |
+| a gold pylon | the storm strikes one every 6 s in the third stage, 11 in the fourth, 9 with the Wheel, 1.6 s after it shows; gold for 11 s; a loop with it strikes 380 m outside itself. The bolt burns raiders within 140 m, and takes 18 off you | `circuit_gold_gaps`, `circuit_gold_tell`, `circuit_gold_time`, `circuit_gold_side`, `circuit_bolt_reach`, `circuit_bolt_hit` |
+| the cutters | 1, 2, 3 in the fourth stage, one with the Wheel on OVERLOAD; no shield; 150, 185, 205 m/s to a place 240 m off a link, 0.8 s of warning, then a dash at 640 m/s | `circuit_cutters`, `circuit_cutter_paces`, `circuit_cutter_off`, `circuit_cutter_tell`, `circuit_cutter_cut` |
+| your other tools on a storm shield | a shot pushes its raider by its damage in m/s, up to 95; the pulse holds it 1.6 s; the EMP takes the shield down for 7 s; the push wave throws it, as anywhere | `circuit_push`, `circuit_push_most`, `circuit_pulse_hold`, `circuit_emp_down` |
+| a stage's end | the whole web discharges, a front of 2.2 km/s from you for 1.5 s, the salvage flies to you, and 3.5 s pass before the next | `circuit_web_speed`, `circuit_web_time`, `circuit_breather` |
+| the Storm Wheel | 16 of a flagship's hull, the part your guns meet (a loop takes its share of any hull): in the seconds it stands open they take 5 to 20% of it, so two to four loops do instead of five; rolls at 125 m/s from triangle to triangle, a quarter faster in its second half, stays 6.5, 5.6, 5.2 s in each, 5, 4.2, 3.8 in its second half, and shows its way 1.6 s ahead; its volleys come every 2.6 s, 3.8 on OVERLOAD | `circuit_wheel_pace`, `circuit_wheel_stay`, `circuit_wheel_tell`, `circuit_wheel_gaps`, the task's `duel` |
+| a loop round the Wheel | takes 20% of its hull, a gold one 40%, and opens it to your guns for 6 s; at its half it drops a repair kit | `circuit_wheel_share`, `circuit_wheel_open` |
+| what a loop pays | n raiders at once: n × (n − 2) × 60 points, and n × n × 0.3 ◆: 3 for three, 30 for ten, 68 for fifteen | `circuit_loop_points`, `circuit_loop_pay` |
+| the world's end | 40 points a raider caught | `circuit_points_end` |
+| its mark for the rank | a whole crowd in one loop: 12, 15, 15 raiders, 0.6, 0.9, 1.4 more a step | `circuit_crowd_most` |
+
+Measured (2026-12-22), first by two scripted pilots with a run's three lives:
+as the run's first world in the first ship, later with the kit the bot's won
+run brought into its world of that step (`arcade_trial_kits`). The first
+steers anew every frame; the slow one three times a second, and it never uses
+its turbo. How many cleared the world, with the lives all six lost:
+
+| The run's world | NORMAL | s | NORMAL, slow | s | OVERLOAD | OVERLOAD, slow | CHILL, slow |
+|---|---|---|---|---|---|---|---|
+| first | 6 of 6, 3 lives | 196 | 6 of 6, 4 lives | 225 | 4 of 6, 12 lives | 0 of 6, 18 lives | 6 of 6 |
+| second | 6 of 6 | 169 | 6 of 6 | 169 | 6 of 6 | 6 of 6 | 6 of 6 |
+| third | 6 of 6 | 173 | 6 of 6 | 187 | 6 of 6, 1 life | 6 of 6, 1 life | 6 of 6 |
+| fourth | 6 of 6 | 198 | 6 of 6 | 250 | 6 of 6 | 6 of 6, 1 life | 6 of 6 |
+| sixth | 6 of 6 | 184 | 6 of 6 | 243 | 6 of 6, 2 lives | 5 of 6, 4 lives | 6 of 6 |
+| seventh | 6 of 6 | 264 | 6 of 6 | 268 | 6 of 6 | 5 of 6, 2 lives | 6 of 6 |
+
+Two flights of the slow pilot on OVERLOAD, one in the sixth world and one in
+the seventh, were stopped after eight minutes, alive and at the Wheel; they
+count as not cleared.
+
+A loop's best grew from 16 raiders in the first world to 23 in the seventh,
+the salvage from 680 to 1 870. The first world is the hardest, for its ship has
+one gun, 100 hull and one repair kit. With the first world's crowd at every
+step (tried first) 180 flights of the later steps cost three lives in all, and
+on NORMAL, from the fourth on, the middle flight of six kept 78% of its hull or
+more: so the crowd, its pace and its rams grow with the step. The pay in
+salvage came last: without it the world paid half of what it paid with its six
+waves, and a run begun there had 300 ◆ for its first depot.
+
+A third pilot stands for a newcomer: it flies only where the card's arrow
+points, dodges nothing, uses no pulse and keeps 260 m off the Wheel. As the
+run's first world it cleared CHILL 12 times of 12 without losing a life, and
+NORMAL 2 of 12, where who does not dodge falls in the last two stages. With no
+raider about, the arrow alone leads to a loop round the Wheel in 12 to 24 s
+(90 layouts, all three difficulties).
+
+Then by `bin/playtest`'s bot, whole NORMAL runs in Free, four each: Ion Reach
+as the fourth world with its six waves (version 0.20.2) and with its web of
+pylons, and as the run's first world.
+
+| | six waves | the web | the web, first |
+|---|---|---|---|
+| seconds in the world | 323 (311 to 340) | 205 (191 to 228) | 206 (193 to 220) |
+| deaths | 0 | 0 | 0 |
+| raiders down | 568 | 198 | 177 |
+| salvage earned | 1370 | 1286 | 698 |
+| things new to the run | 4 | 8 | 12 |
+| the longest stretch with none, s | 156 (153 to 165) | 67 (49 to 88) | 48 (46 to 52) |
+| tension's peaks in five minutes | 1.6 | 5.5 | 8.7 |
+| seconds with no raider within 900 m | 19% | 15% | 14% |
+| interest | 54 | 70 | 80 |
+
+As the fourth world it caught 154 raiders in 16 loops, as the first 134 in
+18; the largest loop held 21. What the interest counts there is in
+[interest.md](interest.md#the-measures). On OVERLOAD, begun in Ion Reach, three
+runs of three were won, with one death there and none elsewhere.
+
 ## The arcade's pace
 
 A Free world's first five waves are each a build-up, a crest and a
@@ -1757,9 +1845,9 @@ At each break between two worlds (after the cleared screen, before the
 depot: `src/js/arcade_break.js`) the player takes one of three cards, then
 chooses the next world of two.
 
-- **The route** (`src/js/arcade_route.js`): Haven or, in Free, Nova Forge
-  first, as you choose when the run begins (`arcade_route_firsts`; Scroll
-  begins in Haven), Eclipse last. A run begun in Nova Forge has Haven as its
+- **The route** (`src/js/arcade_route.js`): Haven or, in Free, Ion Reach or
+  Nova Forge first, as you choose when the run begins (`arcade_route_firsts`;
+  Scroll begins in Haven), Eclipse last. A run not begun in Haven has it as its
   second or third world. The offer is the lowest world left on the map's
   order and one more of those at most a step past the next one (its tier at
   most the next step + 1; `arcade_route_steps`), drawn by the run's dice
@@ -1772,9 +1860,10 @@ chooses the next world of two.
   12 in its place, both with two guns. So the first three worlds after Haven
   are Verdant, Dustfall and Ion Reach in an order of yours (VDI, VID, DVI,
   DIV), and Cryosphere and Nova Forge come after Obsidian in either order:
-  eight routes on Scroll. In Free Nova Forge may be offered at any break but
-  the one before Obsidian (its task's `steps`: the star's fire is the same
-  danger to any kit, and its raiders go by the step), so there are 56.
+  eight routes on Scroll. In Free Ion Reach and Nova Forge may be offered at
+  any break but the one before Obsidian (their tasks' `steps`: the star's fire
+  is the same danger to any kit, lightning burns what no gun does, and their
+  raiders go by the step), so there are 96.
 - **What goes by the step**, whichever world it is: the raiders' hull, armour
   and shield, their threat level (hull, speed, the shooters' bolts and
   reload, the flagship's pattern speed: `threat_wave`), their hits, the wave
@@ -2272,6 +2361,9 @@ weaker pilot is still open.
 - Arcade Nova Forge: a crew saved scores 250 × the combo, a door passed with
   the fire within 300 m 1 000 × the combo
   ([Nova Forge's star](#nova-forges-star)).
+- Arcade Ion Reach: a loop closed on n raiders scores their kills and
+  n × (n − 2) × 60 on top: 900 for five, 4 800 for ten, 11 700 for fifteen
+  ([Ion Reach's web of pylons](#ion-reachs-web-of-pylons)).
 - Arcade Dustfall: raiders crushed by one cliff's fall score their kills
   (the combo counting up through them) and 60 × n × n on top: 240 for two,
   960 for four (`cliff_points`).

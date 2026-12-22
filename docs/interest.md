@@ -52,6 +52,14 @@ flash, a bulkhead and the run out, each once a run. A pod within 1.2 km is a
 choice: the way to it costs time. The run out counts with the flagship as
 the world's climax.
 
+Ion Reach's Free world has its raiders as any other (`circuit_sample`). New
+there are the live wire, a loop that caught somebody, a gold pylon, a loop with
+one in it, a cutter and the web's discharge, each once a run. A chain of three
+pylons is a choice, and so is each pylon more: to close it on those inside, or
+to go round one more with the crowd behind. That is some fifty in five
+minutes, where a convoy to chase or leave is one, so the score takes no more
+of them than its aim of three.
+
 **The score**, 0 to 100, is the mean of seven parts, each 0 to 1 against
 its aim: peaks, spread, climax, dead, news, choices and close calls.
 `bin/playtest` prints it per world under the run's table, with the run's
@@ -105,3 +113,19 @@ One world of eight hardly moves the whole run's mean. The other seven keep
 their six waves: their mean was 55, and is 53 and 58 now, no more than one run
 differs from the next. A first world scores high in any case, since nearly all
 in it is new: Haven, where the first two columns' runs begin, has 68 and 67.
+
+Ion Reach's Free world as a web of pylons in place of its six waves (2026-12-22;
+four NORMAL runs each; its other numbers:
+[balance.md](balance.md#ion-reachs-web-of-pylons)):
+
+| Ion Reach | six waves, fourth | the web, fourth | the web, first |
+|---|---|---|---|
+| interest | 54 | 70 | 80 |
+| things new to the run | 4 | 8 | 12 |
+| the longest stretch with nothing new | 156 s | 67 s | 48 s |
+| tension's peaks in five minutes | 1.6 | 5.5 | 8.7 |
+| the longest lull | 31 s | 6 s | 6 s |
+| interest of the whole run | 54 | 57 | 55 |
+
+The other seven worlds, Nova Forge with its star among them now, have a mean of
+54, 56 and 52 in the three.

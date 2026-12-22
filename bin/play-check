@@ -258,7 +258,7 @@ const cases = [
             // the recordings and what plays them name each other: a take with no file is a silent shot, a file with no
             // take is weight for nothing
             const takes = await t(`(function () {
-                const named = ['engine_1', 'thrust_1', 'star_fire_1', 'star_rise_1'];
+                const named = ['engine_1', 'thrust_1', 'star_fire_1', 'star_rise_1', 'wire_live_1'];
                 for (const [kind, effect] of Object.entries(sfx_by_kind)) {
                     const names = effect.worlds ? worlds.map((_, i) => kind + '_' + world_slug(i)) : [kind];
                     for (let i = 1; i <= effect.takes; ++i) {
@@ -412,7 +412,7 @@ const cases = [
     },
     {
         name: 'first-world',
-        about: 'a Free run asks where it begins: Haven chosen the first time, the other world the next; Escape goes back to the menu, New run asks again, a Scroll run asks nothing',
+        about: 'a Free run asks where it begins: Haven chosen the first time, then the newest world not begun in yet; Escape goes back to the menu, New run asks again, a Scroll run asks nothing',
         page: 'index',
         run: async function ({page, t}) {
             const out = [];
@@ -430,7 +430,7 @@ const cases = [
                 }
             }
             await t('menu_start(\'arcade\')');
-            await expect('Arcade from the menu, for the first time', 'asks Haven, Nova Forge: Haven');
+            await expect('Arcade from the menu, for the first time', 'asks Haven, Ion Reach, Nova Forge: Haven');
             await page.keyboard.press('Escape');
             await expect('Escape in the choice', 'menu');
             await t('menu_start(\'arcade\')');
@@ -438,7 +438,11 @@ const cases = [
             await page.keyboard.press('Enter');
             await expect('Enter in it', 'flies Haven, world 1, wave 1 of 6');
             await t('document.getElementById(\'restart_button\').click()');
-            await expect('New run from a flight begun in Haven', 'asks Haven, Nova Forge: Nova Forge');
+            await expect('New run from a flight begun in Haven', 'asks Haven, Ion Reach, Nova Forge: Ion Reach');
+            await page.keyboard.press('Enter');
+            await expect('Enter in it', 'flies Ion Reach, world 1, wave 1 of 5');
+            await t('document.getElementById(\'restart_button\').click()');
+            await expect('New run from a flight begun in Ion Reach', 'asks Haven, Ion Reach, Nova Forge: Nova Forge');
             await page.keyboard.press('Enter');
             await expect('Enter in it', 'flies Nova Forge, world 1, wave 1 of 5');
             await t('menu_open(); arcade_kind_pick(\'scroll\'); menu_start(\'arcade\')');
@@ -451,7 +455,7 @@ const cases = [
         about: 'Nova Forge\'s Free world: relays lit open its doors, sooner by a crew; nothing says the depot is open, a raider beside it as it burns; a load and a retry begin at the last door with the crews aboard; the fire kills who stays in it; a Furnace left to its forge has got away; idle guns leave a slag rock alone, and nothing breaks one',
         page: 'dev',
         query: 'world=nova-forge&screen=arcade&step=1&god=0',
-        run: async function ({page, t}) {
+        run: async function ({page, t, open}) {
             const out = [];
             function now() {
                 return t('({state, leg: escape_run.leg, wave: arcade.wave, saved: escape_run.saved, lost: escape_run.lost, lives: arcade.lives, lead: player.x - escape_run.front, past: player.x - (escape_run.doors[escape_run.leg - 2]?.x || 0)})');
@@ -472,6 +476,9 @@ const cases = [
             if (slag.shots || !slag.whole || !slag.mines) {
                 out.push(`beside a slag rock the idle guns fired ${slag.shots} shots, a pulse left it ${slag.whole ? 'whole' : 'hurt'}; at an ore rock there they fired ${slag.mines}`);
             }
+            // the world anew for its flight: the two trials above took their time, and by now the fire could be at the
+            // ship, or a crew that drifted near it aboard
+            await open('dev', 'world=nova-forge&screen=arcade&step=1&god=0');
             for (const leg of [1, 2]) {
                 const v = await pass();
                 const seen = await now();
@@ -515,6 +522,86 @@ const cases = [
             const cleared = await t('({away: arcade.away.join(), kept: arcade_snapshot().away.join(), line: document.getElementById(\'finale_line\').textContent, dim: [...document.querySelectorAll(\'#finale_flags img\')].map((v, i) => (v.dataset.away ? i : -1)).filter(v => v >= 0).join()})');
             if ((cleared.away !== '6') || (cleared.kept !== '6') || (cleared.dim !== '0') || !cleared.line.startsWith('The Furnace burnt with its forge · crews saved 3 of 15 ')) {
                 out.push(`out with the Furnace left behind: ${JSON.stringify(cleared)}`);
+            }
+            return out;
+        },
+    },
+    {
+        name: 'circuit',
+        about: 'Ion Reach\'s Free world: no gun, pulse or blast hurts a storm shield, an EMP lays it down, the push wave throws it; a loop closed burns those inside it and no other, as many as its mark said, and its pylons rest; the wire snaps past its length, three pylons in a line are no loop yet, a cutter cuts a link; a stage caught ends in a discharge that empties the field; a load and a retry begin at the stage; only a loop round the Storm Wheel hurts it, five take it down, and guns while one has it open; the card\'s arrow alone leads to one',
+        page: 'dev',
+        query: 'world=ion-reach&screen=arcade&step=1&god=0',
+        run: async function ({page, t}) {
+            const out = [];
+            function now() {
+                return t('({state, stage: circuit_run.stage, wave: arcade.wave, caught: circuit_run.caught, total: circuit_run.total, best: circuit_run.best, tied: circuit_run.chain.length, lives: arcade.lives, ready: circuit_run.pylons.filter(v => v.state === \'ready\').length})');
+            }
+            // a loop flown round so many raiders, so many more left outside it
+            function loop(inside, outside) {
+                return t(`(${page_circuit_loop})(${JSON.stringify({inside, outside})})`);
+            }
+            const start = await now();
+            if ((start.stage !== 1) || (start.wave !== 1) || start.total || (start.ready !== 7) || (await t('arcade_wave_count()') !== 5)) {
+                out.push(`the world's start: ${JSON.stringify(start)}`);
+            }
+            const shields = await t(`(${page_circuit_shields})()`);
+            if (!shields.gun.whole || !(shields.gun.pushed > 10) || !shields.pulse.whole || !(shields.pulse.held > 0.5) || !shields.blast.whole || !(shields.emp.down > 4) || shields.emp.whole || !shields.push.whole || !(shields.push.thrown > 330)) {
+                out.push(`a raider in its storm shield: ${JSON.stringify(shields)}`);
+            }
+            const few = await loop(3, 2);
+            if ((few.tied !== 3) || (few.said !== 3) || few.inside || (few.outside !== 2) || (few.caught !== 3) || (few.rest !== 3) || !(few.left > 2)) {
+                out.push(`a loop round three raiders, two outside it: ${JSON.stringify(few)}`);
+            }
+            const wire = await t(`(${page_circuit_wire})()`);
+            if ((wire.line.tied !== 3) || wire.line.closes || (wire.turned.tied !== 4) || !wire.turned.closes) {
+                out.push(`three pylons in a line, then the one the card points at: ${JSON.stringify([wire.line, wire.turned])}`);
+            }
+            if ((wire.held !== 1) || wire.snapped || !wire.links || (wire.cut >= wire.links)) {
+                out.push(`the wire at 1100 m holds ${wire.held} pylon, at 1200 m ${wire.snapped}; a cutter by three tied leaves ${wire.cut} of ${wire.links}`);
+            }
+            const rest = await loop(7, 3);
+            // clear of the pylons, or the ship would take the wire of the one it stands in as they wake
+            await t('Object.assign(player, {x: 1700, y: 2350, vx: 0, vy: 0})');
+            await page.waitForFunction(() => window.__t('arcade.wave') === 2, null, {timeout: 12000});
+            const second = await now();
+            if (rest.outside || (second.stage !== 2) || second.caught || (second.total !== 10) || (second.best !== 7) || (second.ready !== 13)) {
+                out.push(`ten of ten caught: ${rest.outside} raiders left after the discharge, then ${JSON.stringify(second)}`);
+            }
+            // saved on the second stage, more caught there, then the slot loaded: the stage again from its start
+            await t('save_to_slot(0)');
+            const more = await loop(4, 0);
+            await t('load_from_slot(0)');
+            await page.waitForTimeout(800);
+            const loaded = await now();
+            if ((more.caught !== 4) || (loaded.state !== 'playing') || (loaded.stage !== 2) || (loaded.wave !== 2) || loaded.caught || (loaded.total !== 10) || (loaded.best !== 7)) {
+                out.push(`saved on stage 2 with 10 caught, 4 more, then loaded: ${JSON.stringify(loaded)}`);
+            }
+            await t('player.invincible = 0; player.shield = 0; damage_player(1e6)');
+            await page.waitForFunction(() => window.__t('state') === 'dead', null, {timeout: 8000});
+            await t('arcade_retry()');
+            await page.waitForTimeout(500);
+            await t('document.getElementById(\'arcade_depot_launch\')?.click()');
+            await page.waitForTimeout(800);
+            const again = await now();
+            if ((again.state !== 'playing') || (again.stage !== 2) || (again.total !== 10) || (again.lives !== loaded.lives - 1)) {
+                out.push(`a death on stage 2 with ${loaded.lives} lives, then a retry: ${JSON.stringify(again)}`);
+            }
+            await t('arcade_wave_start(5)');
+            await page.waitForFunction(() => window.__t('enemies.some(v => (v.type === "boss") && boss_states.get(v)?.duel)'), null, {timeout: 8000});
+            const arrow = await t(`(${page_circuit_arrow})()`);
+            if (!arrow.opened || (arrow.total !== 10)) {
+                out.push(`flown only where the card's arrow points, the Storm Wheel ${arrow.opened ? 'opens' : 'stays shut'} after ${arrow.seconds} s: ${arrow.said.join(' / ')}`);
+            }
+            await t('enemies = []; arcade_wave_start(5)');
+            await page.waitForFunction(() => window.__t('enemies.some(v => (v.type === "boss") && boss_states.get(v)?.duel)'), null, {timeout: 8000});
+            const wheel = await t(`(${page_circuit_wheel})()`);
+            if ((wheel.guns !== 1) || (wheel.beside !== 1) || (wheel.loops.join() !== '0.8,0.6,0.4,0.2,0') || !(wheel.open < 0.79) || !(wheel.open > 0.5) || (wheel.kits !== 1)) {
+                out.push(`the Storm Wheel's hull after guns ${wheel.guns}, after a loop beside it ${wheel.beside}, then ${wheel.loops.join(', ')} loop by loop; guns on it as it stood open after the first left ${wheel.open}; ${wheel.kits} repair kits at its half`);
+            }
+            await page.waitForFunction(() => window.__t('state') === 'finale', null, {timeout: 15000});
+            const line = await t('document.getElementById(\'finale_line\').textContent');
+            if (!line.startsWith('Flagship down · 10 caught, 7 at once +400 ')) {
+                out.push(`the world cleared: "${line}"`);
             }
             return out;
         },
@@ -1474,11 +1561,12 @@ function page_hold_full()
     return {full, room, again};
 }
 
-// Nova Forge's leg flown by hand, no raiders let near: its first crew taken aboard, a pulse beside each of its relays,
-// the door waited for and passed
+// Nova Forge's leg flown by hand, no raiders let near: its first crew taken aboard and no other, wherever the run's dice
+// laid them, a pulse beside each of its relays, the door waited for and passed
 function page_escape_leg()
 {
     const s = escape_run;
+    const {pods} = s;
     const door = escape_door_ahead();
     // up to so many seconds of the game, the hull kept full, until something is so
     function fly(seconds, until) {
@@ -1494,7 +1582,8 @@ function page_escape_leg()
         player.y = y;
         player.vx = player.vy = 0;
     }
-    const pod = s.pods.find(v => (v.leg === s.leg) && (v.state === 'adrift'));
+    const pod = pods.find(v => (v.leg === s.leg) && (v.state === 'adrift'));
+    s.pods = pods.filter(v => v === pod);
     if (pod) {
         go(pod.x, pod.y);
         fly(0.1);
@@ -1512,13 +1601,16 @@ function page_escape_leg()
     fly(25, () => door.open === 1);
     go(door.x + escape_door_past + 60, door.gap);
     fly(0.2);
+    s.pods = pods;
     return {relays: door.relays.length, lit, unlocks, closed_before};
 }
 
-// A raider beside Nova Forge's station as the fire comes, till 2 s after the station is gone: what the news said of the
-// depot, how far its shield rose, what stood under the station's name
+// A raider beside Nova Forge's station as the fire comes, till 2 s after the station is gone, no crew on the way: what
+// the news said of the depot, how far its shield rose, what stood under the station's name
 function page_escape_depot()
 {
+    const {pods} = escape_run;
+    escape_run.pods = [];
     const said = [];
     const toast = show_toast;
     show_toast = function (title, ...rest) {
@@ -1546,15 +1638,19 @@ function page_escape_depot()
     }
     show_toast = toast;
     enemies = [];
+    escape_run.pods = pods;
     return {plate, said: said.filter(v => v.includes('DEPOT')), shield, gone: escape_run.station_gone};
 }
 
-// The ship beside one of Nova Forge's great slag rocks, nothing else in the guns' reach: the shots it fires in 2 s, and
-// whether a pulse there leaves the rock whole; then the shots at an ore rock in its place
+// The ship beside one of Nova Forge's great slag rocks, nothing else in the guns' reach and no crew by it: the shots it
+// fires in 2 s, and whether a pulse there leaves the rock whole; then the shots at an ore rock in its place
 function page_escape_slag()
 {
     const kept = {ore_nodes, drifting_debris, x: player.x, y: player.y};
-    const rock = ore_nodes.find(v => v.type === 'slag');
+    const {pods} = escape_run;
+    escape_run.pods = [];
+    // (the farthest from the fire, which would silence the guns)
+    const rock = ore_nodes.filter(v => v.type === 'slag').reduce((best, v) => (v.x > best.x) ? v : best);
     // the most shots in flight at once over 2 s beside rock v
     function shots_beside(v) {
         ore_nodes = [v];
@@ -1564,6 +1660,7 @@ function page_escape_slag()
         for (let t = 0; t < 2; t += 1/60) {
             enemies = [];
             hostile = [];
+            player.hp = hull_max();
             player.x = v.x - v.r - 160;
             player.y = v.y;
             player.vx = player.vy = 0;
@@ -1583,6 +1680,7 @@ function page_escape_slag()
     player.x = kept.x;
     player.y = kept.y;
     player.energy = 0;
+    escape_run.pods = pods;
     return {shots, whole, mines};
 }
 
@@ -1600,6 +1698,261 @@ function page_escape_burn()
         update(1/60);
     }
     return t;
+}
+
+// One of Ion Reach's crowd set by the ship, clear of the pylons: what the guns, the pulse and a blast do to it behind
+// its storm shield, then the guns with the EMP's ring gone over it
+function page_circuit_shields()
+{
+    const {quiet} = circuit_run;
+    circuit_run.quiet = Infinity;
+    function meet(off) {
+        enemies = [];
+        bullets = [];
+        const v = arcade_squad_warp('chaser', player.x + off, player.y, 0);
+        v.speed = 0;
+        return v;
+    }
+    function fly(seconds) {
+        for (let t = 0; t < seconds; t += 1/60) {
+            Object.assign(player, {x: 1700, y: 2350, vx: 0, vy: 0, hp: hull_max()});
+            hostile = [];
+            update(1/60);
+        }
+    }
+    function whole(v) {
+        return v.hp === v.max_hp;
+    }
+    const out = {};
+    fly(0.1);
+    let raider = meet(180);
+    const {x} = raider;
+    fly(2);
+    out.gun = {whole: whole(raider), pushed: Math.round(raider.x - x)};
+    raider = meet(110);
+    player.energy = 100;
+    pulse();
+    fly(0.6);
+    out.pulse = {whole: whole(raider), held: raider.storm.held};
+    damage_enemy(raider, 500);
+    out.blast = {whole: whole(raider)};
+    raider = meet(150);
+    supplies.emp = 1;
+    use_supply('emp');
+    fly(0.8);
+    out.emp = {down: raider.storm.down};
+    fly(2);
+    out.emp.whole = whole(raider);
+    // the push wave throws it as far with the guns on it as without them
+    raider = meet(98);
+    fly(0.5);
+    raider.x = player.x + 98;
+    push_ring.charges = 2;
+    push_ring_fire();
+    fly(1.2);
+    out.push = {whole: whole(raider), thrown: Math.round(distance(raider, player))};
+    enemies = [];
+    bullets = [];
+    circuit_run.quiet = quiet;
+    return out;
+}
+
+// Three of Ion Reach's pylons flown through and the first again, so many raiders standing inside the loop and so many
+// outside it: how many are left of each two seconds after it closes, and how its pylons rest
+function page_circuit_loop({inside, outside})
+{
+    const s = circuit_run;
+    const caught = s.caught;
+    const cell = s.cells.reduce((best, v) => (distance(v, circuit_middle) < distance(best, circuit_middle)) ? v : best);
+    for (const v of cell.pylons) {
+        Object.assign(v, {state: 'ready', left: 0, gold: 0});
+    }
+    s.chain = [];
+    enemies = [];
+    function set(count, x, y) {
+        const out = [];
+        for (let i = 0; i < count; ++i) {
+            const v = arcade_squad_warp('chaser', x + Math.cos(i)*40, y + Math.sin(i)*40, i);
+            v.speed = 0;
+            out.push(v);
+        }
+        return out;
+    }
+    const caged = set(inside, cell.x, cell.y);
+    const free = set(outside, cell.x, 420);
+    // no others come meanwhile, and none harms the ship
+    function fly(seconds) {
+        for (let t = 0; t < seconds; t += 1/60) {
+            enemies = enemies.filter(v => caged.includes(v) || free.includes(v));
+            hostile = [];
+            player.hp = hull_max();
+            update(1/60);
+        }
+    }
+    for (const v of cell.pylons) {
+        Object.assign(player, {x: v.x, y: v.y, vx: 0, vy: 0});
+        fly(0.04);
+    }
+    const tied = circuit_closes() ? s.chain.length : 0;
+    // the ship beyond the raiders left outside, they between it and the chain's ends: the mark counts the loop of the
+    // pylons, not the way the ship took
+    const first = cell.pylons[0];
+    const last = cell.pylons[2];
+    const x0 = (first.x + last.x)/2;
+    const y0 = (first.y + last.y)/2;
+    Object.assign(player, {x: x0 + (cell.x - x0)*1.4, y: y0 + (420 - y0)*1.4});
+    const said = circuit_catch().length;
+    Object.assign(player, {x: first.x, y: first.y, vx: 0, vy: 0});
+    fly(0.04);
+    const resting = cell.pylons.filter(v => v.state === 'rest').length;
+    fly(2);
+    return {tied, said, inside: caged.filter(v => v.hp > 0).length, outside: free.filter(v => v.hp > 0).length, caught: s.caught - caught, rest: resting, left: Math.min(...cell.pylons.map(v => v.left))};
+}
+
+// Ion Reach's wire tied to one pylon and drawn out: the pylons it holds at 1100 m and at 1200 m; three pylons tied in a
+// line, then the one the card points at: how many are tied, and whether they make a loop; and three tied with a cutter
+// by the first link: how many it leaves tied
+function page_circuit_wire()
+{
+    const s = circuit_run;
+    const {quiet} = s;
+    s.quiet = Infinity;
+    enemies = [];
+    function rest() {
+        s.chain = [];
+        for (const v of s.pylons) {
+            Object.assign(v, {state: v.inner ? 'ready' : 'asleep', left: 0, gold: 0});
+        }
+    }
+    function fly(x, y, seconds, until) {
+        for (let t = 0; (t < seconds) && !until?.(); t += 1/60) {
+            Object.assign(player, {x, y, vx: 0, vy: 0, hp: hull_max()});
+            hostile = [];
+            bullets = [];
+            update(1/60);
+        }
+    }
+    const out = {};
+    rest();
+    const a = s.pylons.find(v => v.inner);
+    fly(a.x, a.y, 0.04);
+    fly(a.x, a.y - 1100 + (a.y < 1100 ? 2200 : 0), 0.04);
+    out.held = s.chain.length;
+    fly(a.x, a.y - 1200 + (a.y < 1200 ? 2400 : 0), 0.04);
+    out.snapped = s.chain.length;
+    // whoever flies straight on along the middle row ties a line, which holds nothing: the card sends them to a pylon
+    // beside it, and that one makes the loop
+    rest();
+    for (const v of s.pylons.filter(vv => vv.inner && (Math.abs(vv.y - circuit_middle.y) < 100)).sort((vv, vvv) => vv.x - vvv.x)) {
+        fly(v.x, v.y, 0.04);
+    }
+    out.line = {tied: s.chain.length, closes: circuit_closes()};
+    const {target} = circuit_card();
+    fly(target.x, target.y, 0.04);
+    out.turned = {tied: s.chain.length, closes: circuit_closes()};
+    rest();
+    const cell = s.cells.reduce((best, v) => (distance(v, circuit_middle) < distance(best, circuit_middle)) ? v : best);
+    for (const v of cell.pylons) {
+        fly(v.x, v.y, 0.04);
+    }
+    out.links = s.chain.length;
+    const at = circuit_cutter_place(player, [cell.pylons[0], cell.pylons[1]]);
+    arcade_squad_warp('lancer', at.x, at.y, 0);
+    const {x, y} = cell.pylons[2];
+    fly(x, y, 8, () => s.chain.length < out.links);
+    out.cut = s.chain.length;
+    enemies = [];
+    rest();
+    s.quiet = quiet;
+    return out;
+}
+
+// The Storm Wheel's stage by a newcomer who flies only where the card's arrow points, with no raider about and hurt by
+// nothing: whether a loop opens it within a minute, and what the card said till then
+function page_circuit_arrow()
+{
+    const boss = enemies.find(v => v.type === 'boss');
+    const fight = boss_states.get(boss);
+    const said = new Set();
+    let seconds = 0;
+    while ((seconds < 60) && !(fight.exposed > 0)) {
+        const {title, target} = circuit_card();
+        said.add(title);
+        keys.clear();
+        const far = target ? distance(target, player) : Infinity;
+        if (target && (Math.abs(target.x - player.x) > far*0.38)) {
+            keys.add((target.x > player.x) ? 'KeyD' : 'KeyA');
+        }
+        if (target && (Math.abs(target.y - player.y) > far*0.38)) {
+            keys.add((target.y > player.y) ? 'KeyS' : 'KeyW');
+        }
+        enemies = enemies.filter(v => v === boss);
+        hostile = [];
+        player.hp = hull_max();
+        update(1/60);
+        seconds += 1/60;
+    }
+    keys.clear();
+    return {opened: fight.exposed > 0, seconds: Math.round(seconds), said: [...said], total: circuit_run.total};
+}
+
+// The Storm Wheel in Ion Reach's middle triangle: the share of its hull left after 3 s of guns beside it, after a loop
+// closed beside it, and after each of five closed round it; whether the first of these opens it to the guns, and the
+// repair kits it lets go
+function page_circuit_wheel()
+{
+    const s = circuit_run;
+    const boss = enemies.find(v => v.type === 'boss');
+    const fight = boss_states.get(boss);
+    const cells = s.cells.slice().sort((a, b) => distance(a, circuit_middle) - distance(b, circuit_middle));
+    const [home] = cells;
+    const beside = cells.find(v => !v.pylons.some(vv => home.pylons.includes(vv))) || cells[cells.length - 1];
+    function share() {
+        return Math.round(Math.max(0, boss.hp)/boss.max_hp*1000)/1000;
+    }
+    // the Wheel kept where it is, its own way of rolling on held back, no raider near and no pylon gold
+    function fly(x, y, seconds) {
+        for (let t = 0; t < seconds; t += 1/60) {
+            enemies = enemies.filter(v => v === boss);
+            hostile = [];
+            Object.assign(boss, {x: home.x, y: home.y});
+            Object.assign(fight.duel, {cell: home, next: null, rolls: false, left: 9});
+            Object.assign(s, {bolt: null, gold_left: 9});
+            Object.assign(player, {x, y, vx: 0, vy: 0, hp: hull_max()});
+            update(1/60);
+        }
+    }
+    function loop(cell) {
+        s.chain = [];
+        for (const v of cell.pylons) {
+            Object.assign(v, {state: 'ready', left: 0, gold: 0});
+        }
+        for (const v of [...cell.pylons, cell.pylons[0]]) {
+            fly(v.x, v.y, 0.04);
+        }
+        // the ship out of its guns' reach until lightning has struck
+        fly(home.x, home.y + 1300, 0.6);
+    }
+    const out = {loops: []};
+    fly(home.x + 260, home.y + 200, 3);
+    out.guns = share();
+    loop(beside);
+    out.beside = share();
+    const kits = pickups.filter(v => v.type === 'medkit').length;
+    for (let i = 0; i < 5; ++i) {
+        loop(home);
+        out.loops.push(share());
+        // open after the first: two seconds of the ship's guns, then its hull as the loop left it, no shot on its way
+        if (!i) {
+            const {hp} = boss;
+            fly(home.x + 260, home.y + 200, 2);
+            out.open = share();
+            bullets = [];
+            boss.hp = hp;
+        }
+    }
+    out.kits = pickups.filter(v => v.type === 'medkit').length - kits;
+    return out;
 }
 
 // An arcade run in Haven, no raiders let near: the nearest rock under the guns until it breaks, each hit counted, and

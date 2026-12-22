@@ -319,6 +319,13 @@ const sfx_by_kind = {
     door_burst: sfx_door_burst,
     relay_lit: sfx_relay_lit,
     crew_aboard: sfx_crew_aboard,
+    // Ion Reach's live wire (arcade_circuit.js)
+    wire_tie: sfx_wire_tie,
+    wire_snap: sfx_wire_snap,
+    loop_close: sfx_loop_close,
+    web_burst: sfx_web_burst,
+    storm_gather: sfx_storm_gather,
+    cutter_dash: sfx_cutter_dash,
 };
 // The sound that plays for `kind`: a gun with none of its own fires with the raiders'
 function sfx_kind(kind)

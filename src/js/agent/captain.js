@@ -77,6 +77,12 @@ function captain_status()
         if (escape_on()) {
             out.arcade.star = {leg: escape_leg_names[escape_run.leg], crews: `${escape_run.saved} / ${escape_run.pods.length}`, fire_behind: Math.round(player.x - escape_run.front)};
         }
+        // Ion Reach's live wire (src/js/arcade_circuit.js): the stage, what it has caught, the pylons tied, how much of
+        // the wire's length is out, how many the loop would take if you closed it now
+        if (circuit_on()) {
+            const {stage, caught, chain, strain} = circuit_run;
+            out.arcade.wire = {stage: circuit_stage_names[stage], caught: circuit_quota() ? `${caught} / ${circuit_quota()}` : caught, tied: chain.length, stretched: `${Math.round(strain*100)}%`, inside: circuit_catch().length};
+        }
     }
     out.enemies_near = enemies.filter(v => (v.hp > 0) && (distance(v, player) < 900)).length;
     out.run_time = format_time(run_time);
@@ -160,8 +166,8 @@ function captain_pilot_tick()
 }
 
 // Keep raiders at gun range (the guns aim on their own), sidestep their fire, collect pickups when the sky is clear,
-// keep off gravity wells, arc pylons and magnetic spires, or outrun Nova Forge's star; repair, EMP and pulse when
-// survival needs them, since the agent thinks too slowly for that.
+// keep off gravity wells, arc pylons and magnetic spires, or outrun Nova Forge's star, or tie Ion Reach's pylons round
+// them; repair, EMP and pulse when survival needs them, since the agent thinks too slowly for that.
 function captain_arcade_pilot()
 {
     if ((player.hp < hull_max()*0.45) && supplies.medkit) {
@@ -170,6 +176,11 @@ function captain_arcade_pilot()
     // out of Nova Forge ahead of its star (star_pilot.js)
     if (escape_on()) {
         captain_pilot_keys_set(star_pilot_keys());
+        return;
+    }
+    // Ion Reach's pylons tied into loops round its raiders (circuit_pilot.js)
+    if (circuit_on()) {
+        captain_pilot_keys_set(circuit_pilot_keys());
         return;
     }
     let x = 0;

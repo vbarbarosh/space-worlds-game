@@ -8,7 +8,8 @@
 //   half its hull it sows new ones, and the shield rises again as they grow.
 // - Dustfall, the joust: the Sawtooth's blade turns most of a shot; a charge that ends on a rock stuns it, hull open.
 // - Ion Reach, the shell: a shell with two gaps turns round the Wheel's core and stops your shots; lit lanes show the
-//   gaps, and its arcs light up all round it but in the gaps.
+//   gaps, and its arcs light up all round it but in the gaps. In Free it rolls over the web of pylons instead, and only
+//   a loop of lightning opens it (arcade_circuit.js: the duel `circuit`).
 // - Obsidian, the siege: the Stair stands still, turning to you; armour round it stops your shots but at one weak
 //   point; each holds a quarter of its hull, and the next opens on another side: its stern, a flank, the other flank,
 //   and last its bow, before its guns.
@@ -371,13 +372,18 @@ function boss_duel_marker()
         return;
     }
     const card = boss_duel_card();
-    if (!card || !card.target) {
+    if (!card) {
         return;
     }
     // the Crescent's gate too, where it runs
     const live = boss_duel_live();
     if (live.d.kind === 'chase') {
         boss_duel_edge_marker(live.d.gate, 'ITS GATE', gold);
+    }
+    // (a target with a mark of its own, or none, leaves this one to the flagship)
+    if (card.marked || !card.target) {
+        boss_duel_edge_marker(live.v, 'FLAGSHIP', pink);
+        return;
     }
     boss_duel_edge_marker(card.target, card.label, (card.label === 'NEST') ? boss_duel_nest_color : pink);
 }

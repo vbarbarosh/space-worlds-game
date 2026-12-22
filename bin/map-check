@@ -11,10 +11,12 @@ const modes = [
     // an arcade Scroll run's long world, stretched along its lane (src/js/arcade_shapes.js), its tricks along it
     {value: '&screen=arcade&kind=scroll', label: 'scroll'},
 ];
-// the world whose Free run is a way laid by dice (src/js/arcade_escape.js), by its place in the order, and how many of
-// its ways are looked over
-const star_world = 6;
-const star_ways = 40;
+// the worlds whose Free run is laid by dice, by their place in the order: Ion Reach's pylons (src/js/arcade_circuit.js)
+// and Nova Forge's way out (src/js/arcade_escape.js), each with what looks it over in the page, and over how many runs
+const dice_worlds = {
+    3: {check: 'dev_circuit_webs', runs: 40, what: 'webs of pylons'},
+    6: {check: 'dev_star_ways', runs: 40, what: 'ways out'},
+};
 const usage = `usage: bin/map-check
 
     Opens every world of build/dev.html in the campaign, in the arcade and on its Scroll lanes, reads the map the game generated
@@ -25,14 +27,17 @@ const usage = `usage: bin/map-check
     portals and the station, and turn at each ring; the Races mode's Turbo track of each difficulty (js/race_rail.js)
     keeps its width clear of gates, beacons and pulls; arcade Dustfall's cliffs and the rubble each leaves
     once it falls stand a ship's width clear of the station, gates, portals and beacons, as every solid; Ion Reach's
-    arc pylons and charge fields (js/ion_pylons.js) are there, and their reach keeps out of the station's shelter, 150 m
-    beyond every range, out of the pulls and the storms, a pylon's 400 m from another's, and no race ring in one;
+    arc pylons and charge fields (js/ion_pylons.js) are there but in a Free run, and their reach keeps out of the
+    station's shelter, 150 m beyond every range, out of the pulls and the storms, a pylon's 400 m from another's, and no
+    race ring in one; arcade Ion Reach's thirteen pylons (js/arcade_circuit.js), shaken by dice each run, keep the
+    distance the wire asks, 300 m from the map's edge and 200 m from every rock, over ${dice_worlds[3].runs} runs
+    (window.dev_circuit_webs, src/js/dev/circuit.js);
     Obsidian's magnetic spires (js/obsidian_spires.js) are there, their field keeps out of the same, 300 m from
     another's, their solid body a ship's width clear of every rock, and no race ring or leg crosses a field; arcade
     Verdant's five brood nests (js/arcade_nests.js) are there, 2 km from the station, 600 m inside the map's edge,
     500 m beyond every range, out of the pulls and the storms, 150 m clear of every rock and 1.2 km apart; arcade
     Nova Forge's way out (js/arcade_escape.js), laid by dice each run, keeps the rocks off its doors' openings, relays
-    and crews and its crews out of the slag, over ${star_ways} runs (window.dev_star_ways, src/js/dev/star.js). A world
+    and crews and its crews out of the slag, over ${dice_worlds[6].runs} runs (window.dev_star_ways, src/js/dev/star.js). A world
     with a map file of src/maps/ is checked on the map the file makes, as the game flies it; the rules themselves are
     src/js/dev/map_rules.js, which the map editor of build/dev.html runs too.
     Exits 1 on any failure.`;
@@ -67,10 +72,10 @@ async function main()
                     const tracks = await page.evaluate(() => window.dev_turbo_tracks());
                     found.push(...tracks.filter(v => v.room !== 0.6).map(v => `turbo track (${v.level}): clear across ${(v.room === null) ? 'none' : v.room} of its width, need 0.6`));
                 }
-                const star = (mode.label === 'arcade') && (world === star_world);
-                if (star) {
-                    const faults = await page.evaluate(v => window.dev_star_ways(v), star_ways);
-                    found.push(...faults.slice(0, 5), ...((faults.length > 5) ? [`${faults.length - 5} more over ${star_ways} ways out`] : []));
+                const dice = (mode.label === 'arcade') ? dice_worlds[world] : null;
+                if (dice) {
+                    const faults = await page.evaluate(v => window[v.check](v.runs), dice);
+                    found.push(...faults.slice(0, 5), ...((faults.length > 5) ? [`${faults.length - 5} more over ${dice.runs} ${dice.what}`] : []));
                 }
                 const title = `${mode.label} ${world + 1} ${map.world_name}`;
                 const pylons = map.pylons.length ? `, ${map.pylons.length} arc pylons, ${map.charge_fields.length} charge fields` : '';
@@ -78,7 +83,7 @@ async function main()
                 const nests = map.nests.length ? `, ${map.nests.length} brood nests` : '';
                 // a map file packed into the page is what the game flies (src/maps/)
                 const file = map.map_file ? `, map file ${map.map_file}` : '';
-                console.log(`${found.length ? 'FAIL' : 'ok  '} ${title.padEnd(22)} ${map.gates.length} gates, ${map.portals.length} portals${map.arcade ? '' : `, ${map.races.filter(Boolean).length} race courses`}${pylons}${spires}${nests}${star ? `, ${star_ways} ways out` : ''}${file}${found.length ? `\n     ${found.join('\n     ')}` : ''}`);
+                console.log(`${found.length ? 'FAIL' : 'ok  '} ${title.padEnd(22)} ${map.gates.length} gates, ${map.portals.length} portals${map.arcade ? '' : `, ${map.races.filter(Boolean).length} race courses`}${pylons}${spires}${nests}${dice ? `, ${dice.runs} ${dice.what}` : ''}${file}${found.length ? `\n     ${found.join('\n     ')}` : ''}`);
                 failures.push(...found.map(v => `${title}: ${v}`));
             }
         }

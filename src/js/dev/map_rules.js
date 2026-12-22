@@ -220,14 +220,14 @@ function map_rules_races(map, things, solids)
     return out;
 }
 
-// Ion Reach's arc pylons and charge fields (js/ion_pylons.js): there, and each one's reach (a pylon strikes inside it,
-// a field fills the pulse) out of the station's shelter, 150 m beyond every range where a key acts, out of every pull
-// and every storm; two pylons' rings map_rules.pylon_apart apart
+// Ion Reach's arc pylons and charge fields (js/ion_pylons.js): there but in a Free run, and each one's reach (a pylon
+// strikes inside it, a field fills the pulse) out of the station's shelter, 150 m beyond every range where a key acts,
+// out of every pull and every storm; two pylons' rings map_rules.pylon_apart apart
 function map_rules_pylons(map, things)
 {
     const out = [];
     const fail = map_rules_fail(out);
-    if (map.world_name === 'Ion Reach') {
+    if (map.pylons_asked) {
         if (map.pylons.length < map_rules.pylons_least) {
             map_rules_push(out, 'pylons', `${map.pylons.length} arc pylons, need ${map_rules.pylons_least}`, []);
         }

@@ -53,14 +53,16 @@ function map_file_stamp()
 function map_kind_here(kind)
 {
     const tricks = !race_mode.active;
+    // a Free world laid by dice (arcade_escape.js, arcade_circuit.js) has neither storms nor arc pylons
+    const laid = !!arcade_task()?.one_way;
     switch (kind) {
     case 'holes':
         return !arcade.active || (campaign.world === 7);
     case 'storms':
-        return [3, 6].includes(campaign.world);
+        return [3, 6].includes(campaign.world) && !laid;
     case 'pylons':
     case 'charge_fields':
-        return (campaign.world === pylon_world) && tricks;
+        return (campaign.world === pylon_world) && tricks && !laid;
     case 'spires':
         return (campaign.world === spire_world) && tricks;
     case 'cliffs':

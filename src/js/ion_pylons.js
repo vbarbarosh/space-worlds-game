@@ -1,5 +1,5 @@
-// Ion Reach's arc pylons and charge fields, in the campaign and in the arcade, Free and Scroll: the world's own trick
-// beside its storms. A pylon is a knot of charge hanging in the storm, drawn as light with its reach as a ring round
+// Ion Reach's arc pylons and charge fields, in the campaign and on the arcade's Scroll lane: the world's own trick
+// beside its storms (a Free run has the pylons of its live wire instead: arcade_circuit.js). A pylon is a knot of charge hanging in the storm, drawn as light with its reach as a ring round
 // it: a ship that comes inside the ring sets it charging, a gold ring closing in on it and a dashed line to the ship,
 // and when the ring closes the bolt strikes whatever is still inside, the shield first, as a shot does. A ship that
 // gets clear in time sees it strike the empty ring instead. Then it rests, dim, before it can charge again. A charge
@@ -26,12 +26,12 @@ const pylon_rest = 2.4;
 const pylon_damage = 18;
 // the bolt shows this long (s)
 const pylon_bolt_time = 0.35;
-// how many: in the campaign round the station between these radii (m), out where its storms are and beyond; in Free
-// the same round the depot; on a Scroll lane one every pylon_lane_gap m of it, from pylon_lane_start m along its
-// start to pylon_lane_end m before its end, clear of where you start and of the flagship's screen, either side of the
-// lane's middle by pylon_lane_across m: the knot in the view (720 m across it at 100% on a 1280 × 720 window), its ring
-// over a half of it, so the way past is the view's other side
-const pylon_rings = {campaign: {count: 8, ring: [2600, 4400]}, free: {count: 6, ring: [1500, 2700]}};
+// how many: in the campaign round the station between these radii (m), out where its storms are and beyond; on a Scroll
+// lane one every pylon_lane_gap m of it, from pylon_lane_start m along its start to pylon_lane_end m before its end,
+// clear of where you start and of the flagship's screen, either side of the lane's middle by pylon_lane_across m: the
+// knot in the view (720 m across it at 100% on a 1280 × 720 window), its ring over a half of it, so the way past is the
+// view's other side
+const pylon_round = {count: 8, ring: [2600, 4400]};
 const pylon_lane_gap = 1700;
 const pylon_lane_start = 1800;
 const pylon_lane_end = 1200;
@@ -58,14 +58,13 @@ function pylons_generate()
     pylons = [];
     charge_fields = [];
     // or the world's map file's (map_files.js)
-    if ((campaign.world !== pylon_world) || race_mode.active || map_file_pylons()) {
+    if ((campaign.world !== pylon_world) || race_mode.active || circuit_on() || map_file_pylons()) {
         return;
     }
     const random = visual_random_from_seed(3917);
     const lane = arcade.active && arcade_lane_kind();
-    const layout = arcade.active ? pylon_rings.free : pylon_rings.campaign;
     const span = lane ? arcade_shape().scroll - pylon_lane_start - pylon_lane_end : 0;
-    const count = lane ? Math.round(span/pylon_lane_gap) : layout.count;
+    const count = lane ? Math.round(span/pylon_lane_gap) : pylon_round.count;
     function spot(i, shake) {
         if (lane) {
             const side = (i % 2) ? 1 : -1;
@@ -74,7 +73,7 @@ function pylons_generate()
             return arcade_lane_point(along, side*across, world.w, world.h);
         }
         const a = (i/count)*Math.PI*2 + 0.5 + (random() - 0.5)*shake;
-        const d = layout.ring[0] + random()*(layout.ring[1] - layout.ring[0]);
+        const d = pylon_round.ring[0] + random()*(pylon_round.ring[1] - pylon_round.ring[0]);
         return {x: station.x + Math.cos(a)*d, y: station.y + Math.sin(a)*d};
     }
     for (let i = 0; i < count; ++i) {

@@ -46,6 +46,14 @@ glance.
   rocks beside the way are rocks of `ore_nodes` (type `slag`) that nothing
   breaks, for they are the cover from the star's flashes
   (`src/js/arcade_escape.js`).
+- The pylons of Ion Reach's web and the wires between them (arcade) are
+  neither solid nor a field: ships, raiders and shots pass through a pylon,
+  which only takes or ties your wire as you fly through it. A wire is
+  lightning: what it crosses stands still for a moment, and a raiders' shot
+  that meets it burns. A pylon is a coil drawn in full colour with a light in
+  it for its state (blue ready, white tied, gold struck by the storm, dim at
+  rest), with no cast shadow, so it does not read as a body
+  (`src/js/arcade_circuit.js`).
 - **Fields** are neither: a black hole's pull, Ion Reach's storms, and its arc
   pylons and charge fields act on a ship inside a ring drawn round them, and
   ships and shots pass through them. A pylon is drawn as light (a glowing knot
@@ -156,6 +164,12 @@ shows a health bar (its armour or energy, and how much is left as it is hit).
     door says how long it still holds the fire. The crews' pods are not solid
     and nothing but the fire harms them: a stray shot of yours never costs a
     crew (`src/js/arcade_escape.js`).
+  - **Ion Reach's pylons** (arcade Free): nothing harms them, so they have no
+    bar; one at rest shows a ring that fills as it wakes. Its raiders wear a
+    storm shield, a pink ring that no shot, blast or pulse goes through: a
+    shot on it pushes the raider and shows no damage. Under it their hull and
+    its bar are as anywhere, once lightning or your EMP has taken the shield
+    down (`src/js/arcade_circuit.js`).
   - **Drifting asteroids and wrecks:** they hurt your ship when you hit them,
     and your shots break them (`drifting_debris_hit` in
     `src/js/expedition.js`), but they have no bar. Raiders and raiders' shots
@@ -245,6 +259,11 @@ so the eye sees the wave do the work.
   the station. A tongue of it, a slag river and a flash act only where they
   are drawn, the flash in all that no rock's drawn shadow covers
   (`escape_burn_update`, `escape_flash_burns` in `src/js/arcade_escape.js`).
+- A loop of lightning (arcade Ion Reach) burns what is inside it one raider
+  after another, the nearest to you first, all within 0.8 s; the whole web's
+  discharge as a stage ends is a front that runs out from you at 2.2 km/s
+  (`circuit_strikes_update`, `circuit_web_update` in
+  `src/js/arcade_circuit.js`).
 - A cliff's fall (arcade Dustfall) runs down its zone from the cliff's foot at
   2 km/s: each raider, you and each piece of rubble are hit or land as the
   front gets there (`cliff_fall_update` in `src/js/arcade_cliffs.js`).

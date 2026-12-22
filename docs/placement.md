@@ -90,8 +90,8 @@ A pair crosses a big distance: fly into one end, leave by the other.
     first beacon that fits; Haven has only D.
 - **Placed in that order, and a pair that breaks a rule is left out.** The
   arcade has no gates, so no station's pairs: each of its worlds has crossings
-  of its own shape instead (two, Nova Forge one on its Scroll lane and none in
-  Free), set in `arcade_shapes`.
+  of its own shape instead (two, Nova Forge one on its Scroll lane; none in
+  the Free worlds of Nova Forge and Ion Reach), set in `arcade_shapes`.
 - Where: `configure_expedition_portals`, `src/js/expedition.js`.
 
 ## Race courses
@@ -137,7 +137,14 @@ start line on the five places along it (298 m from its middle).
   so one charges at you at a time. A pylon strikes where you fly, never
   where you dock, jump or race to. *Checked*; placed by `pylons_generate`,
   `src/js/ion_pylons.js` (round the station, or along a Scroll lane from
-  1.8 km past its start to 1.2 km before its end).
+  1.8 km past its start to 1.2 km before its end; none in arcade Free).
+- **Ion Reach's web of pylons (arcade Free) is shaken by dice each run, and
+  its board is kept empty: thirteen pylons in three rows, no two that stand
+  beside each other nearer than 440 m or farther than 640 m, no rock within
+  240 m of the board, and the ship set down 280 m or more from the first.** A chain can
+  be tied from any pylon to those beside it, and nothing solid stands where the
+  wire is flown. *Checked* over many webs; placed by `circuit_generate`,
+  `src/js/arcade_circuit.js`.
 - **Obsidian's magnetic spires keep their field out of the shelter and 150 m
   beyond every range above, out of every pull and storm; no race ring lies in
   a field and no race leg crosses one;** two fields stand 300 m apart, and

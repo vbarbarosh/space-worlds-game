@@ -1,4 +1,4 @@
-// &pylon=calm|charge|strike|field with a scene of Ion Reach (&world=ion-reach, &screen=flight or arcade, &kind=scroll):
+// &pylon=calm|charge|strike|field with a scene of Ion Reach (&world=ion-reach, &screen=flight, or arcade&kind=scroll):
 // your ship still by the pylon nearest the station that has a charge field beside it, at one of its moments (calm,
 // 60 m outside its ring; charge, in its ring with half the charge run; strike, in its ring as the charge runs out;
 // field, in the field's rim outside the ring, the pulse at 40% and filling), for trying them and their screenshots

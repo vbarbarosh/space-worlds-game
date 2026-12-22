@@ -28,39 +28,12 @@ function escape_sound_watch(now, flight)
         Object.assign(v, {ctx: sound.ctx, roar: null, rise: null});
     }
     if (on && !v.roar) {
-        v.roar = escape_roar_start();
+        v.roar = voice_loop('star_fire_1');
     }
     if (v.roar) {
         escape_roar_follow(v.roar, now, on);
     }
     escape_rise_follow(now, on ? escape_flash_told() : 0);
-}
-
-// The roar's loop, or null while its recording is not decoded yet
-function escape_roar_start()
-{
-    const c = sound.ctx;
-    if (!sound.samples.star_fire_1) {
-        return null;
-    }
-    const source = c.createBufferSource();
-    const gain = c.createGain();
-    const filter = c.createBiquadFilter();
-    const pan = c.createStereoPanner();
-    source.buffer = sound.samples.star_fire_1;
-    source.loop = true;
-    // as the engine's: 5 s of a period of 4
-    source.loopStart = 0.5;
-    source.loopEnd = 4.5;
-    gain.gain.value = 0;
-    filter.type = 'lowpass';
-    filter.Q.value = 0.4;
-    source.connect(filter);
-    filter.connect(gain);
-    gain.connect(pan);
-    pan.connect(sound.fx_bus);
-    source.start();
-    return {source, gain, filter, pan};
 }
 
 function escape_roar_follow(roar, now, on)

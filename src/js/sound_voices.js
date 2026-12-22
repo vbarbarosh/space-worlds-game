@@ -130,6 +130,33 @@ function voice_sample(o)
     return {source, gain, until: o.t + length};
 }
 
+// A recording that runs on, silent until its caller turns it up: 5 s of a period of 4, as the engine's. Returns its
+// source, a lowpass, its gain and its pan to steer it by, or null while it is not decoded yet
+function voice_loop(name)
+{
+    const c = sound.ctx;
+    if (!c || !sound.samples?.[name]) {
+        return null;
+    }
+    const source = c.createBufferSource();
+    const gain = c.createGain();
+    const filter = c.createBiquadFilter();
+    const pan = c.createStereoPanner();
+    source.buffer = sound.samples[name];
+    source.loop = true;
+    source.loopStart = 0.5;
+    source.loopEnd = 4.5;
+    gain.gain.value = 0;
+    filter.type = 'lowpass';
+    filter.Q.value = 0.4;
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(pan);
+    pan.connect(sound.fx_bus);
+    source.start();
+    return {source, gain, filter, pan};
+}
+
 // A voice ends: its nodes let go
 function voice_end(source, nodes)
 {

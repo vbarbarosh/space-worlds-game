@@ -32,14 +32,16 @@ Three modes ([docs/modes.md](docs/modes.md) has each in detail):
 - **Arcade**: one run through the eight worlds, about five minutes each:
   six waves of raiders, each building to a crest and a breather, something
   new from the third, the world's flagship in the last, each flagship a
-  fight of its own. Nova Forge is another game: no waves, the star has burst,
-  and you outrun its fire through four doors, picking up the crews left
-  behind. A run begins in Haven or there, as you choose. A world may set a
-  task of its own: in Haven each wave
-  is a corsair hauler towing cargo to a gate, to stop before it gets there;
-  in Verdant the raiders hatch from five nests, and each nest burnt is a
-  wave's crest; in Dustfall each wave is a plated juggernaut that guns
-  barely mark, to lead under a cliff and bury.
+  fight of its own. Two worlds are games of their own. In Nova Forge the star
+  has burst, and you outrun its fire through four doors, picking up the crews
+  left behind. In Ion Reach the raiders' shields stop your guns: you fly from
+  pylon to pylon with a live wire behind you, and all that is inside the loop
+  you close burns at once. A run begins in Haven or in either of them, as you
+  choose. A world may set a task of its own: in Haven each wave is a corsair
+  hauler towing cargo to a gate, to stop before it gets there; in Verdant the
+  raiders hatch from five nests, and each nest burnt is a wave's crest; in
+  Dustfall each wave is a plated juggernaut that guns barely mark, to lead
+  under a cliff and bury.
   Salvage buys weapons, ships and modules at the depot between worlds, as
   many as the ship's reactor can power. Three lives, a score and a best; no
   stations or contracts. Two kinds: **Free**, the world open around you,
@@ -89,7 +91,8 @@ Three modes ([docs/modes.md](docs/modes.md) has each in detail):
                      needs Playwright's Chromium and ffmpeg
     bin/perf         frame times, garbage and drawing costs over 58 scenes
                      (every world calm and in a fight, zoom 100% and 50%,
-                     the arcade from Dustfall on, Nova Forge at its last
+                     the arcade from Dustfall on, Ion Reach with a loop
+                     closed on the Storm Wheel, Nova Forge at its last
                      gate with the fire close behind, Haven's haulers,
                      Verdant's nests, Scroll lanes in Dustfall, Obsidian,
                      Nova Forge
@@ -104,7 +107,7 @@ Three modes ([docs/modes.md](docs/modes.md) has each in detail):
                      play and how many are in play, flying
                      a build of modules (--build=mixed, guns, tank or
                      evasion), Free or Scroll runs (--kind=scroll), begun in
-                     Haven or in Nova Forge (--first=nova-forge),
+                     Haven, Ion Reach or Nova Forge (--first=ion-reach),
                      or idle, no key pressed (--idle, in
                      data/playtest/<mode>-idle/); and each world's
                      interest, 0 to 100: how the fight builds and lets
@@ -136,8 +139,8 @@ Three modes ([docs/modes.md](docs/modes.md) has each in detail):
                      them, race courses clear of all of it, Ion Reach's
                      pylons and charge fields, Obsidian's spires and arcade
                      Verdant's brood nests out of every range, arcade Nova
-                     Forge's way out clear over 40 throws of its dice; exit 1
-                     on a failure
+                     Forge's way out and arcade Ion Reach's web of pylons
+                     clear over 40 throws of their dice; exit 1 on a failure
     bin/play-check   the game's rules played through its own functions, in
                      build/index.html and build/dev.html: what a run keeps
                      and what it must not, the save, the keys; a page error
@@ -173,8 +176,8 @@ panel folded; with `&screen=arcade`, `&wave=2` starts the world at that wave
 `&raiders=sniper,bulwark` brings a pack of three chasers and one raider of each kind named (interceptor,
 carrier, bulwark, sniper, minelayer) 640 m ahead.
 `&card_hud=1` puts cards in force over the gauges.
-With Ion Reach (`world=ion-reach`, flight or arcade, Free or Scroll), `&pylon=calm|charge|strike|field` puts your ship
-by an arc pylon at that moment (`&speed=0.1` to watch it, `&god=0` for the strike to land).
+With Ion Reach (`world=ion-reach`, flight, or arcade with `&kind=scroll`), `&pylon=calm|charge|strike|field` puts your
+ship by an arc pylon at that moment (`&speed=0.1` to watch it, `&god=0` for the strike to land).
 With Obsidian (`world=obsidian`, the same scenes), `&spire=near|pull|cover|bend` puts your ship by a magnetic spire:
 outside its field, inside it drawn in, behind it with three shooters held beyond it, or firing past it at a tank.
 In Verdant's Free world (`world=verdant&screen=arcade`) a wave past the first finds as many brood nests burnt as the
@@ -187,6 +190,10 @@ In Nova Forge's Free world (`world=nova-forge&screen=arcade`) the waves are the 
 rivers, `3` the flashes, `4` the last gate and its flagship, `5` the run out; `&star=door` lights the leg's relays, so
 its door is unlocking, `&star=flash` has the star about to flash (legs 3 and 4), `&star=fire` puts the front 260 m
 behind you, each with the crews of the legs before aboard.
+In Ion Reach's Free world (`world=ion-reach&screen=arcade`) the waves are the stages of its hunt: `&wave=2` the swarm, `3`
+the overcharge, `4` the cutters, `5` the Storm Wheel; `&circuit=loop` has you closing a loop round the crowd,
+`&circuit=gold` one with a gold pylon in it, `&circuit=cutter` two cutters at your links, `&circuit=snap` the wire about
+to snap, `&circuit=web` the whole web discharging.
 `&step=1` to `8` flies an arcade world as that step of a run (`&world=nova-forge&step=1` as its first world, with the
 first ship), and `&wave=flagship` at the wave its flagship comes in. `&screen=arcade-first` opens the question a Free run
 begins with.

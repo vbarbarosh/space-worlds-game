@@ -6,14 +6,14 @@ const path = require('node:path');
 const {chromium} = require('playwright');
 
 const data_dir = path.join(__dirname, '..', 'data', 'playtest');
-// flies Nova Forge's way out, in the game's scope beside the bot
-const star_pilot = fs.readFileSync(path.join(__dirname, '..', 'src', 'js', 'agent', 'star_pilot.js'), 'utf8');
+// fly Nova Forge's way out and Ion Reach's circuit, in the game's scope beside the bot
+const pilots = ['star_pilot.js', 'circuit_pilot.js'].map(v => fs.readFileSync(path.join(__dirname, '..', 'src', 'js', 'agent', v), 'utf8')).join('\n');
 const kinds = ['free', 'scroll'];
 const modes = ['chill', 'normal', 'overload'];
 const picks = ['boon', 'gamble', 'trade', 'random', 'none'];
 const routes = ['low', 'high', 'random'];
 // the worlds a Free run can begin in (src/js/arcade_break.js), by their numbers
-const firsts = {'haven': 0, 'nova-forge': 6};
+const firsts = {'haven': 0, 'ion-reach': 3, 'nova-forge': 6};
 // The bot's builds (--build), each on the same small core (Prism 1, Phase armor 1, Shield capacitor 1): mixed, the
 // default, Prism and Hotter plasma first with armour and the shield between; guns, Hotter plasma, Rapid resonance and
 // Prism; tank, armour, shield, drones and nanites; evasion, the Evasive thrusters, Slipstream, the pulse and the generator
@@ -45,18 +45,19 @@ const usage = `usage: bin/playtest [--mode=normal] [--kind=free] [--seeds=1,2,3]
     across the zone of the nearest standing cliff and waits clear of it for the guns to take the crack
     (src/js/arcade_juggernauts.js; a world's entry keeps the juggernauts buried and ground down), outruns Nova Forge's
     star by its crews, relays, doors and covers (src/js/arcade_escape.js; a world's entry keeps the crews it saved and
-    lost), waits by the station when no raider and no nest is left, keeps off the radiation
-    at the edge (on a Scroll lane, off the view's edges, and the salvage it picks up is in the view), out of black
-    holes' pulls and Ion Reach's arc pylons' rings (it does not seek the charge fields), off Obsidian's magnetic
-    spires (it does not seek their cover); a flagship's
-    duel it flies as its pilot says (boss_duel_pilot). The pulse at three raiders within 380 m, the push wave at four
-    within 400 m, a dash past a missile within 220 m, the EMP at six within 550 m or below a third of its hull, stasis at
-    eight, a repair kit below half. At the depot: a repair below 75% hull, two repair kits, then the build its reactor's power holds (src/js/arcade_power.js:
-    Hotter plasma, Phase armor, the shield, Prism, Rapid resonance, then drones, nanites, the pulse, reactor, cooling,
-    evasion), each level in its order that fits the power left; once that is bought, a sturdier ship on sale with no
-    fewer mounts (more power) and one more of its gun for each empty mount, then the levels the next two worlds' power
-    will hold; then it takes out what is not in the build and installs the build. EMPs up to three. Guns fire by
-    themselves.
+    lost), ties Ion Reach's pylons and closes loops of lightning round its raiders (src/js/arcade_circuit.js; a world's
+    entry keeps the raiders it caught, its loops and the most in one), waits by the station when no raider and no nest
+    is left, keeps off the radiation at the edge (on a Scroll lane, off the view's edges, and the salvage it picks up is
+    in the view), out of black holes' pulls and the arc pylons' rings of Ion Reach's Scroll lane (it does not seek the
+    charge fields), off Obsidian's magnetic spires (it does not seek their cover); a flagship's duel it flies as its
+    pilot says (boss_duel_pilot). The pulse at three raiders within 380 m, the push wave at four within 400 m (in Ion
+    Reach both at three and four within 150 m), a dash past a missile within 220 m, the EMP at six within 550 m or below
+    a third of its hull (in Ion Reach that alone), stasis at eight, a repair kit below half. At the depot: a repair
+    below 75% hull, two repair kits, then the build its reactor's power holds (src/js/arcade_power.js: Hotter plasma,
+    Phase armor, the shield, Prism, Rapid resonance, then drones, nanites, the pulse, reactor, cooling, evasion), each
+    level in its order that fits the power left; once that is bought, a sturdier ship on sale with no fewer mounts (more
+    power) and one more of its gun for each empty mount, then the levels the next two worlds' power will hold; then it
+    takes out what is not in the build and installs the build. EMPs up to three. Guns fire by themselves.
 
     A death with lives left starts the world again from its first wave, as the game's Retry does (arcade_retry); the
     last of the run's lives (arcade_lives, 3) ends it lost, as it ends the game's run. The run says when the shop ran
@@ -75,7 +76,7 @@ const usage = `usage: bin/playtest [--mode=normal] [--kind=free] [--seeds=1,2,3]
     At each break between worlds (src/js/arcade_break.js) it takes a card and chooses the next world:
     --pick takes the boon, the gamble or the trade-off (another when it cannot pay for it), a card at random, or
     none (the break's card skipped, as the game before cards was); --route takes the lower world offered (today's
-    order), the higher, or one at random. --first is the world a Free run begins in, haven or nova-forge.
+    order), the higher, or one at random. --first is the world a Free run begins in: haven, ion-reach or nova-forge.
 
     --build picks the bot's build (mixed, the default; guns; tank; evasion: see the builds in this file), or gives its
     own order: module keys, a key a level (damage,damage,armor is Hotter plasma 1 and 2, then Phase armor 1).
@@ -122,7 +123,7 @@ async function main()
             await page.addInitScript(page_clock);
             await page.goto(`file://${hooked}`);
             await page.waitForTimeout(400);
-            await page.evaluate(v => window.__t(v), `${star_pilot}\n(${page_bot})(${JSON.stringify({mode, kind, seed, gun: options.gun || null, pick: options.pick || 'boon', route: options.route || 'low', first: firsts[options.first || 'haven'], idle, build: builds[options.build || 'mixed'] || options.build.split(',')})})`);
+            await page.evaluate(v => window.__t(v), `${pilots}\n(${page_bot})(${JSON.stringify({mode, kind, seed, gun: options.gun || null, pick: options.pick || 'boon', route: options.route || 'low', first: firsts[options.first || 'haven'], idle, build: builds[options.build || 'mixed'] || options.build.split(',')})})`);
             const time0 = Date.now();
             while (!await page.evaluate(() => window.__bot.done) && (Date.now() - time0 < minutes*60000)) {
                 await page.waitForTimeout(1000);
@@ -456,6 +457,9 @@ function page_bot(options)
             }
         }
         const star = ((typeof escape_on === 'function') && escape_on()) ? escape_sample(entry) : 0;
+        if ((typeof circuit_on === 'function') && circuit_on()) {
+            circuit_sample(entry);
+        }
         B.second.frames++;
         if (B.second.frames < 60) {
             return;
@@ -491,6 +495,26 @@ function page_bot(options)
         const fire = escape_door_holding() ? 0 : Math.max(0, 1 - (player.x - escape_edge(player.y))/700)*8;
         return Math.round(fire) + ((escape_flash_told() && !escape_shade(player, player.r)) ? 4 : 0);
     }
+    // Ion Reach's circuit as the interest measures take it: its raiders as anywhere; its things as you meet them as
+    // news; and a chain of three pylons, and of each one more, as a choice, to close it on those inside or go round more
+    function circuit_sample(entry) {
+        const s = circuit_run;
+        const parts = {
+            'live wire': s.chain.length > 0,
+            'loop': s.strikes.some(v => v.count > 0),
+            'gold pylon': s.pylons.some(v => v.gold && (distance(v, player) < 900)),
+            'gold loop': s.strikes.some(v => v.gold),
+            'cutter': enemies.some(v => (v.storm?.kind === 'cutter') && (distance(v, player) < 900)),
+            'web': !!s.web,
+        };
+        for (const what of Object.keys(parts).filter(v => parts[v])) {
+            news(what);
+        }
+        if ((s.chain.length > 2) && (s.chain.length > (B.circuit_tied || 0))) {
+            entry.choices++;
+        }
+        B.circuit_tied = s.chain.length;
+    }
     function steer(dx, dy) {
         keys.clear();
         const d = Math.hypot(dx, dy) || 1;
@@ -515,6 +539,10 @@ function page_bot(options)
         }
         if ((typeof escape_on === 'function') && escape_on()) {
             escape_fly();
+            return;
+        }
+        if ((typeof circuit_on === 'function') && circuit_on()) {
+            circuit_fly();
             return;
         }
         // an anchored raider (a flagship's nest) is the duel's (below), not one to circle
@@ -769,7 +797,7 @@ function page_bot(options)
         }
         kit_use(near);
     }
-    // the push wave, the EMP, stasis and the repair kit, by the raiders near(r) counts within r
+    // the push wave, the EMP and the supplies, by the raiders near(r) counts within r
     function kit_use(near) {
         if ((push_ring.charges > 0) && (near(400) >= 4)) {
             const charges = push_ring.charges;
@@ -781,6 +809,10 @@ function page_bot(options)
         if (supplies.emp && ((near(550) >= 6) || ((player.hp < hull_max()/3) && near(550)))) {
             use_supply('emp');
         }
+        supplies_use(near);
+    }
+    // stasis and the repair kit
+    function supplies_use(near) {
         if (supplies.stasis && (near(600) >= 8)) {
             use_supply('stasis');
         }
@@ -802,6 +834,31 @@ function page_bot(options)
             keys.add(code);
         }
         kit_use(v => enemies.filter(vv => (vv.hp > 0) && (distance(vv, player) < v)).length);
+    }
+    // Ion Reach's circuit (src/js/arcade_circuit.js), where the build has it, by the pilot an agent's autopilot has
+    // (src/js/agent/circuit_pilot.js), which fires the pulse and the push wave too; a choice every 7 frames, as a hand
+    // makes them
+    function circuit_fly() {
+        const entry = world_entry();
+        entry.caught = circuit_run.total;
+        entry.loops = circuit_run.loops;
+        entry.best_loop = circuit_run.best;
+        B.circuit_frame = (B.circuit_frame || 0) + 1;
+        if (B.circuit_frame % 7) {
+            return;
+        }
+        const charges = push_ring.charges;
+        keys.clear();
+        for (const code of circuit_pilot_keys()) {
+            keys.add(code);
+        }
+        entry.pushes += (push_ring.charges < charges) ? 1 : 0;
+        // the EMP takes the shields down: kept for when the hull is low
+        const near = enemies.filter(v => (v.hp > 0) && (distance(v, player) < 550)).length;
+        if (supplies.emp && near && (player.hp < hull_max()/3)) {
+            use_supply('emp');
+        }
+        supplies_use(v => enemies.filter(vv => (vv.hp > 0) && (distance(vv, player) < v)).length);
     }
     function buy(kind, id) {
         const item = arcade_depot_items().find(v => (v.kind === kind) && (v.id === id));
