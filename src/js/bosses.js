@@ -374,12 +374,12 @@ function boss_attack_end(v, s)
     }
 }
 
-// The hull exposed for a while: its shield drops, hits do more (boss_hit_factor)
+// The hull exposed for a while: its shield drops, hits do more (boss_hit_factor); EXPOSED stands over it with the
+// seconds left (boss_render)
 function boss_expose(v, s, seconds)
 {
     s.exposed = Math.max(s.exposed, seconds);
     v.shield = 0;
-    label(v.x, v.y - v.r - 30, 'EXPOSED', boss_open_color);
     ring(v.x, v.y, boss_open_color, v.r*1.8, 0.5);
 }
 
