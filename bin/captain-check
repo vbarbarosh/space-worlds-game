@@ -1,0 +1,212 @@
+#!/usr/bin/env node
+
+const cli = require('@vbarbarosh/node-helpers/src/cli');
+const fs = require('node:fs');
+const net = require('node:net');
+const os = require('node:os');
+const path = require('node:path');
+const {execFileSync, spawnSync} = require('node:child_process');
+
+// The captain runs as a copy in a folder of its own, so a game window that is open in data/agent is left alone. The
+// folder is a temporary one: a socket's path is held to about 100 characters, and one inside data/ is soon past them.
+const copy_dir = path.join(fs.realpathSync(os.tmpdir()), `captain-check-${process.pid}`);
+const captain_file = path.join(copy_dir, 'bin', 'captain');
+const config_dir = path.join(copy_dir, 'config');
+const downloads_dir = path.join(copy_dir, 'downloads');
+const profile_dir = path.join(copy_dir, 'data', 'agent', 'profile');
+const socket_file = path.join(copy_dir, 'data', 'agent', 'captain.sock');
+// What a container that shares the folder could send to the socket and must be refused, an error each.
+const refused_lines = [
+    {label: 'a request to a debugging port', text: 'GET /json/version HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n'},
+    {label: 'a message of the DevTools protocol', text: '{"id":1,"method":"Target.createTarget","params":{"url":"file:///"}}\n'},
+    {label: 'an unknown command', text: '{"command":"evaluate","code":"1"}\n'},
+    {label: 'the name of an inherited property', text: '{"command":"constructor"}\n'},
+    {label: 'a line that is not JSON', text: 'screen\n'},
+    {label: 'a message with no end of line', text: '{"command":"screen"}'},
+    {label: 'a message too long', text: `{"command":"press","target":"${'x'.repeat(5000)}"}\n`},
+    {label: 'code in place of a number', text: '{"command":"news","since":"0); alert(1"}\n'},
+    {label: 'a key held for a day', text: '{"command":"key","code":"KeyW","seconds":86400}\n'},
+    {label: 'a path given to shot', text: '{"command":"shot","path":"/tmp/shot.png"}\n'},
+];
+// Each sub-command and how its answer begins.
+const answered_commands = [
+    {args: ['screen'], begin: 'SCREEN: intro'},
+    {args: ['press', 'Start campaign'], begin: 'PRESSED Start campaign'},
+    {args: ['status'], begin: '{\n  "mode": "campaign"'},
+    {args: ['key', 'KeyJ'], begin: 'SCREEN: navigation_overlay'},
+    {args: ['key', 'KeyJ'], begin: 'SCREEN: upgrade_overlay'},
+    {args: ['news'], begin: 'NEWS'},
+    {args: ['autopilot', 'off'], begin: 'Autopilot off.'},
+    {args: ['autopilot', 'on'], begin: 'Autopilot on.'},
+    {args: ['dock'], begin: 'Only in the arcade.'},
+    {args: ['wait', '1'], begin: 'WAIT ENDED after 1s'},
+    {args: ['shot'], begin: path.join(copy_dir, 'data', 'agent', 'shots')},
+];
+// One window for all, in this order; a case returns what is wrong, a line each, and an empty list passes.
+const cases = [
+    {name: 'start', about: 'start opens the window and shows its screen', run: case_start},
+    {name: 'no-port', about: 'the browser is held by a pipe and has no debugging port', run: case_no_port},
+    {name: 'refused', about: 'the socket refuses all that is not a command of the captain\'s', run: case_refused},
+    {name: 'commands', about: 'after that every command still answers', run: case_commands},
+    {name: 'no-files', about: 'the page\'s download button, pressed through the socket, saves no file', run: case_no_files},
+    {name: 'stop', about: 'stop closes the window and leaves neither browser nor socket', run: case_stop},
+];
+const usage = `usage: bin/captain-check
+
+    What bin/captain lets through to its game window, checked on a headless window of its own: the socket in the
+    shared folder takes the captain's commands and nothing else. Exits 1 on a failure.
+
+    cases:
+${cases.map(v => `        ${v.name.padEnd(12)} ${v.about}`).join('\n')}`;
+
+cli(main);
+
+async function main()
+{
+    if (process.argv.length > 2) {
+        console.log(usage);
+        process.exit(2);
+    }
+    fs.mkdirSync(copy_dir, {mode: 0o700});
+    let failures = 0;
+    try {
+        fs.mkdirSync(path.dirname(captain_file));
+        fs.mkdirSync(config_dir);
+        fs.mkdirSync(downloads_dir);
+        // where the browser puts a download, on Linux
+        fs.writeFileSync(path.join(config_dir, 'user-dirs.dirs'), `XDG_DOWNLOAD_DIR="${downloads_dir}"\n`);
+        fs.copyFileSync(path.join(__dirname, 'captain'), captain_file);
+        for (const name of ['build', 'node_modules']) {
+            fs.symlinkSync(path.join(__dirname, '..', name), path.join(copy_dir, name));
+        }
+        for (const item of cases) {
+            const found = await item.run();
+            console.log(`${found.length ? 'FAIL' : 'ok  '} ${item.name.padEnd(12)} ${item.about}${found.length ? `\n     ${found.join('\n     ')}` : ''}`);
+            failures += found.length;
+            // the other cases need the window
+            if (found.length && (item.run === case_start)) {
+                break;
+            }
+        }
+    }
+    finally {
+        captain_run(['stop']);
+        fs.rmSync(copy_dir, {recursive: true, force: true});
+    }
+    console.log(failures ? `${failures} failures` : 'all cases pass');
+    if (failures) {
+        process.exit(1);
+    }
+}
+
+function case_start()
+{
+    return answer_problems({args: ['start'], begin: 'SCREEN: intro'});
+}
+
+function case_no_port()
+{
+    const browsers = browsers_read();
+    if (browsers.length !== 1) {
+        return [`${browsers.length} browsers run on the window's profile, expected 1`];
+    }
+    const out = [];
+    if (!browsers[0].includes('--remote-debugging-pipe')) {
+        out.push('the browser runs without --remote-debugging-pipe');
+    }
+    if (browsers[0].includes('--remote-debugging-port')) {
+        out.push('the browser runs with --remote-debugging-port');
+    }
+    return out;
+}
+
+async function case_refused()
+{
+    const out = [];
+    for (const {label, text} of refused_lines) {
+        const answer = await socket_ask(text);
+        if (!/^\{"error":"[^\n]+"\}\n$/.test(answer)) {
+            out.push(`${label} is not refused; the answer: ${answer.slice(0, 80) || 'none'}`);
+        }
+    }
+    return out;
+}
+
+function case_commands()
+{
+    return answered_commands.flatMap(answer_problems);
+}
+
+async function case_no_files()
+{
+    const steps = [
+        {args: ['press', 'Undock'], begin: 'PRESSED Undock'},
+        {args: ['key', 'Escape'], begin: 'SCREEN: pause_overlay'},
+        {args: ['press', 'Download play log'], begin: 'PRESSED Download play log'},
+        {args: ['key', 'Enter'], begin: 'SCREEN: pause_overlay'},
+    ];
+    const out = steps.flatMap(answer_problems);
+    await sleep(1000);
+    for (const name of fs.readdirSync(downloads_dir)) {
+        out.push(`${name} was saved`);
+    }
+    return out;
+}
+
+function case_stop()
+{
+    const out = answer_problems({args: ['stop'], begin: 'Closed.'});
+    const browsers = browsers_read();
+    if (browsers.length) {
+        out.push(`${browsers.length} browsers still run on the window's profile`);
+    }
+    if (fs.existsSync(socket_file)) {
+        out.push('the socket is still there');
+    }
+    return out;
+}
+
+function answer_problems({args, begin})
+{
+    const {status, stdout, stderr} = captain_run(args);
+    if ((status === 0) && stdout.startsWith(begin)) {
+        return [];
+    }
+    return [`${args.join(' ')}: exit ${status}, expected ${JSON.stringify(begin)}, got ${JSON.stringify((stdout || stderr).slice(0, 160))}`];
+}
+
+function captain_run(args)
+{
+    return spawnSync(process.execPath, [captain_file, ...args], {encoding: 'utf8', env: {...process.env, HEADLESS: '1', XDG_CONFIG_HOME: config_dir}});
+}
+
+// The command lines of the browsers on the window's profile, their helper processes left out
+function browsers_read()
+{
+    const lines = execFileSync('ps', ['-A', '-ww', '-o', 'args'], {encoding: 'utf8', maxBuffer: 1 << 26}).split('\n');
+    return lines.filter(v => v.includes(`--user-data-dir=${profile_dir}`) && !v.includes('--type='));
+}
+
+function socket_ask(text)
+{
+    return new Promise(function (resolve) {
+        const client = net.connect(socket_file);
+        let answer = '';
+        client.setEncoding('utf8');
+        client.setTimeout(10000, () => client.destroy());
+        client.on('data', function (chunk) {
+            answer += chunk;
+        });
+        // a refused connection says nothing, and that is no answer either
+        client.on('error', () => client.destroy());
+        client.on('close', () => resolve(answer));
+        client.end(text);
+    });
+}
+
+function sleep(ms)
+{
+    return new Promise(function (resolve) {
+        setTimeout(resolve, ms);
+    });
+}

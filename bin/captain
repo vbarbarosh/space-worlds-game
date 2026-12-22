@@ -2,6 +2,7 @@
 
 const cli = require('@vbarbarosh/node-helpers/src/cli');
 const fs = require('node:fs');
+const ignore = require('@vbarbarosh/node-helpers/src/ignore');
 const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
@@ -11,12 +12,27 @@ const {spawn} = require('node:child_process');
 const agent_dir = path.join(__dirname, '..', 'data', 'agent');
 const news_file = path.join(agent_dir, 'news_seen.txt');
 const page_file = path.join(__dirname, '..', 'build', 'agent.html');
-const port = Number(process.env.PORT) || 9333;
+const profile_dir = path.join(agent_dir, 'profile');
 const shots_dir = path.join(agent_dir, 'shots');
-// The window's debugging port is reached through this socket in the project folder, from the same machine
-// or from inside a container such as ai-box that shares the folder; no port is opened to the network.
-const socket_file = path.join(agent_dir, 'cdp.sock');
+// The commands reach the window through this socket in the project folder, from the same machine or from inside a
+// container such as ai-box that shares the folder.
+const socket_file = path.join(agent_dir, 'captain.sock');
 const window_file = path.join(agent_dir, 'window.json');
+// All that the socket takes: the commands by name, each argument with its check. None is a URL, a path or code, and none
+// may become one: whoever shares the folder can play the game through the socket, and do nothing else with the browser.
+const relay_commands = {
+    autopilot: {on: v => typeof v === 'boolean'},
+    dock: {},
+    key: {code: v => (typeof v === 'string') && /^([A-Za-z][A-Za-z0-9]{0,19}|[ -~])$/.test(v), seconds: v => Number.isFinite(v) && (v >= 0) && (v <= 600)},
+    news: {since: v => Number.isSafeInteger(v) && (v >= 0)},
+    press: {target: v => (typeof v === 'string') && (v.length > 0) && (v.length <= 200)},
+    screen: {},
+    shot: {},
+    status: {},
+    stop: {},
+    touch: {},
+};
+const relay_message_max = 4096;
 // News that needs a decision ends a wait at once.
 const wait_titles = ['CONTRACT COMPLETE', 'PILOT PROMOTED', 'SHIP NOT READY', 'CARGO', 'GUARDIAN BROKEN'];
 const usage = `usage: bin/captain <command>
@@ -48,49 +64,49 @@ async function main()
         await captain_start();
         break;
     case 'stop':
-        captain_stop();
+        await captain_stop();
         break;
     case 'relay':
-        captain_relay();
+        await captain_relay();
         break;
     case 'screen':
-        await page_run(async function (page) {
-            console.log(await screen_text(page));
+        await window_run(async function () {
+            console.log(await window_ask({command: 'screen'}));
         });
         break;
     case 'press':
-        await page_run(v => captain_press(v, args.join(' ')));
+        await window_run(() => captain_press(args.join(' ')));
         break;
     case 'key':
-        await page_run(v => captain_key(v, args[0], Number(args[1]) || 0));
+        await window_run(() => captain_key(args[0], Number(args[1]) || 0));
         break;
     case 'status':
-        await page_run(async function (page) {
-            console.log(JSON.stringify(await page.evaluate(() => window.captain.status()), null, 2));
+        await window_run(async function () {
+            console.log(JSON.stringify(await window_ask({command: 'status'}), null, 2));
         });
         break;
     case 'wait':
-        await page_run(v => captain_wait(v, Number(args[0]) || 60));
+        await window_run(() => captain_wait(Number(args[0]) || 60));
         break;
     case 'dock':
-        await page_run(async function (page) {
-            const ordered = await page.evaluate(() => window.captain.dock());
+        await window_run(async function () {
+            const ordered = await window_ask({command: 'dock'});
             console.log(ordered ? 'Flying to the station; the depot opens once its shield falls (no raider near the station). Use wait.' : 'Only in the arcade.');
         });
         break;
     case 'autopilot':
-        await page_run(async function (page) {
-            const on = await page.evaluate(v => window.captain.autopilot(v), args[0] !== 'off');
+        await window_run(async function () {
+            const on = await window_ask({command: 'autopilot', on: args[0] !== 'off'});
             console.log(`Autopilot ${on ? 'on' : 'off'}.`);
         });
         break;
     case 'news':
-        await page_run(async function (page) {
-            console.log(await news_text(page));
+        await window_run(async function () {
+            console.log(await news_text());
         });
         break;
     case 'shot':
-        await page_run(captain_shot);
+        await window_run(captain_shot);
         break;
     default:
         console.log(usage);
@@ -111,39 +127,19 @@ async function captain_start()
         throw new Error('build/agent.html is missing: run bin/build first');
     }
     fs.mkdirSync(agent_dir, {recursive: true});
-    const args = [
-        `--remote-debugging-port=${port}`,
-        `--user-data-dir=${path.join(agent_dir, 'profile')}`,
-        '--no-first-run',
-        '--no-default-browser-check',
-        '--no-sandbox',
-        '--autoplay-policy=no-user-gesture-required',
-        '--window-size=1280,860',
-    ];
-    if (process.env.HEADLESS === '1') {
-        args.push('--headless=new');
+    const {sandboxed} = await relay_start();
+    if (!sandboxed) {
+        console.error('Chromium does not start with its sandbox here; the window runs without it.');
     }
-    args.push(`file://${page_file}`);
-    const chrome = spawn(chromium.executablePath(), args, {detached: true, stdio: 'ignore'});
-    chrome.unref();
-    const relay = spawn(process.execPath, [__filename, 'relay'], {detached: true, stdio: 'ignore'});
-    relay.unref();
-    fs.writeFileSync(window_file, JSON.stringify({host: os.hostname(), chrome_pid: chrome.pid, relay_pid: relay.pid}));
+    fs.writeFileSync(window_file, JSON.stringify({host: os.hostname()}));
     fs.writeFileSync(news_file, '0');
-    for (let i = 0; i < 60; ++i) {
-        if (await socket_alive()) {
-            break;
-        }
-        await sleep(250);
-    }
-    await page_run(async function (page) {
-        await page.waitForFunction(() => window.captain, null, {timeout: 15000});
-        console.log(await screen_text(page));
+    await window_run(async function () {
+        console.log(await window_ask({command: 'screen'}));
     });
 }
 
-// Only the machine that opened the window can close it; the pids mean nothing anywhere else.
-function captain_stop()
+// Only the machine that opened the window closes it: a command from anywhere else is told where to run.
+async function captain_stop()
 {
     if (!fs.existsSync(window_file)) {
         console.log('No game window was started.');
@@ -154,44 +150,392 @@ function captain_stop()
         console.log(`The window runs on ${info.host}: run bin/captain stop there.`);
         return;
     }
-    for (const pid of [info.chrome_pid, info.relay_pid]) {
-        try {
-            process.kill(pid);
-        }
-        catch {
-            // already closed
-        }
+    if (await socket_alive()) {
+        await window_ask({command: 'stop'});
     }
     fs.rmSync(window_file);
     fs.rmSync(socket_file, {force: true});
     console.log('Closed.');
 }
 
-// Runs next to the window: forwards the socket in the project folder to the window's debugging port.
-function captain_relay()
+// The process that holds the window, by a pipe, and serves its socket. It tells the start that waits for it how the
+// window opened, and leaves with the window.
+async function captain_relay()
 {
-    fs.rmSync(socket_file, {force: true});
-    const server = net.createServer(function (client) {
-        const upstream = net.connect(port, '127.0.0.1');
-        client.pipe(upstream).pipe(client);
-        client.on('error', () => upstream.destroy());
-        upstream.on('error', () => client.destroy());
-    });
-    server.listen(socket_file, function () {
-        fs.chmodSync(socket_file, 0o600);
-    });
-    // The relay leaves with the window.
-    async function relay_check() {
-        if (!(await port_alive())) {
-            server.close();
-            fs.rmSync(socket_file, {force: true});
-            process.exit(0);
-        }
+    let game = null;
+    let report = null;
+    try {
+        game = await relay_window_open();
+        await relay_listen(game);
+        report = {sandboxed: game.sandboxed};
     }
-    setInterval(relay_check, 5000);
+    catch (error) {
+        report = {error: error.message};
+    }
+    if (report.error && game) {
+        await game.context.close();
+    }
+    process.send(report, () => process.disconnect());
 }
 
-async function captain_press(page, target)
+async function captain_press(target)
+{
+    if (!target) {
+        throw new Error('usage: bin/captain press <n|label>, e.g. press UNDOCK');
+    }
+    console.log(`PRESSED ${await window_ask({command: 'press', target})}`);
+    await sleep(200);
+    console.log(await window_ask({command: 'screen'}));
+}
+
+async function captain_key(code, seconds)
+{
+    if (!code) {
+        throw new Error('usage: bin/captain key <code> [seconds], e.g. key KeyR');
+    }
+    await window_ask({command: 'key', code, seconds: Math.max(0, seconds)}, seconds);
+    console.log(await window_ask({command: 'screen'}));
+}
+
+async function captain_wait(seconds)
+{
+    const first = await window_ask({command: 'status'});
+    const seen = fs.existsSync(news_file) ? Number(fs.readFileSync(news_file, 'utf8')) || 0 : 0;
+    let reason = 'time is up';
+    let idle = 0;
+    let waited = 0;
+    while (waited < seconds) {
+        await sleep(1000);
+        waited++;
+        const status = await window_ask({command: 'status'});
+        const news = await window_ask({command: 'news', since: seen});
+        const urgent = news.find(v => wait_titles.some(vv => v.title.includes(vv)));
+        idle = ((status.state === 'playing') && !status.arcade && !status.objective) ? idle + 1 : 0;
+        if (!['playing', 'transit'].includes(status.state) && (status.state !== first.state)) {
+            reason = `the screen is now ${status.state}`;
+        }
+        else if (urgent) {
+            reason = urgent.title;
+        }
+        else if ((hull_fraction(status) < 0.35) && (hull_fraction(first) >= 0.35)) {
+            reason = `hull is low: ${status.hull}`;
+        }
+        else if (idle >= 3) {
+            reason = 'nothing to fly to: choose a contract or a destination';
+        }
+        else {
+            continue;
+        }
+        break;
+    }
+    console.log(`WAIT ENDED after ${waited}s: ${reason}`);
+    console.log(await news_text());
+    console.log(await window_ask({command: 'screen'}));
+    console.log(`STATUS ${JSON.stringify(await window_ask({command: 'status'}))}`);
+}
+
+function hull_fraction(status)
+{
+    if (!status.hull) {
+        return 1;
+    }
+    const parts = status.hull.split(' / ');
+    return Number(parts[0])/Number(parts[1]);
+}
+
+async function captain_shot()
+{
+    fs.mkdirSync(shots_dir, {recursive: true});
+    const file = path.join(shots_dir, `${new Date().toISOString().replace(/[:.]/g, '-')}.png`);
+    fs.writeFileSync(file, Buffer.from(await window_ask({command: 'shot'}), 'base64'));
+    console.log(file);
+}
+
+// Runs one command of the agent; the window counts from it how long the agent has been thinking.
+async function window_run(fn)
+{
+    await window_ask({command: 'touch'});
+    await fn();
+}
+
+// Asks the relay for one command and returns its answer; `seconds` is how long the command itself takes.
+async function window_ask(message, seconds = 0)
+{
+    if (!(await socket_alive())) {
+        throw new Error('No game window is running. Start it with bin/captain start (on your machine, outside ai-box).');
+    }
+    const text = await socket_ask(`${JSON.stringify(message)}\n`, (seconds + 45)*1000);
+    if (!text) {
+        throw new Error('The game window closed before it answered');
+    }
+    const answer = JSON.parse(text);
+    if (answer.error) {
+        throw new Error(answer.error);
+    }
+    return answer.value;
+}
+
+// Sends a line to the socket and returns all that comes back.
+function socket_ask(line, timeout_ms)
+{
+    return new Promise(function (resolve, reject) {
+        const client = net.connect(socket_file);
+        let text = '';
+        client.setEncoding('utf8');
+        client.setTimeout(timeout_ms, () => client.destroy(new Error('The game window does not answer')));
+        client.on('data', function (chunk) {
+            text += chunk;
+        });
+        client.on('end', () => resolve(text));
+        client.on('error', reject);
+        client.write(line);
+    });
+}
+
+// A relay that has ended leaves a socket that takes no connection.
+function socket_alive()
+{
+    return new Promise(function (resolve) {
+        const client = net.connect(socket_file);
+        client.on('connect', function () {
+            client.destroy();
+            resolve(true);
+        });
+        client.on('error', () => resolve(false));
+    });
+}
+
+// Starts the relay and waits for its word on how the window opened.
+function relay_start()
+{
+    return new Promise(function (resolve, reject) {
+        const relay = spawn(process.execPath, [__filename, 'relay'], {detached: true, stdio: ['ignore', 'ignore', 'ignore', 'ipc']});
+        relay.on('error', reject);
+        relay.on('exit', () => reject(new Error('The relay ended before the window opened')));
+        relay.on('message', function (report) {
+            if (report.error) {
+                reject(new Error(report.error));
+            }
+            else {
+                resolve(report);
+            }
+        });
+        relay.unref();
+    });
+}
+
+// The agent's page in a window of its own, with Chromium's sandbox where it starts with one: it does not as root, nor
+// where the system keeps user namespaces from it, as many containers do.
+async function relay_window_open()
+{
+    let sandboxed = true;
+    let context = null;
+    try {
+        context = await relay_window_launch([]);
+    }
+    catch (error) {
+        if (!/sandbox|namespace/i.test(error.message)) {
+            throw error;
+        }
+        sandboxed = false;
+        context = await relay_window_launch(['--no-sandbox']);
+    }
+    try {
+        const page = context.pages()[0] || await context.waitForEvent('page');
+        await page.waitForFunction(() => window.captain, null, {timeout: 15000});
+        const out = {context, sandboxed, cdp: await context.newCDPSession(page), acting: 0};
+        await relay_downloads_set(out, 'default');
+        return out;
+    }
+    catch (error) {
+        await context.close();
+        throw error;
+    }
+}
+
+// The browser is held by a pipe and opens no debugging port: a port would give any process of the machine the whole of
+// it.
+function relay_window_launch(switches)
+{
+    const headless = process.env.HEADLESS === '1';
+    const args = [
+        '--remote-debugging-pipe',
+        `--user-data-dir=${profile_dir}`,
+        '--no-first-run',
+        '--no-default-browser-check',
+        '--autoplay-policy=no-user-gesture-required',
+        '--window-size=1280,860',
+        ...switches,
+    ];
+    if (headless) {
+        args.push('--headless=new');
+    }
+    args.push(`file://${page_file}`);
+    return chromium.launchPersistentContext(profile_dir, {
+        acceptDownloads: false,
+        args,
+        colorScheme: null,
+        contrast: null,
+        executablePath: chromium.executablePath(),
+        forcedColors: null,
+        headless,
+        ignoreDefaultArgs: true,
+        reducedMotion: null,
+        viewport: null,
+    });
+}
+
+// `default`: a download goes where the browser puts it; `deny`: nowhere.
+function relay_downloads_set(game, behavior)
+{
+    return game.cdp.send('Browser.setDownloadBehavior', {behavior});
+}
+
+function relay_listen(game)
+{
+    return new Promise(function (resolve, reject) {
+        const server = net.createServer({allowHalfOpen: true}, v => relay_serve(game, v));
+        game.context.on('close', function () {
+            server.close();
+            fs.rmSync(socket_file, {force: true});
+        });
+        fs.rmSync(socket_file, {force: true});
+        server.on('error', reject);
+        server.listen(socket_file, function () {
+            fs.chmodSync(socket_file, 0o600);
+            resolve();
+        });
+    });
+}
+
+// One connection is one command: a line of JSON in, a line of JSON out. What is not a command is answered with an
+// error, and the relay goes on. An open connection does not hold the relay once the window is gone.
+async function relay_serve(game, client)
+{
+    client.unref();
+    client.on('error', () => client.destroy());
+    let answer = null;
+    try {
+        const message = relay_message_parse(await relay_line_read(client));
+        answer = {value: await relay_run(game, message)};
+    }
+    catch (error) {
+        answer = {error: error.message};
+    }
+    client.end(`${JSON.stringify(answer)}\n`, () => client.destroy());
+}
+
+// The connection's first line; whatever follows it is not read.
+function relay_line_read(client)
+{
+    return new Promise(function (resolve, reject) {
+        let text = '';
+        client.setEncoding('utf8');
+        client.on('data', function (chunk) {
+            text += chunk;
+            const end = text.indexOf('\n');
+            if ((end > relay_message_max) || ((end === -1) && (text.length > relay_message_max))) {
+                client.pause();
+                reject(new Error(`The message is longer than ${relay_message_max} characters`));
+            }
+            else if (end !== -1) {
+                client.pause();
+                resolve(text.slice(0, end));
+            }
+        });
+        client.on('end', () => reject(new Error('The message has no end of line')));
+    });
+}
+
+// The message as relay_commands knows it, with nothing in it beside the command's own arguments.
+function relay_message_parse(line)
+{
+    let message = null;
+    try {
+        message = JSON.parse(line);
+    }
+    catch {
+        throw new Error('The message is not JSON');
+    }
+    if (!message || (typeof message.command !== 'string') || !Object.hasOwn(relay_commands, message.command)) {
+        throw new Error(`Unknown command; the window takes ${Object.keys(relay_commands).join(', ')}`);
+    }
+    const checks = relay_commands[message.command];
+    const out = {command: message.command};
+    for (const [name, check] of Object.entries(checks)) {
+        if (!Object.hasOwn(message, name) || !check(message[name])) {
+            throw new Error(`${message.command}: bad argument "${name}"`);
+        }
+        out[name] = message[name];
+    }
+    const extra = Object.keys(message).find(v => (v !== 'command') && !Object.hasOwn(checks, v));
+    if (extra !== undefined) {
+        throw new Error(`${message.command}: unknown argument "${extra}"`);
+    }
+    return out;
+}
+
+async function relay_run(game, message)
+{
+    if (message.command === 'stop') {
+        await game.context.close();
+        return true;
+    }
+    const page = game.context.pages().find(v => v.url().includes('agent.html'));
+    if (!page) {
+        throw new Error('The game window has no agent.html page; bin/captain stop, then start');
+    }
+    switch (message.command) {
+    case 'autopilot':
+        return page.evaluate(v => window.captain.autopilot(v), message.on);
+    case 'dock':
+        return page.evaluate(() => window.captain.dock());
+    case 'key':
+        return relay_act(game, () => relay_key(page, message.code, message.seconds));
+    case 'news':
+        return page.evaluate(v => window.captain.news(v), message.since);
+    case 'press':
+        return relay_act(game, () => relay_press(page, message.target));
+    case 'screen':
+        return screen_text(page);
+    case 'shot':
+        return (await page.screenshot()).toString('base64');
+    case 'status':
+        return page.evaluate(() => window.captain.status());
+    case 'touch':
+        return page.evaluate(() => window.captain.touch());
+    default:
+        throw new Error(`${message.command}: not served`);
+    }
+}
+
+// A command that acts on the page, and the half second the page takes to answer it. The page's own button may save a
+// file for the person at the window, never for whoever holds the socket: nothing is downloaded meanwhile.
+async function relay_act(game, fn)
+{
+    game.acting++;
+    try {
+        await relay_downloads_set(game, 'deny');
+        return await fn();
+    }
+    finally {
+        await sleep(500);
+        game.acting--;
+        if (!game.acting) {
+            await relay_downloads_set(game, 'default').catch(ignore);
+        }
+    }
+}
+
+async function relay_key(page, code, seconds)
+{
+    await page.keyboard.down(code);
+    await sleep(Math.max(80, seconds*1000));
+    await page.keyboard.up(code);
+}
+
+// Presses a button and returns what it says, with the title of its card.
+async function relay_press(page, target)
 {
     let button = null;
     if (/^\d+$/.test(target)) {
@@ -218,152 +562,7 @@ async function captain_press(page, target)
     catch {
         throw new Error(`Could not press "${target}": something covers it. Run bin/captain screen.`);
     }
-    console.log(`PRESSED ${pressed}`);
-    await sleep(700);
-    console.log(await screen_text(page));
-}
-
-async function captain_key(page, code, seconds)
-{
-    if (!code) {
-        throw new Error('usage: bin/captain key <code> [seconds], e.g. key KeyR');
-    }
-    await page.keyboard.down(code);
-    await sleep(Math.max(80, seconds*1000));
-    await page.keyboard.up(code);
-    await sleep(500);
-    console.log(await screen_text(page));
-}
-
-async function captain_wait(page, seconds)
-{
-    const first = await page.evaluate(() => window.captain.status());
-    const seen = fs.existsSync(news_file) ? Number(fs.readFileSync(news_file, 'utf8')) || 0 : 0;
-    let reason = 'time is up';
-    let idle = 0;
-    let waited = 0;
-    while (waited < seconds) {
-        await sleep(1000);
-        waited++;
-        const status = await page.evaluate(() => window.captain.status());
-        const news = await page.evaluate(v => window.captain.news(v), seen);
-        const urgent = news.find(v => wait_titles.some(vv => v.title.includes(vv)));
-        idle = ((status.state === 'playing') && !status.arcade && !status.objective) ? idle + 1 : 0;
-        if (!['playing', 'transit'].includes(status.state) && (status.state !== first.state)) {
-            reason = `the screen is now ${status.state}`;
-        }
-        else if (urgent) {
-            reason = urgent.title;
-        }
-        else if ((hull_fraction(status) < 0.35) && (hull_fraction(first) >= 0.35)) {
-            reason = `hull is low: ${status.hull}`;
-        }
-        else if (idle >= 3) {
-            reason = 'nothing to fly to: choose a contract or a destination';
-        }
-        else {
-            continue;
-        }
-        break;
-    }
-    console.log(`WAIT ENDED after ${waited}s: ${reason}`);
-    console.log(await news_text(page));
-    console.log(await screen_text(page));
-    console.log(`STATUS ${JSON.stringify(await page.evaluate(() => window.captain.status()))}`);
-}
-
-function hull_fraction(status)
-{
-    if (!status.hull) {
-        return 1;
-    }
-    const parts = status.hull.split(' / ');
-    return Number(parts[0])/Number(parts[1]);
-}
-
-async function captain_shot(page)
-{
-    fs.mkdirSync(shots_dir, {recursive: true});
-    const file = path.join(shots_dir, `${new Date().toISOString().replace(/[:.]/g, '-')}.png`);
-    await page.screenshot({path: file});
-    console.log(file);
-}
-
-// Connects to the window through the socket, runs fn with the agent's page, and disconnects.
-async function page_run(fn)
-{
-    if (!fs.existsSync(socket_file)) {
-        throw new Error('No game window is running. Start it with bin/captain start (on your machine, outside ai-box).');
-    }
-    const bridge = await bridge_open();
-    try {
-        const address = `127.0.0.1:${bridge.address().port}`;
-        const response = await fetch(`http://${address}/json/version`);
-        const version = await response.json();
-        const endpoint = version.webSocketDebuggerUrl.replace(/^ws:\/\/[^/]+/, `ws://${address}`);
-        const browser = await chromium.connectOverCDP(endpoint);
-        try {
-            const pages = browser.contexts().flatMap(v => v.pages());
-            const page = pages.find(v => v.url().includes('agent.html'));
-            if (!page) {
-                throw new Error('The game window has no agent.html page; bin/captain stop, then start');
-            }
-            await page.evaluate(() => window.captain && window.captain.touch && window.captain.touch());
-            await fn(page);
-        }
-        finally {
-            await browser.close();
-        }
-    }
-    finally {
-        bridge.close();
-    }
-}
-
-// A local port that leads into the socket, for the length of one command.
-function bridge_open()
-{
-    return new Promise(function (resolve, reject) {
-        const server = net.createServer(function (client) {
-            const upstream = net.connect(socket_file);
-            client.pipe(upstream).pipe(client);
-            client.on('error', () => upstream.destroy());
-            upstream.on('error', () => client.destroy());
-        });
-        server.on('error', reject);
-        server.listen(0, '127.0.0.1', function () {
-            resolve(server);
-        });
-    });
-}
-
-async function socket_alive()
-{
-    if (!fs.existsSync(socket_file)) {
-        return false;
-    }
-    const bridge = await bridge_open();
-    try {
-        const response = await fetch(`http://127.0.0.1:${bridge.address().port}/json/version`, {signal: AbortSignal.timeout(1500)});
-        return response.ok;
-    }
-    catch {
-        return false;
-    }
-    finally {
-        bridge.close();
-    }
-}
-
-async function port_alive()
-{
-    try {
-        const response = await fetch(`http://127.0.0.1:${port}/json/version`, {signal: AbortSignal.timeout(1500)});
-        return response.ok;
-    }
-    catch {
-        return false;
-    }
+    return pressed;
 }
 
 // The open panel (or the flight HUD) as text; every enabled button carries its number [n] for press.
@@ -404,10 +603,10 @@ function screen_text(page)
     });
 }
 
-async function news_text(page)
+async function news_text()
 {
     const seen = fs.existsSync(news_file) ? Number(fs.readFileSync(news_file, 'utf8')) || 0 : 0;
-    const news = await page.evaluate(v => window.captain.news(v), seen);
+    const news = await window_ask({command: 'news', since: seen});
     if (news.length) {
         fs.writeFileSync(news_file, String(news[news.length - 1].n));
     }

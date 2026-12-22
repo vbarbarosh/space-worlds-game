@@ -67,6 +67,12 @@ Three modes ([docs/modes.md](docs/modes.md) has each in detail):
                      compile and, where Playwright's Chromium is installed,
                      opened with no page error; exit 1 on a failure
     bin/captain      the agent's game window and its commands (see below)
+    bin/captain-check
+                     what bin/captain lets through to its window, on a
+                     headless one of its own: every command answers, the
+                     socket refuses all that is no command of the captain's,
+                     the browser has no debugging port, and stop leaves
+                     nothing running; exit 1 on a failure
     bin/layout-check every screen at twelve window sizes, the menu, the
                      station, the flight HUD and the arcade's cleared
                      screens at three phone sizes too (two upright, one on
@@ -264,8 +270,12 @@ then start the agent, inside ai-box or anywhere else that shares this folder:
     bin/captain start
     claude "Read docs/agent/README.md and play World Explorer."
 
-The agent's commands reach the window through `data/agent/cdp.sock`, a socket
-in this folder, so no port is opened to the network.
+The agent's commands reach the window through `data/agent/captain.sock`, a
+socket in this folder. It takes the commands of `bin/captain` and nothing else,
+never an address, a file or code: whoever reaches it can play the game, and has
+neither the browser nor the files of your machine. No port is opened, not to
+the network and not on the machine. Chromium runs with its sandbox; where the
+system does not let it have one, `start` says so and opens the window without.
 
 `bin/captain` shows the agent the screen as text and presses buttons and keys
 for it; `docs/agent/README.md` is its instructions. The agent keeps a diary of
