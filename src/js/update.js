@@ -28,7 +28,7 @@ function base_update_hud()
                 ? 'Ready'
                 : `${turbo_fuel().toFixed(1)}s`);
     el.dash_fill.style.width = `${(turbo_fuel()/turbo_duration())*100}%`;
-    document.getElementById('touch_pulse').disabled = player.energy < 100;
+    document.getElementById('touch_pulse').disabled = player.energy < (arcade_task()?.space?.least ?? 100);
     document.getElementById('touch_dash').disabled = !player.turbo_active && ((player.dash_cd > 0) || (turbo_fuel() < 0.25));
     hud_text(document.getElementById('touch_dash'), 'HOLD TURBO');
     document.getElementById('touch_dash').setAttribute('aria-pressed', String(!!player.turbo_active));

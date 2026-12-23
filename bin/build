@@ -26,7 +26,7 @@ const map_kinds = {
     pylons: {keys: ['x', 'y'], where: v => v === 3},
     charge_fields: {keys: ['x', 'y'], where: v => v === 3},
     spires: {keys: ['x', 'y'], where: v => v === 4},
-    cliffs: {keys: ['x', 'y', 'r', 'fall'], where: (world, layout) => (world === 2) && (layout !== 'campaign')},
+    cliffs: {keys: ['x', 'y', 'r', 'fall'], where: (world, layout) => (world === 2) && (layout === 'lane')},
 };
 // What each stage kind's amount counts, and the worlds by name (src/missions/README.md)
 const mission_kinds = ['scan', 'mining', 'courier', 'hunt', 'defend', 'recover', 'elite', 'boss', 'escort', 'trade', 'lure', 'patrol', 'inspection', 'smuggle'];

@@ -23,7 +23,7 @@ const screens = [
     {value: 'arcade', label: 'hud-arcade-shell', world: 'ion-reach', query: '&kind=scroll&wave=flagship', phone: true},
     {value: 'arcade', label: 'hud-arcade-arena', world: 'nova-forge', query: '&kind=scroll&wave=flagship', phone: true},
     {value: 'arcade', label: 'hud-arcade-joust', world: 'dustfall', query: '&kind=scroll&wave=flagship', phone: true},
-    {value: 'arcade', label: 'hud-arcade-weak-points', world: 'obsidian', query: '&wave=flagship', phone: true},
+    {value: 'arcade', label: 'hud-arcade-weak-points', world: 'obsidian', query: '&kind=scroll&wave=flagship', phone: true},
     {value: 'arcade', label: 'hud-arcade-glow', world: 'cryosphere', query: '&wave=flagship', phone: true},
     {value: 'arcade', label: 'hud-arcade-edge', world: 'eclipse', query: '&wave=flagship', phone: true},
     // Verdant's task (src/js/arcade_swarm.js): its arrival's title and its card; a swarm all gold over its hive, the ring
@@ -67,6 +67,25 @@ const screens = [
     {value: 'arcade', label: 'hud-arcade-worm-jaws', world: 'dustfall', query: '&step=1&wave=flagship&worm=jaws&rings=40', phone: true},
     {value: 'arcade', label: 'hud-arcade-worm-ride', world: 'dustfall', query: '&step=1&wave=flagship&worm=ride&rings=48', phone: true},
     {value: 'arcade', label: 'hud-arcade-worm-leap', world: 'dustfall', query: '&step=1&wave=flagship&worm=leap&rings=48', phone: true},
+    // Obsidian's task (src/js/arcade_ball.js): its arrival's title and its card, a blow's count; two blocks taking aim
+    // and one coming on, with the lesson of each; the riders' lanes and news; the guard abreast; the ring's marks, and the long row's news
+    // and count; the executioner, his title's edge mark and his card as he lies; the Stair's lances, its guard's news,
+    // its keep's card, the longest of the world; all the iron on its way, and yours
+    {value: 'arcade', label: 'hud-arcade-ball', world: 'obsidian', query: '&step=1', phone: true},
+    {value: 'arcade', label: 'hud-arcade-ball-swing', world: 'obsidian', query: '&step=1&ball=swing', phone: true},
+    {value: 'arcade', label: 'hud-arcade-ball-aim', world: 'obsidian', query: '&step=1&ball=aim', phone: true},
+    {value: 'arcade', label: 'hud-arcade-ball-press', world: 'obsidian', query: '&step=1&ball=press', phone: true},
+    {value: 'arcade', label: 'hud-arcade-ball-riders', world: 'obsidian', query: '&step=1&ball=riders', phone: true},
+    {value: 'arcade', label: 'hud-arcade-ball-guard', world: 'obsidian', query: '&step=1&ball=guard', phone: true},
+    {value: 'arcade', label: 'hud-arcade-ball-ring', world: 'obsidian', query: '&step=1&wave=2&ball=ring', phone: true},
+    {value: 'arcade', label: 'hud-arcade-ball-row', world: 'obsidian', query: '&step=1&wave=2&ball=row', phone: true},
+    {value: 'arcade', label: 'hud-arcade-ball-giant', world: 'obsidian', query: '&step=1&wave=3&ball=giant', phone: true},
+    {value: 'arcade', label: 'hud-arcade-ball-lies', world: 'obsidian', query: '&step=1&wave=3&ball=lies', phone: true},
+    {value: 'arcade', label: 'hud-arcade-ball-stair', world: 'obsidian', query: '&step=1&wave=flagship&ball=stair', phone: true},
+    {value: 'arcade', label: 'hud-arcade-ball-square', world: 'obsidian', query: '&step=1&wave=flagship&ball=square', phone: true},
+    {value: 'arcade', label: 'hud-arcade-ball-keep', world: 'obsidian', query: '&step=1&wave=flagship&ball=keep', phone: true},
+    {value: 'arcade', label: 'hud-arcade-ball-iron', world: 'obsidian', query: '&step=1&wave=flagship&ball=iron', phone: true},
+    {value: 'arcade', label: 'hud-arcade-ball-storm', world: 'obsidian', query: '&step=1&wave=flagship&ball=storm', phone: true},
     // Ion Reach's task (src/js/arcade_circuit.js): its arrival's title and its card as a run's first world; three pylons
     // tied round its raiders; the storm about to strike a pylon; a cutter over a link; the stage's last discharge, the
     // card with nothing to point at; and the Storm Wheel, the card and the marker of its duel
@@ -104,6 +123,9 @@ const screens = [
     // back; &long=1 at their widest, and the flagship away
     {value: 'arcade-world-cleared', label: 'arcade-world-cleared-worm', world: 'dustfall', query: '&t=7', phone: true},
     {value: 'arcade-world-cleared', label: 'arcade-world-cleared-worm-long', world: 'dustfall', query: '&t=7&long=1', phone: true},
+    // Obsidian's: how many the ball broke, and the most in one blow
+    {value: 'arcade-world-cleared', label: 'arcade-world-cleared-ball', world: 'obsidian', query: '&t=7', phone: true},
+    {value: 'arcade-world-cleared', label: 'arcade-world-cleared-ball-long', world: 'obsidian', query: '&t=7&long=1', phone: true},
     // Ion Reach's: its raiders caught and the most in one loop; &long=1 at their widest, and the Storm Wheel away
     {value: 'arcade-world-cleared', label: 'arcade-world-cleared-circuit', world: 'ion-reach', query: '&t=7', phone: true},
     {value: 'arcade-world-cleared', label: 'arcade-world-cleared-circuit-long', world: 'ion-reach', query: '&t=7&long=1', phone: true},
@@ -129,6 +151,7 @@ const screens = [
     {value: 'arcade-first', label: 'arcade-first-verdant', world: 'verdant', phone: true},
     {value: 'arcade-first', label: 'arcade-first-dustfall', world: 'dustfall', phone: true},
     {value: 'arcade-first', label: 'arcade-first-ion-reach', world: 'ion-reach', phone: true},
+    {value: 'arcade-first', label: 'arcade-first-obsidian', world: 'obsidian', phone: true},
     {value: 'arcade-first', label: 'arcade-first-nova-forge', world: 'nova-forge', phone: true},
     {value: 'arcade-first', label: 'arcade-first-seven', world: 'cryosphere', query: '&firsts=7', phone: true},
     // the break between worlds (src/js/arcade_break.js): three cards; the longest texts with a price out of reach; a

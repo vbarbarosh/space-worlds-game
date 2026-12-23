@@ -134,22 +134,22 @@ there is a decision to make.
 
 `ARCADE` is a run through the eight worlds, about five minutes each: six
 waves of raiders in each (three on a Scroll lane), the world's flagship in the
-last, and a break and the depot between worlds. Five Free worlds have no
-waves and are games of their own: Haven, Verdant, Dustfall, Ion Reach and Nova
-Forge (below).
+last, and a break and the depot between worlds. Six Free worlds have no
+waves and are games of their own: Haven, Verdant, Dustfall, Ion Reach, Obsidian
+and Nova Forge (below).
 A Free run begins where you say: `Where does the run begin?` (screen
-`arcade_break`) offers Haven, Verdant, Dustfall, Ion Reach and Nova Forge; press a
-world, then `Begin in <World>` (`Menu` goes back). A Scroll run begins in Haven. Every run
+`arcade_break`) offers Haven, Verdant, Dustfall, Ion Reach, Obsidian and Nova
+Forge; press a world, then `Begin in <World>` (`Menu` goes back). A Scroll run begins in Haven. Every run
 ends in Eclipse; the worlds between come in an order you choose, and the
 raiders grow with the step of the run, not with the world. A
 wave ends when its raiders are down; in Free the first five bring theirs
 over 48 s each. Each flagship is a fight of its own,
-said when it arrives and in `status` (its `flagship` line): the Iron Stair is
-hurt at its one glowing weak point; the Frost Crystal while it glows; the Eclipse
-Eye's dome opens only while you are at the hole's edge. On a Scroll lane nests
-shield the Thorn Beetle, the Sawtooth's blade turns your shots until it rams a
-rock, the Storm Wheel is hurt through the gaps of its turning shell, and the
-Furnace's ring of fire closes in and burns outside.
+said when it arrives and in `status` (its `flagship` line): the Frost Crystal is
+hurt while it glows; the Eclipse Eye's dome opens only while you are at the hole's
+edge. On a Scroll lane nests shield the Thorn Beetle, the Sawtooth's blade turns
+your shots until it rams a rock, the Storm Wheel is hurt through the gaps of its
+turning shell, the Iron Stair at its one glowing weak point, and the Furnace's
+ring of fire closes in and burns outside.
 
 Haven's Free world has four stages, no waves and no depot. A long train runs
 round on rails, and no gun breaks its engine. Shoot a wagon and all behind it
@@ -218,6 +218,25 @@ all of it, and `status` says under `arcade.wire` the stage, how many it has
 caught, the pylons tied, how far the wire is stretched and how many are inside
 the loop if you closed it now. A death starts again at the stage it came in.
 `dock` does nothing there.
+
+Obsidian's Free world has four stages, no waves and no depot. The Iron Dominion
+marches in blocks that no gun of yours marks, and a wrecking ball hangs on your
+ship by a tether. It lags behind you and swings out as you turn: fly past a block
+and turn, and it goes through the ranks; each man it sends flying takes others
+with him. Held, `Space` whirls it round you while the bar lasts (the pulse's own:
+there is no pulse here), and it flies off where you point as you let go. The more
+broken at one blow, the more each one pays; a powder cart in the middle of a block
+throws all round it. Do not stand where a line on the ground points, and hit a
+block that comes on with its shields, or keep off it. In the second
+stage knock over a standing stone, and it takes the next with it. The executioner
+has a ball of his own: hit him while it is away from him. A blow breaks a step off
+the Iron Stair and sends it flying: into a stone is one more. Then all the iron of
+the plain comes to your ball, and for fifteen seconds you swing that. The
+autopilot flies all of it, and `status` says under `arcade.ball` the stage, how
+many are broken (or stones felled) of how many, whether the ball is fast enough to
+break what it meets, whether it is tied, whirled, thrown or on its way back, how
+full the whirl's bar is, how many blocks stand, and what to do next. A death
+starts again at the stage it came in. `dock` does nothing there.
 
 In the arcade the autopilot flies for you: it keeps the nearest raider at gun range,
 sidesteps, collects pickups when the sky is clear, flies the flagship's

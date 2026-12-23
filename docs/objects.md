@@ -122,6 +122,30 @@ ships. "Modes" is arcade, campaign or both.
   only. Where: `src/js/arcade_worm.js`, drawn by `src/js/arcade_worm_draw.js`;
   numbers in [balance.md](balance.md#dustfalls-worm).
 
+### The wrecking ball and its plain (arcade Obsidian, Free)
+
+- **The ball:** iron scrap, 108 m across, on a tether of 190 m to your ship. It
+  breaks what it meets when it is fast enough: it glows orange then, and is dark
+  when it is not. No shot goes through it. It passes over you.
+- **Guards:** men with a shield before them, in blocks of 7 to 15 that march in
+  step. The front rank fires. A block left alone comes on and shoves you off.
+  None of your guns marks one; the ball, a man sent flying, a cart's blast and
+  your push wave do.
+- **Powder carts:** in the middle of some blocks. One goes up as the ball or a man
+  meets it, and throws all within 195 m.
+- **Riders:** wedges of ten that run through where you are and come round again.
+- **Standing stones:** 205 m high. One falls to the side it is struck to, on all
+  that is there, and takes the next stone with it. The rings' have an eye that
+  shoots. Standing, they stop ships and shots, yours and theirs.
+- **The keep:** the tower in the middle, 205 m in radius. Everything comes out of
+  its gate. The Iron Stair goes back up on it, and there the ball breaks it, a step
+  at a time.
+- **The executioner:** a guard as large as a house, with a ball of his own, two of
+  them once he has lost a third of his plates.
+- None of the men is solid: you fly over them. Arcade Free, Obsidian only. Where:
+  `src/js/arcade_ball.js`, drawn by `src/js/arcade_ball_draw.js`; numbers in
+  [balance.md](balance.md#obsidians-wrecking-ball).
+
 ### The great train (arcade Haven, Free)
 
 - **Rails:** bars of light on the ground, by the line: an oval, an eight, two
@@ -296,15 +320,17 @@ ships. "Modes" is arcade, campaign or both.
   a marksman's shots keep to the line their tell showed, and still stop on it.
 - Solid: ships crash into it as into a rock (above 110 m/s it costs hull, up
   to 24, play log cause `rock`), raiders steer round it, drifting debris
-  glances off it. Not damageable, no bar. Both modes, Obsidian only (7 round
-  the campaign's station, 6 round the arcade's depot, 8 along its Scroll
-  lane), none in the Races mode. Where: `src/js/obsidian_spires.js`; numbers
-  in [balance.md](balance.md#obsidians-magnetic-spires).
+  glances off it. Not damageable, no bar. The campaign (7 round the station) and
+  the arcade's Scroll lane (8 along it), Obsidian only; none in the arcade's Free
+  kind, whose plain holds other things (above), none in the Races mode. Where:
+  `src/js/obsidian_spires.js`; numbers in
+  [balance.md](balance.md#obsidians-magnetic-spires).
 
 ### Currents and planetary pull
 
 - Verdant's currents carry ships, raiders and pickups; Obsidian's planet pulls
-  ships within 2.1 km, less for hulls with more traction.
+  ships within 2.1 km, less for hulls with more traction (not in the arcade's Free
+  kind, where it is far off).
 - Where: `world_flow` in `src/js/environment.js`; `src/js/flight.js`.
 
 ### Radiation

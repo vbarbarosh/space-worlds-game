@@ -89,6 +89,18 @@ the leap, each once a run. A choice is each moment three or more would go down i
 you cut the engine where you are, and each meal of five with others near enough to
 lead it on to.
 
+Obsidian's Free world has an army in blocks (`ball_sample`). Five men within 700 m
+count as a raider close by, eight at most; a block that takes aim, comes on or
+rides at you as two more, a stone whose eye has you as one, and the executioner as
+four, eight while his ball whirls or flies. With all the iron on your tether that
+stage counts with the flagship as the world's climax. New are the parade, a block, a
+powder cart, a line, a volley, a block that comes on, riders, their run, the whole
+guard, both rings, an eye, the long row, a row that falls, a blow of twenty, the
+executioner and five things he does, the Stair sent flying, its square, its keep,
+that keep falling and all the iron, each once a run. A choice is each time a block
+stands in the whirl's reach with a third of the bar full, to whirl now or to save
+it, and each cart or standing stone with three men where it would throw them down.
+
 **The score**, 0 to 100, is the mean of seven parts, each 0 to 1 against
 its aim: peaks, spread, climax, dead, news, choices and close calls.
 `bin/playtest` prints it per world under the run's table, with the run's
@@ -207,3 +219,25 @@ its other numbers: [balance.md](balance.md#dustfalls-worm)):
 The flagship's stage is no tenser than the ones before it, 0.9 of them on average:
 the worm is behind you from the first minute on. What sets the end apart is the
 ride, where nothing can harm you, and that no measure here counts.
+
+Obsidian's Free world as a wrecking ball among an army in place of its six waves
+(2026-12-23; NORMAL runs, nine with the waves, three with the ball as the fifth
+world and four as the first; its other numbers:
+[balance.md](balance.md#obsidians-wrecking-ball)):
+
+| Obsidian | six waves, fifth | the ball, fifth | the ball, first |
+|---|---|---|---|
+| interest | 69 | 68 | 68 |
+| things new to the run | 13 | 28 | 33 |
+| the longest stretch with nothing new | 56 s | 28 s | 28 s |
+| tension's peaks in five minutes | 3.1 | 2.7 | 2.5 |
+| the longest lull | 19 s | 13 s | 18 s |
+| choices in five minutes | 3 | 38 | 34 |
+| interest of the whole run | 65 | 66 | 66 |
+
+The score says no more for it than for the waves, though twice as much in it is new
+and there is ten times as much to decide: choices count up to three in five minutes,
+and the waves had a flagship 1.7 times as tense as what came before it, where the
+army is tense from its first volley on (1.0). Its end, all the iron on your tether,
+is again one where little can harm you. On OVERLOAD it has 78, where the waves had
+62.

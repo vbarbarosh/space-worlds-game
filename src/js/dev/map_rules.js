@@ -250,14 +250,15 @@ function map_rules_pylons(map, things)
     return out;
 }
 
-// Obsidian's magnetic spires (js/obsidian_spires.js): there, and each one's field (it pulls ships and bends shots) out
-// of the station's shelter, 150 m beyond every range where a key acts, out of every pull and every storm; two fields
-// map_rules.spire_apart apart; the spire itself is solid, so every rock leaves a ship's width round it
+// Obsidian's magnetic spires (js/obsidian_spires.js): there but in a Free run, and each one's field (it pulls ships and
+// bends shots) out of the station's shelter, 150 m beyond every range where a key acts, out of every pull and every
+// storm; two fields map_rules.spire_apart apart; the spire itself is solid, so every rock leaves a ship's width round
+// it
 function map_rules_spires(map, things, solids)
 {
     const out = [];
     const fail = map_rules_fail(out);
-    if ((map.world_name === 'Obsidian') && (map.spires.length < map_rules.spires_least)) {
+    if (map.spires_asked && (map.spires.length < map_rules.spires_least)) {
         map_rules_push(out, 'spires', `${map.spires.length} magnetic spires, need ${map_rules.spires_least}`, []);
     }
     const shelter = map.station_size/2 + 400;

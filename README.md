@@ -32,7 +32,7 @@ Three modes ([docs/modes.md](docs/modes.md) has each in detail):
 - **Arcade**: one run through the eight worlds, about five minutes each:
   six waves of raiders, each building to a crest and a breather, something
   new from the third, the world's flagship in the last, each flagship a
-  fight of its own. Five worlds are games of their own, and a run begins in
+  fight of its own. Six worlds are games of their own, and a run begins in
   the one you choose. In Haven a great train runs on rails of light: shoot a
   wagon, all behind it comes loose, and the train comes round and wrecks
   itself on its own wagons. In Verdant a swarm of a hundred and more flies as
@@ -42,8 +42,10 @@ Three modes ([docs/modes.md](docs/modes.md) has each in detail):
   columns, and it swallows all that is on it, until at the end you ride it. In
   Ion Reach the raiders' shields stop your guns: you fly from pylon to pylon with
   a live wire behind you, and all that is inside the loop you close burns at
-  once. In Nova Forge the star has burst, and you outrun its fire through four
-  doors, picking up the crews left behind.
+  once. In Obsidian an army marches in step on an iron plain, and a wrecking ball
+  hangs on your ship: swing it by how you turn, and each one it sends flying
+  takes the next with him. In Nova Forge the star has burst, and you outrun its
+  fire through four doors, picking up the crews left behind.
   Salvage buys weapons, ships and modules at the depot between worlds, as
   many as the ship's reactor can power. Three lives, a score and a best; no
   stations or contracts. Two kinds: **Free**, the world open around you,
@@ -103,8 +105,9 @@ Three modes ([docs/modes.md](docs/modes.md) has each in detail):
                      as it runs into its wagons, Verdant with a fire in one
                      of the Beetle's two swarms, Dustfall with its worm
                      at its longest and the Sawtooth, Ion Reach with a
-                     loop closed on the Storm Wheel, Nova Forge at its
-                     last gate with the fire close behind,
+                     loop closed on the Storm Wheel, Obsidian with your
+                     ball thrown into the blocks round the Iron Stair,
+                     Nova Forge at its last gate with the fire close behind,
                      Scroll lanes in Dustfall, Obsidian, Nova Forge and
                      Eclipse, a ring race and drifting debris close by in
                      Haven and Eclipse), at any window size, pixel ratio
@@ -116,8 +119,8 @@ Three modes ([docs/modes.md](docs/modes.md) has each in detail):
                      play and how many are in play, flying
                      a build of modules (--build=mixed, guns, tank or
                      evasion), Free or Scroll runs (--kind=scroll), begun in
-                     Haven, Verdant, Dustfall, Ion Reach or Nova
-                     Forge (--first=ion-reach),
+                     Haven, Verdant, Dustfall, Ion Reach, Obsidian or
+                     Nova Forge (--first=ion-reach),
                      or idle, no key pressed (--idle, in
                      data/playtest/<mode>-idle/); and each world's
                      interest, 0 to 100: how the fight builds and lets
@@ -189,7 +192,7 @@ carrier, bulwark, sniper, minelayer) 640 m ahead.
 `&card_hud=1` puts cards in force over the gauges.
 With Ion Reach (`world=ion-reach`, flight, or arcade with `&kind=scroll`), `&pylon=calm|charge|strike|field` puts your
 ship by an arc pylon at that moment (`&speed=0.1` to watch it, `&god=0` for the strike to land).
-With Obsidian (`world=obsidian`, the same scenes), `&spire=near|pull|cover|bend` puts your ship by a magnetic spire:
+With Obsidian (`world=obsidian`, flight, or arcade with `&kind=scroll`), `&spire=near|pull|cover|bend` puts your ship by a magnetic spire:
 outside its field, inside it drawn in, behind it with three shooters held beyond it, or firing past it at a tank.
 In Verdant's Free world (`world=verdant&screen=arcade`) the waves are the stages of its swarm: `&wave=2` two hives at
 once, `3` the mist and the great moth, `4` the Thorn Beetle; `&swarm=gold` has a swarm bunched up over its hive, all of
@@ -206,6 +209,14 @@ harpooners, `3` the harvester, `4` the Sawtooth; `&worm=column` has your line th
 `&worm=fire` its breath, `&worm=tied` two harpooners holding it (wave 2), `&worm=harvester` a track of that gone and
 `stands` all four (wave 3), `&worm=saw` the Sawtooth in its charge, `stuck` at the end of it and `jaws` in the worm's
 (`&wave=flagship`), `&worm=mount`, `ride`, `leap` and `dives` the ride; `&rings=n` how long the worm is.
+In Obsidian's Free world (`world=obsidian&screen=arcade`) the waves are the stages of its army: `&wave=2` the rings of
+stones, `3` the executioner, `4` the Iron Stair; `&ball=opening` has the ball coming from behind you, `&ball=swing` you
+turning with it through a block, `&ball=whirl` it whirled round you, `&ball=throw` it let go at a block, `&ball=aim` two
+blocks aiming, `press` one coming on with its shields, `&ball=powder` it at a cart, `&ball=riders` a wedge of riders and
+`guard` the whole guard abreast, `&ball=ring` a stone falling on the next and `row` the long row (wave 2), `&ball=giant`
+the executioner at his whirl, `sent` with his hands empty and `lies` on the ground (wave 3), `&ball=stair` the Stair and
+its squares, `flies` as a blow sends it off, `square` its guard closed round it, `keep` it on its keep, `iron` all the
+iron on its way to you and `storm` you in it (`&wave=flagship`).
 In Nova Forge's Free world (`world=nova-forge&screen=arcade`) the waves are the legs of its way out: `&wave=2` the slag
 rivers, `3` the flashes, `4` the last gate and its flagship, `5` the run out; `&star=door` lights the leg's relays, so
 its door is unlocking, `&star=flash` has the star about to flash (legs 3 and 4), `&star=fire` puts the front 260 m

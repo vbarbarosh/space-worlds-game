@@ -41,30 +41,30 @@ function arcade_count_place(x, y, wide, high, lined)
 
 // The ground of a world that covers the view: `art`, all of it painted once, `m` m to its px, its corner at x, y.
 // Stretched to the screen it costs the software canvas several times what a plain copy does, so it is stretched once,
-// in squares of so many device px made as they come into view, and each is copied to the nearest device pixel. While
-// the zoom moves all of them would be made every frame, so it is stretched then as it is.
+// in squares of so many device px made as they come into view, and each is copied to the nearest device pixel. What
+// lies on the ground for good is painted into the squares too: `paint` (given a square's canvas, in metres, what part
+// of the ground it is, and whether that is past the art's edge) as one is made, arcade_ground_add what is new since.
+// While the zoom moves all of them would be made every frame, so those there are are stretched until it rests.
 const arcade_ground_px = 512;
 const arcade_ground = {art: null, scale: 0, squares: new Map(), spare: []};
 
-function arcade_ground_draw(art, m, x, y)
+function arcade_ground_draw(art, m, x, y, paint = null)
 {
-    if (zoom_target !== null) {
-        ctx.drawImage(art, x, y, art.width*m, art.height*m);
-        return;
-    }
     const s = arcade_ground;
     const side = arcade_ground_px;
     const t = ctx.getTransform();
-    if ((s.art !== art) || (s.scale !== t.a)) {
+    if ((s.art !== art) || !s.scale || ((s.scale !== t.a) && (zoom_target === null))) {
         s.art = art;
         s.scale = t.a;
         s.spare.push(...s.squares.values());
         s.squares.clear();
     }
-    const left = Math.round(t.e);
-    const top = Math.round(t.f);
-    const from = {i: Math.floor(-left/side), j: Math.floor(-top/side)};
-    const to = {i: Math.floor((ctx.canvas.width - 1 - left)/side), j: Math.floor((ctx.canvas.height - 1 - top)/side)};
+    const k = t.a/s.scale;
+    const wide = side*k;
+    const left = (k === 1) ? Math.round(t.e) : t.e;
+    const top = (k === 1) ? Math.round(t.f) : t.f;
+    const from = {i: Math.floor(-left/wide), j: Math.floor(-top/wide)};
+    const to = {i: Math.floor((ctx.canvas.width - 1 - left)/wide), j: Math.floor((ctx.canvas.height - 1 - top)/wide)};
     for (const [key, v] of s.squares) {
         if ((v.i < from.i - 1) || (v.i > to.i + 1) || (v.j < from.j - 1) || (v.j > to.j + 1)) {
             s.squares.delete(key);
@@ -81,14 +81,80 @@ function arcade_ground_draw(art, m, x, y)
                 v = s.spare.pop() || arcade_ground_square();
                 v.i = i;
                 v.j = j;
-                v.draw.setTransform(t.a*m, 0, 0, t.a*m, x*t.a - i*side, y*t.a - j*side);
-                v.draw.drawImage(art, 0, 0);
+                arcade_ground_paint(v, art, m, x, y, paint);
                 s.squares.set(key, v);
             }
-            ctx.drawImage(v.draw.canvas, left + i*side, top + j*side);
+            if (k === 1) {
+                ctx.drawImage(v.draw.canvas, left + i*side, top + j*side);
+            }
+            else {
+                // (a little over the next one: no seam between two)
+                ctx.drawImage(v.draw.canvas, left + i*wide, top + j*wide, wide + 1, wide + 1);
+            }
         }
     }
     ctx.restore();
+}
+
+// A square of the ground. A view can be wider than the map (a large screen at half zoom): past the art's edges it goes
+// on turned over, copy after copy, so that nothing breaks off there
+function arcade_ground_paint({draw, i, j}, art, m, x, y, paint)
+{
+    const {scale} = arcade_ground;
+    const side = arcade_ground_px/scale;
+    const wide = art.width*m;
+    const high = art.height*m;
+    const left = i*side;
+    const top = j*side;
+    for (let b = Math.floor((top - y)/high); y + b*high < top + side; ++b) {
+        for (let a = Math.floor((left - x)/wide); x + a*wide < left + side; ++a) {
+            // a point p of the ground lies at turned*p + off in this copy (m)
+            const over_x = !!(a % 2);
+            const over_y = !!(b % 2);
+            const kx = over_x ? -scale : scale;
+            const ky = over_y ? -scale : scale;
+            const off_x = over_x ? 2*x + (a + 1)*wide : a*wide;
+            const off_y = over_y ? 2*y + (b + 1)*high : b*high;
+            const box = {x: over_x ? off_x - left - side : left - off_x, y: over_y ? off_y - top - side : top - off_y, w: side, h: side};
+            draw.save();
+            draw.setTransform(kx, 0, 0, ky, (off_x - left)*scale, (off_y - top)*scale);
+            if ((box.x < x) || (box.y < y) || (box.x + side > x + wide) || (box.y + side > y + high)) {
+                draw.beginPath();
+                draw.rect(x, y, wide, high);
+                draw.clip();
+            }
+            draw.save();
+            draw.translate(x, y);
+            draw.scale(m, m);
+            draw.drawImage(art, 0, 0);
+            draw.restore();
+            if (paint) {
+                paint(draw, box, !!(a || b));
+            }
+            draw.restore();
+        }
+    }
+}
+
+// One more thing lies on the ground, within r of a place (m): it is painted into the squares it touches
+function arcade_ground_add(x, y, r, paint)
+{
+    const {scale: px, squares} = arcade_ground;
+    const side = arcade_ground_px;
+    const reach = r*px;
+    for (const {draw, i, j} of squares.values()) {
+        const at = {x: x*px - i*side, y: y*px - j*side};
+        if ((at.x > -reach) && (at.x < side + reach) && (at.y > -reach) && (at.y < side + reach)) {
+            draw.setTransform(px, 0, 0, px, -i*side, -j*side);
+            paint(draw);
+        }
+    }
+}
+
+// What lies on it is another: all of it is painted anew
+function arcade_ground_clear()
+{
+    arcade_ground.scale = 0;
 }
 
 function arcade_ground_square()

@@ -32,7 +32,9 @@ window.dev_state = function () {
         pylons: pylons.map(v => ({x: Math.round(v.x), y: Math.round(v.y), reach: pylon_reach, phase: v.phase})),
         charge_fields: charge_fields.map(v => ({x: Math.round(v.x), y: Math.round(v.y), r: v.r, beside: !!v.pylon})),
         storms: world_zones.map(v => ({x: Math.round(v.x), y: Math.round(v.y), r: v.r})),
-        // Obsidian's magnetic spires, their solid body and their field's reach (obsidian_spires.js)
+        // whether the world asks for magnetic spires, Obsidian's but in a Free run; those there are, their solid body
+        // and their field's reach (obsidian_spires.js)
+        spires_asked: (campaign.world === spire_world) && !ball_on(),
         spires: spires.map(v => ({x: Math.round(v.x), y: Math.round(v.y), r: v.r, reach: spire_reach})),
         // the map file the map was made from (src/maps/, or the map editor's edit: dev/map_editor.js), or null
         map_file: map_file_current() ? `${map_file_name()}.json` : null,
@@ -127,6 +129,7 @@ function dev_panel_init()
         dev_train_open();
         dev_swarm_open();
         dev_worm_open();
+        dev_ball_open();
         dev_map_play_note();
         dev_maker_fly_note(sounds_made);
     }, 0);

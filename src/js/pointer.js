@@ -227,7 +227,15 @@ for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
         }
     });
 }
-document.getElementById('touch_pulse').addEventListener('pointerdown', function (event) {
+const pulse_button = document.getElementById('touch_pulse');
+pulse_button.addEventListener('pointerdown', function (event) {
     event.preventDefault();
+    touch_pulse_hold = true;
+    pulse_button.setPointerCapture(event.pointerId);
     pulse();
 });
+for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    pulse_button.addEventListener(event, function () {
+        touch_pulse_hold = false;
+    });
+}

@@ -352,6 +352,14 @@ part of the game has to call for most of these.
 | `worm_spit`, `worm_scrape`, `worm_harpoon_shot`, `worm_harpoon` | you out of its throat again; you, or the Sawtooth's blade, along its plates; a harpooner's line fired, and struck home |
 | `worm_tracks`, `worm_track`, `worm_whole`, `worm_saw` | what it hunts: the engines and links of the columns, a loop; a track of the harvester coming off; the harvester going down whole; the Sawtooth's blade, a loop that slows where it is stuck |
 | `worm_comes`, `worm_ride`, `worm_leap` | the ride: the ground swelling under you, and a breath of silence; you on its head; its leap |
+| `ball_swing`, `ball_tether`, `ball_iron` | Obsidian's wrecking ball in the arcade's Free kind (`src/js/arcade_ball.js`, `src/js/arcade_ball_sound.js`), three loops: the ball through the air, on the side it is on, higher and louder the faster it is; the tether's hum as you whirl it, lower as the bar runs out; and all the iron at the end |
+| `ball_hit`, `ball_note`, `ball_lands`, `ball_powder` | the same ball's blow: through a man in plate; an anvil with each one broken, a step up the scale from the last; one coming down out of the air; a powder cart |
+| `ball_throw`, `ball_call`, `ball_clunk`, `ball_shove`, `ball_ting` | the tether letting go, taking hold again, and the ball back on it; the ball too slow to break, only pushing; a shot that stops on it |
+| `ball_stamp`, `ball_horn`, `ball_siren`, `ball_aim`, `ball_volley` | the army: its foot down on the beat of the music; its horn, two calls; the keep's alarm; a block bringing its rifles up, and the volley a second later |
+| `ball_riders`, `ball_engines` | the riders: a wedge opening its engines up as it aims, and their loop from where they are |
+| `ball_rises`, `ball_stone`, `ball_crash`, `ball_eye` | the standing stones: grinding up out of the ground; one struck; one falling flat; one that looks at you and fires |
+| `ball_step`, `ball_chain`, `ball_wind`, `ball_clash`, `ball_plate`, `ball_giant_falls` | the executioner: his foot, on every second beat; the chain through his hands; his ball going round before the throw; iron on iron, his ball met by yours, the keep or the Stair; a plate off him; his fall |
+| `ball_wall`, `ball_storm`, `ball_heap` | the keep giving way; all the iron of the plain getting up, for 3 s; and all of it falling apart |
 | `star_burst`, `star_fire`, `star_rise`, `star_tongue`, `star_flash` | Nova Forge's star in the arcade's Free kind (`src/js/arcade_escape.js`, `src/js/arcade_escape_sound.js`): the star bursting as you arrive; the fire behind you, a loop that grows as it nears; a surge in it as it closes in; a tongue striking; a flash. A flash is told with `event_danger` |
 | `relay_lit`, `door_open`, `door_shut`, `door_burst`, `crew_aboard` | the same world's doors and crews: a relay lit (all of them ring `upgrade`); a door sliding open, shutting behind you, and giving way to the fire, as a bulkhead does; a crew taken aboard |
 | `wire_tie`, `wire_live`, `wire_snap` | Ion Reach's live wire in the arcade's Free kind (`src/js/arcade_circuit.js`, `src/js/arcade_circuit_sound.js`): the wire tied to a pylon, a step up the scale with each; its hum while it is on you, a loop that rises as it is stretched; the wire snapping, or a link cut |
@@ -657,17 +665,24 @@ over the root.
 - **Flight:** "heavy gravity": slow and heavy; shots fly shorter; the black
   hole pulls 65% harder and the planet pulls gently; rocks are solid;
   radiation.
-- **Magnetic spires:** seven (six in the arcade), each a 40 m body in a 280 m
-  field that draws ships in at up to 30 m/s and bends passing shots into it;
-  a crash costs hull. The nearest one hums.
+- **Magnetic spires:** seven (eight on the arcade's Scroll lane), each a 40 m body
+  in a 280 m field that draws ships in at up to 30 m/s and bends passing shots
+  into it; a crash costs hull. The nearest one hums.
+- **In the arcade's Free kind** an army marches on a plain of black glass, and it
+  marches to the music: the plain's own beat is drawn to the track's, and each
+  step near you is scheduled right on it (`ball_stamp`). Your ball is heard before
+  it is seen, by the side it is on and by how high it sings, so the ear tells when
+  it is fast enough. One blow rings an anvil up the scale, a step with each one
+  broken. The common blast is not heard here: forty come down at once.
 - **Raiders:** the Iron Dominion, with rail guns (`enemy_railgun`), armour
   and shields. Elites lock a tracking rail lance before they fire. Events:
   jammer, ace.
 - **Flagship, the Iron Stair:** slow, stepping forward every 2.4 s; rail
   sights lock 0.35 s before they fire, gravity wells (`gravity`), a six-lane
-  broadside. In the arcade a siege: armour stops every shot but at one glowing
-  weak point, stern, flanks, bow, each a quarter of its hull (`kill` as it
-  breaks).
+  broadside. In the arcade's Free kind only the ball opens it, a step with each
+  blow (`ball_clash`), and it goes back up on its keep to one last horn. On a
+  Scroll lane a siege: armour stops every shot but at one glowing weak point,
+  stern, flanks, bow, each a quarter of its hull (`kill` as it breaks).
 - **Music:** C minor pentatonic, the lowest root, slow: struck metal low
   down, a dark hum, a growling bass, a heavy step in three bars of four and an
   anvil's ring.

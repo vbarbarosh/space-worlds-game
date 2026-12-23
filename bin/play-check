@@ -249,6 +249,96 @@ const cases = [
         },
     },
     {
+        name: 'ball',
+        about: 'Obsidian\'s Free world: the ball on your tether shoves a man while it is slow and breaks him once it is fast, and who is broken flies on and breaks the next; a blow pays more with each one, once, as it ends; no gun is aimed at a shield; a block left alone comes on, shields first, and throws you back, and a blow stops it; Space fires no pulse but whirls the ball for as long as there is charge, a volley ends on its ring, and let go it flies at what you face and comes back; a cart hit takes its block with it; a load and a retry begin at the stage; the first stone of the long row brings all of it down; the executioner\'s ball met with yours has him on the ground, there he loses two plates, and his iron goes to yours; a blow takes a step off the Stair and sends it flying, into a stone one more, and at five steps it goes back up on its keep, which you knock from under it; at the last step all the iron comes, no blow ends it before that has come, and the next one does; flown only where the card says, the first stage is done',
+        page: 'dev',
+        query: 'world=obsidian&screen=arcade&step=1&god=0',
+        run: async function ({page, t}) {
+            const out = [];
+            function now() {
+                return t('({state, stage: ball_run.stage, wave: arcade.wave, fed: ball_run.fed, total: ball_run.total, stones: ball_run.stones.length, blocks: ball_run.blocks.length, lives: arcade.lives})');
+            }
+            // one of the page's functions below, with those they share
+            function play(v) {
+                return t(`${page_ball_fly}; ${page_ball_keys}; ${page_ball_lay}; ${page_ball_at}; ${page_ball_stair_there}; (${v})()`);
+            }
+            const start = await now();
+            if ((start.stage !== 1) || (start.wave !== 1) || (start.blocks !== 4) || (start.stones !== 12) || (await t('arcade_wave_count()') !== 4)) {
+                out.push(`the world's start: ${JSON.stringify(start)}`);
+            }
+            const swing = await play(page_ball_swing);
+            if (!swing.shoved || swing.broken) {
+                out.push(`the slow ball against a block: ${swing.shoved} shoved, ${swing.broken} broken`);
+            }
+            if ((swing.n < 8) || (swing.points !== swing.owed) || (swing.pay !== swing.paid) || swing.again || swing.shots) {
+                out.push(`the fast ball through a block: ${JSON.stringify(swing)}, expected eight broken or more, paid by their number and once, and no shot of yours at a shield`);
+            }
+            const press = await play(page_ball_press);
+            if ((press.after < 8) || (press.after > 16) || (press.lost !== 8) || (press.mode !== 'march') || (press.stopped !== 'march')) {
+                out.push(`a block left alone before you: ${JSON.stringify(press)}, expected it to come on after 8 s or a few more, to take 8 of the hull once and to stand again, and a blow to stop it`);
+            }
+            const whirl = await play(page_ball_whirl);
+            if ((whirl.mode !== 'whirl') || whirl.pulses || (whirl.bar > 80) || whirl.lost || whirl.shots) {
+                out.push(`Space held as five shots come: ${JSON.stringify(whirl)}, expected the ball to whirl, no pulse, the bar to fall, and the shots to end on its ring`);
+            }
+            if ((whirl.thrown !== 'out') || (whirl.broken < 3) || (whirl.back !== 'tied') || (whirl.empty !== 'out') || (whirl.cart < 12)) {
+                out.push(`Space let go: ${JSON.stringify(whirl)}, expected the ball to fly at the block you face and to come back, to go off by itself with the bar empty, and the cart to take its block with it`);
+            }
+            await play(page_ball_first_done);
+            const second = await now();
+            if ((second.stage !== 2) || (second.wave !== 2) || second.fed || (second.stones < 20)) {
+                out.push(`the first stage's number broken: ${JSON.stringify(second)}`);
+            }
+            // some broken on the second stage, saved there, then the slot loaded: the stage again from its start, and
+            // nothing counted of what it was before
+            await play(page_ball_some);
+            const more = await now();
+            await t('save_to_slot(0)');
+            await t('load_from_slot(0)');
+            await page.waitForTimeout(800);
+            const loaded = await now();
+            if ((more.total < second.total + 4) || (loaded.state !== 'playing') || (loaded.stage !== 2) || (loaded.wave !== 2) || (loaded.total !== second.total) || loaded.fed || (loaded.stones < 20)) {
+                out.push(`stage 2 begun with ${second.total} broken, some more (${more.total}), saved and loaded: ${JSON.stringify(loaded)}`);
+            }
+            await t('player.invincible = 0; player.shield = 0; damage_player(1e6)');
+            await page.waitForFunction(() => window.__t('state') === 'dead', null, {timeout: 8000});
+            await t('arcade_retry()');
+            await page.waitForTimeout(500);
+            await t('document.getElementById(\'arcade_depot_launch\')?.click()');
+            await page.waitForTimeout(800);
+            const again = await now();
+            if ((again.state !== 'playing') || (again.stage !== 2) || (again.total !== second.total) || (again.lives !== loaded.lives - 1)) {
+                out.push(`a death on stage 2 with ${loaded.lives} lives, then a retry: ${JSON.stringify(again)}`);
+            }
+            const row = await play(page_ball_row);
+            if ((row.stones < 36) || (row.down !== row.stones) || !row.over) {
+                out.push(`the first stone of the long row pushed over: ${JSON.stringify(row)}, expected all of them down and the stage over`);
+            }
+            const giant = await play(page_ball_giant);
+            if ((giant.mode !== 'stun') || (giant.plates !== 2) || !giant.gone || (giant.size !== 72) || (giant.stage !== 4)) {
+                out.push(`the executioner: ${JSON.stringify(giant)}, expected him on the ground once his ball met yours, two plates off him there, his iron on your ball at his end (72) and the last stage begun`);
+            }
+            const stair = await play(page_ball_stair);
+            if ((stair.blow !== 7) || !stair.flew || (stair.stone !== 5) || (stair.perch !== 'sits') || (stair.safe !== 5) || (stair.hits !== 3) || (stair.down !== 'done')) {
+                out.push(`the Iron Stair: ${JSON.stringify(stair)}, expected 7 of 8 steps after a blow, and it flying; 5 after the next, into a stone; then up on its keep, no blow taking a step there, down after three at the keep`);
+            }
+            if ((stair.early !== 1) || (stair.iron < 130) || !stair.ends) {
+                out.push(`its last step off: ${JSON.stringify(stair)}, expected all the iron to come, a blow before that to do nothing, and the next one to end it`);
+            }
+            await page.waitForFunction(() => window.__t('state') === 'finale', null, {timeout: 40000});
+            const said = await t('document.getElementById(\'finale_line\').textContent');
+            if (!/^Flagship down · [\d\s,]+ broken, \d+ at one blow \+/.test(said)) {
+                out.push(`the world cleared: "${said}"`);
+            }
+            await t('arcade_start(ball_world, null, [ball_world])');
+            const arrow = await play(page_ball_arrow);
+            if (!arrow.done) {
+                out.push(`flown only where the card says, ${arrow.fed} broken in ${arrow.seconds} s, the first stage not done: ${arrow.said.join(' / ')}`);
+            }
+            return out;
+        },
+    },
+    {
         name: 'recordings',
         about: 'the sounds are recordings: every take named is packed and every one packed is named, all of them in memory once the sound starts, and every sound makes a voice of its own; Settings has no set to choose, and one chosen when there were two changes nothing',
         page: 'index',
@@ -258,7 +348,7 @@ const cases = [
             // the recordings and what plays them name each other: a take with no file is a silent shot, a file with no
             // take is weight for nothing
             const takes = await t(`(function () {
-                const named = ['engine_1', 'thrust_1', 'star_fire_1', 'star_rise_1', 'wire_live_1', 'train_run_1', 'swarm_hum_1', 'swarm_fire_1', 'worm_slide_1', 'worm_saw_1', 'worm_tracks_1'];
+                const named = ['engine_1', 'thrust_1', 'star_fire_1', 'star_rise_1', 'wire_live_1', 'train_run_1', 'swarm_hum_1', 'swarm_fire_1', 'worm_slide_1', 'worm_saw_1', 'worm_tracks_1', 'ball_swing_1', 'ball_tether_1', 'ball_engines_1', 'ball_iron_1'];
                 for (const [kind, effect] of Object.entries(sfx_by_kind)) {
                     const names = effect.worlds ? worlds.map((_, i) => kind + '_' + world_slug(i)) : [kind];
                     for (let i = 1; i <= effect.takes; ++i) {
@@ -345,30 +435,24 @@ const cases = [
                     out.push(`${what}: ${seen}, not "${line}"`);
                 }
             }
+            const asked = 'asks Haven, Verdant, Dustfall, Ion Reach, Obsidian, Nova Forge';
             await t('menu_start(\'arcade\')');
-            await expect('Arcade from the menu, for the first time', 'asks Haven, Verdant, Dustfall, Ion Reach, Nova Forge: Haven');
+            await expect('Arcade from the menu, for the first time', `${asked}: Haven`);
             await page.keyboard.press('Escape');
             await expect('Escape in the choice', 'menu');
             await t('menu_start(\'arcade\')');
             await page.waitForTimeout(500);
             await page.keyboard.press('Enter');
             await expect('Enter in it', 'flies Haven, world 1, wave 1 of 4');
-            await t('document.getElementById(\'restart_button\').click()');
-            await expect('New run from a flight begun in Haven', 'asks Haven, Verdant, Dustfall, Ion Reach, Nova Forge: Dustfall');
-            await page.keyboard.press('Enter');
-            await expect('Enter in it', 'flies Dustfall, world 1, wave 1 of 4');
-            await t('document.getElementById(\'restart_button\').click()');
-            await expect('New run from a flight begun in Dustfall', 'asks Haven, Verdant, Dustfall, Ion Reach, Nova Forge: Verdant');
-            await page.keyboard.press('Enter');
-            await expect('Enter in it', 'flies Verdant, world 1, wave 1 of 4');
-            await t('document.getElementById(\'restart_button\').click()');
-            await expect('New run from a flight begun in Verdant', 'asks Haven, Verdant, Dustfall, Ion Reach, Nova Forge: Ion Reach');
-            await page.keyboard.press('Enter');
-            await expect('Enter in it', 'flies Ion Reach, world 1, wave 1 of 5');
-            await t('document.getElementById(\'restart_button\').click()');
-            await expect('New run from a flight begun in Ion Reach', 'asks Haven, Verdant, Dustfall, Ion Reach, Nova Forge: Nova Forge');
-            await page.keyboard.press('Enter');
-            await expect('Enter in it', 'flies Nova Forge, world 1, wave 1 of 5');
+            // a run begun in each world that was not begun in yet, the newest first, with how many stages it has
+            let before = 'Haven';
+            for (const [name, stages] of [['Obsidian', 4], ['Dustfall', 4], ['Verdant', 4], ['Ion Reach', 5], ['Nova Forge', 5]]) {
+                await t('document.getElementById(\'restart_button\').click()');
+                await expect(`New run from a flight begun in ${before}`, `${asked}: ${name}`);
+                await page.keyboard.press('Enter');
+                await expect('Enter in it', `flies ${name}, world 1, wave 1 of ${stages}`);
+                before = name;
+            }
             await t('menu_open(); arcade_kind_pick(\'scroll\'); menu_start(\'arcade\')');
             await expect('Arcade with Scroll picked', 'flies Haven, world 1, wave 1 of 3');
             return out;
@@ -2689,6 +2773,340 @@ function page_worm_arrow()
         keys.clear();
         for (const v of page_worm_keys(to)) {
             keys.add(v);
+        }
+        player.hp = hull_max();
+        update(1/60);
+        seconds += 1/60;
+    }
+    keys.clear();
+    return {done: s.stage > 1, fed: s.fed, seconds: Math.round(seconds), said: [...said]};
+}
+
+
+// Obsidian's plain goes on for so many s, or until `until` says so: no raider, none out of the gates, your hull full;
+// you fly with these keys held (or those `held` gives), or are kept where `at` says. What it cost you of your hull
+function page_ball_fly(seconds, until = null, held = [], at = null)
+{
+    let out = 0;
+    for (let t = 0; (t < seconds) && !until?.(); t += 1/60) {
+        Object.assign(ball_run, {raiders: 0, sortie_left: 99});
+        enemies = enemies.filter(v => v.type === 'boss');
+        keys.clear();
+        for (const v of (typeof held === 'function') ? held() : held) {
+            keys.add(v);
+        }
+        Object.assign(player, at ? {vx: 0, vy: 0, push_vx: 0, push_vy: 0, ...at()} : {}, {hp: hull_max(), shield: 0});
+        update(1/60);
+        out += Math.round(hull_max() - player.hp);
+    }
+    keys.clear();
+    return out;
+}
+
+// The keys that fly you at a place, as a hand would press them
+function page_ball_keys(to)
+{
+    const far = to ? distance(to, player) : 0;
+    const out = [];
+    if (to && (Math.abs(to.x - player.x) > far*0.38)) {
+        out.push((to.x > player.x) ? 'KeyD' : 'KeyA');
+    }
+    if (to && (Math.abs(to.y - player.y) > far*0.38)) {
+        out.push((to.y > player.y) ? 'KeyS' : 'KeyW');
+    }
+    return out;
+}
+
+// Nobody on the plain and no stone near, you in the west of it, facing east, the ball at rest behind you
+function page_ball_lay()
+{
+    const s = ball_run;
+    Object.assign(s, {blocks: [], flying: [], blow: null, blows: [], alarm: s.alarm || 0.001, kit_at: s.t});
+    s.stones = s.stones.filter(v => v.ring);
+    Object.assign(player, {x: ball_keep.x - 1300, y: ball_keep.y + 700, vx: 0, vy: 0, angle: 0, invincible: 0, energy: 100});
+    page_ball_at(player.x - 190, player.y, 0, 0);
+    hostile = [];
+    bullets = [];
+    pickups = [];
+    ore_nodes = [];
+    drifting_debris = [];
+}
+
+// The ball there, on the tether, at that speed
+function page_ball_at(x, y, vx, vy)
+{
+    Object.assign(ball_run.ball, {x, y, px: x, py: y, vx, vy, mode: 'tied', t: 9, clash: -9, struck: -9});
+}
+
+// Slow through a block, and then fast; and your guns, with nobody but shields about
+function page_ball_swing()
+{
+    const s = ball_run;
+    const out = {};
+    page_ball_lay();
+    const spot = {x: player.x, y: player.y};
+    const {fed} = s;
+    ball_block_new('ranks', spot.x + 190, spot.y + 150, Math.PI, 'march').left = 99;
+    page_ball_at(spot.x + 150, spot.y + 30, 0, 170);
+    page_ball_fly(0.7, null, [], () => spot);
+    out.shoved = s.blocks[0].men.filter(v => v.down > 0).length;
+    out.broken = s.fed - fed;
+    page_ball_lay();
+    ball_block_new('ranks', spot.x + 190, spot.y + 150, Math.PI, 'march').left = 99;
+    const before = {score, salvage};
+    page_ball_at(spot.x + 170, spot.y - 40, 0, 900);
+    page_ball_fly(4, () => s.blow, [], () => spot);
+    const {blow} = s;
+    page_ball_fly(4, () => !s.blow, [], () => spot);
+    out.n = blow.n;
+    let sum = 0;
+    for (let i = 1; i <= blow.n; ++i) {
+        sum += Math.min(i, ball_blow.most);
+    }
+    Object.assign(out, {points: score - before.score, owed: sum*ball_blow.points, pay: salvage - before.salvage, paid: Math.round(sum*ball_blow.pay)});
+    page_ball_fly(2, null, [], () => spot);
+    out.again = score - before.score - out.points;
+    page_ball_lay();
+    ball_block_new('ranks', spot.x + 330, spot.y, 0, 'march').left = 99;
+    page_ball_fly(2, null, [], () => spot);
+    out.shots = bullets.length;
+    return out;
+}
+
+// A block before you, left alone until it comes on and has reached you; and one hit on its way
+function page_ball_press()
+{
+    const s = ball_run;
+    const out = {};
+    page_ball_lay();
+    const spot = {x: player.x, y: player.y};
+    const block = ball_block_new('ranks', spot.x + 330, spot.y, Math.PI, 'march');
+    const from = s.t;
+    page_ball_fly(20, () => block.mode === 'press', [], () => spot);
+    out.after = Math.round((s.t - from)*10)/10;
+    // (its shots on their way are not what it takes by itself)
+    hostile = [];
+    out.lost = page_ball_fly(5, () => block.mode !== 'press', [], () => spot);
+    out.mode = block.mode;
+    page_ball_lay();
+    const next = ball_block_new('ranks', spot.x + 330, spot.y, Math.PI, 'press');
+    ball_fling(next.men[0], 0, 600);
+    out.stopped = next.mode;
+    return out;
+}
+
+// Space held as shots come at you, let go with a block before you, and held until the bar is empty; then a cart is hit
+function page_ball_whirl()
+{
+    const s = ball_run;
+    const out = {};
+    function hold() {
+        return ['Space'];
+    }
+    page_ball_lay();
+    const spot = {x: player.x, y: player.y, angle: 0};
+    keys.add('Space');
+    pulse();
+    page_ball_fly(0.6, null, hold, () => spot);
+    for (let i = 0; i < 5; ++i) {
+        ball_shot({x: spot.x + 420, y: spot.y - 30 + i*15}, Math.PI, ball_volley.shot, 10);
+    }
+    out.lost = page_ball_fly(1.2, null, hold, () => spot);
+    Object.assign(out, {mode: s.ball.mode, pulses: pulse_waves.length, bar: Math.round(player.energy), shots: hostile.length});
+    ball_block_new('ranks', spot.x + 560, spot.y, Math.PI, 'march').left = 99;
+    const {fed} = s;
+    page_ball_fly(0.05, null, [], () => spot);
+    out.thrown = s.ball.mode;
+    page_ball_fly(5, () => s.ball.mode === 'tied', [], () => spot);
+    Object.assign(out, {broken: s.fed - fed, back: s.ball.mode});
+    page_ball_lay();
+    page_ball_fly(6, () => s.ball.mode === 'out', hold, () => spot);
+    out.empty = s.ball.mode;
+    page_ball_lay();
+    const block = ball_block_new('square', spot.x + 420, spot.y + 40, Math.PI, 'march');
+    block.left = 99;
+    const men = block.men.length;
+    ball_cart_light(block.men.find(v => v.kind === 'cart'), 0.05);
+    page_ball_fly(1.5, null, [], () => spot);
+    out.cart = men - block.men.length;
+    return out;
+}
+
+// All that the first stage asks for is broken: the second begins
+function page_ball_first_done()
+{
+    page_ball_lay();
+    ball_run.fed = ball_quota_now();
+    page_ball_fly(8, () => ball_run.stage > 1);
+}
+
+// Five of the guard broken at one blow
+function page_ball_some()
+{
+    const s = ball_run;
+    page_ball_lay();
+    const spot = {x: player.x, y: player.y};
+    ball_block_new('ranks', spot.x + 190, spot.y + 150, Math.PI, 'march').left = 99;
+    page_ball_at(spot.x + 170, spot.y - 40, 0, 900);
+    page_ball_fly(5, () => s.fed > 3 && !s.blow, [], () => spot);
+}
+
+// The two rings done with: the long row comes up, and its first stone is hit
+function page_ball_row()
+{
+    const s = ball_run;
+    page_ball_lay();
+    const spot = {x: player.x, y: player.y};
+    s.stones = [];
+    Object.assign(s, {rings: 2, felled: ball_quota_now()});
+    function in_row() {
+        return s.stones.filter(v => v.row);
+    }
+    page_ball_fly(8, () => (s.rings === 3) && in_row().every(v => v.up === 1), [], () => spot);
+    const out = {stones: in_row().length};
+    const first = ball_row_first();
+    const cos = Math.cos(first.a);
+    const sin = Math.sin(first.a);
+    // (hit from the side its row is not on)
+    const side = ball_stone_beside(first, 1) ? -1 : 1;
+    const by = {x: first.x + cos*side*260, y: first.y + sin*side*260};
+    page_ball_fly(0.1, null, [], () => by);
+    page_ball_at(first.x + cos*side*130, first.y + sin*side*130, -cos*side*900, -sin*side*900);
+    page_ball_fly(24, () => s.over > 0, [], () => by);
+    out.down = out.stones - in_row().filter(v => !v.falls).length;
+    out.over = s.over > 0;
+    page_ball_fly(8, () => s.stage > 2, [], () => by);
+    return out;
+}
+
+// The executioner out of his keep: his ball met with yours, a blow while he lies there, and then the last of his plates
+function page_ball_giant()
+{
+    const s = ball_run;
+    page_ball_lay();
+    s.stones = [];
+    const {giant: g} = s;
+    const spot = {x: player.x, y: player.y};
+    page_ball_fly(20, () => g.mode !== 'comes', [], () => spot);
+    function by() {
+        return {x: g.x - 300, y: g.y};
+    }
+    ball_giant_mode('spin');
+    page_ball_fly(1.2, null, [], by);
+    page_ball_fly(3, function () {
+        const [m] = g.balls;
+        page_ball_at(m.x - 60, m.y, 900, 0);
+        return g.mode === 'stun';
+    }, [], by);
+    const out = {mode: g.mode};
+    function strike() {
+        const {plates} = g;
+        s.t = Math.max(s.t, g.struck + 2);
+        page_ball_at(g.x - g.r - 90, g.y, 900, 0);
+        page_ball_fly(1, () => g.plates < plates, [], by);
+        return plates - g.plates;
+    }
+    out.plates = strike();
+    g.plates = 1;
+    strike();
+    page_ball_fly(6, () => g.gone, [], by);
+    Object.assign(out, {gone: g.gone, size: s.ball.r});
+    page_ball_fly(10, () => s.stage > 3, [], by);
+    out.stage = s.stage;
+    return out;
+}
+
+// The Stair with nothing in its hands, for so many s or until `there` says so, you kept at that place
+function page_ball_stair_there(seconds, there, spot)
+{
+    const state = boss_states.get(ball_boss());
+    page_ball_fly(seconds, function () {
+        Object.assign(state, {attack: null, gap: 9});
+        return there();
+    }, [], () => spot);
+}
+
+// The Stair: a blow, a blow with a stone behind it, on its keep and down from it, and its end
+function page_ball_stair()
+{
+    const s = ball_run;
+    const out = {};
+    page_ball_lay();
+    s.stones = [];
+    // (two squares are behind it)
+    s.squares = 2;
+    page_ball_fly(6, () => boss_states.get(ball_boss())?.duel, [], () => ball_start);
+    const boss = ball_boss();
+    const {duel: d} = boss_states.get(boss);
+    // (you off to one side of all of it)
+    const aside = {x: ball_keep.x + 500, y: ball_keep.y - 900};
+    // a blow at it that way, and its flight to the end, you where you were
+    function strike(a) {
+        const spot = {x: boss.x - Math.cos(a)*300, y: boss.y - Math.sin(a)*300};
+        s.t = Math.max(s.t, s.ball.struck + 2);
+        page_ball_at(boss.x - Math.cos(a)*160, boss.y - Math.sin(a)*160, Math.cos(a)*900, Math.sin(a)*900);
+        page_ball_stair_there(0.4, () => d.flies > 0, spot);
+        const flew = d.flies > 0;
+        page_ball_stair_there(3, () => s.storm || (d.flies <= 0), spot);
+        return flew;
+    }
+    page_ball_stair_there(8, () => d.lifts > ball_stair.lifts + 0.5, ball_start);
+    out.flew = strike(Math.PI);
+    out.blow = ball_stair_steps(boss);
+    // (it falls to one side, not on it)
+    s.stones = [ball_stone_new(boss.x, boss.y + 230, 0, true)];
+    s.stones[0].up = 1;
+    strike(Math.PI/2);
+    out.stone = ball_stair_steps(boss);
+    page_ball_stair_there(12, () => d.perch === 'sits', aside);
+    out.perch = d.perch;
+    function at_keep() {
+        s.t = Math.max(s.t, s.keep_struck + 2);
+        d.sat = 0;
+        page_ball_at(ball_keep.x - 330, ball_keep.y, 900, 0);
+        page_ball_fly(0.4, null, [], () => ({x: ball_keep.x - 390, y: ball_keep.y}));
+    }
+    out.hits = 0;
+    while ((d.perch === 'sits') && (out.hits < 6)) {
+        at_keep();
+        out.hits++;
+        out.safe = ball_stair_steps(boss);
+    }
+    out.down = d.perch;
+    // the last step
+    boss.hp = boss.max_hp*(ball_stair.runs + ball_stair.step*0.5);
+    page_ball_stair_there(4, () => d.flies <= 0, aside);
+    strike(Math.atan2(boss.y - ball_keep.y, boss.x - ball_keep.x));
+    out.iron = s.storm?.all || 0;
+    function into() {
+        Object.assign(s.ball, {x: boss.x - 40, y: boss.y, px: boss.x - 90, py: boss.y, vx: 900, vy: 0, mode: 'tied'});
+        page_ball_fly(0.05, null, [], () => ({x: boss.x - 420, y: boss.y}));
+    }
+    page_ball_fly(1, null, [], () => ({x: boss.x - 420, y: boss.y}));
+    into();
+    out.early = (boss.hp > 0) ? 1 : 0;
+    page_ball_fly(4, () => s.storm && (s.storm.t > ball_storm.comes + 0.1), [], () => ({x: boss.x - 420, y: boss.y}));
+    into();
+    out.ends = boss.hp <= 0;
+    return out;
+}
+
+// Obsidian's first stage by a newcomer who does what the card says and nothing else, hurt by nothing: flies where its
+// arrow points, and holds Space every other second: whether the stage is done within three minutes
+function page_ball_arrow()
+{
+    const s = ball_run;
+    const said = new Set();
+    let seconds = 0;
+    while ((seconds < 180) && (s.stage < 2)) {
+        const {title, target} = (s.stage && ball_card()) || {title: ''};
+        said.add(title);
+        keys.clear();
+        for (const v of page_ball_keys(target)) {
+            keys.add(v);
+        }
+        if (seconds % 2 < 1) {
+            keys.add('Space');
         }
         player.hp = hull_max();
         update(1/60);

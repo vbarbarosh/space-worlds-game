@@ -103,6 +103,15 @@ function captain_status()
             const {stage, fed, worm, due} = worm_run;
             out.arcade.worm = {stage: worm_stage_names[stage], swallowed: worm_quota() ? `${fed} / ${worm_quota()}` : fed, rings: Math.floor(worm.rings), would_take: due, tied_by: worm_cables().length, next: worm_card().title};
         }
+        // Obsidian's wrecking ball (src/js/arcade_ball.js): the stage, what was broken or felled in it, whether the
+        // ball is fast enough to break what it meets, what it does (tied, whirl, out, back), how full the whirl's bar
+        // is, how many blocks of the army stand, and what to do next
+        if (ball_on() && ball_run.stage) {
+            const {stage, fed, felled, rings, row_from, ball, blocks} = ball_run;
+            const quota = ball_quota_now();
+            const row = (rings > 2) ? row_from : 0;
+            out.arcade.ball = {stage: ball_stage_names[stage], broken: (stage === 1) ? `${fed} / ${quota}` : fed, stones: (stage === 2) ? `${felled - row} / ${quota - row}` : null, fast: ball_breaks(), does: ball.mode, whirl: `${Math.round(player.energy)}%`, blocks: blocks.length, next: ball_card().title};
+        }
     }
     out.enemies_near = enemies.filter(v => (v.hp > 0) && (distance(v, player) < 900)).length;
     out.run_time = format_time(run_time);
@@ -187,8 +196,9 @@ function captain_pilot_tick()
 
 // Keep raiders at gun range (the guns aim on their own), sidestep their fire, collect pickups when the sky is clear,
 // keep off gravity wells, arc pylons and magnetic spires, or outrun Nova Forge's star, or tie Ion Reach's pylons round
-// them, or wreck Haven's great train, or burn Verdant's swarm over its hives, or lead Dustfall's worm through its columns;
-// repair, EMP and pulse when survival needs them, since the agent thinks too slowly for that.
+// them, or wreck Haven's great train, or burn Verdant's swarm over its hives, or lead Dustfall's worm through its
+// columns, or swing Obsidian's wrecking ball through its ranks; repair, EMP and pulse when survival needs them, since
+// the agent thinks too slowly for that.
 function captain_arcade_pilot()
 {
     if ((player.hp < hull_max()*0.45) && supplies.medkit) {
@@ -217,6 +227,11 @@ function captain_arcade_pilot()
     // Dustfall's worm, led over what crosses the dunes (worm_pilot.js)
     if (worm_on()) {
         captain_pilot_keys_set(worm_pilot_keys());
+        return;
+    }
+    // Obsidian's wrecking ball, swung, whirled and let go (ball_pilot.js)
+    if (ball_on()) {
+        captain_pilot_keys_set(ball_pilot_keys());
         return;
     }
     let x = 0;

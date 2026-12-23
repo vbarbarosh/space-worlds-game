@@ -20,7 +20,8 @@ const arcade_shapes = [
     {scroll: 18000, extent: [7600, 6600], station: [0.5, 0.8], fields: 'clusters', crossings: [[[0.07, 0.1], [0.93, 0.1]], [[0.08, 0.5], [0.92, 0.5]]]},
     // a square storm field: the station in the middle, the fields a ring round it, the storms between
     {scroll: 18000, extent: [6400, 6400], station: [0.5, 0.5], fields: 'ring', crossings: [[[0.1, 0.1], [0.9, 0.9]], [[0.1, 0.9], [0.9, 0.1]]]},
-    // tall and deep: the station at the top, a belt of rock across the planet's side below it
+    // tall and deep: the station at the top, a belt of rock across the planet's side below it (its Scroll lane's and a
+    // map file's; in Free its task has a smaller ground of its own: arcade_ball.js)
     {scroll: 19000, extent: [5600, 8000], station: [0.5, 0.2], fields: 'belt', crossings: [[[0.1, 0.45], [0.9, 0.95]], [[0.9, 0.45], [0.1, 0.95]]]},
     // a wide ice shelf: the station at its east end, the fields in columns, walls of ice to fly between
     {scroll: 18000, extent: [8800, 5400], station: [0.8, 0.5], fields: 'columns', crossings: [[[0.06, 0.1], [0.55, 0.9]], [[0.06, 0.9], [0.55, 0.1]]]},

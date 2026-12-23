@@ -10,7 +10,8 @@ glance.
 
 - **Solid:** asteroids and ore rocks, Dustfall's mesas, and the cliffs of its
   Scroll lane and their rubble (arcade), Nova Forge's doors, bulkheads and slag
-  rocks (arcade), Obsidian's magnetic spires, drifting debris and wrecks, the convoy's freighter, every hull (yours
+  rocks (arcade), Obsidian's magnetic spires, and the standing stones and the keep of its
+  plain (arcade), drifting debris and wrecks, the convoy's freighter, every hull (yours
   and the raiders').
   Shots stop on them, and ships collide with them: a hit pushes the ship off,
   and above cruising speed it costs hull.
@@ -47,6 +48,11 @@ glance.
   and the harpooners' trucks, is on the ground, under every ship: you fly over it,
   as you must to lead the worm there. So is the Sawtooth while its saw is stuck.
   Its shadow lies right by it, a ship's farther off (`src/js/arcade_worm.js`).
+- The men of Obsidian's army (arcade) are on the ground, under every ship: you fly
+  over them, and a shot passes over their shields. What meets them is the ball, which
+  hangs as low as they stand, though your ship passes over it. The executioner and
+  the Iron Stair are as high as you fly: running into one throws you off to a side
+  (`src/js/arcade_ball.js`).
 - A door or a bulkhead of Nova Forge's way out (arcade) is a steel wall across
   the whole way, solid but in its opening: ships and shots go through that and
   stop on the rest. A shut door's opening is as solid as its wall. The slag
@@ -113,8 +119,8 @@ shows a health bar (its armour or energy, and how much is left as it is hit).
 - Your ship's shield has its own blue gauge beside the hull's, and its ring
   round the ship. Shots, missiles, blasts and an arc pylon's strike hit the
   shield first and the hull only once it is gone; a crash (a raider's ram, a rock, debris, a
-  cliff's falling rock), the stings of Verdant's swarm and Dustfall's worm go past
-  it, straight to the hull (`damage_crashes` in `src/js/combat.js`). It mends once 5 s pass with no
+  cliff's falling rock), the stings of Verdant's swarm, Dustfall's worm, and Obsidian's riders and the
+  executioner's ball go past it, straight to the hull (`damage_crashes` in `src/js/combat.js`). It mends once 5 s pass with no
   hit, and the gauge glows while it does (`shield_mending` in
   `src/js/helpers.js`). Every ship has one, the Wisp Scout's the smallest
   (15).
@@ -164,6 +170,12 @@ shows a health bar (its armour or energy, and how much is left as it is hit).
     with each bite, pieces out of the harvester once it stands. The mesas are
     stone that nothing breaks but the worm with you on it
     (`src/js/arcade_worm.js`).
+  - **Obsidian's army** (arcade Free): no gun, missile or blast of yours marks a man,
+    a stone, the executioner or the Iron Stair, and none is aimed at them. The ball
+    does, and what it sends flying. A man is one blow, so he has no bar. The
+    executioner shows his plates, one gone with each blow that counts, and an arc of
+    them round him; the Stair its eight steps, one gone with each blow, and its bar at
+    the top of the screen (`src/js/arcade_ball.js`).
   - **Verdant's swarm** (arcade Free): no gun and no missile harms a thornling
     or a hive, and none is aimed at them. Fire does: the turbo's flame, the
     pulse close by, a blast. A thornling that would burn with most of its swarm
@@ -285,6 +297,11 @@ so the eye sees the wave do the work.
   discharge as a stage ends is a front that runs out from you at 2.2 km/s
   (`circuit_strikes_update`, `circuit_web_update` in
   `src/js/arcade_circuit.js`).
+- A blow of the ball (arcade Obsidian) runs on by what it sends flying: each man
+  breaks those he meets on his way, and lands with a blast; a stone falls within
+  0.8 s and strikes the next one half a second into its fall, so a row of forty goes
+  over one after another
+  (`ball_flying_update`, `ball_stone_fall` in `src/js/arcade_ball.js`).
 - A cliff's fall (Dustfall's Scroll lane) runs down its zone from the cliff's foot at
   2 km/s: each raider, you and each piece of rubble are hit or land as the
   front gets there (`cliff_fall_update` in `src/js/arcade_cliffs.js`).

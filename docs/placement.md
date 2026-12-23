@@ -40,8 +40,8 @@ Every thing you act on has a range, taken from the code:
   starts and ends there, so the rest is measured from it. **In the arcade,
   where its world's shape puts it** (`arcade_shapes`,
   `src/js/arcade_shapes.js`; in Free a world's task may set another): each
-  arcade world has its own size and proportions (4.6 × 3 km boards to Eclipse's
-  7.6 × 6 km and Obsidian's 5.6 × 8), its station in the middle, at an end or
+  arcade world has its own size and proportions (4.6 × 3 km boards to
+  Cryosphere's 8.8 × 5.4 km and Eclipse's 7.6 × 6), its station in the middle, at an end or
   on a rim, and its rock fields in a pattern of its own (strewn, a band, a ring,
   a belt, columns, outcrops). The rules below hold for every shape. *Checked.*
 - **Its shelter (900 m) holds no portal, gate or fight.** The space round
@@ -151,9 +151,16 @@ start line on the five places along it (298 m from its middle).
   every rock leaves a ship's width round a spire's solid body. A spire pulls
   and covers where you fly and fight, never where you dock, jump or race.
   *Checked*; placed by `spires_generate`, `src/js/obsidian_spires.js` (round
-  the station 2.4 to 4.4 km out, round the arcade's depot 1.4 to 3 km out, or
-  along a Scroll lane from 1.6 km past its start to 1.2 km before its end,
-  120 to 260 m either side of its middle).
+  the station 2.4 to 4.4 km out, or along a Scroll lane from 1.6 km past its start
+  to 1.2 km before its end, 120 to 260 m either side of its middle; none in
+  arcade Free).
+- **Obsidian's plain (arcade Free) is a parade ground: the same every run, laid by
+  rule, and nothing on it but what belongs there.** The keep in its middle, two rows
+  of six stones 292 m either side of the way to its gate, then two rings of 20 and
+  32 stones round it with four gates each, then one spiral of some 40, each stone
+  152 to 183 m from the next and 205 m high, so that one that falls always reaches
+  the next. You begin 1.5 km before the gate. Laid by `ball_generate`,
+  `ball_ring_rise` and `ball_row_rise`, `src/js/arcade_ball.js`.
 - **Verdant's hives and blossoms (arcade Free) are laid by dice each run on a
   board kept empty: none within 300 m of the map's edge or the station or within
   160 m of a rock; no hive within 450 m of another, 140 m of a blossom or 260 m

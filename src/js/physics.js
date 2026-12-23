@@ -37,6 +37,7 @@ function generate_map()
     train_generate();
     swarm_generate();
     worm_generate();
+    ball_generate();
 }
 
 function expedition_base_reset_run(resume = false)

@@ -39,8 +39,8 @@ const usage = `usage: bin/map-check
     (window.dev_circuit_webs, src/js/dev/circuit.js); arcade Haven's rails (js/arcade_train.js), laid by dice each run,
     keep 200 m from the map's edge and the station, 120 m from every rock and 150 m from where you are set down, bend no
     sharper than round 110 m and hold their trains, over ${dice_worlds[0].runs} runs (window.dev_train_lines, src/js/dev/train.js);
-    Obsidian's magnetic spires (js/obsidian_spires.js) are there, their field keeps out of the same, 300 m from
-    another's, their solid body a ship's width clear of every rock, and no race ring or leg crosses a field; arcade
+    Obsidian's magnetic spires (js/obsidian_spires.js) are there but in a Free run, their field keeps out of the same,
+    300 m from another's, their solid body a ship's width clear of every rock, and no race ring or leg crosses it; arcade
     Verdant's hives and blossoms (js/arcade_swarm.js), laid by dice each run, are all there in each stage, 300 m from the
     map's edge and the station and 160 m clear of every rock, the hives 450 m apart and 260 m from where you are set
     down, over ${dice_worlds[1].runs} runs (window.dev_swarm_boards, src/js/dev/swarm.js); arcade Dustfall's mesas

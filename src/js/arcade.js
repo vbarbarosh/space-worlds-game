@@ -59,7 +59,7 @@ const arcade_modes = {
 // eight times, so each world gets a task of its own, one world at a time). A task is its world's entry here (by the
 // world's number, Haven 0), a set of hooks the waves ask; each may be left out, and a world with no task flies its
 // waves as it always did. A Scroll lane has none. arcade_train.js is Haven's, arcade_swarm.js Verdant's, arcade_worm.js
-// Dustfall's, arcade_circuit.js Ion Reach's, arcade_escape.js Nova Forge's.
+// Dustfall's, arcade_ball.js Obsidian's, arcade_circuit.js Ion Reach's, arcade_escape.js Nova Forge's.
 //   wave_start(n)   a wave begins (the first one: the world)
 //   update(dt)      each frame of the world after its first, between waves too
 //   source(size)    where the build-up's next squadron comes from and how many of its `size` come now:
@@ -111,6 +111,8 @@ const arcade_modes = {
 //   held()          whether the streak's time stands still (streak_held)
 //   counts()        whether the task says a count of its own, so the chain's is not shown (pulse_chain_update)
 //   push            what the push wave is for here, in words, for the run's first crowd (arcade_update)
+//   space           what Space, the right button and the pulse's button do here in place of the pulse (pulse):
+//                   {press, called as one goes down; least, the charge it needs; name and line, its words on the HUD}
 // And it draws and sounds what it has:
 //   covers          true where its ground covers the whole view: the sky under it is not drawn (render)
 //   draw            by layer (arcade_task_draw): ground (on the map, under all that flies), under and over (the raiders),

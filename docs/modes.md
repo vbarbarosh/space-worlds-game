@@ -46,7 +46,7 @@ stand**), and a kill drops a repair kit, one in 20 s at most.
 
 Each world is to get a task of its own in place of its waves, one world at a
 time; a world with none flies the waves above. A Scroll lane has no task. Haven,
-Verdant, Dustfall, Ion Reach and Nova Forge have theirs.
+Verdant, Dustfall, Ion Reach, Obsidian and Nova Forge have theirs.
 
 Haven's is **chase the great train**: no waves, no depot. One long train runs
 round and round on rails of light, and you wreck it with its own wagons. Break
@@ -174,6 +174,48 @@ what to do next, and its arrow alone is enough to learn the world by. The map
 shows the worm, your line and the columns, and the cleared screen pays for each
 one swallowed.
 
+Obsidian's is **swing the wrecking ball**: no waves, no depot. The Iron Dominion is
+on parade on a plain of black glass, block beside block, each man behind a shield
+that no gun of yours marks. On a magnetic tether behind your ship hangs a ball of
+iron scrap, larger than you are. One rule carries the world: it hits as hard as it
+is fast. Dragged straight behind you it only pushes them over. Turn, and it swings
+out wide, and what it meets then flies, and breaks what that meets. One that flies
+into a powder cart sets that off, and it throws all round it. The more broken at
+one blow, the more each one pays.
+
+Space whirls the ball round you, while the bar lasts, and no shot comes through its
+ring. Let go, and it flies at what you face, as far as a kilometre, and comes back.
+So there are three ways to use it: a turn, which costs nothing and has to be flown;
+the whirl, which clears what is round you; and the throw, for what is far off.
+
+Four stages:
+
+- **the parade**: blocks standing in rows, which have not seen you yet; then blocks
+  that march out of the gate, turn to you and fire volleys along lines shown first,
+  and one you leave alone for eight seconds comes on, shields first, and throws you
+  back; then riders, who run through where you are in a wedge and come round again; and
+  then the whole guard side by side, five blocks wide, for one swing along all of
+  it;
+- **the ring**: twenty stones as tall as towers come up round the keep, then a
+  wider ring of thirty-two. Each has an eye that shoots. Struck, a stone falls on
+  what is there and takes the next with it. Last, one row of forty comes up in a
+  spiral, to be sent over by its first stone;
+- **the executioner**: a guard as large as a house, with a ball like yours. He
+  whirls it as you come near and throws it as you keep away. Hit him while it is
+  away from him and it is worth two plates. Your ball into his knocks him down.
+  With a third of his plates gone he has a ball in each hand;
+- **the Iron Stair**: the flagship. A blow takes one of its eight steps and sends
+  it flying the way it was hit, through its own guard; into a stone is one step
+  more. With five steps left it goes back up on its keep, and you knock the keep
+  from under it. With the last step gone all the iron of the plain, every man broken
+  since the first swing, gets up and comes to your ball. For fifteen seconds you
+  have that on your tether, and nothing stands that it meets.
+
+The stones and the keep stop shots, so they are cover, until you knock them over.
+A death costs a life and starts again at the stage it came in. The card says what
+to do next, and its arrow alone is enough to learn the world by. The map shows the
+army, the stones and your ball, and the cleared screen pays for each one broken.
+
 Nova Forge's is **outrun the star**: no waves, no depot, one way. The star
 bursts as you arrive, a wall of fire comes from the west and swallows the
 station, and the world is a corridor 21.6 km long to the last gate in the
@@ -282,7 +324,8 @@ own way to be won:
 - the Storm Wheel (Ion Reach) opens to your guns when a loop of lightning
   closes round it; on a Scroll lane it is hurt through the gaps of its turning
   shell;
-- the Iron Stair (Obsidian) at one weak point at a time;
+- the Iron Stair (Obsidian) loses a step to each blow of your ball, and ends in all
+  the iron of its own army; on a Scroll lane it is hurt at one weak point at a time;
 - the Frost Crystal (Cryosphere) while it glows;
 - the Furnace (Nova Forge) holds the last gate, and a flash of the star opens
   its core; on a Scroll lane its ring of fire closes in as it heats;
@@ -303,12 +346,12 @@ Three worlds change the fight, in the arcade and the campaign alike:
 - **Obsidian**, the magnetic world: its dark spires draw ships in within
   280 m and bend the shots that pass into themselves, yours and the raiders'
   alike, so a spire covers whoever keeps it between them and the guns; a
-  spire is solid and nothing breaks it.
+  spire is solid and nothing breaks it. In the arcade's Free kind there are none,
+  and the magnet is yours: the tether your ball hangs on (above).
 
 Each arcade world has a shape of its own: its size (up to Cryosphere's 8.8 ×
-5.4 km) and proportions (Obsidian 5.6 × 8 km tall, Nova Forge a corridor of
-21.6 × 3.6 km, Haven, Verdant, Dustfall and Ion Reach boards of 4.8 × 3.2 km or
-a little less), its station in the middle, at an end or on a rim, and its rock
+5.4 km) and proportions (Nova Forge a corridor of 21.6 × 3.6 km, Haven, Verdant,
+Dustfall, Ion Reach and Obsidian boards of 4.8 × 3.2 km or a little less), its station in the middle, at an end or on a rim, and its rock
 fields strewn, in a ring, a belt, columns or outcrops.
 
 ### The depot and the reactor

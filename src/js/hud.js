@@ -532,7 +532,11 @@ function sync_ship_status()
     // the gauges the generator is charging glow (generator.js), the pulse also in a charge field; each says the rule
     const output = `the generator's ${Math.round(generator_output())} energy a second`;
     hud_title(shield_gauge, `Shield: takes shots and blasts before the hull, not a crash; ${output} refill it first, 2 s after a hit`);
-    hud_title(document.getElementById('pulse_gauge'), `Pulse (Space or the right button): a blast round you; ${output} charge it once the shield is full, shared with the turbo`);
+    // (a world of the arcade may have a use of its own for Space: a task's space)
+    const {name = 'Pulse', line = 'a blast round you'} = arcade_task()?.space || {};
+    hud_title(document.getElementById('pulse_gauge'), `${name} (Space or the right button): ${line}; ${output} charge it once the shield is full, shared with the turbo`);
+    hud_text(document.getElementById('pulse_name'), name);
+    hud_text(document.getElementById('touch_pulse'), name.toUpperCase());
     hud_title(document.getElementById('turbo_gauge'), `Turbo (Shift): ${output} refill it once the shield is full, shared with the pulse`);
     shield_gauge.classList.toggle('is-mending', generator.shield);
     document.getElementById('pulse_gauge').classList.toggle('is-charging', generator.pulse || ((player.energy < 100) && !!charge_field_in()));

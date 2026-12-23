@@ -1,5 +1,8 @@
 // The hull steers gradually while independently traversing turrets handle aiming.
 let touch_boost_hold = false;
+// the pulse's button under a finger: a world of the arcade may do something else with it, for as long as it is held
+// (a task's space)
+let touch_pulse_hold = false;
 function turn_toward(angle, target, limit)
 {
     const delta = Math.atan2(Math.sin(target - angle), Math.cos(target - angle));

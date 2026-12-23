@@ -518,6 +518,23 @@ calm scenes of all eight worlds at both zooms are the same but for the
 engine's sparks, whose places are drawn by lot; the ground in squares differs
 from the ground drawn whole by at most 2 of 255.
 
+Obsidian's army, some sixty men in step, its stones and a ball whose blow breaks
+thirty of them at once, costs 26 to 34 ms a frame with its raster at 100% zoom and
+25 to 26 at 50%, where the waves of raiders it took the place of cost 29 to 35 and
+31 to 38 (`bin/perf --mode=raster arcade-w4-z100 arcade-w4-z50`, twice each). Three
+things keep it there:
+
+- the cracks and the plates of its glass are painted once into each square of the
+  ground (`arcade_ground_draw()`'s `paint`), not over the view in every frame;
+- what blows up often stays under 125 m, from where on the screen's ripple
+  (`render_shock_ripple()`) reads the canvas back in every frame it lasts;
+- one that lands adds a blast of its own only while fewer than a dozen are seen
+  (`ball_fly.blasts`).
+
+A view can be wider than the map (2,560 px and more at half zoom). Past the art's
+edges the ground goes on turned over, copy after copy, in the squares there; a
+square inside costs what it did.
+
 ## Running it
 
     bin/build

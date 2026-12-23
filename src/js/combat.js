@@ -447,10 +447,10 @@ function base_damage_enemy(enemy, damage)
     }
 }
 
-// What touches the ship itself: what it crashes into (a raider's ram, a rock, debris, a cliff's falling rock) and what
-// stings it (arcade_swarm.js). A touch goes past the shield, straight to the hull; shots, missiles, blasts and the rest
-// hit the shield first
-const damage_crashes = new Set(['ram', 'rock', 'debris', 'rockfall', 'swarm', 'worm']);
+// What touches the ship itself: what it crashes into (a raider's ram, a rock, debris, a cliff's falling rock), what
+// stings it (arcade_swarm.js) and what runs into it (arcade_worm.js; arcade_ball.js: riders, shields, the executioner's
+// ball). A touch goes past the shield, straight to the hull; shots, missiles, blasts and the rest hit the shield first
+const damage_crashes = new Set(['ram', 'rock', 'debris', 'rockfall', 'swarm', 'worm', 'ball', 'riders', 'shields']);
 
 // blast: a missile's wave or a ship's explosion, which a dash's grace (dash_grace, the arcade's) does not cover; cause
 // and by, what hit you and the shot or raider that did, go to the play log (play_log_hurt)
@@ -497,7 +497,15 @@ function damage_player(amount, blast = false, cause = 'other', by = null)
 function pulse()
 {
     // the Races mode has no pulse: it would make you crash-proof for a moment (race-mode.css hides its gauge)
-    if ((state !== 'playing') || (player.energy < 100) || race_mode.active) {
+    if ((state !== 'playing') || race_mode.active) {
+        return;
+    }
+    const {space} = arcade_task() || {};
+    if (space) {
+        space.press();
+        return;
+    }
+    if (player.energy < 100) {
         return;
     }
     player.energy = 0;

@@ -767,7 +767,7 @@ an ore rock cuts it by its damage (the arcade's rocks break and drop salvage,
 | | Arcade | Campaign |
 |---|---|---|
 | Elite | from the mode's first elite world, the leader of every second squadron from wave 2: hull ×3, size ×1.35, shield 40 + 25 × step, drops a repair kit or an EMP; a trick of its world (below) | the target of an `elite` stage: hull ×3.5 (at least 600), armour +12% (at most 72%), shield ×1.6 (at least 80), speed ×0.8; carries missiles in Haven |
-| Flagship | 1500 × (1 + 0.6 × step) hull × the design's factor of the step's world on the map's order (so any world's flagship at step 3 has Ion Reach's design) × its own duel's factor over its own design's, for its way to be won (so on the worlds' own order it is the duel's factor: Haven and Verdant 1, Dustfall 0.7, or 2.2 in Free, Ion Reach 2.6, Obsidian 3, Cryosphere 2.3, Nova Forge 1.5, Eclipse 4.5) (CHILL ×0.8, OVERLOAD ×1.25), × a card's factor; fights its world's duel (below); calls escorts and a last stand where its duel has it (66% and 33% for most); on OVERLOAD, overdrive at 15% | 10500 hull, 19000 in Eclipse; three times the world's shield |
+| Flagship | 1500 × (1 + 0.6 × step) hull × the design's factor of the step's world on the map's order (so any world's flagship at step 3 has Ion Reach's design) × its own duel's factor over its own design's, for its way to be won (so on the worlds' own order it is the duel's factor: Haven and Verdant 1, Dustfall 0.7, or 2.2 in Free, Ion Reach 2.6, Obsidian 3, or 2.2 in Free, Cryosphere 2.3, Nova Forge 1.5, Eclipse 4.5) (CHILL ×0.8, OVERLOAD ×1.25), × a card's factor; fights its world's duel (below); calls escorts and a last stand where its duel has it (66% and 33% for most); on OVERLOAD, overdrive at 15% | 10500 hull, 19000 in Eclipse; three times the world's shield |
 
 - Where: `arcade_elite_make`, `arcade_flagship_spawn`,
   `arcade_flagship_update` in `src/js/arcade.js`; `spawn_operation_enemy` in
@@ -823,7 +823,7 @@ an ore rock cuts it by its damage (the arcade's rocks break and drop salvage,
   | Verdant, the Thorn Beetle | in Free it is a hive that flies, and only a fire of its own swarm beside it opens it ([Verdant's swarm](#verdants-swarm)); on a lane 2, 3, 3 nests 600 m round it, unarmed, a tenth of its hull each; while one stands grown, a shield round the Beetle stops every hit; at half its hull 1, 2, 2 more sprout, and the shield rises again 2.5 s later | as the campaign's | 50%, no last stand |
   | Dustfall, the Sawtooth | in Free only the worm can bite it, once its saw is stuck in the sand ([Dustfall's worm](#dustfalls-worm)); on a lane its blade lets half of a shot through; a charge that ends on a rock stuns it 4.5, 3.6, 3.2 s, hits ×2; the rock in its lane is lit while it winds up | in Free saw charge, flak, charge, then two charges in a row; on a lane saw charge, hatch missiles, charge, flak; then two charges in a row, more missiles; two lancers at half | 40%, in Free 50%, no last stand |
   | Ion Reach, the Storm Wheel | in Free it rolls over the web and only a loop of lightning opens it ([Ion Reach's web of pylons](#ion-reachs-web-of-pylons)); on a lane a shell of six plates with two gaps turns round its core at 0.32 rad/s and stops your shots; below half eight plates, two gaps, 0.45 rad/s, turning back every 6 s; lit lanes show the gaps | its spokes become arcs: lightning out to 700 m across each plate's side, 12 a hit and your pulse drained, safe in the gaps; no pods | 50%, no last stand |
-  | Obsidian, the Iron Stair | stands still and turns its bow to you at 0.3 rad/s; armour stops your shots but at one weak point, each a quarter of its hull, opening in turn at its stern, a flank, the other flank, its bow; a broken one opens the hull 2 s | three rail sights, never five; they hold fire while you are more than 1.1 rad off its bow; 1.8 s between attacks | 50%, no last stand |
+  | Obsidian, the Iron Stair | in Free only the ball opens it, a step with each blow ([Obsidian's wrecking ball](#obsidians-wrecking-ball)); on a lane it stands still and turns its bow to you at 0.3 rad/s; armour stops your shots but at one weak point, each a quarter of its hull, opening in turn at its stern, a flank, the other flank, its bow; a broken one opens the hull 2 s | in Free three rail sights that track, a broadside, and a gravity well in its second half, 2 s between attacks; on a lane three rail sights, never five; they hold fire while you are more than 1.1 rad off its bow; 1.8 s between attacks | 50%, no last stand |
   | Cryosphere, the Frost Crystal | ice lets 15% of a hit through; it glows (×1.5) after its spiral, while it gathers its nova and 3 s after it, and while it roars at half | no plates; its nova gathers 2.4 s (the campaign's 1.4) | 66%, 33% |
   | Nova Forge, the Furnace | in Free it holds the last gate ([Nova Forge's star](#nova-forges-star)); on a lane a ring of fire 1400 m round the fight closes to 620, 500, 440 m as it heats (75% of its hull lost and the time: 240 s, 150 s in its second half); outside it, 10 a hit and your guns heat 30 a second; it keeps inside | as the campaign's | 50%, 20% |
   | Eclipse, the Eclipse Eye | keeps to the black hole's edge at 1.3 radii, its jumps too; its dome opens only while you are 1 to 1.8 radii from the hole's centre, 15% of a hit through otherwise; a surge makes the hole pull ×1.35 for 4.5 s, the dome wide open | a surge in place of the singularity | 66%, 33% |
@@ -1078,10 +1078,10 @@ an ore rock cuts it by its damage (the arcade's rocks break and drop salvage,
   | Jammer | a gunner with twice the hull, 900–1300 m off; while it lives the minimap and the radar show only it | Verdant, Dustfall, Obsidian |
   | Heat surge | every 6 s a line of 8 vents, 1400 m long, across your way; each warns for 1.4 s, then bursts for 22 within 80 m | Nova Forge, Eclipse |
 
-  Haven, Verdant, Dustfall, Ion Reach and Nova Forge draw their events on a
-  Scroll lane only: in their Free worlds Haven's trains, Verdant's swarms,
-  Dustfall's worm, the storm striking Ion Reach's pylons and the flashes of Nova
-  Forge's star stand in their place.
+  Haven, Verdant, Dustfall, Ion Reach, Obsidian and Nova Forge draw their events
+  on a Scroll lane only: in their Free worlds Haven's trains, Verdant's swarms,
+  Dustfall's worm, the storm striking Ion Reach's pylons, Obsidian's army and the
+  flashes of Nova Forge's star stand in their place.
   The ion storm (your shield at 0 for the wave, wherever you were) went on
   2026-10-15: there was no answer to it, and it undid Ion Reach's own storms.
 - A ship that explodes sends a front 900 m/s over 1.8 × its blast size; each
@@ -1260,15 +1260,16 @@ RING · VIOLET FIELDS FILL YOUR PULSE.
 
 ## Obsidian's magnetic spires
 
-Obsidian's own trick, in the campaign and in both kinds of the arcade
-(`src/js/obsidian_spires.js`; none in the Races mode). The world rules'
-summary and the arcade's route card say it (Magnetic spires), and the arcade's
+Obsidian's own trick, in the campaign and on the arcade's Scroll lane
+(`src/js/obsidian_spires.js`; none in the Races mode, and none in the arcade's Free
+kind, where the magnet is [your ball's](#obsidians-wrecking-ball)). The world rules'
+summary and the lane's route card say it (Magnetic spires), and the lane's
 arrival says it once: MAGNETIC SPIRES · THEY PULL SHIPS AND DRAW SHOTS IN ·
 KEEP ONE BETWEEN YOU AND THE GUNS. It harms no one by itself: it is cover, for
 both sides, and a pull to fly against.
 
-- **Where:** 7 spires round the campaign's station 2.4 to 4.4 km out, 6 round
-  the arcade's depot 1.4 to 3 km out (`spire_rings`); on a Scroll lane one
+- **Where:** 7 spires round the campaign's station 2.4 to 4.4 km out
+  (`spire_rings`); on a Scroll lane one
   every 1.6 km (`spire_lane_gap`) from 1.6 km along to 1.2 km before its end,
   120 to 260 m either side of its middle in turn (`spire_lane_across`), 8 on
   Obsidian's 16 km. Out of the shelter, every range, pull and storm, off the
@@ -1288,8 +1289,8 @@ both sides, and a pull to fly against.
   whipped round 85 to 100°, at 160 m 47°, at 200 m 14°, at 250 m 1°. A
   flagship's and a marksman's shots keep their line (their tell) and still
   stop on it; missiles steer themselves.
-- Measured (`bin/playtest`'s bot, NORMAL, seeds 1 to 6, Obsidian its fifth
-  world). Before the spires: Free hull lost a mean of 434 there (all damage
+- Measured while Free had them too (`bin/playtest`'s bot, NORMAL, seeds 1 to 6,
+  Obsidian its fifth world). Before the spires: Free hull lost a mean of 434 there (all damage
   613), no death, 82 s; Scroll 1098 (1452), 5 deaths in 6 runs, 298 s. The
   bot flying off a spire's body only: Free 351 (589), no death, 111 s; Scroll
   1079 (1474), 3 deaths, 349 s, 30 hull in crashes on spires over 6 runs. The
@@ -1556,6 +1557,100 @@ the worm were lost at Eclipse; they won 7 of 8, those with the juggernauts 5 of 
 With a third more for a meal and half as much again for a ride, Dustfall as the
 first world paid the bot 1 460, where the other worlds pay 730 to 1 060 there.
 
+## Obsidian's wrecking ball
+
+Obsidian's task in the arcade's Free kind (`src/js/arcade_ball.js`; none on a
+Scroll lane, none in the campaign) takes the place of the waves: a ball of iron on
+a tether to your ship, and an army in step for it to go through. No gun marks the
+army's shields. The world's arrival says it: SWING THE WRECKING BALL · IT HITS AS
+HARD AS IT IS FAST · TURN, AND IT SWINGS OUT. Three values in a row are CHILL,
+NORMAL and OVERLOAD, four the stages: the parade, the ring, the executioner, the
+Iron Stair.
+
+| What | Value | Where |
+|---|---|---|
+| the ground | a plain of 4.8 × 3.2 km, the station at its west end; its life keeps to 3.3 × 2.5 km round the keep, 205 m in radius; the same every run | `ball_ground`, `ball_board`, `ball_keep` |
+| the ball | 54 m in radius, on a tether of 190 m, never nearer than 84 m; past its length the tether draws it in; your turning throws it outward by up to 520 m/s² (all of it from 2.4 rad/s on); 1,000 m/s at the most | `ball_rope`, `ball_sizes_now` |
+| fast enough to break | 1.4 of your cruise, 304 m/s for the first ship; slower it pushes a man over, who lies for 0.9 s | `ball_hot`, `ball_man` |
+| the whirl | 178 m from you, up to 6.2 rad/s; it takes 32% of the pulse's bar a second and 12% at the least to begin, and leaves you 62% of your speed; 9% a second come back on the tether, 4% with each one broken; no shot goes through its ring | `ball_whirl` |
+| the throw | 1,180 m/s at what is within 0.75 rad of where you point and 950 m, 260 m past it, 980 m at the most; back at 1,320 m/s; 0.25 s of rest | `ball_throw` |
+| one who flies | sent off at 520 to 980 m/s, down after 1.1 s at the most; over 270 m/s he breaks those he meets, who go off at 0.72 of his speed, and he keeps 0.45 of it | `ball_fly` |
+| a powder cart | throws all within 195 m at 760 m/s; takes 12 of your hull within 105 m | `ball_cart` |
+| the guard | in blocks of 7 to 15; 96 m/s in step, 176 far from you; no nearer than 340 m; 3, 3, 1, 2 blocks at once by the stage, 4, 4, 2, 2 and 5, 5, 3, 3, one more every second step of the run, 3 s between two | `ball_drills`, `ball_man`, `ball_blocks_most`, `ball_sortie_gap` |
+| a volley | the front rank, within 560 m of you: 1.1 s of aiming along lines that are shown, fixed for the last 0.45; 17 a shot, of which a crowd's share lands ([Your ship](#your-ship), Crowds): 1.6, 3.4, 4.8 in the first world, 6 in the sixth; 1, 2, 3 blocks at a time, one more every second step; 3.6, 2.7, 2 s to a block's next | `ball_volley` |
+| a block left alone | after 8 s before you with none of its men lost it comes on, 160 m/s on average, and throws you back for 8 of your hull, past your shield; a blow stops it, or 640 m between you | `ball_press` |
+| the riders | 1, 2, 3 wedges of ten, one more every fourth step: 1 s of aiming, fixed for the last 0.35, then 480 m/s to 480 m past you; 10 each, once in 0.45 s, past your shield | `ball_ride`, `ball_acts` |
+| the whole guard | 4, 5, 6 blocks side by side, 330 m apart, one more every third step; the stage is over with 70% of them broken | `ball_guard`, `ball_acts` |
+| the stones | twelve beside the way to the gate; 20 in a ring 580 m from the keep, 32 at 900 m, with four gates each; 205 m high, down in 0.8 s: those under one are broken, those within 90 m beside it sent off | `ball_avenue`, `ball_rings`, `ball_stone` |
+| a stone's eye | every 2.4, 1.5, 0.9 s one within 820 m of you aims for 0.95 s; 16 a shot, of which a crowd's share lands | `ball_eye` |
+| the long row | once 24, 30, 38 stones are down: one spiral of some 40, 1,110 to 380 m from the keep; over with three quarters of them down | `ball_row`, `ball_rings_quota` |
+| the executioner | 9, 12, 15 plates, two more every third step; a blow takes one, two while his ball is away from him or he lies; within 350 m he whirls it out to 205 m, farther off he aims 1.1 s and throws it 820 m at 960 m/s; 22 of your hull, past your shield; a ball of his met by yours lays him down for 2.8 s; from two thirds of his plates on he has two, from one third on he comes at you spinning | `ball_giant` |
+| the Iron Stair | 2.2 of a flagship's hull, and no gun marks it: a blow takes 8.75% of it, one of its eight steps, and sends it off at 1,050 m/s; into a stone or its keep is one more, once a flight; with five left it is back up on its keep, until three hard blows bring that down, or 24 s | `ball_stair`, `ball_perch`, the task's `duel` |
+| its guard | four rows of seven close round it as it comes and with four steps left; a row throws your ball back once, and is gone | `ball_stair`, `ball_drills` |
+| flying into it | 9 of your hull (any other flagship's ram: 35), and you are thrown off to a side | `ball_ram`, `ball_thrown_off` |
+| all the iron | with its last step gone, 3 s to come, then 17, 15, 13 s: a ball of 205 m in radius on a tether of 372 m, up to 1,240 m/s; nine blocks at a time to swing it through; the last throw finds the Stair | `ball_storm` |
+| a run's later steps | 30% more harm a step, 6% less rest between volleys, eyes and throws | `ball_later` |
+| the raiders your guns are for | at once 1 in each stage; 1, 2, 1, 1; 2, 3, 2, 2, one more every second step; in all 2, 2, 1, 1; 3, 4, 2, 2; 5, 7, 4, 4, one more a step | `ball_raiders`, `ball_raiders_all` |
+| what it pays | the n-th of a blow 20 × n points and 0.145 × n ◆, from the fifteenth on as the fifteenth; a blow ends 0.9 s after its last; one of 16 and more leaves a repair kit, once in 22 s; with all the iron 60 points and 0.42 ◆ each | `ball_blow`, `ball_storm` |
+| the world's end | 12 points for each broken | `ball_blow` |
+| its mark for the rank | the largest blow, 70, three more a step | `ball_blow`, `ball_rank_mark` |
+
+Ten at one blow pay 8 ◆, twenty 28 and forty 72, so the ball is worth aiming along a
+rank and not across it. A turn costs nothing and the whirl costs the bar, so who only
+holds Space runs dry in three seconds, and who never turns only shoves.
+
+Flown by scripted pilots faster than real time, as a run's first world in the
+first ship, later with the kit the bot's won run brought into its world of that
+step (`arcade_trial_kits`). The first steers anew every frame, the slow one three
+times a second; both fly past a block and turn, hold Space with several blocks
+near, let the ball go at a cart or at who is far off, and step out of the sights.
+How many cleared the world, with the lives all of them lost, and the middle one's
+seconds:
+
+| The run's world | NORMAL | s | NORMAL, slow | s | OVERLOAD | OVERLOAD, slow | CHILL, slow |
+|---|---|---|---|---|---|---|---|
+| first | 6 of 6 | 168 | 6 of 6 | 179 | 6 of 6, 1 life | 6 of 6 | 3 of 3 |
+| second | 4 of 4 | 154 | 3 of 3 | 159 | 3 of 3 | 2 of 2 | 2 of 2 |
+| third, fourth | 8 of 8 | 156 | 6 of 6 | 184 | 6 of 6 | 4 of 4 | 2 of 2 |
+| fifth to seventh | 12 of 12 | 170 | 9 of 9 | 181 | 3 of 3 | 3 of 3 | 2 of 2 |
+
+The salvage grew from 1 010 in the first world to 1 620 in the seventh, 570 to
+1 110 were broken a world, 40 to 210 of them with all the iron, and the largest
+blow was of 134. A ship that nobody flies is dead after 51 to 60 s, on CHILL after
+120, on OVERLOAD after 23: before the blocks came on by themselves it stood before
+three of them for five minutes and lived, for most of a volley's shots pass a ship
+at rest and its shield came back between two.
+
+A third pilot stands for a newcomer: it flies only where the card's arrow points,
+never holds Space and dodges nothing but the executioner's throw, when the card
+says so. It cleared CHILL 9 times of 9 without losing a life, in 268 s, and NORMAL
+18 of 18 with three lives lost, in 303 s.
+
+Then by `bin/playtest`'s bot, whole runs in Free: Obsidian as the run's fifth
+world, with the waves it had (version 0.25.0; nine NORMAL runs, three OVERLOAD) and
+with its ball (three); and with the ball as its first (four NORMAL, three
+OVERLOAD).
+
+| | waves, fifth | the ball, fifth | the ball, first | waves, fifth, OVERLOAD | the ball, first, OVERLOAD |
+|---|---|---|---|---|---|
+| seconds in the world | 285 (259 to 357) | 188 (167 to 202) | 178 (161 to 212) | 304 (281 to 325) | 209 (181 to 232) |
+| lives lost in it | 0 | 0 | 0 | 0 | 0 |
+| hull lost | 258 | 185 | 168 | 319 | 321 |
+| raiders down | 545 | 26 | 10 | 553 | 18 |
+| salvage earned | 1208 | 1439 | 1070 | 1277 | 1236 |
+| things new to the run | 13 | 28 | 33 | 12 | 34 |
+| the longest stretch with none, s | 56 (45 to 86) | 28 (24 to 32) | 28 (23 to 43) | 57 (48 to 63) | 36 (22 to 53) |
+| tension's peaks in five minutes | 3.1 | 2.7 | 2.5 | 4.7 | 4.4 |
+| the longest lull, s | 19 | 13 | 18 | 16 | 13 |
+| seconds with nobody within 900 m | 19% | 7% | 7% | 26% | 6% |
+| interest | 69 | 68 | 68 | 62 | 78 |
+
+It broke 630 to 939 a world, 106 to 187 of them with all the iron, and 58 to 102 at
+its largest blow. What the interest counts there is in
+[interest.md](interest.md#the-measures). Every life lost in these runs was lost at
+Eclipse: those with the ball first won 7 of 7, those with it fifth 1 of 3, those
+with the waves 10 of 12.
+
 ## Nova Forge's star
 
 Nova Forge's task in the arcade's Free kind (`src/js/arcade_escape.js`; none
@@ -1800,24 +1895,24 @@ depot: `src/js/arcade_break.js`) the player takes one of three cards, then
 chooses the next world of two.
 
 - **The route** (`src/js/arcade_route.js`): Haven or, in Free, Verdant,
-  Dustfall, Ion Reach or Nova Forge first, as you choose when the run begins
-  (`arcade_route_firsts`; Scroll begins in Haven), Eclipse last. A run not begun in Haven has it as its
-  second or third world. The offer is the lowest world left on the map's
+  Dustfall, Ion Reach, Obsidian or Nova Forge first, as you choose when the run begins
+  (`arcade_route_firsts`; Scroll begins in Haven), Eclipse last. A run not begun in Haven is
+  offered it each time, until you take it. The offer is the lowest world left on the map's
   order and one more of those at most a step past the next one (its tier at
   most the next step + 1; `arcade_route_steps`), drawn by the run's dice
   (`arcade.seed`, kept in the save with the route and the cards); after the
   seventh world only Eclipse. Taking the first (lower) one every time flies
-  the map's order with the numbers of before. Obsidian comes only at its own
-  step, the fifth world: it is tuned to that step's hull. bin/playtest's bot
+  the map's order with the numbers of before. On Scroll Obsidian comes only at its own
+  step, the fifth world: it is tuned to that step's hull. While that held in Free too, bin/playtest's bot
   (NORMAL) lost the run there 6 times in 9 when it came fourth, 6 in 9 when
   it came sixth or seventh (the shop's ×2.2 and ×2.8 raider hull), and 2 in
   12 in its place, both with two guns. So the first three worlds after Haven
   are Verdant, Dustfall and Ion Reach in an order of yours (VDI, VID, DVI,
   DIV), and Cryosphere and Nova Forge come after Obsidian in either order:
-  eight routes on Scroll. In Free Verdant, Dustfall, Ion Reach and Nova Forge may
-  come at any step but Obsidian's (their tasks' `steps`: the star's fire is the
-  same danger to any kit, lightning, the swarm's own fire and the worm take what
-  no gun does, and their raiders go by the step), so there are 144.
+  eight routes on Scroll. In Free the six worlds that are games of their own may
+  come at any step but the last (their tasks' `steps`: the star's fire is the
+  same danger to any kit, lightning, the swarm's own fire, the worm, the train and the
+  wrecking ball take what no gun does, and their raiders go by the step), so there are 2,160.
 - **What goes by the step**, whichever world it is: the raiders' hull, armour
   and shield, their threat level (hull, speed, the shooters' bolts and
   reload, the flagship's pattern speed: `threat_wave`), their hits, the wave
@@ -2182,7 +2277,8 @@ Each arcade world has its own size, station and rock pattern
   closer together in a small world, farther apart in a large one, in Nova
   Forge along its way out. Kept to each world's area and on a wide ring round
   Ion Reach's station, the rocks your guns mine paid a quarter less from Ion
-  Reach on.
+  Reach on. In Free the worlds that are games of their own keep
+  those their ground leaves room for; Obsidian's plain has none.
 - **The caches round the station**, as far out as on the old map (to 2.6 km),
   whether the station is in the middle, at an end or on a rim.
 - **Eclipse's hole 3.1 km from its station and 1 km from the map's edge**, as
@@ -2323,6 +2419,10 @@ weaker pilot is still open.
   ([Dustfall's worm](#dustfalls-worm)). On its Scroll lane raiders crushed by
   one cliff's fall score their kills (the combo counting up through them) and
   60 × n × n on top: 240 for two, 960 for four (`cliff_points`).
+- Arcade Obsidian: what one blow of the ball breaks scores 20, 40, 60 and so on,
+  300 each from the fifteenth on: 1 100 for ten, 3 900 for twenty, 9 900 for
+  forty; with all the iron 60 each ([Obsidian's wrecking
+  ball](#obsidians-wrecking-ball)).
 - Arcade: salvage left at the end scores 10 each.
 - Campaign: a claimed contract scores 10 × its reward
   (`expedition_base_guide_base_claim_contract` in `src/js/station.js`).

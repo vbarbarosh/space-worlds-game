@@ -6,11 +6,12 @@ const path = require('node:path');
 const {chromium} = require('playwright');
 
 const data_dir = path.join(__dirname, '..', 'data', 'perf');
-// Every world in calm flight, in a heavy fight and in the arcade in its flagship's wave, at both zooms (Haven beside the
-// Crescent and its train, which runs into eight wagons every three seconds; Verdant by the Beetle in its second half, two
-// swarms out, a fire lit in one every three seconds; Dustfall with its worm at its longest on your line, seven for it to
-// swallow every three seconds, and the Sawtooth; Ion Reach with three pylons tied round you and a loop closed every
-// two seconds; Nova Forge at its last gate, the fire at your heels); and a ring race in Haven and in Eclipse
+// Every world in calm flight, in a heavy fight and in the arcade in its flagship's wave, at both zooms (Haven beside
+// the Crescent and its train, which runs into eight wagons every three seconds; Verdant by the Beetle in its second
+// half, two swarms out, a fire lit in one every three seconds; Dustfall with its worm at its longest on your line,
+// seven for it to swallow every three seconds, and the Sawtooth; Obsidian by the Iron Stair, its guard round it, your
+// ball thrown into three blocks more every three seconds; Ion Reach with three pylons tied round you and a loop closed
+// every two seconds; Nova Forge at its last gate, the fire at your heels); and a ring race in Haven and in Eclipse
 const scenes = [];
 for (const zoom of [1, 0.5]) {
     for (let world = 0; world < 8; ++world) {
@@ -594,6 +595,9 @@ function page_scene(scene)
     // Dustfall's worm (src/js/arcade_worm.js): behind the ship as it flies round
     const worm = (scene.kind === 'arcade') && (typeof worm_on === 'function') && worm_on();
     let meal_t = 3;
+    // Obsidian's wrecking ball (src/js/arcade_ball.js): the ship by the Iron Stair and its guard
+    const ball = (scene.kind === 'arcade') && (typeof ball_on === 'function') && ball_on();
+    let block_t = 3;
     window.__perf.drive = function () {
         t += 1/60;
         // a lane 3 km along: past its start, where Eclipse's planet by the depot costs as much as it does in Free
@@ -661,6 +665,9 @@ function page_scene(scene)
         }
         if (worm && worm_run.worm) {
             worm_feed();
+        }
+        if (ball && ball_boss()) {
+            ball_drive();
         }
         pulse_t -= 1/60;
         emp_t -= 1/60;
@@ -750,6 +757,31 @@ function page_scene(scene)
             }
             meal_t = 3;
         }
+    }
+    // The Stair kept from falling, its guard closed round it, and you near them; every three seconds three more blocks
+    // stand before you, a powder cart in one of them, and your ball goes through them
+    function ball_drive() {
+        const s = ball_run;
+        const boss = ball_boss();
+        boss.hp = boss.max_hp*0.95;
+        if (distance(boss, player) > 620) {
+            player.x = boss.x - 420;
+            player.y = boss.y;
+        }
+        if (!s.blocks.some(v => v.mode === 'square')) {
+            ball_square_new(boss);
+        }
+        block_t -= 1/60;
+        if (block_t > 0) {
+            return;
+        }
+        for (const [i, kind] of ['ranks', 'column', 'ranks'].entries()) {
+            ball_block_new(kind, player.x - 330, player.y + (i - 1)*250, 0, 'march');
+        }
+        if (s.ball.mode === 'tied') {
+            ball_let_go(s.ball);
+        }
+        block_t = 3;
     }
     // A race taken and started at once: its contract here, you in your place, green given
     function race_begin() {
