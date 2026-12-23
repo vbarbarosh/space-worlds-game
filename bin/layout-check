@@ -431,6 +431,8 @@ function layout_audit(selectors)
     // the screen on top: the overlay shown last, or the HUD when none is
     const layers = Array.from(document.querySelectorAll('.overlay')).filter(visible);
     const layer = layers.length ? layers[layers.length - 1] : null;
+    // (the chain's count as it is at rest, not in the moment it pops up larger)
+    document.querySelector('.pulse-chain')?.style.setProperty('--s', '1');
     const blocks = [];
     for (const selector of selectors.blocks) {
         for (const v of document.querySelectorAll(selector)) {
