@@ -1217,10 +1217,13 @@ function arcade_depot_fill()
     const name = document.getElementById('cleared_next_name');
     name.textContent = worlds[shown].name;
     name.style.color = `var(--w-${world_slug(shown)})`;
-    // a Scroll world is its lane, end to end, without the world's tricks (arcade_base.js)
+    // what it asks of you, as the route's card says it (arcade_route.js); a Scroll world is its lane, end to end,
+    // without the world's tricks (arcade_base.js)
     const lane = arcade_lane_kind();
-    document.getElementById('arcade_depot_next').textContent = `World ${step + ((next === null) ? 1 : 2)} of ${arcade_worlds} · ${lane ? 'its lane, end to end' : `${arcade_free_waves} waves · flagship`}`;
-    document.getElementById('cleared_rules').innerHTML = lane ? '' : world_rules[shown].summary.split(' · ').map(v => ui_badge(ui_sentence(v))).join('');
+    const card = arcade_route_card(shown, (next === null) ? step : step + 1);
+    const asks = lane ? 'its lane, end to end' : arcade_tasks[shown] ? card.task.title : `${arcade_free_waves} waves · flagship`;
+    document.getElementById('arcade_depot_next').textContent = `World ${step + ((next === null) ? 1 : 2)} of ${arcade_worlds} · ${asks}`;
+    document.getElementById('cleared_rules').innerHTML = lane ? '' : card.rules.map(v => ui_badge(ui_sentence(v))).join('');
     // what the next step opens, on sale here from now on (src/js/tech.js)
     const opened = (next === null) ? [] : tech_opened(step, step + 1);
     const fresh = document.getElementById('arcade_depot_new');

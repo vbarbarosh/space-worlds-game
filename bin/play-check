@@ -941,6 +941,23 @@ const cases = [
         },
     },
     {
+        name: 'depot-world',
+        about: 'the depot says of a world what the world asks of you: in Free its task and the task\'s rules, its waves where it has none, and on Scroll its lane and no rules',
+        page: 'index',
+        run: async function ({t}) {
+            const out = [];
+            for (const v of await t(`(${page_depot_worlds})()`)) {
+                if (!v.said.endsWith(` · ${v.asks}`)) {
+                    out.push(`${v.name}, ${v.kind}: "${v.said}", expected it to end with "${v.asks}"`);
+                }
+                if (v.shown.join(' · ') !== v.rules.join(' · ')) {
+                    out.push(`${v.name}, ${v.kind}: the rules "${v.shown.join(' · ')}", expected "${v.rules.join(' · ')}"`);
+                }
+            }
+            return out;
+        },
+    },
+    {
         name: 'depot-ship-picture',
         about: 'the depot draws each mount\'s own gun and no marks on the drones, and a ship looked at there keeps no guns',
         page: 'index',
@@ -3155,6 +3172,31 @@ function page_arcade_rocks()
         update(1/60);
     }
     out.shoved = ore_nodes.filter(v => Math.hypot(v.vx, v.vy) > 0).length;
+    return out;
+}
+
+// What the arcade's depot says of each world as the next one, in Free and on a Scroll lane, and what it is to say
+function page_depot_worlds()
+{
+    const out = [];
+    for (const kind of ['free', 'scroll']) {
+        arcade_kind_pick(kind);
+        arcade_start(0);
+        for (let i = 1; i < worlds.length; ++i) {
+            arcade.between_worlds = {world: i - 1, bonus: 0, won: [], next: i};
+            arcade_depot_fill();
+            const task = (kind === 'free') ? arcade_tasks[i] : null;
+            const own = task ? task.rules(arcade_level() + 1) : world_rules[i].summary.split(' · ');
+            out.push({
+                name: worlds[i].name,
+                kind,
+                said: document.getElementById('arcade_depot_next').textContent,
+                asks: (kind === 'scroll') ? 'its lane, end to end' : task ? task.about.title : `${arcade_free_waves} waves · flagship`,
+                shown: [...document.getElementById('cleared_rules').children].map(v => v.textContent.trim().toLowerCase()),
+                rules: (kind === 'scroll') ? [] : own.map(v => v.toLowerCase()),
+            });
+        }
+    }
     return out;
 }
 
