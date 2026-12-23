@@ -84,7 +84,7 @@ function frost_pilot_goal()
     const [f] = s.figures.slice().sort((a, b) => distance(a, player) - a.men.length*30 - distance(b, player) + b.men.length*30);
     const near = f ? distance(f, player) : Infinity;
     if (s.stage > 1) {
-        const to = frost_card()?.target || f || frost_face;
+        const to = frost_stage_card()?.target || f || frost_face;
         // (the mirror's rings are flown through, one after another)
         return {to, stop: (s.would >= ((s.stage === 3) ? 8 : 5)) || ((s.stage !== 3) && (s.would >= 3) && (distance(to, player) < 70))};
     }

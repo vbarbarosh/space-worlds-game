@@ -1667,6 +1667,7 @@ Frost Crystal.
 | the ground | a lake of 4.8 × 3.2 km, the station in its north-west corner, the clock's face in its middle, 780 m in radius; no rocks; the same every run but for the columns of the third stage | `frost_ground`, `frost_face` |
 | your flight | a firm grip in place of the world's long drift (response 12, thrust 1,000), to be out of twelve lines in half a second | the task's `flight` |
 | time | runs while you steer: a key, a finger, the mouse held, a click until you are there; else it stands (at 1.5%; before you first steer it comes to rest, so the first icicles wait), and who is loaded fixes his line on you; as you go on they all fire within 0.07 s | `frost_time`, `frost_stops`, `frost_goes` |
+| the card's calls | LET GO within 60 m of a figure's heart, and in every stage wherever a third of all who aim, two to seven of them, would hit their own, if that is 60% of the lines or more; it stays for 0.45 s. GO as long as anything is in the air or on you while time stands | `frost_call`, `frost_call_title` |
 | the cold | comes in after 6, 4.5, 3.5 s of standing, 1.6 times that until it has bitten once; 3 s later it bites, 4 every 0.6 s | `frost_cold` |
 | time run back (Space) | 0.75 s, for 50 of the pulse's bar: every icicle in the air flies home, and may hit on its way; your hull is what it was 3 s ago | `frost_back` |
 | the turbo | the world stands while it burns, 2.3 times as fast as elsewhere; whom you pass within 46 m costs 0.55 s more and breaks as time runs on, 0.055 s after the one before | `frost_cut` |
@@ -1724,8 +1725,12 @@ that never let it end.
 A third pilot stands for a newcomer: it does what the card says and no more. It flies
 where the arrow points, stops where the card says so, looks for 0.8 s and goes out
 where there is the most room; it never takes the turbo or runs time back. It cleared
-CHILL 9 times of 9, in 172 s, and NORMAL 18 of 18, in 195 s, without losing a life,
-and OVERLOAD as a run's first world 4 times of 6, with 6 lives lost.
+CHILL 9 times of 9, in 189 s, and NORMAL 18 of 18, in 207 s, without losing a life,
+and OVERLOAD as a run's first world 4 times of 6, with 5 lives lost. A hand is later
+than that: with real keys in a browser, a quarter of a second behind what it reads
+and with eyes for nothing but the card, it makes six to ten stops a minute in the
+first stage. It made one or two while the card said to let go only within 45 m of a
+heart, which a ship crosses in 0.3 s.
 
 A ship that nobody steers is not harmed for as long as it is left alone: time has not
 begun. One that is steered for a second and then left is dead after 40, 28, 24 s, of

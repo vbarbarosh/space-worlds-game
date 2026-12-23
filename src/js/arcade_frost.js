@@ -21,8 +21,8 @@ const frost_run = {
     // the mirror under you with your reflections in it, and the columns of ice; the Crystal's own state; the end, when
     // only you go on
     mirror: null, columns: [], crystal: null, frozen: null, striking: false,
-    // how many would fall if you stopped here
-    would: 0, ready: 0,
+    // how many would fall if you stopped here, of how many lines; until when the card calls for a stop (s)
+    would: 0, ready: 0, called: 0,
     // how far the view leans to the middle now (0 to 1)
     look: 0,
     // the clock's long hand (rad), and the air's own time, by which the snow falls; the way of your last dash, and when
@@ -60,6 +60,10 @@ const frost_stage_news = [null, null, ['THE GREAT CLOCK RISES', 'STAND BETWEEN T
 // you read; how fast it lets go and brakes (1/s); how short a gap between two keys is none, and how short a press of the
 // mouse is a click (s)
 const frost_time = {still: 0.015, rests: 0.16, runs: 18, brakes: 14, blink: 0.07, click: 0.3};
+// Where the card says to let go: near a figure's heart (m), or wherever this share of all who stand would fall, so many at
+// least and enough at most, and most of the lines there are would end in their own; it is said for a while, long enough
+// to be read and done (s)
+const frost_call = {near: 60, share: 0.35, least: 2, most: 7, gold: 0.6, lasts: 0.45};
 // The cold: after how long standing it comes in (s, the screen's), how long until it bites, what it takes and how often
 const frost_cold = {waits: {chill: 6, normal: 4.5, overload: 3.5}, comes: 3, harm: 4, again: 0.6, thaws: 1.6};
 // Time run back: how long it does (s), what it costs of the pulse's bar and what it needs, how fast an icicle flies
@@ -2233,9 +2237,10 @@ function frost_would_update()
         return;
     }
     const claimed = new Set();
+    const all = frost_shooters();
     let n = 0;
     let ready = 0;
-    for (const v of frost_shooters()) {
+    for (const v of all) {
         if (frost_loaded(v)) {
             const lines = frost_lines(v, player, claimed);
             ready += lines.length;
@@ -2244,6 +2249,10 @@ function frost_would_update()
     }
     s.would = n;
     s.ready = ready;
+    const least = Math.min(frost_call.least, all.length);
+    if ((n >= Math.max(1, clamp(all.length*frost_call.share, least, frost_call.most))) && (n >= ready*frost_call.gold)) {
+        s.called = clock + frost_call.lasts;
+    }
 }
 
 // The raiders your guns are for: few, now and then
@@ -2430,29 +2439,52 @@ function frost_banner()
 
 function frost_card()
 {
+    const card = frost_stage_card();
+    const title = card ? frost_call_title() : null;
+    return title ? {...card, title, target: null} : card;
+}
+
+// What the stage asks of you: where to fly, and how much of it is done
+function frost_stage_card()
+{
     const s = frost_run;
     if (!s.stage) {
         return null;
     }
-    const [f] = s.figures;
-    const eta = `${s.fed} broken`;
     if (s.over || s.ends) {
         return {title: 'They fall back', target: null, eta: 'salvage comes in'};
     }
-    if (s.stage === 2) {
-        return frost_clock_card();
+    const cards = [null, frost_heart_card, frost_clock_card, frost_mirror_card, boss_duel_card];
+    return cards[s.stage]() || {title: 'The Frost Crystal rises', target: null, eta: 'out of the ice'};
+}
+
+// When to go and when to let go, the same in every stage: go on once they aim at you, stop where most of them would hit
+// their own; null: neither, and the stage says where to fly
+function frost_call_title()
+{
+    const s = frost_run;
+    if (s.frozen || s.over || s.ends) {
+        return null;
     }
-    if (s.stage === 3) {
-        return frost_mirror_card();
+    if (s.stands) {
+        return (s.darts.some(v => !v.mine && !v.hangs) || frost_shooters().some(v => v.lines)) ? 'Go: out of their lines' : null;
     }
-    if (s.stage === frost_stage_most) {
-        return boss_duel_card() || {title: 'The Frost Crystal rises', target: null, eta: 'out of the ice'};
-    }
-    if (s.stands && (s.men.some(v => v.lines) || s.darts.length)) {
-        return {title: 'Go: out of their lines', target: null, eta};
-    }
-    if (f && (distance(f, player) < 45)) {
+    return (s.called > clock) ? 'Let go: stop the clock' : null;
+}
+
+// Into the heart of the first figure
+function frost_heart_card()
+{
+    const s = frost_run;
+    const [f] = s.figures;
+    const eta = `${s.fed} broken`;
+    const near = !!f && (distance(f, player) < frost_call.near);
+    if (!s.stands && near && ((s.would >= frost_call.least) || (s.ready >= Math.min(frost_few, s.men.length)))) {
         return {title: 'Let go: stop the clock', target: null, eta};
+    }
+    // (nobody aims yet, and they load only as time runs)
+    if (f && (near || s.stands)) {
+        return {title: 'Keep moving: they load', target: null, eta};
     }
     return {title: 'Into its heart', target: f || null, eta};
 }
