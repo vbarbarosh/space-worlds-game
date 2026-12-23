@@ -487,14 +487,15 @@ const cases = [
             if (rest.outside || (second.stage !== 2) || second.caught || (second.total !== 10) || (second.best !== 7) || (second.ready !== 13)) {
                 out.push(`ten of ten caught: ${rest.outside} raiders left after the discharge, then ${JSON.stringify(second)}`);
             }
-            // saved on the second stage, more caught there, then the slot loaded: the stage again from its start
-            await t('save_to_slot(0)');
+            // more caught on the second stage, saved there, then the slot loaded: the stage again from its start, and
+            // nothing counted of what it was before
             const more = await loop(4, 0);
+            await t('save_to_slot(0)');
             await t('load_from_slot(0)');
             await page.waitForTimeout(800);
             const loaded = await now();
             if ((more.caught !== 4) || (loaded.state !== 'playing') || (loaded.stage !== 2) || (loaded.wave !== 2) || loaded.caught || (loaded.total !== 10) || (loaded.best !== 7)) {
-                out.push(`saved on stage 2 with 10 caught, 4 more, then loaded: ${JSON.stringify(loaded)}`);
+                out.push(`stage 2 begun with 10 caught, 4 more, saved and loaded: ${JSON.stringify(loaded)}`);
             }
             await t('player.invincible = 0; player.shield = 0; damage_player(1e6)');
             await page.waitForFunction(() => window.__t('state') === 'dead', null, {timeout: 8000});
@@ -937,15 +938,17 @@ const cases = [
             if ((dome.covered < 3) || (dome.outside !== 1) || !(dome.under < 1) || !(dome.emp.off > 5) || (dome.emp.share !== dome.emp.before)) {
                 out.push(`a dome over ${dome.covered} wagons: the guns from outside leave the weakest ${dome.outside} of its hull, from under it ${dome.under}; an EMP takes it down for ${dome.emp.off} s and leaves ${dome.emp.share} of ${dome.emp.before}`);
             }
-            // saved on the second stage, wagons broken there, then the slot loaded: the stage again from its start
-            await t('save_to_slot(0)');
+            // wagons broken on the second stage and one let get away, saved there, then the slot loaded: the stage again
+            // from its start, and nothing counted of what it was before
             await t(`${page_train_fly}; for (const v of train_run.trains[0].cars) { v.body.hp = 0; } page_train_fly(0.1)`);
+            await t('train_run.lost++; train_run.escaped++');
             const more = await now();
+            await t('save_to_slot(0)');
             await t('load_from_slot(0)');
             await page.waitForTimeout(800);
             const loaded = await now();
-            if ((more.total < 24) || (loaded.state !== 'playing') || (loaded.stage !== 2) || (loaded.wave !== 2) || loaded.wrecked || (loaded.total !== 19) || (loaded.escaped !== 1)) {
-                out.push(`saved on stage 2 with 19 wrecked, a train broken (${more.total}), then loaded: ${JSON.stringify(loaded)}`);
+            if ((more.total < 24) || (more.escaped !== 2) || (loaded.state !== 'playing') || (loaded.stage !== 2) || (loaded.wave !== 2) || loaded.wrecked || (loaded.total !== 19) || (loaded.escaped !== 1)) {
+                out.push(`stage 2 begun with 19 wrecked, a train broken (${more.total}), saved and loaded: ${JSON.stringify(loaded)}`);
             }
             await t('player.invincible = 0; player.shield = 0; damage_player(1e6)');
             await page.waitForFunction(() => window.__t('state') === 'dead', null, {timeout: 8000});

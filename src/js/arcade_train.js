@@ -322,7 +322,8 @@ function train_kept()
 {
     const s = train_run;
     const {score: score0 = 0, kills: kills0 = 0, run_time: run_time0 = 0} = arcade.world_start || {};
-    return {stage: s.stage || s.from, total: s.total, escaped: s.escaped, best: s.best, start: {score: score0, kills: kills0, run_time: run_time0}};
+    // (the stage begins again, so what was wrecked or got away in it does not count)
+    return {stage: s.stage || s.from, total: s.total - s.wrecked, escaped: s.escaped - s.lost, best: s.best, start: {score: score0, kills: kills0, run_time: run_time0}};
 }
 
 // A stage begins (arcade_wave_start): the one before it done, or started at (the world's first, a retry's, the dev page's
