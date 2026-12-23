@@ -8,8 +8,8 @@ const sound_ways = {
         label: 'Shots',
         key: 'Digit7',
         ways: {
-            bolt: {label: 'Bolt', about: 'a streak of light, falling fast'},
             blaster: {label: 'Blaster', about: 'a film’s blaster, long and round'},
+            bolt: {label: 'Bolt', about: 'a streak of light, falling fast'},
             cannon: {label: 'Cannon', about: 'a blow, and heat leaving it'},
         },
     },

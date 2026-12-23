@@ -605,8 +605,8 @@ const cases = [
             const out = [];
             const read = '({shot: sound_way_picked(\'shot\'), blast: sound_way_picked(\'blast\'), line: hud_news.shown?.title, pressed: [...document.querySelectorAll(\'[data-setting^="sound_way_"] [aria-pressed="true"]\')].map(v => v.dataset.value).join(\' \')})';
             const first = await t(read);
-            if ((first.shot !== 'bolt') || (first.blast !== 'film')) {
-                out.push(`stored nonsense and film: the shots ${first.shot}, the blasts ${first.blast} (bolt and film)`);
+            if ((first.shot !== 'blaster') || (first.blast !== 'film')) {
+                out.push(`stored nonsense and film: the shots ${first.shot}, the blasts ${first.blast} (blaster and film)`);
             }
             await t(`start_audio(); muted = false; ${run_start}`);
             await t('sound.samples_ready.then(() => 1)');
@@ -619,7 +619,7 @@ const cases = [
                     return base(v);
                 };
             }`);
-            for (const [key, family, names] of [['Digit7', 'shot', ['blaster', 'cannon', 'bolt']], ['Digit8', 'blast', ['reactor', 'deep', 'film']]]) {
+            for (const [key, family, names] of [['Digit7', 'shot', ['bolt', 'cannon', 'blaster']], ['Digit8', 'blast', ['reactor', 'deep', 'film']]]) {
                 const labels = await t(`Object.fromEntries(Object.entries(sound_ways.${family}.ways).map(([k, v]) => [k, sound_ways.${family}.label + ': ' + v.label]))`);
                 for (const name of names) {
                     await t('window.__takes = []');

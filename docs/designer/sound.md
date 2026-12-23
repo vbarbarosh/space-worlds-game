@@ -132,8 +132,8 @@ fight and not on a page, so the game has all of them for the time of choosing:
 
 | Shots | What it is |
 |---|---|
-| Bolt | one steep fall in 0.1 s, a crack at its head and a small thump at its foot; made in code |
 | Blaster | three lines side by side, 0.25 s on their way down, long and round; a recording, a line of its own under it |
+| Bolt | one steep fall in 0.1 s, a crack at its head and a small thump at its foot; made in code |
 | Cannon | the blow first, a ring over it, and a thin hot line leaving; two recordings over a low thump |
 
 | Blasts | What it is |
