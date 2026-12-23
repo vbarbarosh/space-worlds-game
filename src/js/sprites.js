@@ -62,7 +62,7 @@ function sprite(name)
         }
     }
     anchors?.remove();
-    const out = {svg, box, turned, flames, points, spin: !!svg.querySelector('#spin'), rasters: new Map()};
+    const out = {svg, box, turned, flames, points, spin: !!svg.querySelector('#spin'), rasters: new Map(), fills: {}};
     sprite_cache.set(name, out);
     return out;
 }
@@ -135,16 +135,63 @@ function sprite_raster(name, color, px, part = 'body')
     raster_by_px.set(px, raster);
     const image = new Image();
     image.onload = function () {
-        const draw = raster.canvas.getContext('2d');
-        draw.translate(px/2, px/2);
-        if (v.turned) {
-            draw.rotate(Math.PI/2);
-        }
-        draw.drawImage(image, -px/2, -px/2, px, px);
+        sprite_raster_paint(raster.canvas.getContext('2d'), image, px, v.turned);
         raster.ready = true;
+        v.fills[part] = v.fills[part] || sprite_fill(image, v.turned);
     };
     image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`;
     return null;
+}
+
+function sprite_raster_paint(draw, image, px, turned)
+{
+    draw.setTransform(1, 0, 0, 1, px/2, px/2);
+    if (turned) {
+        draw.rotate(Math.PI/2);
+    }
+    draw.drawImage(image, -px/2, -px/2, px, px);
+}
+
+// The part of its square that a drawing fills, in parts of the side: left, top, wide, high. Found once for each layer,
+// on a small copy so many px wide, with a px to spare all round. The canvas works through every pixel it is given, the
+// empty ones too, and a ring of Dustfall's worm fills a third of its square, most ships half.
+const sprite_fill_px = 64;
+const sprite_fill_whole = {left: 0, top: 0, wide: 1, high: 1};
+
+function sprite_fill(image, turned)
+{
+    const n = sprite_fill_px;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = n;
+    const draw = canvas.getContext('2d', {willReadFrequently: true});
+    sprite_raster_paint(draw, image, n, turned);
+    const {data} = draw.getImageData(0, 0, n, n);
+    let left = n;
+    let top = n;
+    let right = 0;
+    let bottom = 0;
+    for (let i = 0; i < n*n; ++i) {
+        if (data[i*4 + 3]) {
+            left = Math.min(left, i % n);
+            right = Math.max(right, i % n + 1);
+            top = Math.min(top, Math.floor(i/n));
+            bottom = Math.max(bottom, Math.floor(i/n) + 1);
+        }
+    }
+    if (right <= left) {
+        return sprite_fill_whole;
+    }
+    left = Math.max(0, left - 1);
+    top = Math.max(0, top - 1);
+    return {left: left/n, top: top/n, wide: (Math.min(n, right + 1) - left)/n, high: (Math.min(n, bottom + 1) - top)/n};
+}
+
+// A layer of a sprite where the canvas stands: only the part of its square that is drawn on
+function sprite_fill_draw(draw, raster, size, fill = sprite_fill_whole)
+{
+    const {left, top, wide, high} = fill;
+    const px = raster.width;
+    draw.drawImage(raster, left*px, top*px, wide*px, high*px, (left - 0.5)*size, (top - 0.5)*size, wide*size, high*size);
 }
 
 // Two #rrggbb colours mixed, t of the way from a to b
@@ -183,10 +230,10 @@ function sprite_draw_box(name, color, size, x, y, angle, alpha = 1, spin = 0, dr
     draw.translate(x, y);
     draw.rotate(angle);
     draw.globalAlpha = alpha;
-    draw.drawImage(raster, -size/2, -size/2, size, size);
+    sprite_fill_draw(draw, raster, size, v.fills.body);
     if (ring) {
         draw.rotate(spin);
-        draw.drawImage(ring, -size/2, -size/2, size, size);
+        sprite_fill_draw(draw, ring, size, v.fills.spin);
     }
     draw.restore();
     return true;
