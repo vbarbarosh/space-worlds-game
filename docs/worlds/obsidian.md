@@ -70,9 +70,12 @@ and breaks what that meets.
   march round one. A ball or a man that lands in it throws all of them.
 - ![A rider](obsidian/rider.svg) **Step aside of the riders.** They run where they
   point, all ten of them, and come round again. A ball in their way stops them.
-- **Do not stand on a line.** A block that aims shows where it will fire. The
+
+And two things never to do:
+
+- **Stand on a line.** A block that aims shows where it will fire. The
   standing stones stop shots, so they are cover, until you knock them over.
-- **Do not stand still.** A block that nobody hits comes on, shields first, and
+- **Stand still.** A block that nobody hits comes on, shields first, and
   throws you back. A blow stops it.
 
 There are four stages:
