@@ -358,6 +358,21 @@ function arcade_depot_closed()
     return arcade_scroll_on() || !!arcade_task()?.one_way;
 }
 
+// Whether no depot comes after this world either: it is the run's last
+function arcade_depot_over()
+{
+    return arcade_level() >= arcade_worlds - 1;
+}
+
+// What salvage is for, as the first piece of it says: the depot, and in the run's last world the score
+function arcade_salvage_use()
+{
+    if (arcade_depot_over()) {
+        return `EACH IS ${arcade_salvage_points} POINTS AS THE RUN ENDS`;
+    }
+    return arcade_depot_closed() ? 'SPEND IT AT THE DEPOT · AFTER THIS WORLD' : 'SPEND IT AT THE STATION · FLY IN AND PRESS R';
+}
+
 // A factor on a raider's reload: slower in the arcade for a missile (arcade_reloads), as it is for others, and slower
 // on a Scroll lane (arcade_scroll_reload)
 function arcade_reload(enemy)
@@ -535,7 +550,7 @@ function arcade_update(dt)
     arcade_flagship_update();
     if (!arcade.depot_hint && (salvage > 0)) {
         arcade.depot_hint = true;
-        show_toast('SALVAGE ◆', arcade_depot_closed() ? 'SPEND IT AT THE DEPOT · AFTER THIS WORLD' : 'SPEND IT AT THE STATION · FLY IN AND PRESS R', 3.5);
+        show_toast('SALVAGE ◆', arcade_salvage_use(), 3.5);
     }
     // a world's task may say when a wave is over (arcade_tasks): the next begins at once
     const over = arcade_task()?.wave_over;
@@ -1161,11 +1176,11 @@ function arcade_interact()
 {
     // a Scroll run's lane does not stop at the station: the depot opens between worlds
     if (arcade_scroll_on()) {
-        show_answer('DEPOT', 'IT OPENS BETWEEN WORLDS · THE SCREEN MOVES ON', 2);
+        show_answer('DEPOT', arcade_depot_over() ? 'NONE COMES AFTER THE LAST WORLD' : 'IT OPENS BETWEEN WORLDS · THE SCREEN MOVES ON', 2);
         return;
     }
     if (arcade_task()?.one_way) {
-        show_answer('NO WAY BACK', 'THE DEPOT OPENS AFTER THIS WORLD', 2);
+        show_answer('NO WAY BACK', arcade_depot_over() ? 'THIS IS THE LAST WORLD' : 'THE DEPOT OPENS AFTER THIS WORLD', 2);
         return;
     }
     if (distance(player, station) > station_reach) {

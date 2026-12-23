@@ -1194,6 +1194,26 @@ const cases = [
         },
     },
     {
+        name: 'depot-after-last',
+        about: 'in a run\'s last world nothing speaks of a depot after it: the first salvage says what it is worth as the run ends, and R that this is the last world; a world before it names the depot in both, in Free and on Scroll',
+        page: 'index',
+        run: async function ({page, t}) {
+            const out = [];
+            for (const kind of ['free', 'scroll']) {
+                for (const [world, route, last] of [[7, 'Array.from({length: 8}, (_, i) => i)', true], [0, '[0]', false]]) {
+                    await t(`difficulty = 'chill'; arcade_kind_pick('${kind}'); toasts_clear(); arcade_start(${world}, null, ${route})`);
+                    await page.waitForTimeout(150);
+                    const hint = await t('arcade_depot_close(); arcade_salvage_use()');
+                    const said = await t('arcade_interact(); hud_news.shown?.sub');
+                    if (last ? (!/10 points/i.test(hint) || /depot|station/i.test(hint) || !/last world/i.test(said)) : (!/depot|station/i.test(hint) || /last world/i.test(said))) {
+                        out.push(`world ${world}, ${kind}: the first salvage says "${hint}", R says "${said}"`);
+                    }
+                }
+            }
+            return out;
+        },
+    },
+    {
         name: 'depot-ship-picture',
         about: 'the depot draws each mount\'s own gun and no marks on the drones, and a ship looked at there keeps no guns',
         page: 'index',
