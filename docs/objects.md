@@ -167,6 +167,32 @@ ships. "Modes" is arcade, campaign or both.
   Where: `src/js/arcade_frost.js`, drawn by `src/js/arcade_frost_draw.js`; numbers
   in [balance.md](balance.md#cryospheres-stopped-clock).
 
+### The stolen sun and its dark (arcade Eclipse, Free)
+
+- **Your light:** 105 m to 480 m with the pieces of the sun you have; Space lets it
+  flare to twice as far. Stones, Nights and shrouds throw shadows in it.
+- **Pieces of the sun:** six. Three hang in lamps, one lies under the great shroud, two
+  are in the Nights. The Eclipse Eye tears all of them out of you.
+- **Shades:** the dark with two eyes. They keep to the rim of your light and behind
+  stones, and leap from there, their eyes flaring up half a second before. In the light
+  they burn, and one that burns lights up those within 128 m.
+- **Search lamps:** one, two and three lights, 660 m long. In it you are seen and
+  fired at; behind a stone it loses you. Touched, a lamp goes out.
+- **Shrouds:** ships that carry the dark over their crowd, 150 m round them, the great
+  one 215 m. No light goes in from outside. Your guns shoot them down.
+- **The great glass:** over the Black Crown. Your light goes in, and a ray comes out on
+  the far side.
+- **Nights:** five domes of dark 800 m out, that let shades out. Only the ray burns them.
+- **The Eclipse Eye:** its gaze, 1 150 m long, puts your light out. What burns beside it
+  burns it.
+- **Standing stones:** 29, always in the same places: where you hide from a lamp, and
+  the shades from you.
+- The stones and the Nights are solid, for ships and for shots, the shrouds and the Eye as
+  any raider; a shade, a lamp and the glass are not. Arcade Free, Eclipse only. Where:
+  `src/js/arcade_sun.js`, `arcade_sun_light.js` (what is lit), `arcade_sun_lamps.js`,
+  `arcade_sun_eye.js`, drawn by `src/js/arcade_sun_draw.js`; numbers in
+  [balance.md](balance.md#eclipses-stolen-sun).
+
 ### The great train (arcade Haven, Free)
 
 - **Rails:** bars of light on the ground, by the line: an oval, an eight, two
@@ -294,7 +320,7 @@ ships. "Modes" is arcade, campaign or both.
   Leviathan. Four per world, six from Ion Reach, eight from Nova Forge, but
   none in Haven: its small map leaves no place clear of the station and the
   gates (`gravity.js` drops a hole it cannot place). Eclipse pulls at 210%.
-- The arcade's Eclipse, its gravity world, has one hole, and there it bends
+- The arcade's Eclipse has one hole beside its Scroll lane, and there it bends
   every shot's way, slings a ship that passes close past its cruising speed,
   and pulls in raiders that close on you past it (the rest steer out of its
   pull); one its core takes counts as your kill (`src/js/arcade_gravity.js`).

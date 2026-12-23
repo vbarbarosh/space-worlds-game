@@ -115,6 +115,17 @@ time that goes on, each once a run. A choice is each time three or more would hi
 their own if you stopped now, to stop or to wait for more, and each ice star with
 three of them in its reach.
 
+Eclipse's Free world has the dark round you (`sun_sample`). Five shades awake within
+700 m count as a raider close by, eight at most, and one that leaps at you as two, six at
+most; a search lamp within 700 m counts as one, and a lamp or the Eye that has you in
+its light as four. New are a lamp, one that sees you, a piece of the sun, a flare, the
+first leap, shades behind the stones, a shroud, a column, the great shroud, a chain of
+over forty, the great glass, your light on a Night, one that bursts, the Nights that go
+round, the Eye, its gaze, the total eclipse, half the sun, you as the sun, and the dawn,
+each once a run. A choice is each time a flare is ready and would burn five or more, but
+not most of them, to let it shine or to wait; and each shroud within 520 m, to shoot down
+or to fly into.
+
 **The score**, 0 to 100, is the mean of seven parts, each 0 to 1 against
 its aim: peaks, spread, climax, dead, news, choices and close calls.
 `bin/playtest` prints it per world under the run's table, with the run's
@@ -275,3 +286,21 @@ Its tension has few peaks, for it hardly falls between them: somebody is loaded 
 near from the first figure to the last. What it is made of is the choice of where to
 stop, which comes every eight or nine seconds. On OVERLOAD it has 79, where the waves
 had 58.
+
+Eclipse's Free world as the dark round your light, in place of its six waves (2026-12-23;
+the run's eighth world; seven NORMAL runs and three OVERLOAD with the waves, five and three
+with the sun; its other numbers: [balance.md](balance.md#eclipses-stolen-sun)):
+
+| Eclipse | six waves | the sun | six waves, OVERLOAD | the sun, OVERLOAD |
+|---|---|---|---|---|
+| interest | 66 | 71 | 71 | 75 |
+| things new to the run | 10 | 19 | 10 | 19 |
+| the longest stretch with nothing new | 288 s | 35 s | 193 s | 31 s |
+| tension's peaks in five minutes | 5.2 | 1.7 | 4.9 | 3.4 |
+| the longest lull | 24 s | 13 s | 18 s | 11 s |
+| choices in five minutes | 3 | 35 | 3 | 28 |
+
+The peaks of the waves were bought with lives, 1.6 a run. What stands in their place is the
+choice of when to let the light flare, every eight or nine seconds, and a climax 2.6 times
+as tense as what came before it. On CHILL it has 59: next to nothing of the hull is lost
+there, and tension does not peak.

@@ -7,8 +7,8 @@ const {chromium} = require('playwright');
 
 const data_dir = path.join(__dirname, '..', 'data', 'playtest');
 // fly Nova Forge's way out, Ion Reach's circuit, Haven's chase of a train, Verdant's swarm, Dustfall's worm, Obsidian's
-// wrecking ball and Cryosphere's stopped clock, in the game's scope beside the bot
-const pilots = ['star_pilot.js', 'circuit_pilot.js', 'train_pilot.js', 'swarm_pilot.js', 'worm_pilot.js', 'ball_pilot.js', 'frost_pilot.js'].map(v => fs.readFileSync(path.join(__dirname, '..', 'src', 'js', 'agent', v), 'utf8')).join('\n');
+// wrecking ball, Cryosphere's stopped clock and Eclipse's stolen sun, in the game's scope beside the bot
+const pilots = ['star_pilot.js', 'circuit_pilot.js', 'train_pilot.js', 'swarm_pilot.js', 'worm_pilot.js', 'ball_pilot.js', 'frost_pilot.js', 'sun_pilot.js'].map(v => fs.readFileSync(path.join(__dirname, '..', 'src', 'js', 'agent', v), 'utf8')).join('\n');
 const kinds = ['free', 'scroll'];
 const modes = ['chill', 'normal', 'overload'];
 const picks = ['boon', 'gamble', 'trade', 'random', 'none'];
@@ -50,6 +50,8 @@ const usage = `usage: bin/playtest [--mode=normal] [--kind=free] [--seeds=1,2,3]
     (src/js/arcade_ball.js; a world's entry keeps what it broke, the most at one blow and how many with all the iron),
     stops Cryosphere's clock where its Sentinels would hit their own and leaves between their lines (src/js/arcade_frost.js;
     a world's entry keeps what broke, the most at one stop, and how many it cut while only it went on),
+    steals Eclipse's sun back piece by piece and lets it flare as enough shades are round it (src/js/arcade_sun.js; a
+    world's entry keeps what burnt and the most in one light),
     outruns Nova Forge's star by its crews, relays, doors and covers
     (src/js/arcade_escape.js; a world's entry keeps the crews it saved and lost), ties Ion Reach's pylons and closes
     loops of lightning round its raiders (src/js/arcade_circuit.js; a world's entry keeps the raiders it caught, its
@@ -471,12 +473,13 @@ function page_bot(options)
         const worm = ((typeof worm_on === 'function') && worm_on() && worm_run.worm) ? worm_sample(entry) : 0;
         const army = ((typeof ball_on === 'function') && ball_on() && ball_run.ball) ? ball_sample(entry) : 0;
         const lake = ((typeof frost_on === 'function') && frost_on() && frost_run.stage) ? frost_sample(entry) : 0;
+        const dark = ((typeof sun_on === 'function') && sun_on() && sun_run.stage) ? sun_sample(entry) : 0;
         B.second.frames++;
         if (B.second.frames < 60) {
             return;
         }
-        const near = star + train + swarm + worm + army + lake + alive.reduce((n, v) => n + ((distance(v, player) < 700) ? ((v.type === 'boss') ? 4 : 1) : 0), 0);
-        const far = !star && !train && !swarm && !worm && !army && !lake && !alive.some(v => distance(v, player) < 900);
+        const near = star + train + swarm + worm + army + lake + dark + alive.reduce((n, v) => n + ((distance(v, player) < 700) ? ((v.type === 'boss') ? 4 : 1) : 0), 0);
+        const far = !star && !train && !swarm && !worm && !army && !lake && !dark && !alive.some(v => distance(v, player) < 900);
         const lost = B.second.lost/(hull_max() + shield_max());
         entry.trace.push({t: Math.round(entry.time), n: near, far: far ? 1 : 0, lost: Number(lost.toFixed(3)), k: B.second.kills, e: B.second.earned, hp: Number((player.hp/hull_max()).toFixed(2)), w: arcade.wave, f: (alive.some(v => v.type === 'boss') || (star && escape_running()) || (worm && worm_run.ride) || (army && ball_run.storm)) ? 1 : 0, d: entry.deaths, c: combo, s: (typeof streak === 'object') ? streak.count : 0, g: (typeof streak === 'object') ? streak.grazes : 0});
         B.second = {lost: 0, kills: 0, earned: 0, frames: 0};
@@ -742,6 +745,51 @@ function page_bot(options)
         B.frost_prize = prize ? clock : B.frost_prize;
         return Math.min(8, Math.round(men/3)) + (lines ? 4 : 0) + Math.min(4, Math.round(darts/3)) + (hand ? 2 : 0);
     }
+    // Eclipse's shades as the interest measures take them: five awake within 700 m as a raider, 8 at most; each one
+    // that leaps at you as 2 more, up to 6; a lamp that has you, or the Eye's gaze, as 4. Its things as you meet them
+    // are news. A choice is each time your flare is ready and would light five or more, but not yet most of them (again
+    // after 3 s without): to let it shine now or to let more come; and each shroud that comes near, to shoot it down or
+    // to fly in and light it from within
+    function sun_sample(entry) {
+        const s = sun_run;
+        const {eye: e, glass: g} = s;
+        const awake = s.shades.filter(v => (v.mode !== 'sleeps') && (distance(v, player) < 700));
+        const leaps = awake.filter(v => v.mode === 'leaps').length;
+        const held = s.lamps.some(v => v.holds) || (s.dark > 0.35);
+        const parts = {
+            'search lamp': s.lamps.some(v => distance(v, player) < 600),
+            'it sees you': s.lamps.some(v => v.holds),
+            'a piece of the sun': s.pieces > 0,
+            'your light flares': s.flare >= 0,
+            'they leap': leaps > 0,
+            'behind the stones': (s.stage > 1) && awake.some(v => (v.lit <= 0) && !v.home && (distance(v, player) < s.reach - 20)),
+            'a shroud': s.shrouds.some(v => !v.great),
+            'a column': !!s.column,
+            'the great shroud': s.shrouds.some(v => v.great),
+            'long chain': s.chain?.n > 40,
+            'the great glass': !!g,
+            'your light on a Night': !!g?.on,
+            'a Night bursts': g?.burst > 0,
+            'they go round': !!g && (s.nights.length > 0) && (s.nights.length <= sun_night.few),
+            'the Eye': !!e && (e.up >= 1),
+            'in its gaze': !!e && !e.out && (s.dark > 0.35),
+            'total eclipse': !!e?.out,
+            'half the sun': !!e?.out && (s.pieces >= 3),
+            'you are the sun': !!s.sun,
+            'dawn': !!s.dawn?.broke,
+        };
+        for (const what of Object.keys(parts).filter(v => parts[v])) {
+            news(what);
+        }
+        const some = (s.flare < 0) && (player.energy >= sun_flare.costs) && (s.would >= 5) && (s.would < s.shades.length*0.8);
+        entry.choices += (some && (clock - (B.sun_some ?? -9) > 3)) ? 1 : 0;
+        B.sun_some = some ? clock : B.sun_some;
+        const dome = s.shrouds.some(v => distance(v, player) < 520);
+        entry.choices += (dome && (clock - (B.sun_dome ?? -9) > 3)) ? 1 : 0;
+        B.sun_dome = dome ? clock : B.sun_dome;
+        const lamps = s.lamps.filter(v => distance(v, player) < 700).length;
+        return Math.min(8, Math.round(awake.length/5)) + Math.min(6, leaps*2) + lamps + (held ? 4 : 0);
+    }
     function steer(dx, dy) {
         keys.clear();
         const d = Math.hypot(dx, dy) || 1;
@@ -790,6 +838,10 @@ function page_bot(options)
         }
         if ((typeof frost_on === 'function') && frost_on()) {
             frost_fly_keys();
+            return;
+        }
+        if ((typeof sun_on === 'function') && sun_on()) {
+            sun_fly_keys();
             return;
         }
         // an anchored raider (a flagship's nest) is the duel's (below), not one to circle
@@ -1025,6 +1077,21 @@ function page_bot(options)
         }
         keys.clear();
         for (const code of frost_pilot_keys()) {
+            keys.add(code);
+        }
+        kit_use(v => enemies.filter(vv => (vv.hp > 0) && (distance(vv, player) < v)).length);
+    }
+    // Eclipse's stolen sun (src/js/arcade_sun.js), where the build has it, by the pilot an agent's autopilot has
+    // (src/js/agent/sun_pilot.js); a choice every 7 frames, as a hand makes them. It lets its light flare itself
+    function sun_fly_keys() {
+        const entry = world_entry();
+        Object.assign(entry, {burnt: sun_run.total, best_light: sun_run.best});
+        B.sun_frame = (B.sun_frame || 0) + 1;
+        if (B.sun_frame % 7) {
+            return;
+        }
+        keys.clear();
+        for (const code of sun_pilot_keys()) {
             keys.add(code);
         }
         kit_use(v => enemies.filter(vv => (vv.hp > 0) && (distance(vv, player) < v)).length);

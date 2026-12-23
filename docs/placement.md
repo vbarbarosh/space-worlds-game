@@ -40,8 +40,7 @@ Every thing you act on has a range, taken from the code:
   starts and ends there, so the rest is measured from it. **In the arcade,
   where its world's shape puts it** (`arcade_shapes`,
   `src/js/arcade_shapes.js`; in Free a world's task may set another): each
-  arcade world has its own size and proportions (4.6 × 3 km boards to
-  Eclipse's 7.6 × 6), its station in the middle, at an end or
+  arcade world has its own size and proportions, its station in the middle, at an end or
   on a rim, and its rock fields in a pattern of its own (strewn, a band, a ring,
   a belt, columns, outcrops). The rules below hold for every shape. *Checked.*
 - **Its shelter (900 m) holds no portal, gate or fight.** The space round
@@ -169,6 +168,14 @@ start line on the five places along it (298 m from its middle).
   so that a ship goes between any two, and none closer than 200 m to you as it
   rises. *Checked* over many lakes; laid by `frost_columns_grow`,
   `src/js/arcade_frost.js`.
+- **Eclipse's floor (arcade Free) has the Black Crown in its middle, 29 standing stones
+  round it, and nothing else on it; the station is in the north-west corner.** Ten stones
+  stand 640 m from the middle, five at 352 m, fourteen further out, the same ones every
+  visit, so that wherever a lamp's light falls on you a shadow is close. The three lamps
+  stand in the same places too, and the 114 who sleep under them in five blocks, 48 m from
+  one to the next: close enough that one burning lights the next. A Night stands 800 m out,
+  a piece of the sun in the eclipse 430 to 790 m, neither in a stone. Laid by
+  `sun_stones_lay` and `sun_lamps_begin`, `src/js/arcade_sun.js`, `arcade_sun_lamps.js`.
 - **Verdant's hives and blossoms (arcade Free) are laid by dice each run on a
   board kept empty: none within 300 m of the map's edge or the station or within
   160 m of a rock; no hive within 450 m of another, 140 m of a blossom or 260 m

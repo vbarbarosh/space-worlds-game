@@ -29,11 +29,10 @@ like) are in [docs/principles.md](docs/principles.md).
 
 Three modes ([docs/modes.md](docs/modes.md) has each in detail):
 
-- **Arcade**: one run through the eight worlds, about five minutes each:
-  six waves of raiders, each building to a crest and a breather, something
-  new from the third, the world's flagship in the last, each flagship a
-  fight of its own. Seven worlds are games of their own, and a run begins in
-  the one you choose. In Haven a great train runs on rails of light: shoot a
+- **Arcade**: one run through the eight worlds, three to five minutes each.
+  Every world is a game of its own, with a flagship to be won in a way of its
+  own, and a run begins in the one you choose and ends in Eclipse. In Haven a
+  great train runs on rails of light: shoot a
   wagon, all behind it comes loose, and the train comes round and wrecks
   itself on its own wagons. In Verdant a swarm of a hundred and more flies as
   one body, full of pollen: let it close in on you over its hive, light it with
@@ -47,11 +46,15 @@ Three modes ([docs/modes.md](docs/modes.md) has each in detail):
   takes the next with him. In Cryosphere time moves only when you do: let go,
   and it stands, and all round you aim at the place where you stopped; go on,
   and they hit each other. In Nova Forge the star has burst, and you outrun its
-  fire through four doors, picking up the crews left behind.
+  fire through four doors, picking up the crews left behind. And in Eclipse the
+  sun is broken: you steal its pieces out of search lamps, the dark that is full
+  of them comes to the edge of your light, and you let it shine; one that burns
+  lights the next, until you are the sun yourself.
   Salvage buys weapons, ships and modules at the depot between worlds, as
   many as the ship's reactor can power. Three lives, a score and a best; no
   stations or contracts. Two kinds: **Free**, the world open around you,
-  and **Scroll**, the same run along a lane that moves on by itself.
+  as above, and **Scroll**, the same run along a lane that moves on by itself,
+  with waves of raiders and the world's flagship at its end.
 - **Races**: ring races alone, course after course through the eight
   worlds, at Easy, Normal or Hard: Steer, flown by hand, or Turbo, where
   the ship rides the track and you work only the turbo.
@@ -111,6 +114,7 @@ Three modes ([docs/modes.md](docs/modes.md) has each in detail):
                      ball thrown into the blocks round the Iron Stair,
                      Cryosphere with its last army breaking round you,
                      Nova Forge at its last gate with the fire close behind,
+                     Eclipse with you as the sun among the shades,
                      Scroll lanes in Dustfall, Obsidian, Nova Forge and
                      Eclipse, a ring race and drifting debris close by in
                      Haven and Eclipse), at any window size, pixel ratio
@@ -229,6 +233,13 @@ time stands in each moment until you steer: `&wave=2` the great clock, `3` the m
 long, `&frost=clock` an hour striking and `last` the last one left (wave 2), `&frost=mirror` your reflection, `five` and
 `eleven` of them (wave 3), `&frost=crystal` its icicles hung round it, `heart` its arms off, `army` all of them called,
 `cuts` only you going on and `breaks` time going on (`&wave=flagship`; `&speed=0.1` makes the last three last).
+In Eclipse's Free world (`world=eclipse&screen=arcade`) the waves are the stages of its stolen sun: `&wave=2` the lantern,
+`3` the great glass, `4` the Eclipse Eye; `&sun=lamp` has you coming at a search lamp from behind, `&sun=seen` in its
+light as it fires, `&sun=theft` with its piece just yours, `&sun=dark` in the midst of a crowd at the rim of your light,
+`flare` as it flares, `column` a column burning from its end, `shroud` one with its crowd under it and `great` the great
+one (wave 2), `&sun=glass` your light through the glass on to a Night and `burst` one bursting (wave 3), `&sun=eye` them
+burning beside the Eye, `gaze` your light out in its gaze, `eclipse` the six pieces lying about, `three` with half of
+them, `risen` you as the sun and `dawn` the sun coming back (`&wave=flagship`; `&speed=0.1` makes a moment last).
 In Nova Forge's Free world (`world=nova-forge&screen=arcade`) the waves are the legs of its way out: `&wave=2` the slag
 rivers, `3` the flashes, `4` the last gate and its flagship, `5` the run out; `&star=door` lights the leg's relays, so
 its door is unlocking, `&star=flash` has the star about to flash (legs 3 and 4), `&star=fire` puts the front 260 m

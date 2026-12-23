@@ -39,6 +39,7 @@ function generate_map()
     worm_generate();
     ball_generate();
     frost_generate();
+    sun_generate();
 }
 
 function expedition_base_reset_run(resume = false)

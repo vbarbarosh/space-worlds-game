@@ -9,8 +9,8 @@ function fly_in_world(dt, dx, dy)
     if (braking && player.turbo_active) {
         stop_turbo();
     }
-    // the fastest the engine takes you: cruise, or past it for a moment after a close pass round the arcade's Eclipse
-    // hole (arcade_gravity.js); the ship turns as it does at cruise
+    // the fastest the engine takes you: cruise, or past it for a moment after a close pass round the hole of Eclipse's
+    // Scroll lane (arcade_gravity.js); the ship turns as it does at cruise
     const top = speed*arcade_sling_update(dt, braking)*(arcade_task()?.haste?.() ?? 1);
     const manual =
         ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].some(v => keys.has(v)) ||

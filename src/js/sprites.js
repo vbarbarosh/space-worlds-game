@@ -285,15 +285,16 @@ function sprite_draw_still(name, color, size, x, y, angle, alpha = 1, spin = 0)
     return true;
 }
 
-// A square canvas `size` units wide centred at x, y, unturned (the outer moon), through the copies of
-// sprite_draw_still; false while the zoom moves or when it is too big for a copy, and the caller draws it
-function image_draw_still(image, size, x, y, alpha)
+// A square canvas `size` units wide centred at x, y, unturned (the outer moon) or at one of a few turns (Eclipse's
+// shades), through the copies of sprite_draw_still; false while the zoom moves or when it is too big for a copy, and
+// the caller draws it
+function image_draw_still(image, size, x, y, alpha, angle = 0)
 {
     if (zoom_target !== null) {
         return false;
     }
     const t = ctx.getTransform();
-    const copy = sprite_still_copy(image, size, 0, t);
+    const copy = sprite_still_copy(image, size, angle, t);
     if (!copy) {
         return false;
     }

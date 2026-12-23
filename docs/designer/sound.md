@@ -369,6 +369,16 @@ part of the game has to call for most of these.
 | `frost_mirror`, `frost_mirror_breaks` | the ice becoming a mirror, and breaking from shore to shore |
 | `frost_crystal_rises`, `frost_wreath`, `frost_crystal_hit`, `frost_army` | the Frost Crystal coming up; its wreath thrown out, to hang there; a hit on it; its call to them all |
 | `frost_frozen`, `frost_on`, `frost_avalanche`, `frost_ends` | the end: all there is to hear drawn in, and gone; time going on; all you cut breaking, round the lake; the Crystal down |
+| `sun_hum`, `sun_ray`, `sun_gaze`, `sun_whispers`, `sun_fire` | Eclipse's stolen sun in the arcade's Free kind (`src/js/arcade_sun.js`, `src/js/arcade_sun_sound.js`), five loops: a search lamp's organ pipe with its relays; the ray out of the great glass, a glass rim rubbed; the Eye's gaze, two pipes that beat against each other; the shades round you, a crowd whispering; the fire of those that burn |
+| `sun_flare` | your light flaring: fuel that catches, a flame that runs out in a ring, a choir's breath in it |
+| `sun_eyes`, `sun_growl`, `sun_leap`, `sun_bite` | the shades: a pair of eyes opening, one whispered breath; a throat half a second before one leaps; a bark, and rags that crack; its teeth |
+| `sun_burn`, `sun_note`, `sun_ember` | one burning, paper in a flame, ten in a second; a harp with it, a step up the scale from the last; its light coming to you |
+| `sun_piece`, `sun_lamp_out` | a piece of the sun yours: a choir opens on it, a step higher with each of the six; its lamp dying, glass, relays and a hum that runs down |
+| `sun_seen`, `sun_rail_loads`, `sun_rail` | a lamp has found you: the organ's two worst notes at once; its rail loading, half a second; and going off along the light |
+| `sun_crowd`, `sun_shroud`, `sun_shroud_falls`, `sun_column` | the dark coming to you: whispers from all round and a drum; a shroud, cloth drawn over a light and men who chant under it; the cloth torn away; a column marching |
+| `sun_glass`, `sun_night_calls`, `sun_night_bursts` | the great glass rising; a Night calling its pack; one with too much light in it, blown open |
+| `sun_eye_rises`, `sun_hurt`, `sun_eclipse`, `sun_heart` | the Eclipse Eye: its shells parting; burnt, it hisses, and a pipe in it cries out of tune; all your light running backwards into one point; and then a heart, on the beat of the music |
+| `sun_risen`, `sun_ends`, `sun_dawn` | you the sun: the whole organ, and everybody sings; the Eye looking into it, and bursting; morning, with bells and birds, over the whole world |
 | `star_burst`, `star_fire`, `star_rise`, `star_tongue`, `star_flash` | Nova Forge's star in the arcade's Free kind (`src/js/arcade_escape.js`, `src/js/arcade_escape_sound.js`): the star bursting as you arrive; the fire behind you, a loop that grows as it nears; a surge in it as it closes in; a tongue striking; a flash. A flash is told with `event_danger` |
 | `relay_lit`, `door_open`, `door_shut`, `door_burst`, `crew_aboard` | the same world's doors and crews: a relay lit (all of them ring `upgrade`); a door sliding open, shutting behind you, and giving way to the fire, as a bulkhead does; a crew taken aboard |
 | `wire_tie`, `wire_live`, `wire_snap` | Ion Reach's live wire in the arcade's Free kind (`src/js/arcade_circuit.js`, `src/js/arcade_circuit_sound.js`): the wire tied to a pylon, a step up the scale with each; its hum while it is on you, a loop that rises as it is stretched; the wire snapping, or a link cut |
@@ -541,7 +551,7 @@ Each world, Haven to Eclipse (`src/js/worlds/`, `campaign.world` 0 to 7): what
 the player sees and flies through, what fights them, what it sounds like now,
 and what its sounds can carry. Every world has gate jumps (`portal`); in the
 campaign every world has a black hole (the `gravity` warning repeats every
-1.4 s inside it, 3.5 s in its outer field), in the arcade only Eclipse. The
+1.4 s inside it, 3.5 s in its outer field), in the arcade only Eclipse's Scroll lane. The
 raiders' shots are their world's gun. Arcade events (each has a call as it
 begins, [The moments](#the-moments)): a convoy (a freighter of salvage), an
 ace (an elite that jumps away in 20 s), a jammer (blinds the minimap and
@@ -756,12 +766,22 @@ over the root.
   gold crescent rim, a corona, broken void monuments; the stars dimmed.
 - **Flight:** "tidal void": the black hole pulls 210% harder and its core
   kills even through a shield or a dash; the pulse leaks; each dash costs
-  energy; the heaviest radiation. The arcade's only black hole.
+  energy; the heaviest radiation. In the arcade the only black hole, beside its
+  Scroll lane.
 - **Raiders:** the Void Armada, with void rail guns (`enemy_railgun`),
   heavy armour and shields. Elites blink 320 m. Events: heat surge, ace.
+- **In the arcade's Free kind** there is no hole; it is dark, and what you hear is
+  mostly round you: whispers at the rim of your light, from the side they stand on, and
+  a throat half a second before one leaps. The light is the loudest thing in it: a
+  flare is a flame, and what burns then climbs the strings of a harp, a step with each
+  one, over paper in a fire. The more of the sun you have, the more there is in the
+  music; in the eclipse there is a heart and nothing else, and it comes back one part
+  with each piece. The common blast is not heard for a shade: ten burn in a second.
 - **Flagship, the Eclipse Eye:** hovers and blinks (`portal`); an eye beam
   that turns after you and drains energy, fans of rail lanes, a singularity
-  well (`gravity`) while its dome is open. In the arcade it keeps to the
+  well (`gravity`) while its dome is open. In the arcade's Free kind it is heard
+  looking at you (`sun_gaze`), and at half its hull it takes the music with the light.
+  On a Scroll lane it keeps to the
   hole's edge, and its surge makes the hole pull harder ("THE HOLE SURGES",
   `gravity`).
 - **Music:** D minor, the slowest theme, over the darkest hum of space

@@ -767,7 +767,7 @@ an ore rock cuts it by its damage (the arcade's rocks break and drop salvage,
 | | Arcade | Campaign |
 |---|---|---|
 | Elite | from the mode's first elite world, the leader of every second squadron from wave 2: hull ×3, size ×1.35, shield 40 + 25 × step, drops a repair kit or an EMP; a trick of its world (below) | the target of an `elite` stage: hull ×3.5 (at least 600), armour +12% (at most 72%), shield ×1.6 (at least 80), speed ×0.8; carries missiles in Haven |
-| Flagship | 1500 × (1 + 0.6 × step) hull × the design's factor of the step's world on the map's order (so any world's flagship at step 3 has Ion Reach's design) × its own duel's factor over its own design's, for its way to be won (so on the worlds' own order it is the duel's factor: Haven and Verdant 1, Dustfall 0.7, or 2.2 in Free, Ion Reach 2.6, Obsidian 3, or 2.2 in Free, Cryosphere 2.3, or 2.2 in Free, Nova Forge 1.5, Eclipse 4.5) (CHILL ×0.8, OVERLOAD ×1.25), × a card's factor; fights its world's duel (below); calls escorts and a last stand where its duel has it (66% and 33% for most); on OVERLOAD, overdrive at 15% | 10500 hull, 19000 in Eclipse; three times the world's shield |
+| Flagship | 1500 × (1 + 0.6 × step) hull × the design's factor of the step's world on the map's order (so any world's flagship at step 3 has Ion Reach's design) × its own duel's factor over its own design's, for its way to be won (so on the worlds' own order it is the duel's factor: Haven and Verdant 1, Dustfall 0.7, or 2.2 in Free, Ion Reach 2.6, Obsidian 3, or 2.2 in Free, Cryosphere 2.3, or 2.2 in Free, Nova Forge 1.5, Eclipse 4.5, or 2.2 in Free) (CHILL ×0.8, OVERLOAD ×1.25), × a card's factor; fights its world's duel (below); calls escorts and a last stand where its duel has it (66% and 33% for most); on OVERLOAD, overdrive at 15% | 10500 hull, 19000 in Eclipse; three times the world's shield |
 
 - Where: `arcade_elite_make`, `arcade_flagship_spawn`,
   `arcade_flagship_update` in `src/js/arcade.js`; `spawn_operation_enemy` in
@@ -826,7 +826,7 @@ an ore rock cuts it by its damage (the arcade's rocks break and drop salvage,
   | Obsidian, the Iron Stair | in Free only the ball opens it, a step with each blow ([Obsidian's wrecking ball](#obsidians-wrecking-ball)); on a lane it stands still and turns its bow to you at 0.3 rad/s; armour stops your shots but at one weak point, each a quarter of its hull, opening in turn at its stern, a flank, the other flank, its bow; a broken one opens the hull 2 s | in Free three rail sights that track, a broadside, and a gravity well in its second half, 2 s between attacks; on a lane three rail sights, never five; they hold fire while you are more than 1.1 rad off its bow; 1.8 s between attacks | 50%, no last stand |
   | Cryosphere, the Frost Crystal | in Free only what is shot at you there opens it, its six arms first, then its heart ([Cryosphere's stopped clock](#cryospheres-stopped-clock)); on a lane ice lets 15% of a hit through; it glows (×1.5) after its spiral, while it gathers its nova and 3 s after it, and while it roars at half | in Free wreaths of icicles that hang round it and aim as you stop, and the clock's hands once its arms are off; on a lane no plates; its nova gathers 2.4 s (the campaign's 1.4) | in Free none; on a lane 66%, 33% |
   | Nova Forge, the Furnace | in Free it holds the last gate ([Nova Forge's star](#nova-forges-star)); on a lane a ring of fire 1400 m round the fight closes to 620, 500, 440 m as it heats (75% of its hull lost and the time: 240 s, 150 s in its second half); outside it, 10 a hit and your guns heat 30 a second; it keeps inside | as the campaign's | 50%, 20% |
-  | Eclipse, the Eclipse Eye | keeps to the black hole's edge at 1.3 radii, its jumps too; its dome opens only while you are 1 to 1.8 radii from the hole's centre, 15% of a hit through otherwise; a surge makes the hole pull ×1.35 for 4.5 s, the dome wide open | a surge in place of the singularity | 66%, 33% |
+  | Eclipse, the Eclipse Eye | in Free no gun marks it: what burns beside it does, and at half its hull it takes the sun from you ([Eclipse's stolen sun](#eclipses-stolen-sun)); on a lane it keeps to the black hole's edge at 1.3 radii, its jumps too; its dome opens only while you are 1 to 1.8 radii from the hole's centre, 15% of a hit through otherwise; a surge makes the hole pull ×1.35 for 4.5 s, the dome wide open | in Free its gaze, in which your light goes out, and a storm of shades; on a lane a surge in place of the singularity | in Free none; on a lane 66%, 33% |
 
 - Arcade elites have a trick of their world, every 5 to 7 s while you are
   within 750 m, of the same kinds (`elite_tricks`): Haven a three-bolt
@@ -1078,10 +1078,10 @@ an ore rock cuts it by its damage (the arcade's rocks break and drop salvage,
   | Jammer | a gunner with twice the hull, 900–1300 m off; while it lives the minimap and the radar show only it | Verdant, Dustfall, Obsidian |
   | Heat surge | every 6 s a line of 8 vents, 1400 m long, across your way; each warns for 1.4 s, then bursts for 22 within 80 m | Nova Forge, Eclipse |
 
-  All but Eclipse draw their events on a Scroll lane only: in their Free worlds
-  Haven's trains, Verdant's swarms, Dustfall's worm, the storm striking Ion
-  Reach's pylons, Obsidian's army, Cryosphere's clock and the flashes of Nova
-  Forge's star stand in their place.
+  They are drawn on a Scroll lane only: in the Free worlds Haven's trains,
+  Verdant's swarms, Dustfall's worm, the storm striking Ion Reach's pylons,
+  Obsidian's army, Cryosphere's clock, the flashes of Nova Forge's star and
+  Eclipse's search lamps stand in their place.
   The ion storm (your shield at 0 for the wave, wherever you were) went on
   2026-10-15: there was no answer to it, and it undid Ion Reach's own storms.
 - A ship that explodes sends a front 900 m/s over 1.8 × its blast size; each
@@ -1104,8 +1104,9 @@ an ore rock cuts it by its damage (the arcade's rocks break and drop salvage,
   18; you at cruise into a chaser coming at you, about 50 to it. Raiders hurt
   each other only when one is thrown loose (its shove past 60 m/s). A ram
   throws your ship back at most 200 m/s, a flagship's too.
-- **Eclipse is the gravity world** (`src/js/arcade_gravity.js`, the arcade
-  only; one hole of 560 m, core 56 m, its pull reaching 2260 m: 131 m/s at
+- **On a Scroll lane Eclipse is the gravity world** (`src/js/arcade_gravity.js`; in Free
+  it has no hole any more; the numbers here were taken when it had one there: one hole of
+  560 m, core 56 m, its pull reaching 2260 m: 131 m/s at
   600 m from the centre, 490 at 300). A toast as the world begins says so:
   "it bends every shot · pass close to the hole to sling · lead raiders in".
   - **Shots bend.** On top of the pull that moves everything, a shot's way
@@ -1760,6 +1761,102 @@ stop. What the interest counts there is in [interest.md](interest.md#the-measure
 Every life lost in these runs was lost at Eclipse: those with the clock first won 5 of
 7, those with it sixth 2 of 3, those with the waves 8 of 10.
 
+## Eclipse's stolen sun
+
+Eclipse's task in the arcade's Free kind (`src/js/arcade_sun.js`; none on a Scroll lane,
+none in the campaign) takes the place of the waves and of the black hole: a dark floor, a
+light you carry, and shades that keep to its rim until it falls on them. No gun marks
+them. The world's arrival says it: STEAL THE SUN BACK · ITS PIECES BURN IN THEIR LAMPS:
+COME AT ONE FROM BEHIND. Three values in a row are CHILL, NORMAL and OVERLOAD, four the
+stages: in the dark, the lantern, the great glass, the Eclipse Eye. It is always a run's
+last world.
+
+| What | Value | Where |
+|---|---|---|
+| the ground | 4.8 × 3.2 km, the station in its north-west corner, the Black Crown in its middle, 205 m in radius; 29 standing stones: ten 640 m out, five at 352 m, fourteen further out; the same every visit | `sun_ground`, `sun_crown`, `sun_stones_lay` |
+| your flight | a firm grip in place of the world's drift (response 12, thrust 1,000), no pull, nothing that drains the pulse | the task's `flight` |
+| your light | reaches 105, 230, 275, 320, 370, 425, 480 m with none to six pieces; right after a flare 0.45 of that; 26% of what is missing comes back a second, 2% with each shade burnt | `sun_reaches`, `sun_dim`, `sun_glow` |
+| a flare (Space) | 45 of the pulse's bar; 2.1 times as far as your light, 440 m at the least, 0.6 of that right after another; its front runs at 1,500 m/s, it stands for 0.7 s; a piece that comes home flares at no cost | `sun_flare` |
+| what light does | burns 2.1 of what a shade can take a second in your light, 9 in a flare; in the dark it cools by 0.4 | `sun_burn` |
+| one that burns | lights up those within 128 m, 1.15 of what they can take beside it, less with distance, in 0.14 s | `sun_flash` |
+| a shade | lurks at 190 m/s, 36 to 190 m outside your light, runs from it at 320, comes from afar at 400; hides behind a stone within 460 m | `sun_shade`, `sun_hide_far` |
+| its leap | at 660 m/s from up to 640 m, for 1.05 s; its eyes flare up 0.55 s before | `sun_leap` |
+| how often | a pack of up to 2, 3, 5, 0.22 s apart, every 3.4, 3, 3, 2.8 s by stage; 3, 2.3, 2.3, 2.2; 2.4, 1.8, 1.8, 1.6; the fewer are near the later, and up to 2.4 times as soon while your light is small | `sun_leap`, `sun_leaps_update` |
+| its bite | 8, 18, 28 of your hull, past your shield | `sun_leap`, `damage_crashes` |
+| a search lamp | one, two, three lights, 660 m long, 32° wide, turning at 0.6 rad/s, 1.7 after you; sees you after 0.7, 0.45, 0.35 s in it, loses you after 0.9 s out of it; then every 1.5 s a rail along it for 13, seen 0.5 s before; nobody sees you before you first steer | `sun_lamp`, `sun_rail`, `sun_still` |
+| the sleepers | 114 in five blocks, 48 m from one to the next; a lamp taken wakes those within 900 m and calls 14, 18, 30; 18, 24, 40; 24, 32, 54 more | `sun_sleepers`, `sun_theft` |
+| the lantern | a crowd of 50 all round; 26 from one side and a shroud with 26; a column of 26 ranks; 56 from two sides; 22 and two shrouds with 24 each; 20 and the great shroud with 52; 0.75, 1, 1.3 of that; the next with 18 left, or after 11 s; over with 9 left | `sun_acts`, `sun_act` |
+| a shroud | a dome of 150 m, the great one 215, that no light goes into from outside; comes at 78 m/s to 250 m from you; 0.7, 1, 1.3 of a tank's hull | `sun_shroud` |
+| a column | three files, 44 m from rank to rank, 800 m out, at 105 m/s, for 17 s | `sun_column` |
+| the great glass | takes your light from 46 to 640 m off; the ray goes 1,500 m, and bends to a Night within 0.2 rad of its way | `sun_glass` |
+| a Night | five, 800 m out; bursts after 1.2, 1.7, 2.1 s of the ray, cools by 0.16 a second; at 0.3 it calls 2, 4, 6 to leap; lights up all within 330 m; the third and the fifth give a piece; the last two go round at 0.085 rad/s | `sun_night`, `sun_night_burst` |
+| what they let out | 20, 32, 40 at first, then three every 4.4, 3.4, 2.6 s from each, sooner the fewer are left, up to 44, 64, 84 at once | `sun_glass_crowd`, `sun_breath` |
+| the Eclipse Eye | its gaze 1,150 m long, 34° wide, turning at 0.42 rad/s; in it your light goes out in a quarter of a second, and after 0.9 s a rail comes every 1.7 s for 17 | `sun_eye`, `sun_eye_rail` |
+| its hull | 85, 120, 155 shades burnt within 330 m of it; 32, 44, 58 stand round it, seven a second come again after 2.2 s | `sun_eye_hits`, `sun_storm` |
+| the eclipse | at half its hull; six pieces 430 to 790 m from the middle, your bar at nothing; 44, 60, 80 shades, 6, 10, 14 more with each piece, and most of that every 3.2 s without one; nobody leaps for 3.4 s | `sun_eclipse` |
+| you as the sun | 640 m of light, 1.35 times your speed, nothing harms you; 2.3 s of it on the Eye, which runs from you at 140 m/s, and it is out | `sun_as_sun` |
+| the dawn | 1.1 s later, over the whole floor at 950 m/s, 70, 90, 120 more in its way | `sun_dawn` |
+| the raiders your guns are for | at once 1, 2, 3 in the second and the third stage, in all 3, 5, 8 in each, 7 s apart | `sun_raiders`, `sun_raiders_all` |
+| what it pays | the n-th that burns from one light 20 × n points and 0.145 × n ◆, from the fifteenth on as the fifteenth, over 0.7 s after its last; one of 14 and more leaves a repair kit, once in 24, 24, 40 s; a Night counts for five | `sun_chain` |
+| a run's steps | 12% more harm a step, 8% more salvage: at its eighth ×1.84 and ×1.56 | `sun_later` |
+| the world's end | 12 points for each burnt | `sun_chain` |
+| its mark for the rank | the most from one light, 60, five more a step | `sun_chain`, `sun_rank_mark` |
+
+A flare spends more than the bar: for the four seconds in which your light comes back it
+reaches half as far and they leap more than twice as often. So it is let go when it burns
+many. The ring round your ship has a stroke for each shade near you, gold for each that a
+flare would light now, and the card says NOW as it would burn most of them. Ten from one
+light pay 8 ◆, twenty 28, forty 72, before the step's share.
+
+Flown by scripted pilots faster than real time, in the ship a run brings there
+(`arcade_trial_kits`). The first does what the card says a quarter of a second late, and no
+more; the second steers anew every frame, the slow one three times a second; both keep out
+of the lamps and step aside from a leap. The middle one of each kind's flights:
+
+| | flights to the end | seconds | hull at the least | repair kits used | burnt | the most from one light | salvage |
+|---|---|---|---|---|---|---|---|
+| CHILL, by the card | 6 of 6 | 151 (140 to 166) | 88% | 0 | 838 | 62 | 2,126 |
+| CHILL, every frame | 4 of 4 | 142 (136 to 145) | 86% | 0 | 821 | 64 | 2,018 |
+| CHILL, slow | 4 of 4 | 160 (149 to 167) | 86% | 0 | 830 | 64 | 2,045 |
+| NORMAL, by the card | 14 of 14 | 164 (151 to 179) | 41% | 2.5 | 1,113 | 80 | 2,932 |
+| NORMAL, every frame | 10 of 10 | 154 (148 to 170) | 76% | 0.6 | 1,124 | 81 | 2,856 |
+| NORMAL, slow | 10 of 10 | 176 (160 to 203) | 40% | 2.4 | 1,146 | 83 | 2,932 |
+| OVERLOAD, by the card | 10 of 10 | 170 (165 to 189) | 35% | 9.7 | 1,460 | 102 | 4,034 |
+| OVERLOAD, every frame | 9 of 9 | 166 (154 to 200) | 37% | 5.3 | 1,461 | 105 | 3,859 |
+| OVERLOAD, slow | 9 of 9 | 206 (160 to 271) | 37% | 6.6 | 1,488 | 108 | 4,000 |
+
+None lost a life; they take a repair kit under 40% of their hull. The four stages last 28,
+38, 34 and 58 s.
+
+Then in real browsers by real keys, a quarter of a second late, doing only what the
+card says: seven of seven on NORMAL came to the end with no life lost, in 149 to 160 s, their
+hull at 36 to 64% at the least; on OVERLOAD six of seven, the seventh with one life lost. A
+ship that nobody steers is not harmed for as long as it is left alone.
+
+Then by `bin/playtest`'s bot, whole runs in Free, Eclipse as the eighth world: with the waves
+it had (version 0.27.0; seven NORMAL runs, three OVERLOAD) and with its stolen sun
+(five NORMAL, three OVERLOAD, two CHILL).
+
+| | waves | the sun | waves, OVERLOAD | the sun, OVERLOAD | the sun, CHILL |
+|---|---|---|---|---|---|
+| seconds in the world | 609 (269 to 871) | 179 (165 to 203) | 422 (270 to 720) | 174 (165 to 185) | 143 (138 to 148) |
+| lives lost in it | 1.6 | 0 | 1.0 | 0 | 0 |
+| hull lost | 2111 | 302 | 1117 | 384 | 57 |
+| raiders down | 959 | 16 | 868 | 22 | 12 |
+| salvage earned | 2463 | 2846 | 1889 | 3745 | 2006 |
+| things new to the run | 10 | 19 | 10 | 19 | 19 |
+| the longest stretch with none, s | 288 (62 to 558) | 35 (29 to 50) | 193 (63 to 452) | 31 (27 to 34) | 24 (21 to 27) |
+| tension's peaks in five minutes | 5.2 | 1.7 | 4.9 | 3.4 | 0 |
+| the longest lull, s | 24 | 13 | 18 | 11 | 16 |
+| seconds with nobody within 900 m | 15% | 17% | 16% | 18% | 21% |
+| interest | 66 | 71 | 71 | 75 | 59 |
+
+With the waves every life a run lost was lost here: 11 in seven NORMAL runs, two of them
+lost for good, 3 in three on OVERLOAD. All ten runs with the sun were won, the lives lost
+on OVERLOAD, two, in other worlds. The wall at the run's end is gone, and its length with it.
+
+What the interest counts there is in [interest.md](interest.md#the-measures).
+
 ## Nova Forge's star
 
 Nova Forge's task in the arcade's Free kind (`src/js/arcade_escape.js`; none
@@ -2003,8 +2100,8 @@ At each break between two worlds (after the cleared screen, before the
 depot: `src/js/arcade_break.js`) the player takes one of three cards, then
 chooses the next world of two.
 
-- **The route** (`src/js/arcade_route.js`): Haven or, in Free, Verdant,
-  Dustfall, Ion Reach, Obsidian, Cryosphere or Nova Forge first, as you choose when the run begins
+- **The route** (`src/js/arcade_route.js`): Haven or, in Free, any other world but
+  Eclipse first, as you choose when the run begins
   (`arcade_route_firsts`; Scroll begins in Haven), Eclipse last. A run not begun in Haven is
   offered it each time, until you take it. The offer is the lowest world left on the map's
   order and one more of those at most a step past the next one (its tier at
@@ -2018,7 +2115,7 @@ chooses the next world of two.
   12 in its place, both with two guns. So the first three worlds after Haven
   are Verdant, Dustfall and Ion Reach in an order of yours (VDI, VID, DVI,
   DIV), and Cryosphere and Nova Forge come after Obsidian in either order:
-  eight routes on Scroll. In Free the seven worlds that are games of their own may
+  eight routes on Scroll. In Free the seven worlds before Eclipse may
   come at any step but the last (their tasks' `steps`: the star's fire is the
   same danger to any kit; lightning, the swarm's own fire, the worm, the train, the
   wrecking ball and the Sentinels' own icicles take what no gun does; and their raiders
@@ -2388,12 +2485,12 @@ Each arcade world has its own size, station and rock pattern
   Forge along its way out. Kept to each world's area and on a wide ring round
   Ion Reach's station, the rocks your guns mine paid a quarter less from Ion
   Reach on. In Free the worlds that are games of their own keep
-  those their ground leaves room for; Obsidian's plain and Cryosphere's lake
-  have none.
+  those their ground leaves room for; Obsidian's plain, Cryosphere's lake and
+  Eclipse's floor have none.
 - **The caches round the station**, as far out as on the old map (to 2.6 km),
   whether the station is in the middle, at an end or on a rim.
-- **Eclipse's hole 3.1 km from its station and 1 km from the map's edge**, as
-  before: far from where the fights are, few raiders fell in.
+- **Eclipse's hole 3.1 km from its station and 1 km from the map's edge** in a map
+  file, as before: far from where the fights are, few raiders fell in.
 
 With those, the bot reached Eclipse in the cruiser in 10 runs of 12 (Free)
 and won 9 of 12 in Free (8 on the old map) and 6 of 12 on a Scroll lane (6).
@@ -2537,6 +2634,8 @@ weaker pilot is still open.
 - Arcade Cryosphere: what one stop breaks scores the same, by its number; at the
   end each one cut 60 and 60 again as it breaks, a second to spare 600
   ([Cryosphere's stopped clock](#cryospheres-stopped-clock)).
+- Arcade Eclipse: what burns from one light scores the same, by its number
+  ([Eclipse's stolen sun](#eclipses-stolen-sun)).
 - Arcade: salvage left at the end scores 10 each.
 - Campaign: a claimed contract scores 10 × its reward
   (`expedition_base_guide_base_claim_contract` in `src/js/station.js`).

@@ -20,7 +20,8 @@
 // - Nova Forge, the arena: a ring of fire round the fight closes in as the Furnace heats; outside it burns. In Free the
 //   Furnace holds the last gate of the way out instead (arcade_escape.js: the duel `gate`).
 // - Eclipse, the edge: the Eye keeps to the black hole's edge; its dome opens only while you are at the edge too, and
-//   it makes the hole pull harder for a while, its dome wide open.
+//   it makes the hole pull harder for a while, its dome wide open. In Free it burns with its own shades, takes the sun
+//   from you at half its hull, and you become the sun yourself (arcade_sun_eye.js: the duel `sun`).
 // Hooks: boss_state_new asks boss_duel_new, boss_fight runs boss_duel_frame and boss_duel_move, boss_update
 // boss_duel_after, boss_hit_factor boss_duel_factor, boss_hull_draw boss_duel_draw; the arcade asks boss_duel_hull,
 // boss_duel_escorts and boss_duel_watch; the auto-aim boss_duel_aim; the HUD's card boss_duel_card and

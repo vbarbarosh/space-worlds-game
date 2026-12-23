@@ -12,7 +12,7 @@ glance.
   Scroll lane and their rubble (arcade), Nova Forge's doors, bulkheads and slag
   rocks (arcade), Obsidian's magnetic spires, and the standing stones and the keep of its
   plain (arcade), the hours, the columns of ice and the Crystal of Cryosphere's lake
-  (arcade), drifting debris and wrecks, the convoy's freighter, every hull (yours
+  (arcade), the stones and the Nights of Eclipse's floor (arcade), drifting debris and wrecks, the convoy's freighter, every hull (yours
   and the raiders').
   Shots stop on them, and ships collide with them: a hit pushes the ship off,
   and above cruising speed it costs hull.
@@ -59,6 +59,11 @@ glance.
   round him. So it is with an ice star, which bursts. Your reflections are pictures
   in the ice: neither a ship nor a shot meets one, only an icicle and a column do
   (`src/js/arcade_frost.js`).
+- The shades of Eclipse (arcade) are the dark itself: ships and shots pass through
+  them, and a shade you meet is met only as it leaps. What stops light there is what
+  stops a ship, a stone or a Night, and a shroud's dome, which you fly into. A lamp, the
+  Crown and the great glass stand on the ground, under every ship
+  (`src/js/arcade_sun.js`).
 - A door or a bulkhead of Nova Forge's way out (arcade) is a steel wall across
   the whole way, solid but in its opening: ships and shots go through that and
   stop on the rest. A shut door's opening is as solid as its wall. The slag
@@ -126,8 +131,8 @@ shows a health bar (its armour or energy, and how much is left as it is hit).
   round the ship. Shots, missiles, blasts and an arc pylon's strike hit the
   shield first and the hull only once it is gone; a crash (a raider's ram, a rock, debris, a
   cliff's falling rock), the stings of Verdant's swarm, Dustfall's worm, Obsidian's riders and the
-  executioner's ball, and the hand of Cryosphere's clock go past it, straight to the hull
-  (`damage_crashes` in `src/js/combat.js`). It mends once 5 s pass with no
+  executioner's ball, the hand of Cryosphere's clock, and the bites of Eclipse's shades go
+  past it, straight to the hull (`damage_crashes` in `src/js/combat.js`). It mends once 5 s pass with no
   hit, and the gauge glows while it does (`shield_mending` in
   `src/js/helpers.js`). Every ship has one, the Wisp Scout's the smallest
   (15).
@@ -189,6 +194,12 @@ shows a health bar (its armour or energy, and how much is left as it is hit).
     Sentinel is one hit, so he has no bar. An hour, an arm of the Crystal and its
     heart crack with each hit, and the Crystal has its bar at the top of the screen.
     Raiders are hurt as anywhere, and by icicles too (`src/js/arcade_frost.js`).
+  - **Eclipse's shades** (arcade Free): no gun, missile or blast of yours marks a shade, a
+    Night or the Eclipse Eye, and none is aimed at them. Your light does, and one that
+    burns the next. A shade is one hit, so it has no bar; how many a flare would burn
+    now, a ring round your ship says in gold. A Night glows as it heats up in the ray, and cools without it; the Eye
+    has its bar at the top of the screen. A shroud is a ship, hurt by your guns, with a bar
+    (`src/js/arcade_sun.js`).
   - **Verdant's swarm** (arcade Free): no gun and no missile harms a thornling
     or a hive, and none is aimed at them. Fire does: the turbo's flame, the
     pulse close by, a blast. A thornling that would burn with most of its swarm
@@ -320,6 +331,12 @@ so the eye sees the wave do the work.
   turbo crossed break one after another, 0.055 s apart, in the order you crossed
   them, and at the world's end all you cut in 3 s (`frost_darts_update`,
   `frost_cuts_update`, `frost_end_update` in `src/js/arcade_frost.js`).
+- Your light as it flares (arcade Eclipse) runs out from you at 1 500 m/s, and stops
+  where a stone, a Night or a shroud throws its shadow. A shade that burns lights up those
+  within 128 m of it, the nearest first, so a crowd goes one after another, a column from
+  one end to the other. The sun as it comes back crosses the floor at 950 m/s
+  (`sun_flare_reach`, `sun_shade_burns`, `sun_dawn_update` in `src/js/arcade_sun.js`,
+  `arcade_sun_eye.js`).
 - A cliff's fall (Dustfall's Scroll lane) runs down its zone from the cliff's foot at
   2 km/s: each raider, you and each piece of rubble are hit or land as the
   front gets there (`cliff_fall_update` in `src/js/arcade_cliffs.js`).
@@ -367,7 +384,8 @@ difficulty; none of that changes the campaign's rules.
   (`arcade_kill_shake`), a flagship's death plays at 30% speed for a moment
   (`arcade_time_step`), and a blast hurts and shoves what is close to it,
   and ships that crash bounce apart (`src/js/blasts.js`, below).
-- A world of the arcade plays its own way, not only by its numbers: Eclipse
+- A world of the arcade plays its own way, not only by its numbers: in Free each is a
+  game of its own (`arcade_tasks`), and on a Scroll lane Eclipse
   is the gravity world. Its hole bends every shot's way, yours and the
   raiders', but a shot fired along a line shown first (a flagship's lanes, a
   marksman's aim) keeps to it, so a tell never lies; a close pass slings your

@@ -1,8 +1,8 @@
-// The arcade's Eclipse is the world of gravity: where you are round its black hole decides the fight. The hole bends
-// every shot, yours and the raiders', a close pass round it slings your ship past its cruising speed for a moment, and
-// raiders steer out of its pull, but one closing on you forgets it and is pulled in harder: a raider its core takes
-// counts as your kill and pays a little.
-// The campaign, the Races mode and the other worlds keep gravity as it was (gravity.js).
+// On a Scroll lane Eclipse is the world of gravity (in Free it has no hole: arcade_sun.js): where you are round its
+// black hole decides the fight. The hole bends every shot, yours and the raiders', a close pass round it slings your
+// ship past its cruising speed for a moment, and raiders steer out of its pull, but one closing on you forgets it and
+// is pulled in harder: a raider its core takes counts as your kill and pays a little. The campaign, the Races mode and
+// the other worlds keep gravity as it was (gravity.js).
 
 // How hard a hole bends a shot's way, on top of the pull that moves it as it moves everything (gravity_move): the way's
 // curvature, in radians a metre, is the pull there (gravity_pull, the one the ship feels, in m/s) across the way
@@ -44,7 +44,7 @@ const arcade_swallow_salvage = 6;
 // how far above the core it is said: clear of the hole's bright disc and its name
 const arcade_swallow_said = 170;
 
-// Whether this frame is the arcade's Eclipse with its hole
+// Whether this frame is Eclipse's Scroll lane with its hole
 function arcade_gravity_on()
 {
     return arcade.active && (campaign.world === 7) && (black_holes.length > 0);
@@ -56,12 +56,12 @@ function arcade_gravity_world_start()
     player.sling = 0;
     player.sling_time = 0;
     player.sling_said = false;
-    if (campaign.world === 7) {
+    if (arcade_gravity_on()) {
         show_toast('GRAVITY', 'IT BENDS EVERY SHOT · PASS CLOSE TO THE HOLE TO SLING · LEAD RAIDERS IN', 3.5);
     }
 }
 
-// What the gravity warning on the card advises: in the arcade's Eclipse a pass round the hole is a move, and the
+// What the gravity warning on the card advises: on Eclipse's Scroll lane a pass round the hole is a move, and the
 // extra speed it gave shows while it lasts; elsewhere the hole is only a danger
 function arcade_gravity_advice()
 {

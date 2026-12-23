@@ -131,6 +131,7 @@ function dev_panel_init()
         dev_worm_open();
         dev_ball_open();
         dev_frost_open();
+        dev_sun_open();
         dev_map_play_note();
         dev_maker_fly_note(sounds_made);
     }, 0);

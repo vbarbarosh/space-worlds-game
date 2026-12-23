@@ -1,8 +1,8 @@
 // The arcade's worlds each have a shape of their own (the campaign's maps are drawn from world_extents, far larger):
 // its size and proportions, where its station stands, how its rock fields lie and which portal crossings it has. The
-// world's own rules are placed round that as in any map: Eclipse's hole where its shape sets it, the storms and the
-// planet at their offsets from the station. Before 2026-10-19 every arcade world
-// was the same 7.2 × 5.6 km with the station in its middle and its fields strewn alike.
+// world's own rules are placed round that as in any map: Eclipse's hole where its map or its lane sets it, the storms
+// and the planet at their offsets from the station. Before 2026-10-19 every arcade world was the same 7.2 × 5.6 km with
+// the station in its middle and its fields strewn alike.
 
 // Each world, Haven to Eclipse (campaign.world): scroll, its lane's length on a Scroll run, in m (the world stretched
 // along the lane to it: arcade_world_extent), 16 to 19 km: about five minutes a world with its flagship (the author,
@@ -30,7 +30,8 @@ const arcade_shapes = [
     // file's; in Free its task makes it a long way out: arcade_escape.js)
     {scroll: 17000, extent: [5400, 5400], station: [0.5, 0.5], fields: 'clusters', crossings: [[[0.1, 0.1], [0.9, 0.9]]]},
     // the end of the world: the station west of the middle, the hole (hole) 3.1 km east of it and 1 km from the east
-    // edge, as on the old map: the fights round the station reach it, and raiders fall in
+    // edge, as on the old map: the fights round the station reach it, and raiders fall in (its Scroll lane's and a map
+    // file's; in Free its task has a smaller ground of its own, with no hole: arcade_sun.js)
     {scroll: 16000, extent: [7600, 6000], station: [0.45, 0.5], hole: [0.86, 0.5], fields: 'scatter', crossings: [[[0.08, 0.1], [0.6, 0.9]], [[0.08, 0.9], [0.6, 0.1]]]},
 ];
 // Every world has the old map's twelve fields, closer together in a small world and farther apart in a large one:

@@ -335,7 +335,7 @@ function update_gravity_objects(dt)
                 }
             }
         }
-        // in the arcade's Eclipse the hole bends the shots' ways too (arcade_gravity.js)
+        // on Eclipse's Scroll lane the hole bends the shots' ways too (arcade_gravity.js)
         const bend = arcade_gravity_on();
         const lists = [bullets, hostile, pickups, particles, trail];
         for (let j = 0, jj = lists.length; j < jj; ++j) {

@@ -25,7 +25,7 @@ function gravity_pull(h, d)
 
 // The position is read once and written back only when a hole moved it: objects of every kind pass here each frame,
 // and each read of a field on so many shapes boxes a number. k: a factor on the pull (a raider on your tail in the
-// arcade's Eclipse closing on you, arcade_lure_pull_k)
+// arcade's Eclipse lane closing on you, arcade_lure_pull_k)
 function gravity_move(v, dt, k = 1)
 {
     let x = v.x;

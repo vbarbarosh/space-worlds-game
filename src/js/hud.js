@@ -301,7 +301,7 @@ function sync_arcade_card()
     hud_text(document.getElementById('mc_title'), lane ? (flagship ? (duel ? duel.title : `Destroy the flagship of ${worlds[id].name}`) : 'Fly on to the end of the lane') : task ? task.title : (arcade.pause > 0)
         ? 'Wave clear: repair at the depot or wait for the next'
         : duel ? duel.title : flagship ? `Destroy the flagship of ${worlds[id].name}` : clock ? `Fight on: ${clock} s of the wave left` : `Destroy ${left} raider${(left === 1) ? '' : 's'}`);
-    const nearest = task?.target || threat || duel?.target || enemies.filter(v => v.hp > 0).sort((a, b) => distance(a, player) - distance(b, player))[0];
+    const nearest = task?.still ? null : task?.target || threat || duel?.target || enemies.filter(v => v.hp > 0).sort((a, b) => distance(a, player) - distance(b, player))[0];
     const dist = document.getElementById('mc_dist');
     set_hidden(dist, !nearest);
     // red while the arrow points at the raiders close by, not at what a world's task asks for

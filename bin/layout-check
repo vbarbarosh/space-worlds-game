@@ -25,7 +25,7 @@ const screens = [
     {value: 'arcade', label: 'hud-arcade-joust', world: 'dustfall', query: '&kind=scroll&wave=flagship', phone: true},
     {value: 'arcade', label: 'hud-arcade-weak-points', world: 'obsidian', query: '&kind=scroll&wave=flagship', phone: true},
     {value: 'arcade', label: 'hud-arcade-glow', world: 'cryosphere', query: '&kind=scroll&wave=flagship', phone: true},
-    {value: 'arcade', label: 'hud-arcade-edge', world: 'eclipse', query: '&wave=flagship', phone: true},
+    {value: 'arcade', label: 'hud-arcade-edge', world: 'eclipse', query: '&kind=scroll&wave=flagship', phone: true},
     // Verdant's task (src/js/arcade_swarm.js): its arrival's title and its card; a swarm all gold over its hive, the ring
     // and the card's count of it; the fire half way through and its count; the hive going up; a warden in its mist; three
     // hives' marks and news; the great moth with its wings open, and as it folds them; the Beetle in its shell; and open
@@ -104,6 +104,28 @@ const screens = [
     {value: 'arcade', label: 'hud-arcade-frost-army', world: 'cryosphere', query: '&step=1&wave=flagship&frost=army', phone: true},
     {value: 'arcade', label: 'hud-arcade-frost-cuts', world: 'cryosphere', query: '&step=1&wave=flagship&frost=cuts&speed=0.1', phone: true},
     {value: 'arcade', label: 'hud-arcade-frost-breaks', world: 'cryosphere', query: '&step=1&wave=flagship&frost=breaks&speed=0.1', phone: true},
+    // Eclipse's task (src/js/arcade_sun.js): its arrival's title and its card at a run's last step; a lamp that has
+    // you, its news; a lamp taken and the card's word to flare; the crowd round your light; the chain's count over the
+    // light; a column, the card's longest title; a shroud and the great one, their plates; the glass and its news; a
+    // Night's burst; the Eye and its hull's bar; the longest of the lessons, in its gaze; the six pieces and the way to
+    // one; three of them back; you as the sun, the card's line at its longest; and the dawn, the HUD over a floor of
+    // light
+    {value: 'arcade', label: 'hud-arcade-sun', world: 'eclipse', query: '&step=8', phone: true},
+    {value: 'arcade', label: 'hud-arcade-sun-seen', world: 'eclipse', query: '&step=8&sun=seen', phone: true},
+    {value: 'arcade', label: 'hud-arcade-sun-theft', world: 'eclipse', query: '&step=8&sun=theft', phone: true},
+    {value: 'arcade', label: 'hud-arcade-sun-dark', world: 'eclipse', query: '&step=8&wave=2&sun=dark', phone: true},
+    {value: 'arcade', label: 'hud-arcade-sun-flare', world: 'eclipse', query: '&step=8&wave=2&sun=flare&speed=0.1', phone: true},
+    {value: 'arcade', label: 'hud-arcade-sun-column', world: 'eclipse', query: '&step=8&wave=2&sun=column&speed=0.1', phone: true},
+    {value: 'arcade', label: 'hud-arcade-sun-shroud', world: 'eclipse', query: '&step=8&wave=2&sun=shroud', phone: true},
+    {value: 'arcade', label: 'hud-arcade-sun-great', world: 'eclipse', query: '&step=8&wave=2&sun=great', phone: true},
+    {value: 'arcade', label: 'hud-arcade-sun-glass', world: 'eclipse', query: '&step=8&wave=3&sun=glass&speed=0.1', phone: true},
+    {value: 'arcade', label: 'hud-arcade-sun-burst', world: 'eclipse', query: '&step=8&wave=3&sun=burst&speed=0.1', phone: true},
+    {value: 'arcade', label: 'hud-arcade-sun-eye', world: 'eclipse', query: '&step=8&wave=flagship&sun=eye&speed=0.1', phone: true},
+    {value: 'arcade', label: 'hud-arcade-sun-gaze', world: 'eclipse', query: '&step=8&wave=flagship&sun=gaze', phone: true},
+    {value: 'arcade', label: 'hud-arcade-sun-eclipse', world: 'eclipse', query: '&step=8&wave=flagship&sun=eclipse', phone: true},
+    {value: 'arcade', label: 'hud-arcade-sun-three', world: 'eclipse', query: '&step=8&wave=flagship&sun=three&speed=0.1', phone: true},
+    {value: 'arcade', label: 'hud-arcade-sun-risen', world: 'eclipse', query: '&step=8&wave=flagship&sun=risen&speed=0.1', phone: true},
+    {value: 'arcade', label: 'hud-arcade-sun-dawn', world: 'eclipse', query: '&step=8&wave=flagship&sun=dawn&speed=0.1', phone: true},
     // Ion Reach's task (src/js/arcade_circuit.js): its arrival's title and its card as a run's first world; three pylons
     // tied round its raiders; the storm about to strike a pylon; a cutter over a link; the stage's last discharge, the
     // card with nothing to point at; and the Storm Wheel, the card and the marker of its duel

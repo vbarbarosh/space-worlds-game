@@ -13,20 +13,22 @@ const worlds = ['haven', 'verdant', 'dustfall', 'ion-reach', 'obsidian', 'cryosp
 // The world's own sprites shown on its page: the planet, the station, rocks, scenery, gates, and what only some worlds
 // have (Haven's satellites and its great train, Verdant's hives, blossoms and wardens, what crosses Dustfall's dunes
 // and a ring of its worm, Ion Reach's arc pylon and the pylon of its live wire, Obsidian's spire, your wrecking ball
-// there and the army it meets, who stands on Cryosphere's clock, Eclipse's black hole, Nova Forge's way out)
+// there and the army it meets, who stands on Cryosphere's clock, Eclipse's black hole and what stands round its dark
+// Crown, Nova Forge's way out)
 const sprites = ['planet-{world}', 'station', 'asteroid-1', 'asteroid-rich-1', 'scenery-1', 'scenery-2', 'scenery-3',
     'debris-wreck-1', 'beacon', 'jump-gate', 'world-gate', 'satellite-1', 'pylon', 'spire'];
-const sprites_by_world = {'haven': ['train-engine', 'train-cargo', 'train-gun', 'train-tug'], 'verdant': ['swarm-hive', 'swarm-hive-burnt', 'swarm-blossom', 'swarm-warden'], 'dustfall': ['crawler', 'tanker', 'hauler', 'runner', 'harpooner', 'harvester', 'worm-ring'], 'ion-reach': ['coil'], 'obsidian': ['wrecking-ball', 'guard', 'powder-cart', 'rider', 'executioner'], 'cryosphere': ['sentinel', 'sentinel-fan', 'ice-star', 'icicle', 'hour', 'ice-column', 'frost-crystal', 'crystal-arm'], 'nova-forge': ['door', 'relay', 'crew-pod'], 'eclipse': ['black-hole']};
+const sprites_by_world = {'haven': ['train-engine', 'train-cargo', 'train-gun', 'train-tug'], 'verdant': ['swarm-hive', 'swarm-hive-burnt', 'swarm-blossom', 'swarm-warden'], 'dustfall': ['crawler', 'tanker', 'hauler', 'runner', 'harpooner', 'harvester', 'worm-ring'], 'ion-reach': ['coil'], 'obsidian': ['wrecking-ball', 'guard', 'powder-cart', 'rider', 'executioner'], 'cryosphere': ['sentinel', 'sentinel-fan', 'ice-star', 'icicle', 'hour', 'ice-column', 'frost-crystal', 'crystal-arm'], 'nova-forge': ['door', 'relay', 'crew-pod'], 'eclipse': ['black-hole', 'shade', 'search-lamp', 'lamp-head', 'sun-piece', 'shroud-ship', 'great-glass', 'night-crown', 'eye-shell']};
 // Each world's special thing in the arcade, the shot of it centred on the first one (the game's list of them):
-// Eclipse's black hole; Haven's is its train running into its own wagons, Verdant's a fire half way through a swarm,
-// Dustfall's its worm in a column, Ion Reach's a loop about to close round its raiders, Obsidian's the wrecking ball in
-// a block of its guard and Cryosphere's its Sentinels as they break each other, moments of the dev page, and Nova
-// Forge's its star's fire at a door, the ship and the fire set in their places (page_star), each taken so long after it
-// opens (ms), and opened again while `again` holds (the dice put a blossom in the fire's way: its flash would hide
-// that). Some have more: Verdant its great moth, Dustfall you on the worm, its harvester and a cliff of its Scroll
-// lane, Ion Reach an arc pylon and Obsidian a magnetic spire as the campaign and their Scroll lanes have them, Obsidian
-// the long row of its stones, its executioner and all its iron on your tether, and Cryosphere you as they aim, its
-// clock as an hour strikes, its mirror broken twice and what you cut while only you go on
+// Haven's is its train running into its own wagons, Verdant's a fire half way through a swarm, Dustfall's its worm in a
+// column, Ion Reach's a loop about to close round its raiders, Obsidian's the wrecking ball in a block of its guard,
+// Cryosphere's its Sentinels as they break each other and Eclipse's your light as it flares among the shades, moments
+// of the dev page, and Nova Forge's its star's fire at a door, the ship and the fire set in their places (page_star),
+// each taken so long after it opens (ms), and opened again while `again` holds (the dice put a blossom in the fire's
+// way: its flash would hide that). Some have more: Verdant its great moth, Dustfall you on the worm, its harvester and
+// a cliff of its Scroll lane, Ion Reach an arc pylon, Obsidian a magnetic spire and Eclipse its black hole as the
+// campaign and their Scroll lanes have them, Obsidian the long row of its stones, its executioner and all its iron on
+// your tether, Cryosphere you as they aim, its clock as an hour strikes, its mirror broken twice and what you cut while
+// only you go on, and Eclipse a search lamp, your light through the great glass, the eclipse and the dawn
 const features = {
     // (a tenth of its speed, so that the fire is not over by the time it is taken)
     'haven': [{query: '&step=1&train=crash&speed=0.1', wait: 5500, list: '[train_run.crashes[0] || player]', zoom: 1.15}],
@@ -59,18 +61,27 @@ const features = {
         {name: 'only-you-go-on', query: '&step=1&wave=flagship&frost=cuts&speed=0.1', wait: 900, list: '[frost_face]', zoom: 0.6},
     ],
     'nova-forge': [{query: '&wave=2&star=door', star: {at: 'door', lead: 430}, wait: 1500, list: '[{x: player.x + 120, y: player.y}]', zoom: 0.9}],
-    'eclipse': [{list: 'black_holes', zoom: 1.2}],
+    'eclipse': [
+        {query: '&step=1&wave=2&sun=flare&speed=0.1', wait: 900, list: '[sun_crown]', zoom: 0.72},
+        {name: 'search-lamp', query: '&step=1&sun=lamp&speed=0.1', wait: 900, list: '[{x: player.x + 90, y: player.y - 40}]', zoom: 0.85},
+        {name: 'great-glass', query: '&step=1&wave=3&sun=glass&speed=0.1', wait: 900, list: '[{x: sun_crown.x + 60, y: sun_crown.y}]', zoom: 0.6},
+        {name: 'eclipse', query: '&step=1&wave=flagship&sun=eclipse&speed=0.1', wait: 900, list: '[sun_crown]', zoom: 0.62},
+        {name: 'dawn', query: '&step=1&wave=flagship&sun=dawn&speed=0.1', wait: 900, list: '[sun_crown]', zoom: 0.55},
+        {name: 'black-hole', query: '&kind=scroll', list: 'black_holes', zoom: 1.2},
+    ],
 };
 // where a world's station, its raiders and its flagship are taken, and the world itself, when its Free world, or its
 // flagship's wave, is not the place: Nova Forge's fire takes the station in the first seconds, and its star's burst
 // whitens all of the first; the Sawtooth charges at a ship that stands still, so it is taken as its saw sticks in the
 // sand; the Iron Stair waits on its keep, so it is taken in its guard's square; Obsidian's fight begins beside its
-// station; and in Cryosphere time stands while nobody steers, so nothing has come yet
+// station; in Cryosphere time stands while nobody steers, so nothing has come yet; and Eclipse is dark but for the
+// light you carry, so its station is taken on its lane
 const scene_queries = {
     'nova-forge': {station: '&kind=scroll', raiders: '&wave=2'},
     'dustfall': {flagship: '&step=1&wave=flagship&worm=stuck&rings=30&speed=0.1'},
     'obsidian': {station: '&step=1&wave=3&ball=giant&speed=0.1', flagship: '&step=1&wave=flagship&ball=square&speed=0.1'},
     'cryosphere': {station: '&step=1', world: {query: '&step=1&frost=fire', at: '[{x: frost_face.x, y: frost_face.y}]', zoom: 0.57}, flagship: '&step=1&wave=flagship&frost=crystal'},
+    'eclipse': {station: '&kind=scroll', world: {query: '&step=1&sun=lamp&speed=0.1', at: '[{x: sun_crown.x + 160, y: sun_crown.y}]', zoom: 0.5}, flagship: '&step=1&wave=flagship&sun=eye&speed=0.1'},
 };
 // the Furnace too: at the last gate, the ship before it and the fire come as far as the ship
 const flagship_star = {at: 'gate', lead: 230};
@@ -86,9 +97,11 @@ const usage = `usage: bin/world-pictures [world...]
     special thing when it has one (feature.jpg; besides it Verdant's great moth, great-moth.jpg; Dustfall's worm with
     you on it, its harvester and a cliff of its lane, worm-ride.jpg, harvester.jpg and cliff.jpg; Ion Reach's arc
     pylon, arc-pylon.jpg; Obsidian's long row of stones, its executioner, all its iron on your tether and a spire of its
-    lane, long-row.jpg, executioner-whirls.jpg, all-the-iron.jpg and spire-field.jpg; and Cryosphere's Sentinels as they
+    lane, long-row.jpg, executioner-whirls.jpg, all-the-iron.jpg and spire-field.jpg; Cryosphere's Sentinels as they
     aim, its great clock, its broken mirror and the end of its Crystal, they-aim.jpg, great-clock.jpg, mirror.jpg and
-    only-you-go-on.jpg); and copies the world's sprites
+    only-you-go-on.jpg; and one of Eclipse's search lamps, your light through its great glass, its eclipse, its dawn and
+    the black hole of its lane, search-lamp.jpg, great-glass.jpg, eclipse.jpg, dawn.jpg and black-hole.jpg); and copies
+    the world's sprites
     there (src/sprites/worlds/). Run it after bin/build, when a world's look changes. Exits 1 on any failure.
 
     worlds: ${worlds.join(', ')}`;
@@ -272,10 +285,11 @@ function page_raiders(options)
     worm_run.herd = [];
     Object.assign(ball_run, {blocks: [], stones: []});
     frost_clear();
+    sun_clear();
     const kinds = ['chaser', 'tank', 'shooter', 'splitter', 'lancer'].filter((v, i) => worlds[campaign.world].mix[i] > 0);
     const job = Object.keys(raider_kinds).find(v => raider_kinds[v].world === campaign.world);
     // the station counts at its full size, with its shelter round it
-    const things = [{x: station.x, y: station.y, r: station_size*1.5}, ...ore_nodes, ...scenery, ...black_holes, ...world_zones, ...pylons, ...circuit_run.pylons, ...swarm_run.hives, ...swarm_run.blossoms, ...train_run.tracks.flatMap(v => v.x.map((x, i) => ({x, y: v.y[i], r: 60}))), ...spires, ...(ball_on() ? [ball_keep] : []), ...(frost_on() ? [frost_face] : []), ...world_gates, ...portals, ...drifting_debris];
+    const things = [{x: station.x, y: station.y, r: station_size*1.5}, ...ore_nodes, ...scenery, ...black_holes, ...world_zones, ...pylons, ...circuit_run.pylons, ...swarm_run.hives, ...swarm_run.blossoms, ...train_run.tracks.flatMap(v => v.x.map((x, i) => ({x, y: v.y[i], r: 60}))), ...spires, ...(ball_on() ? [ball_keep] : []), ...(frost_on() ? [frost_face] : []), ...(sun_on() ? [sun_crown, ...sun_run.stones] : []), ...world_gates, ...portals, ...drifting_debris];
     let best = null;
     for (let i = 0; i < 400; ++i) {
         const p = {x: rand(world.w*0.1, world.w*0.9), y: rand(world.h*0.1, world.h*0.9)};

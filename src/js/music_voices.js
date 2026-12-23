@@ -5,14 +5,29 @@
 // The level the notes are made at now: the world's own for the part being played, lead, pad, bass or kit, in its calm
 // theme, its drive or its boss fight (music.voices); set by the step as it goes from part to part
 let music_voices_level = 1;
+// What of the drive and the boss fight plays now, from 0 to 1 by part: lead, arp, tune, pad, bass, low, mid, high (the
+// drums); a part left out plays in full. A world's task sets it (the hook `music`, arcade_tasks)
+let music_shares = {};
+
+// The level of a part's notes from here on: the world's own for it, times its share now
+function music_part(level, part)
+{
+    music_voices_level = level*(music_shares[part] ?? 1);
+}
 
 function music_tone(o)
 {
+    if (music_voices_level <= 0) {
+        return;
+    }
     voice_tone({...o, a: o.a*music_voices_level, bus: sound.music_bus});
 }
 
 function music_air(o)
 {
+    if (music_voices_level <= 0) {
+        return;
+    }
     voice_noise({...o, a: o.a*music_voices_level, bus: sound.music_bus});
 }
 

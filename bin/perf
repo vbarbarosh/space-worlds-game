@@ -11,8 +11,9 @@ const data_dir = path.join(__dirname, '..', 'data', 'perf');
 // half, two swarms out, a fire lit in one every three seconds; Dustfall with its worm at its longest on your line,
 // seven for it to swallow every three seconds, and the Sawtooth; Obsidian by the Iron Stair, its guard round it, your
 // ball thrown into three blocks more every three seconds; Cryosphere at its end over and over, its army standing round
-// you and a hundred of it breaking after three seconds; Ion Reach with three pylons tied round you and a loop closed
-// every two seconds; Nova Forge at its last gate, the fire at your heels); and a ring race in Haven and in Eclipse
+// you and a hundred of it breaking after three seconds; Eclipse by the Eye at the eclipse, you the sun, sixty more
+// shades round you every three seconds; Ion Reach with three pylons tied round you and a loop closed every two seconds;
+// Nova Forge at its last gate, the fire at your heels); and a ring race in Haven and in Eclipse
 const scenes = [];
 for (const zoom of [1, 0.5]) {
     for (let world = 0; world < 8; ++world) {
@@ -601,6 +602,9 @@ function page_scene(scene)
     let block_t = 3;
     // Cryosphere's stopped clock (src/js/arcade_frost.js): the ship in the midst of the Frost Crystal's army
     const frost = (scene.kind === 'arcade') && (typeof frost_on === 'function') && frost_on();
+    // Eclipse's stolen sun (src/js/arcade_sun.js): the ship by the Eclipse Eye, in a crowd that burns
+    const sun = (scene.kind === 'arcade') && (typeof sun_on === 'function') && sun_on();
+    let shades_t = 1;
     window.__perf.drive = function () {
         t += 1/60;
         // a lane 3 km along: past its start, where Eclipse's planet by the depot costs as much as it does in Free
@@ -674,6 +678,9 @@ function page_scene(scene)
         }
         if (frost && frost_boss()) {
             frost_drive();
+        }
+        if (sun && sun_boss()) {
+            sun_drive();
         }
         pulse_t -= 1/60;
         emp_t -= 1/60;
@@ -812,6 +819,31 @@ function page_scene(scene)
             z.n = s.cuts.length;
             z.left = 0;
         }
+    }
+    // You as the sun after the eclipse, its light round you all the time, and the Eye kept from burning down: every
+    // three seconds sixty more shades come into the light, over it and on to its rim, and burn there
+    function sun_drive() {
+        const s = sun_run;
+        const {eye: e} = s;
+        const boss = sun_boss();
+        if (!e || (e.up < 1)) {
+            return;
+        }
+        if (!e.out) {
+            sun_eclipse_begin(e);
+            Object.assign(s, {shards: [], pieces: 6, sun: {t: 0}});
+        }
+        boss.hp = boss.max_hp*0.4;
+        shades_t -= 1/60;
+        if (shades_t > 0) {
+            return;
+        }
+        for (let i = 0; i < 60; ++i) {
+            const a = i/60*Math.PI*2;
+            const d = 260 + (i % 6)*80;
+            sun_shade_new(clamp(player.x + Math.cos(a)*d, 40, world.w - 40), clamp(player.y + Math.sin(a)*d, 40, world.h - 40));
+        }
+        shades_t = 3;
     }
     // A race taken and started at once: its contract here, you in your place, green given
     function race_begin() {

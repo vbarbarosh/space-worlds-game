@@ -1,13 +1,13 @@
-// Arcade: one run through the eight worlds, six waves each in Free (three on a Scroll lane), the world's flagship in the
-// last; no stations, contracts or saves.
+// Arcade: one run through the eight worlds, in Free each a game of its own in stages (arcade_tasks), on a Scroll lane
+// three waves of raiders each; the world's flagship in the last; no stations, contracts or saves.
 const arcade = {active: false, world: -1, wave: 0, pause: 0, squad_timer: 0, squads: 0, phase: 0, slowmo: 0, depot_hint: false, marksman_hint: false, missile_hint: false, push_hint: false, kit_full_at: -1, lives_bought: 0, blasts: [], event: null, between_worlds: null, world_start: null, lives: 0, life_flash: 0, campaign_checkpoint: null, route: [0], away: [], seed: 0, cards: [], wind_used: false, flagship_escaped: false, owned: {}, fitted: [], reactor: 0, evade: 0, wave_total: 0, wave_clock: 0, trial: false, retry_depot: false, event_last: null, pace: null, stakes_kit_at: null, stakes_said: -1, news_wave: 0, stakes_lane_done: false, stakes_lane_now: false, task_kept: null};
 // A Scroll lane's waves: two along it, the flagship's at its end; its length sets its time (arcade_scroll.js)
 const arcade_waves = 3;
-// A Free world's waves: five, then the flagship's, so a world lasts about five minutes (the author, 2026-10-21: "five
-// minutes a level is a good time, one minute a bad one"; it was 1 to 2 with three waves). Each of the five is a
-// build-up, a crest and a breather (arcade_pace.js); its size (arcade_wave_size, twice a wave's raiders) sets its
-// crest. Six waves as they were took the bot 2.5 to 3.2 min a world, as fast as it killed; a wave refilled for its
-// time, 6.2 min and 6.5 times the kills, and it lost every Standard run: the director keeps fewer in play, each softer
+// A Free world's waves, where it has no task (all eight have one now): five, then the flagship's, so a world lasts
+// about five minutes (1 to 2 with three waves, too short). Each of the five is a build-up, a crest and a breather
+// (arcade_pace.js); its size (arcade_wave_size, twice a wave's raiders) sets its crest. Six waves as they were took the
+// bot 2.5 to 3.2 min a world, as fast as it killed; a wave refilled for its time, 6.2 min and 6.5 times the kills, and
+// it lost every Standard run: the director keeps fewer in play, each softer
 const arcade_free_waves = 6;
 const arcade_free_wave_k = 2;
 const arcade_radiation = 0.35;
@@ -55,12 +55,11 @@ const arcade_modes = {
     normal: {squad: 1, wave: 3, gap: 0.8, elite_world: 0, repairs: 0.35, medkits: 1, armed: true, gun_gap: 0.45, hits: 1.3, hull: 1.5, growth: 0.15, shop: 1, defense: 0.8, blast: 0.65, tier_hp: false, overdrive: false, marksmen: 1, crowd: 0.7, press: 1},
     overload: {squad: 2, wave: 5, gap: 0.7, elite_world: 0, repairs: 0, medkits: 1, armed: true, gun_gap: 0.4, hits: 1.75, hull: 1.8, growth: 0, shop: 1, defense: 0.5, blast: 1.2, tier_hp: true, overdrive: true, marksmen: 1.3, crowd: 0.5, press: 0.6},
 };
-// A world's task: its own way through a Free world's six waves (a run of eight worlds flew as the same six waves
-// eight times, so each world gets a task of its own, one world at a time). A task is its world's entry here (by the
-// world's number, Haven 0), a set of hooks the waves ask; each may be left out, and a world with no task flies its
-// waves as it always did. A Scroll lane has none. arcade_train.js is Haven's, arcade_swarm.js Verdant's, arcade_worm.js
-// Dustfall's, arcade_ball.js Obsidian's, arcade_circuit.js Ion Reach's, arcade_escape.js Nova Forge's, arcade_frost.js
-// Cryosphere's.
+// A world's task: what makes a Free world a game of its own (a run of eight worlds once flew as the same six waves
+// eight times). A task is its world's entry here (by the world's number, Haven 0), a set of hooks the waves ask, for
+// the rest of the arcade takes its stages as waves; each hook may be left out. A Scroll lane has none. arcade_train.js
+// is Haven's, arcade_swarm.js Verdant's, arcade_worm.js Dustfall's, arcade_circuit.js Ion Reach's, arcade_ball.js
+// Obsidian's, arcade_frost.js Cryosphere's, arcade_escape.js Nova Forge's, arcade_sun.js Eclipse's.
 //   wave_start(n)   a wave begins (the first one: the world)
 //   update(dt)      each frame of the world after its first, between waves too
 //   source(size)    where the build-up's next squadron comes from and how many of its `size` come now:
@@ -68,7 +67,8 @@ const arcade_modes = {
 //   crest_due()     what ends a wave's build-up, in place of its clock (arcade_pace.js)
 //   crest_source()  where the crest comes from: {x, y, place(enemy, i), toast: [title, line]}
 //   share()         how far the wave has come to its crest, 0 to 1 (the HUD's bar, the rival's note)
-//   card()          what the card says: {title, target, eta}, a part left out being the wave's (hud.js); or null
+//   card()          what the card says: {title, target, eta}, a part left out being the wave's (hud.js), and `still`
+//                   for no arrow and no distance at all; or null
 //   banner()        what the arrival's banner says: {title, line}, or false for none (physics.js)
 //   about           what the route's card says of it, before you are there: {title, line} (arcade_route.js);
 //                   rules(step), gun(step): the card's rules and what its raiders fire at a step of a run, in place of
@@ -114,6 +114,9 @@ const arcade_modes = {
 //   push            what the push wave is for here, in words, for the run's first crowd (arcade_update)
 //   pace(dt)        how fast time runs this frame, 0 to 1, asked with the screen's time (arcade_time_step);
 //                   hushed(): whether the music waits meanwhile (schedule_music)
+//   music(level)    what of the arcade's music plays now, null for all of it: {shares, by part (music_shares), 1 as the
+//                   world's own music has it; level, another than the flight's (music_drive_level); theme, another than
+//                   the world's}
 //   flight          the rules your ship flies by here, in place of the world's (current_world_rules); haste(): how many
 //                   times as fast it is now (fly_in_world); looks(): what the view looks at, {x, y}, in place of your
 //                   ship (update_camera)

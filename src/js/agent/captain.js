@@ -119,6 +119,13 @@ function captain_status()
             const {stage, fed, stands, ready, would} = frost_run;
             out.arcade.clock = {stage: frost_stage_names[stage], broken: fed, done: `${Math.round(frost_share()*100)}%`, time_stands: stands, lines: ready, would_hit_their_own: would, next: frost_card()?.title};
         }
+        // Eclipse's stolen sun (src/js/arcade_sun.js): the stage, the pieces of the sun you carry, how many have burnt
+        // in it, how many shades are about you and how many of them a flare would light now, whether one is ready,
+        // whether its lamps or its Eye have you in their light, and what to do next
+        if (sun_on() && sun_run.stage) {
+            const {stage, pieces, fed, about, would, dark, lamps} = sun_run;
+            out.arcade.sun = {stage: sun_stage_names[stage], pieces: `${pieces} / ${sun_piece_most}`, burnt: fed, near: about, flare_would_light: would, flare_ready: player.energy >= sun_flare.costs, seen: (dark > 0.35) || lamps.some(v => v.holds), next: sun_card()?.title};
+        }
     }
     out.enemies_near = enemies.filter(v => (v.hp > 0) && (distance(v, player) < 900)).length;
     out.run_time = format_time(run_time);
@@ -205,7 +212,8 @@ function captain_pilot_tick()
 // keep off gravity wells, arc pylons and magnetic spires, or outrun Nova Forge's star, or tie Ion Reach's pylons round
 // them, or wreck Haven's great train, or burn Verdant's swarm over its hives, or lead Dustfall's worm through its
 // columns, or swing Obsidian's wrecking ball through its ranks, or stop Cryosphere's clock in the midst of its
-// Sentinels; repair, EMP and pulse when survival needs them, since the agent thinks too slowly for that.
+// Sentinels, or steal Eclipse's sun back; repair, EMP and pulse when survival needs them, since the agent thinks too
+// slowly for that.
 function captain_arcade_pilot()
 {
     if ((player.hp < hull_max()*0.45) && supplies.medkit) {
@@ -244,6 +252,11 @@ function captain_arcade_pilot()
     // Cryosphere's clock, stopped where the Sentinels hit their own (frost_pilot.js)
     if (frost_on()) {
         captain_pilot_keys_set(frost_pilot_keys());
+        return;
+    }
+    // Eclipse's sun, taken out of its lamps and let shine (sun_pilot.js)
+    if (sun_on()) {
+        captain_pilot_keys_set(sun_pilot_keys());
         return;
     }
     let x = 0;

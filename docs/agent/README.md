@@ -132,24 +132,22 @@ there is a decision to make.
 
 ## The arcade
 
-`ARCADE` is a run through the eight worlds, about five minutes each: six
-waves of raiders in each (three on a Scroll lane), the world's flagship in the
-last, and a break and the depot between worlds. Seven Free worlds have no
-waves and are games of their own: Haven, Verdant, Dustfall, Ion Reach, Obsidian,
-Cryosphere and Nova Forge (below).
+`ARCADE` is a run through the eight worlds, three to five minutes each, with a
+break and the depot between worlds. The Free worlds have no waves: each is a game
+of its own in stages, its flagship in the last (below). On a Scroll lane each has
+three waves of raiders, the flagship in the last.
 A Free run begins where you say: `Where does the run begin?` (screen
 `arcade_break`) offers Haven, Verdant, Dustfall, Ion Reach, Obsidian, Cryosphere
 and Nova Forge; press a world, then `Begin in <World>` (`Menu` goes back). A Scroll run begins in Haven. Every run
 ends in Eclipse; the worlds between come in an order you choose, and the
-raiders grow with the step of the run, not with the world. A
-wave ends when its raiders are down; in Free the first five bring theirs
-over 48 s each. Each flagship is a fight of its own,
-said when it arrives and in `status` (its `flagship` line): the Eclipse Eye's dome
-opens only while you are at the hole's edge. On a Scroll lane nests shield the
+raiders grow with the step of the run, not with the world. Each flagship is a
+fight of its own, said when it arrives and in `status` (its `flagship` line). On a
+Scroll lane nests shield the
 Thorn Beetle, the Sawtooth's blade turns your shots until it rams a rock, the
 Storm Wheel is hurt through the gaps of its turning shell, the Iron Stair at its
-one glowing weak point, the Frost Crystal while it glows, and the Furnace's ring
-of fire closes in and burns outside.
+one glowing weak point, the Frost Crystal while it glows, the Furnace's ring
+of fire closes in and burns outside, and the Eclipse Eye's dome opens only while you
+are at the hole's edge.
 
 Haven's Free world has four stages, no waves and no depot. A long train runs
 round on rails, and no gun breaks its engine. Shoot a wagon and all behind it
@@ -256,6 +254,24 @@ and `status` says under `arcade.clock` the stage, how many are broken, how far t
 stage is done, whether time stands, how many are aiming and how many of their
 lines would hit their own, and what to do next. A death starts again at the stage
 it came in. `dock` does nothing there.
+
+Eclipse's Free world, always the last, has four stages, no waves and no depot. The sun
+is broken, it is dark, and the dark is full of shades that light burns. You carry a
+light; each of the six pieces of the sun makes it reach further. They keep to its rim
+and leap at you from there. `Space` lets it flare (45 of the pulse's bar): whoever it
+falls on burns and lights up those beside him, so wait until enough of them are close.
+After a flare it is small for four seconds. A stone throws a shadow, and there they
+hide. First three search lamps with a piece in each: in their light you are seen and
+shot at until a stone is between, so come from behind and touch the lamp. Then crowds:
+shoot a shroud down or fly into it, for no light goes in from outside, and light a
+column at one end. Then the great glass: get across from a Night, so that your light
+goes through the glass on to it, and hold it there. The Eclipse Eye puts your light out
+where it looks; what burns beside it burns it. At half its hull it takes all your
+pieces: fetch the six back, and with the last you are the sun. The autopilot flies all
+of it, and `status` says under `arcade.sun` the stage, how many pieces you have, how
+many are burnt, how many are near and how many a flare would light, whether it is
+ready, whether a lamp or the Eye has you in sight, and what to do next. A death starts
+again at the stage it came in. `dock` does nothing there.
 
 In the arcade the autopilot flies for you: it keeps the nearest raider at gun range,
 sidesteps, collects pickups when the sky is clear, flies the flagship's

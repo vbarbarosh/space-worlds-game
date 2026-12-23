@@ -6,8 +6,8 @@
 // edited station; the pylons and spires clear of edited storms, fields and holes; the drifting debris round edited
 // fields; the race courses from the map as it stands.
 
-// The kinds a map file may hold besides its size and station, each where the game has it (bin/build checks the
-// same): holes in the campaign and arcade Eclipse, storms in Ion Reach and Nova Forge (flares there), pylons and
+// The kinds a map file may hold besides its size and station, each where the game has it (bin/build checks the same):
+// holes in the campaign and on Eclipse's Scroll lane, storms in Ion Reach and Nova Forge (flares there), pylons and
 // charge fields in Ion Reach, spires in Obsidian, cliffs on Dustfall's Scroll lane; the Races mode has no world tricks
 const map_kinds = ['fields', 'caches', 'holes', 'storms', 'pylons', 'charge_fields', 'spires', 'cliffs'];
 

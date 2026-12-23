@@ -455,6 +455,100 @@ const cases = [
         },
     },
     {
+        name: 'sun',
+        about: 'Eclipse\'s Free world: none of the lamps has you in its light as you begin, and none sees you before you first steer; in its light you are seen, it turns after you and fires, and a stone between you and it ends both; touched it is out, its piece yours, your light reaches further and flares at no cost, and they wake; the third one ends the stage; a load and a retry begin at the stage with the pieces you had; Space fires no pulse but lets your light flare, not without the charge for it: who stands in it burns and lights up the next, far out of its reach too, and who has a stone before him does not burn; a chain pays more with each one, once, as it ends; your guns leave the shades alone; one leaps after he has looked at you, a step aside is enough, he bites past the shield, and passes through you in turbo; no light goes into a shroud from outside, from within it does, and shot down it hides nobody; a column burns from one end to the other; your light goes through the glass on to the Night across from you and bursts it, not with a stone in its way, and the fifth one ends the stage; in the Eye\'s gaze your light is out; no gun hurts it, what burns beside it does; at half its hull your pieces and your charge are gone, the sixth one fetched makes you the sun, in your light it burns, and the sun comes back; and the first stage is done flying only where the card says',
+        page: 'dev',
+        query: 'world=eclipse&screen=arcade&step=1&god=0',
+        run: async function ({page, t}) {
+            const out = [];
+            function now() {
+                return t('({state, stage: sun_run.stage, wave: arcade.wave, fed: sun_run.fed, total: sun_run.total, pieces: sun_run.pieces, lamps: sun_run.lamps.length, shades: sun_run.shades.length, lives: arcade.lives})');
+            }
+            // one of the page's functions below, with those they share
+            function play(v) {
+                return t(`${page_sun_fly}; ${page_sun_keys}; ${page_sun_lay}; ${page_sun_shade}; (${v})()`);
+            }
+            const start = await now();
+            const seen = await t('sun_run.lamps.some(v => v.lights.some(vv => sun_light_at(vv, player) > 0))');
+            if ((start.stage !== 1) || (start.wave !== 1) || (start.lamps !== 3) || (start.shades !== 114) || start.pieces || seen || (await t('arcade_wave_count()') !== 4)) {
+                out.push(`the world's start: ${JSON.stringify(start)}, ${seen ? 'a lamp\'s light on you' : 'in the dark'}`);
+            }
+            const lamp = await play(page_sun_lamp);
+            if (!lamp.held || (lamp.after < 0.3) || (lamp.after > 0.7) || !lamp.turned || !lamp.lost || lamp.shaded || lamp.behind || lamp.holds || !lamp.sent || !lamp.stays) {
+                out.push(`in a lamp's light, then behind a stone: ${JSON.stringify(lamp)}, expected it to hold you after half a second, to turn after you and to hit you, and behind the stone no light, no hit and no hold, the card sending you there and then letting you stay`);
+            }
+            if (!lamp.early.passed || lamp.early.seen) {
+                out.push(`before you have steered: ${JSON.stringify(lamp.early)}, expected their lights to go over you and none of them to see you`);
+            }
+            const theft = await play(page_sun_theft);
+            if ((theft.pieces !== 1) || (theft.lamps !== 2) || (theft.reach < 200) || (theft.flares !== 1) || (theft.bar !== 100) || (theft.awake < 30)) {
+                out.push(`a lamp touched: ${JSON.stringify(theft)}, expected its piece to be yours, two lamps left, your light to reach further and to flare at no cost, and those near it to wake`);
+            }
+            const second = await play(page_sun_first_done).then(now);
+            if ((second.stage !== 2) || (second.wave !== 2) || (second.pieces !== 3) || second.fed) {
+                out.push(`the third lamp taken and those it woke gone: ${JSON.stringify(second)}`);
+            }
+            // some burnt on the second stage, saved there, then the slot loaded: the stage again from its start, and
+            // nothing counted of what it was before
+            const line = await play(page_sun_line);
+            if ((line.n !== 16) || (line.shaded !== 1) || line.pulses || (line.bar !== 55) || (line.points !== line.owed) || (line.pay !== line.paid) || line.again || line.empty || line.shots) {
+                out.push(`a flare at the end of two rows of eight, one more behind a stone: ${JSON.stringify(line)}, expected all 16 burnt and the one behind the stone not, no pulse, 45 of the bar gone, paid by their number and once, no flare without the charge, and no shot of yours at them`);
+            }
+            const more = await now();
+            await t('save_to_slot(0)');
+            await t('load_from_slot(0)');
+            await page.waitForTimeout(800);
+            const loaded = await now();
+            if ((more.total !== second.total + 16) || (loaded.state !== 'playing') || (loaded.stage !== 2) || (loaded.wave !== 2) || (loaded.pieces !== 3) || (loaded.total !== second.total) || loaded.fed) {
+                out.push(`stage 2 begun with ${second.total} burnt, 16 more (${more.total}), saved and loaded: ${JSON.stringify(loaded)}`);
+            }
+            await t('player.invincible = 0; player.shield = 0; damage_player(1e6)');
+            await page.waitForFunction(() => window.__t('state') === 'dead', null, {timeout: 8000});
+            await t('arcade_retry()');
+            await page.waitForTimeout(500);
+            await t('document.getElementById(\'arcade_depot_launch\')?.click()');
+            await page.waitForTimeout(800);
+            const again = await now();
+            if ((again.state !== 'playing') || (again.stage !== 2) || (again.pieces !== 3) || (again.total !== second.total) || (again.lives !== loaded.lives - 1)) {
+                out.push(`a death on stage 2 with ${loaded.lives} lives, then a retry: ${JSON.stringify(again)}`);
+            }
+            const leap = await play(page_sun_leap);
+            if (!leap.stays || (leap.shield !== leap.full) || leap.aside || leap.turbo || (leap.looks < 0.5)) {
+                out.push(`one leaps at you as you stay, step aside, and burn the turbo: ${JSON.stringify(leap)}, expected him to look at you for half a second first, to bite past the shield who stays, and nobody else`);
+            }
+            const shroud = await play(page_sun_shroud);
+            if (shroud.outside || (shroud.within < 9) || (shroud.down < 9)) {
+                out.push(`ten under a shroud, a flare beside it, one from within, and one as it is shot down: ${JSON.stringify(shroud)}, expected none burnt, then nine or more, both ways`);
+            }
+            const column = await play(page_sun_column);
+            if ((column.men !== 60) || (column.burnt < 54) || (column.lit > 24)) {
+                out.push(`a column with your light on its end: ${JSON.stringify(column)}, expected the fire to run along it, through nine in ten of 60 or more, though the light falls on a few`);
+            }
+            const glass = await play(page_sun_glass);
+            if ((glass.stage !== 3) || (glass.nights !== 5) || !glass.on || glass.blocked || (glass.burst !== 1) || (glass.seconds < 1.2) || (glass.seconds > 2.6) || (glass.pieces !== 6) || !glass.over) {
+                out.push(`the great glass: ${JSON.stringify(glass)}, expected your light on the Night across from you, none through a stone, that Night burst in about two seconds, two pieces more after five, and the stage over`);
+            }
+            const eye = await play(page_sun_eye);
+            if ((eye.stage !== 4) || eye.guns || (eye.dark < 0.9) || (eye.reach > 190) || !eye.singed || eye.far) {
+                out.push(`the Eclipse Eye: ${JSON.stringify(eye)}, expected no harm by a gun, your light almost out in its gaze, and harm by one that burns beside it, not by one far off`);
+            }
+            if (!eye.out || eye.pieces || eye.bar || (eye.shards !== 6) || (eye.fetched !== 6) || !eye.sun || (eye.hurt > 3.5) || !eye.dawn || eye.lost) {
+                out.push(`the eclipse: ${JSON.stringify(eye)}, expected no piece and no charge left, six pieces to fetch, you the sun with the sixth, the Eye burnt in your light within 3.5 s and nothing to hurt you, and the dawn`);
+            }
+            await page.waitForFunction(() => window.__t('state') === 'finale', null, {timeout: 40000});
+            const said = await t('document.getElementById(\'finale_line\').textContent');
+            if (!/^Flagship down · [\d\s,]+ burnt, \d+ in one light \+/.test(said)) {
+                out.push(`the world cleared: "${said}"`);
+            }
+            await t('arcade_start(sun_world, null, [sun_world])');
+            const arrow = await play(page_sun_arrow);
+            if (!arrow.done) {
+                out.push(`flown only where the card says, ${arrow.fed} burnt and ${arrow.pieces} pieces in ${arrow.seconds} s, the first stage not done: ${arrow.said.join(' / ')}`);
+            }
+            return out;
+        },
+    },
+    {
         name: 'recordings',
         about: 'the sounds are recordings: every take named is packed and every one packed is named, all of them in memory once the sound starts, and every sound makes a voice of its own; Settings has no set to choose, and one chosen when there were two changes nothing',
         page: 'index',
@@ -464,7 +558,7 @@ const cases = [
             // the recordings and what plays them name each other: a take with no file is a silent shot, a file with no
             // take is weight for nothing
             const takes = await t(`(function () {
-                const named = ['engine_1', 'thrust_1', 'star_fire_1', 'star_rise_1', 'wire_live_1', 'train_run_1', 'swarm_hum_1', 'swarm_fire_1', 'worm_slide_1', 'worm_saw_1', 'worm_tracks_1', 'ball_swing_1', 'ball_tether_1', 'ball_engines_1', 'ball_iron_1', 'frost_still_1', 'frost_cold_1', 'frost_hand_1', 'frost_last_1'];
+                const named = ['engine_1', 'thrust_1', 'star_fire_1', 'star_rise_1', 'wire_live_1', 'train_run_1', 'swarm_hum_1', 'swarm_fire_1', 'worm_slide_1', 'worm_saw_1', 'worm_tracks_1', 'ball_swing_1', 'ball_tether_1', 'ball_engines_1', 'ball_iron_1', 'frost_still_1', 'frost_cold_1', 'frost_hand_1', 'frost_last_1', 'sun_hum_1', 'sun_ray_1', 'sun_gaze_1', 'sun_whispers_1', 'sun_fire_1'];
                 for (const [kind, effect] of Object.entries(sfx_by_kind)) {
                     const names = effect.worlds ? worlds.map((_, i) => kind + '_' + world_slug(i)) : [kind];
                     for (let i = 1; i <= effect.takes; ++i) {
@@ -503,29 +597,29 @@ const cases = [
     },
     {
         name: 'key-answers',
-        about: 'what answers a key (R at a shielded depot, G with nobody near) is on the news line at once, over a banner and a danger; the danger comes back after it, and of two answers to one key the last stays',
+        about: 'what answers a key (R in a world, its depot closed, G with nobody near) is on the news line at once, over a banner and a danger; the danger comes back after it, and of two answers to one key the last stays',
         page: 'index',
         run: async function ({page, t}) {
             const out = [];
             const line = '({shown: hud_news.shown?.title, waiting: hud_news.queue.map(v => v.title), on_screen: [...document.querySelectorAll(\'#toasts .toast b\')].map(v => v.textContent), banner: Boolean(hud_news.banner)})';
-            await t(`start_audio(); menu_start('arcade'); arcade_start(7); state = 'playing'; player.x = station.x; player.y = station.y; Object.assign(spawn_enemy('chaser'), {x: station.x + 600, y: station.y}); depot_shield.level = 1`);
+            await t(`start_audio(); menu_start('arcade'); arcade_start(7); state = 'playing'`);
             await t('toasts_clear(); show_toast(\'CARRIER INBOUND\', \'FROM THE WEST\', 4, \'danger\'); show_toast(\'BREATHER\', \'NEXT WAVE IN 6 S\', 2.5, \'info\'); show_banner(\'goal\', \'WAVE\', \'Wave 2\', \'\', 8)');
             await page.keyboard.press('KeyR');
             const first = await t(line);
-            if ((first.shown !== 'Depot shielded') || (first.on_screen.join() !== first.shown) || (first.waiting.join() !== 'Carrier inbound,Breather') || !first.banner) {
-                out.push(`R over a danger and a banner: the line shows ${first.on_screen.join(', ') || 'nothing'}, waiting ${first.waiting.join(', ') || 'none'}, the banner ${first.banner ? 'stays' : 'gone'} (Depot shielded, then Carrier inbound and Breather, the banner stays)`);
+            if ((first.shown !== 'No way back') || (first.on_screen.join() !== first.shown) || (first.waiting.join() !== 'Carrier inbound,Breather') || !first.banner) {
+                out.push(`R over a danger and a banner: the line shows ${first.on_screen.join(', ') || 'nothing'}, waiting ${first.waiting.join(', ') || 'none'}, the banner ${first.banner ? 'stays' : 'gone'} (No way back, then Carrier inbound and Breather, the banner stays)`);
             }
             await page.keyboard.press('KeyR');
             const second = await t(line);
             if ((second.shown !== first.shown) || (second.waiting.join() !== 'Carrier inbound,Breather')) {
-                out.push(`R once more: the line shows ${second.shown}, waiting ${second.waiting.join(', ')} (Depot shielded, then the same two)`);
+                out.push(`R once more: the line shows ${second.shown}, waiting ${second.waiting.join(', ')} (No way back, then the same two)`);
             }
             await page.keyboard.press('KeyG');
             const third = await t(line);
             if ((third.shown !== 'Nobody to follow') || (third.waiting.join() !== `${second.shown},Carrier inbound,Breather`)) {
                 out.push(`G with nobody near: the line shows ${third.shown}, waiting ${third.waiting.join(', ')} (Nobody to follow, then ${second.shown}, Carrier inbound and Breather)`);
             }
-            const later = await t('(function () { hud_news.queue = hud_news.queue.filter(v => !v.title.startsWith(\'Depot\')); toasts_update(9); return hud_news.shown?.title; })()');
+            const later = await t('(function () { hud_news.queue = hud_news.queue.filter(v => !v.title.startsWith(\'No way\')); toasts_update(9); return hud_news.shown?.title; })()');
             if (later !== 'Carrier inbound') {
                 out.push(`when the answer's time is up the line shows ${later}, not the danger it took the line from`);
             }
@@ -1058,7 +1152,7 @@ const cases = [
     },
     {
         name: 'depot-world',
-        about: 'the depot says of a world what the world asks of you: in Free its task and the task\'s rules, its waves where it has none, and on Scroll its lane and no rules',
+        about: 'the depot says of a world what the world asks of you: in Free its task and the task\'s rules, and on Scroll its lane and no rules',
         page: 'index',
         run: async function ({t}) {
             const out = [];
@@ -3638,6 +3732,375 @@ function page_frost_arrow()
         }
     }
     return {done: s.stage > 1, fed: s.fed, seconds: Math.round(clock - from), said: [...said]};
+}
+
+// Eclipse's floor goes on for so many s of the clock on the wall, or until `until` says so, as the game's own frames
+// have it (boot.js): no raider but its own ships, your hull and shield full; you hold these keys (or those `held`
+// gives), or are kept where `at` says. What it cost you of both
+function page_sun_fly(seconds, until = null, held = [], at = null)
+{
+    let out = 0;
+    for (let t = 0; (t < seconds) && !until?.(); t += 1/60) {
+        sun_run.raiders = 0;
+        enemies = enemies.filter(v => v.task);
+        keys.clear();
+        for (const v of (typeof held === 'function') ? held() : held) {
+            keys.add(v);
+        }
+        Object.assign(player, at ? {vx: 0, vy: 0, push_vx: 0, push_vy: 0, ...at()} : {}, {hp: hull_max(), shield: shield_max(), invincible: 0});
+        clock += 1/60;
+        const dt = arcade_time_step(1/60);
+        if (hit_stop > 0) {
+            hit_stop -= 1/60;
+        }
+        else {
+            update(dt, 1/60);
+        }
+        out += Math.round(hull_max() - player.hp + shield_max() - player.shield);
+    }
+    keys.clear();
+    return out;
+}
+
+// The keys that fly you at a place, as a hand would press them
+function page_sun_keys(to)
+{
+    const far = to ? distance(to, player) : 0;
+    const out = [];
+    if (to && (Math.abs(to.x - player.x) > far*0.38)) {
+        out.push((to.x > player.x) ? 'KeyD' : 'KeyA');
+    }
+    if (to && (Math.abs(to.y - player.y) > far*0.38)) {
+        out.push((to.y > player.y) ? 'KeyS' : 'KeyW');
+    }
+    return out;
+}
+
+// Nobody on the floor and nobody coming, no shroud and no chain, you so far from the Crown's middle with all your light
+function page_sun_lay(dx = 0, dy = 0)
+{
+    const s = sun_run;
+    Object.assign(s, {shades: [], flashes: [], embers: [], shrouds: [], column: null, chain: null, chains: [], flare: -1, glow: 1, dark: 0, leap_left: 99, act: 1, act_left: 99, kit_at: s.t, fed: 0});
+    for (const v of enemies.filter(vv => vv.task?.part === 'shroud')) {
+        v.hp = 0;
+    }
+    enemies = enemies.filter(v => v.type === 'boss');
+    hostile = [];
+    bullets = [];
+    pickups = [];
+    Object.assign(player, {x: sun_crown.x + dx, y: sun_crown.y + dy, vx: 0, vy: 0, angle: 0, energy: 100});
+}
+
+// One who stays where he is
+function page_sun_shade(x, y, more = {})
+{
+    return sun_shade_new(x, y, {think: 99, goal: {x, y}, ...more});
+}
+
+// Before the first lamp, in its light, until its second shot; then with a stone between
+function page_sun_lamp()
+{
+    const s = sun_run;
+    const [lamp] = s.lamps;
+    s.shades = s.shades.filter(v => v.mode === 'sleeps').slice(0, 20);
+    s.leap_left = 99;
+    // you have not steered yet, and their lights go over you
+    let passed = 0;
+    page_sun_fly(9, function () {
+        passed += s.lamps.some(v => v.lights.some(vv => sun_light_at(vv, player) > 0)) ? 1 : 0;
+        return false;
+    });
+    const early = {passed: passed > 20, seen: s.lamps.some(v => v.holds || v.seen)};
+    // (straight down from it nothing stands in the way)
+    const spot = {x: lamp.x - 40, y: lamp.y + 250};
+    lamp.a = Math.atan2(spot.y - lamp.y, spot.x - lamp.x) - lamp.side*sun_lamp.half*0.95;
+    const from = s.t;
+    page_sun_fly(3, () => lamp.holds, [], () => spot);
+    const out = {early, held: lamp.holds, after: Number((s.t - from).toFixed(2)), sent: !!sun_card().target && !sun_card().still};
+    const aside = {x: spot.x - 60, y: spot.y};
+    out.lost = page_sun_fly(2.6, null, [], () => aside);
+    out.turned = Math.abs(sun_angle_to(lamp.a, Math.atan2(aside.y - lamp.y, aside.x - lamp.x))) < 0.1;
+    const stone = s.stones.slice().sort((v, vv) => distance(v, lamp) - distance(vv, lamp))[0];
+    const a = Math.atan2(stone.y - lamp.y, stone.x - lamp.x);
+    const cover = {x: stone.x + Math.cos(a)*(stone.r + 36), y: stone.y + Math.sin(a)*(stone.r + 36)};
+    lamp.a = a;
+    page_sun_fly(0.1, null, [], () => cover);
+    out.shaded = lamp.lights.some(v => sun_light_at(v, player) > 0);
+    const {still, target} = sun_card();
+    out.stays = !!still && !target;
+    out.behind = page_sun_fly(2.4, null, [], () => cover);
+    out.holds = lamp.holds;
+    return out;
+}
+
+// You touch it
+function page_sun_theft()
+{
+    const s = sun_run;
+    const [lamp] = s.lamps;
+    s.leap_left = 99;
+    Object.assign(player, {energy: 100});
+    let flares = 0;
+    let before = -1;
+    page_sun_fly(3, function () {
+        flares += ((s.flare >= 0) && (before < 0)) ? 1 : 0;
+        before = s.flare;
+        return false;
+    }, [], () => ({x: lamp.x + 50, y: lamp.y}));
+    return {pieces: s.pieces, lamps: s.lamps.length, reach: Math.round(s.reach), flares, bar: Math.round(player.energy), awake: s.total + s.shades.filter(v => v.mode !== 'sleeps').length};
+}
+
+// The other two too, and nobody left of those they woke
+function page_sun_first_done()
+{
+    const s = sun_run;
+    while (s.lamps.length) {
+        const [lamp] = s.lamps;
+        const {pieces} = s;
+        page_sun_fly(4, () => s.pieces > pieces, [], () => ({x: lamp.x + 50, y: lamp.y}));
+    }
+    s.shades = s.shades.filter(v => v.mode === 'sleeps');
+    page_sun_fly(12, () => s.stage > 1, [], () => ({x: sun_crown.x, y: sun_crown.y}));
+    return true;
+}
+
+// Two rows of eight straight down from the Crown, the first of them in reach of a flare, and one more behind a stone;
+// then Space, and Space again with too little in the bar
+function page_sun_line()
+{
+    const s = sun_run;
+    page_sun_lay();
+    const spot = {x: player.x, y: player.y};
+    page_sun_fly(1.5, null, [], () => spot);
+    const stone = s.stones[5];
+    const a = Math.atan2(stone.y - spot.y, stone.x - spot.x);
+    const shaded = page_sun_shade(stone.x + Math.cos(a)*(stone.r + 24), stone.y + Math.sin(a)*(stone.r + 24));
+    for (let i = 0; i < 16; ++i) {
+        page_sun_shade(spot.x - 18 + (i % 2)*36, spot.y + 600 + Math.floor(i/2)*42);
+    }
+    const before = {score, salvage};
+    player.energy = 100;
+    pulse();
+    const out = {pulses: pulse_waves.length, bar: Math.round(player.energy)};
+    page_sun_fly(5, () => s.chains.length && !s.chain, [], () => spot);
+    const [chain] = s.chains;
+    let sum = 0;
+    for (let i = 1; i <= (chain?.n || 0); ++i) {
+        sum += Math.min(i, sun_chain.most);
+    }
+    Object.assign(out, {n: chain?.n, shaded: s.shades.includes(shaded) ? 1 : 0, points: score - before.score, owed: sum*sun_chain.points, pay: salvage - before.salvage, paid: Math.round(sum*sun_chain.pay)});
+    page_sun_fly(1, null, [], () => spot);
+    out.again = salvage - before.salvage - out.pay;
+    player.energy = 30;
+    pulse();
+    out.empty = s.flare >= 0;
+    s.shades = [];
+    page_sun_shade(spot.x + 420, spot.y + 60);
+    page_sun_fly(1.2, null, [], () => spot);
+    out.shots = bullets.length;
+    s.shades = [];
+    return out;
+}
+
+// One leaps at you: you stay, you step aside, you burn the turbo
+function page_sun_leap()
+{
+    const s = sun_run;
+    const out = {};
+    const spot = {x: sun_crown.x - 30, y: sun_crown.y + 470};
+    for (const way of ['stays', 'aside', 'turbo']) {
+        page_sun_lay(-30, 470);
+        s.shades = [];
+        const v = page_sun_shade(spot.x - 420, spot.y);
+        Object.assign(v, {mode: 'leaps', leap: -sun_leap.tell, bitten: false});
+        let from = null;
+        let step = 0;
+        const keys_now = (way === 'turbo') ? ['KeyA', 'ShiftLeft'] : [];
+        player.turbo_fuel = 99;
+        const lost = page_sun_fly(1.6, function () {
+            from = from ?? ((v.leap >= 0) ? s.t : null);
+            out.shield = player.shield;
+            return false;
+        }, keys_now, (way === 'turbo') ? null : function () {
+            step += ((way === 'aside') && from) ? 5 : 0;
+            return {x: spot.x, y: spot.y + step};
+        });
+        out[way] = lost;
+        out.looks = sun_leap.tell;
+        out.bitten = !!v.bitten;
+    }
+    out.full = shield_max();
+    return out;
+}
+
+// Ten under a shroud: a flare beside it, one from within it; and another ten as it is shot down
+function page_sun_shroud()
+{
+    const s = sun_run;
+    const out = {};
+    function dome() {
+        page_sun_lay(0, 430);
+        const spot = {x: player.x, y: player.y};
+        sun_shroud_new(0, 0, false);
+        const [shroud] = s.shrouds;
+        Object.assign(shroud.ship, {x: spot.x + 300, y: spot.y, hp: 1e6, max_hp: 1e6});
+        // (it stays where it is)
+        const stays = {x: spot.x + 300, y: spot.y};
+        function beside() {
+            Object.assign(shroud.ship, stays);
+            return spot;
+        }
+        function within() {
+            Object.assign(shroud.ship, stays);
+            return {x: stays.x + 30, y: stays.y + 30};
+        }
+        page_sun_fly(0.05, null, [], beside);
+        for (let i = 0; i < 10; ++i) {
+            const a = i/10*Math.PI*2;
+            page_sun_shade(shroud.x + Math.cos(a)*80, shroud.y + Math.sin(a)*80, {home: shroud});
+        }
+        return {shroud, beside, within};
+    }
+    const {beside, within} = dome();
+    sun_space();
+    page_sun_fly(1.5, null, [], beside);
+    out.outside = s.fed;
+    player.energy = 100;
+    page_sun_fly(0.1, null, [], within);
+    sun_space();
+    page_sun_fly(1.5, null, [], within);
+    out.within = s.fed;
+    const other = dome();
+    damage_enemy(other.shroud.ship, 1e9);
+    page_sun_fly(0.05, null, [], other.beside);
+    sun_space();
+    page_sun_fly(1.5, null, [], other.beside);
+    out.down = s.fed;
+    return out;
+}
+
+// A column all there, your light on its last ranks
+function page_sun_column()
+{
+    const s = sun_run;
+    page_sun_lay(0, 430);
+    sun_column_new(20);
+    const {column: c} = s;
+    c.a = Math.PI/2;
+    for (const v of s.shades) {
+        const at = sun_column_place(c, v.rank_at, v.file);
+        Object.assign(v, {x: at.x, y: at.y, open: 1});
+    }
+    const end = sun_column_place(c, 19, 1);
+    const spot = {x: sun_crown.x + (end.x - sun_crown.x)*0.52, y: sun_crown.y + (end.y - sun_crown.y)*0.52};
+    const out = {men: s.shades.length};
+    page_sun_fly(0.05, null, [], () => spot);
+    sun_space();
+    s.front_to = 440;
+    const light = sun_light_make(spot, 440, s.blocks);
+    out.lit = s.shades.filter(v => sun_light_at(light, v) > 0).length;
+    page_sun_fly(5, () => s.chains.length && !s.chain, [], () => spot);
+    out.burnt = s.fed;
+    s.act = sun_acts.length;
+    s.pieces = 4;
+    s.shades = [];
+    page_sun_lay(0, 330);
+    s.act = sun_acts.length;
+    s.act_left = -9;
+    return out;
+}
+
+// The third stage: across from the first Night, then with a stone between you and the glass, then all five
+function page_sun_glass()
+{
+    const s = sun_run;
+    page_sun_fly(12, () => s.stage === 3, [], () => ({x: sun_crown.x, y: sun_crown.y + 330}));
+    page_sun_fly(6, () => (s.glass?.up >= 1) && s.nights.every(v => v.up >= 1), [], () => ({x: sun_crown.x + 120, y: sun_crown.y + 330}));
+    const out = {stage: s.stage, nights: s.nights.length};
+    s.leap_left = 99;
+    const [night] = s.nights;
+    page_sun_fly(0.1, null, [], () => sun_across(night, 330));
+    out.on = s.glass.on === night;
+    // (behind one of the five that stand within the ring)
+    const stone = s.stones[10];
+    page_sun_fly(0.1, null, [], () => ({x: sun_crown.x + (stone.x - sun_crown.x)*1.35, y: sun_crown.y + (stone.y - sun_crown.y)*1.35}));
+    out.blocked = !!s.glass.ray;
+    night.heat = 0;
+    const from = s.t;
+    page_sun_fly(6, () => s.glass.burst > 0, [], () => sun_across(night, 330));
+    Object.assign(out, {burst: s.glass.burst, seconds: Number((s.t - from).toFixed(1))});
+    while (s.nights.length) {
+        const [next] = s.nights;
+        page_sun_fly(6, () => !s.nights.includes(next), [], () => sun_across(next, 330));
+        s.shades = [];
+    }
+    page_sun_fly(12, () => s.over > 0, [], () => ({x: sun_crown.x, y: sun_crown.y + 330}));
+    Object.assign(out, {pieces: s.pieces, over: s.over > 0});
+    return out;
+}
+
+// The Eye: a shot, its gaze, one that burns beside it and one far off; its hull at half; the six pieces, and your light
+function page_sun_eye()
+{
+    const s = sun_run;
+    const spot = {x: sun_crown.x, y: sun_crown.y + 430};
+    page_sun_fly(20, () => (s.stage === 4) && (s.eye?.up >= 1) && (s.eye.shut <= 0), [], () => spot);
+    const boss = sun_boss();
+    const {eye: e} = s;
+    const out = {stage: s.stage};
+    function clear() {
+        s.shades = [];
+        Object.assign(s, {flashes: [], chain: null, leap_left: 99});
+        e.come = 99;
+    }
+    clear();
+    let {hp} = boss;
+    damage_enemy(boss, 500);
+    out.guns = Math.round(hp - boss.hp);
+    e.a = Math.PI/2;
+    page_sun_fly(0.8, null, [], () => spot);
+    Object.assign(out, {dark: Number(s.dark.toFixed(2)), reach: Math.round(s.reach)});
+    ({hp} = boss);
+    clear();
+    sun_shade_burns(page_sun_shade(boss.x + 700, boss.y));
+    out.far = Math.round(hp - boss.hp);
+    sun_shade_burns(page_sun_shade(boss.x + 180, boss.y));
+    out.singed = hp - boss.hp > 0;
+    for (let i = 0; (i < 400) && !e.out; ++i) {
+        sun_shade_burns({x: boss.x + 180, y: boss.y});
+    }
+    Object.assign(out, {out: e.out, pieces: s.pieces, bar: Math.round(player.energy), shards: s.shards.length, fetched: 0});
+    page_sun_fly(1.5, null, [], () => spot);
+    while (s.shards.length && (out.fetched < 9)) {
+        const [next] = s.shards;
+        page_sun_fly(4, () => !s.shards.includes(next), [], () => ({x: next.x, y: next.y}));
+        s.shades = [];
+        out.fetched++;
+    }
+    out.sun = !!s.sun;
+    const from = s.t;
+    out.lost = page_sun_fly(6, () => s.dawn, [], () => ({x: e.x, y: e.y + 260}));
+    Object.assign(out, {hurt: Number((s.t - from).toFixed(1)), dawn: !!s.dawn});
+    return out;
+}
+
+// Eclipse's first stage by a newcomer who does what the card says and nothing else, hurt by nothing: flies where its
+// arrow points, straight on (a stone in his way is to turn him aside), presses Space as it says so, and stays where he
+// is while it says to let them come: whether the stage is done within three minutes
+function page_sun_arrow()
+{
+    const s = sun_run;
+    const said = new Set();
+    const from = clock;
+    while ((clock - from < 180) && (s.stage < 2)) {
+        const {title, target} = (s.stage && sun_card()) || {title: ''};
+        said.add(title);
+        if (title.startsWith('Now')) {
+            pulse();
+        }
+        page_sun_fly(0.1, null, target ? page_sun_keys(target) : []);
+    }
+    return {done: s.stage > 1, fed: s.fed, pieces: s.pieces, seconds: Math.round(clock - from), said: [...said]};
 }
 
 // An arcade run in Ion Reach, no raiders let near: the nearest rock under the guns until it breaks, each hit counted, and

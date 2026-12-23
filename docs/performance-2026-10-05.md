@@ -545,6 +545,14 @@ and 37 ms, it was 43 and 74). It was 40 and 42 until three things changed:
 - the lines your turbo cuts are laid over what is there: added to its light, and
   with a soft edge, they took 8 ms at the end (`frost_slashes_draw()`).
 
+Eclipse's stolen sun, you as the sun over the whole view and sixty shades burning every
+three seconds, costs 26 and 28 ms a frame with its raster at 100% and 50% zoom, where the
+black hole and its raiders cost 23 to 38 and 29 to 46 (`bin/perf --mode=raster
+arcade-w7-z100 arcade-w7-z50`, old and new in turn; one frame in twenty takes 37 and 49 ms,
+it was 55 and 63). A hundred shades turned and scaled anew in every frame took 11 ms of it;
+a cold one, and eyes wide open, are now copied from drawings turned once, to the nearest of
+126 ways (`sun_render_shades()`, `image_draw_still()`), in 3 ms.
+
 A view can be wider than the map (2,560 px and more at half zoom). Past the art's
 edges the ground goes on turned over, copy after copy, in the squares there; a
 square inside costs what it did.

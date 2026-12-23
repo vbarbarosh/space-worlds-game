@@ -6,47 +6,23 @@ player sees it is in [worlds/](worlds/README.md).
 
 ## Arcade
 
-One run through the eight worlds, about five minutes each: six waves, the
-world's flagship in the last (Haven's, Verdant's, Ion Reach's and Nova Forge's
-Free worlds are other games, three to five minutes long: below). No stations or
+One run through the eight worlds, three to five minutes each, each with its
+flagship at the end. In Free every world is a game of its own (below); on a
+Scroll lane each is three waves of raiders along its way. No stations or
 contracts: a score, a combo and a best score (salvage left at the end scores 10
 points each).
 
-A Free run asks first where it begins: in Haven after its great train, in
-Verdant under its living swarm, in Ion Reach among its pylons, or in Nova Forge
-ahead of its bursting star. As the question opens the newest of them you have not begun in yet is chosen, then the
-one you began in the longest ago. The run goes on from there through the worlds
-left and ends in Eclipse in any case (`src/js/arcade_break.js`).
+A Free run asks first where it begins: in any world but Eclipse, each named
+with its game. As the question opens the newest of them you have not begun in yet
+is chosen, then the one you began in the longest ago. The run goes on from there
+through the worlds left and ends in Eclipse in any case (`src/js/arcade_break.js`).
 
-### A wave's shape
-
-Each of a Free world's first five waves builds up, peaks and lets go, as
-Left 4 Dead's director paces a fight
-([interest.md](interest.md) says why and how it is measured):
-
-- **the build-up**, 36 s, its clock in the card: a director keeps raiders
-  in play, more as it goes, the next squadron coming as soon as the last
-  falls, so nothing waits;
-- **the crest**: the wave's last squadrons all at once from round you, an
-  elite leading the first, bigger wave by wave; raiders left far off warp in
-  once none has been near for 5 s;
-- **the breather**, 6 s, to pick up the salvage, before the next.
-
-Something new comes in every wave from the third, some seconds in: a
-**lieutenant**, an ace of the newest raider kind whose fall pays salvage; a
-**swarm** of drones that ring you and dart in, which a pulse breaks; two
-**hunters**, elite interceptors that burst at you.
-
-And something to go for: besides the world's own events in waves 2 and 4,
-waves 3 and 5 bring a prize, a fleeing ace and a freighter of salvage, to
-chase or leave. Under 35% hull your guns hit half again as hard (a **last
-stand**), and a kill drops a repair kit, one in 20 s at most.
+Under 35% hull your guns hit half again as hard (a **last stand**), and a kill
+drops a repair kit, one in 20 s at most.
 
 ### A world's task
 
-Each world is to get a task of its own in place of its waves, one world at a
-time; a world with none flies the waves above. A Scroll lane has no task. All
-have theirs but Eclipse.
+Each world has a task of its own in Free, played in stages. A Scroll lane has none.
 
 Haven's is **chase the great train**: no waves, no depot. One long train runs
 round and round on rails of light, and you wreck it with its own wagons. Break
@@ -259,6 +235,44 @@ your ship shows how many are ready to fire, and in gold how many of them would h
 their own if you stopped now; the map shows the Sentinels, the hours, the columns
 and your reflections, and the cleared screen pays for each one broken.
 
+Eclipse's is **steal the sun back**: no waves, no depot, and it is always the last.
+The Armada has broken the sun, and it is dark. The dark is full of shades, and light
+burns them. You carry a light: at first it reaches 105 m, with each of the six pieces
+of the sun further, up to 480 m. They keep to its rim, go round you there, hide in the
+shadow of a stone as it falls on them, and leap at you in packs. Space lets it flare:
+it runs out to twice its reach, whoever it falls on burns, and one that burns lights
+up those beside him, far out of your light too. So let them come close first: the more
+that burn from one light, the more each one pays. A flare spends the light, and for the
+four seconds in which it comes back they dare more.
+
+Four stages:
+
+- **in the dark**: three search lamps turn over the floor, each with a piece of the sun
+  in it, over blocks of shades asleep. In their light you are seen after half a second;
+  then it turns after you and fires, until a stone is between you. So come from behind.
+  Touch the lamp: it goes out, its piece is yours and flares as it comes home, and all
+  round, eyes open;
+- **the lantern**: the dark comes to you, crowd after crowd. A **shroud** is a ship that
+  carries the dark over its crowd: no light goes in. Shoot it down, or fly in and light
+  it from within. A **column** marches round you in ranks: light one end, and it burns to
+  the other like a fuse. The great shroud comes last, and the fourth piece is under it;
+- **the great glass**: it hangs over the Black Crown, and what light you send into it
+  goes out on the far side as a ray. Five Nights stand round it and let more and more
+  shades out; only the ray burns them. Get across from one, and hold it there while they
+  leap at you. The last two go round you;
+- **the Eclipse Eye**: the flagship. It rises before the sun, with a storm of shades
+  round it. Where it looks is night: in its gaze your light goes out. What burns beside
+  it burns it, so get round it and let it shine there. At half its hull it tears all six
+  pieces out of you, and there is nothing but the dark, a heart and eyes. Fetch them
+  back one by one, and more of them come with each. With the sixth you are the sun: your
+  light costs nothing and burns all it falls on, the Eye too. As it goes out the disc
+  moves off the real sun, and the dawn runs over the whole floor.
+
+A death costs a life and starts again at the stage it came in, with the light you had
+there. The card says what to do next and when to let it shine, and its arrow alone is
+enough to learn the world by; until you first steer nobody sees you. The map shows the
+lamps, the shades and the pieces, and the run's finale counts each one burnt.
+
 Nova Forge's is **outrun the star**: no waves, no depot, one way. The star
 bursts as you arrive, a wall of fire comes from the west and swallows the
 station, and the world is a corridor 21.6 km long to the last gate in the
@@ -374,15 +388,17 @@ own way to be won:
   is hurt while it glows;
 - the Furnace (Nova Forge) holds the last gate, and a flash of the star opens
   its core; on a Scroll lane its ring of fire closes in as it heats;
-- the Eclipse Eye's dome opens only while you are at the black hole's edge
-  with it.
+- the Eclipse Eye (Eclipse) burns with its own shades, puts your light out where it
+  looks, and takes the sun from you at half its hull, until you are the sun yourself; on
+  a Scroll lane its dome opens only while you are at the black hole's edge with it.
 
 ### The worlds' tricks
 
 Three worlds change the fight, in the arcade and the campaign alike:
 
 - **Eclipse**, the gravity world: its black hole bends every shot, slings a
-  ship that passes close, and swallows the raiders you lead into it.
+  ship that passes close, and swallows the raiders you lead into it. In the arcade's
+  Free kind there is none, and what counts is light (above).
 - **Ion Reach**, the lightning world: an arc pylon strikes a ship that comes
   inside its ring once a gold ring has closed on it (1.1 s to get clear; 18
   damage, the shield first), and violet charge fields, most of them beside a
@@ -394,10 +410,10 @@ Three worlds change the fight, in the arcade and the campaign alike:
   spire is solid and nothing breaks it. In the arcade's Free kind there are none,
   and the magnet is yours: the tether your ball hangs on (above).
 
-Each arcade world has a shape of its own: its size (up to Eclipse's 7.6 × 6 km)
-and proportions (Nova Forge a corridor of 21.6 × 3.6 km, the other six boards of
-4.8 × 3.2 km or a little less), its station in the middle, at an end or on a rim,
-and its rock fields strewn, in a ring, a belt, columns or outcrops.
+Each arcade world has a shape of its own: its size and proportions (in Free Nova Forge
+is a corridor of 21.6 × 3.6 km, the other seven are boards of 4.8 × 3.2 km or a little
+less), its station in the middle, at an end or on a rim, and its rock fields strewn, in
+a ring, a belt, columns or outcrops, or none.
 
 ### The depot and the reactor
 
@@ -428,12 +444,11 @@ tank and an evasive pulse build each win about half the bot's runs
 A cleared world pays a fixed bonus, the weapon grows a tier, a cleared
 screen shows the world's numbers, and the depot opens before the next
 world. A run has three lives, shown at the top of the HUD: a death costs
-one and retries its world from the first wave, as you began it, the depot
+one and retries its world as you began it, the depot
 opening first so you can try another kit; the last ends the run, its score
 against your best. A save keeps the score, salvage, gear and lives, and
-loading it starts its world again from the first wave. In Nova Forge's Free
-world both begin at the last door passed, in Haven's, Verdant's and Ion
-Reach's at the stage you were in. A flagship that got away stays dim in the cleared screens'
+loading it starts its world again. In Free both begin at the stage you were in
+(in Nova Forge at the last door passed), on a Scroll lane at its start. A flagship that got away stays dim in the cleared screens'
 row to the run's end.
 
 ### Streak, rival and rank
@@ -455,9 +470,9 @@ Three reasons for one more go, in both kinds (`src/js/arcade_streak.js`,
 - **a rank** for each world on its cleared screen, S to C, by three marks:
   a streak of 30, a quarter of the hull lost at most, and on a lane a tenth
   of the raiders let through at most, in Free the flagship down in 30 s (in
-  Nova Forge twelve crews saved instead, in Ion Reach a whole crowd in one
-  loop, 15 on NORMAL as the run's first world, in Haven twelve wagons in one
-  crash, in Verdant 110 thornlings in one fire, more with each step);
+  Nova Forge twelve crews saved instead, in the other worlds the most at once: a
+  whole crowd in one loop, 15 on NORMAL as the run's first world, twelve wagons in
+  one crash, 110 thornlings in one fire and so on, more with each step);
   the best of each world kept for each kind. The run's last world ends in
   the run's finale, with no rank.
 
@@ -501,12 +516,14 @@ What a lane holds:
   Eclipse's black hole beside it;
 - a wave-2 event with the lane's second half, placed for a lane, in the
   run's last world.
-- the same three headlines as Free's along the lane, at 30%, 55% and 80%
-  of its length (in the run's last world only the first), and a prize ace a
-  quarter of the way along (but in the run's last world); the last stand and
-  its repair kits as in Free;
-- Eclipse's hole smaller on its lane (300 m of pull, 560 in Free), so its
-  flagship's duel at the hole's edge fits the view.
+- three headlines along the lane, at 30%, 55% and 80% of its length (in the run's
+  last world only the first): a **lieutenant**, an ace of the newest raider kind whose
+  fall pays salvage; a **swarm** of drones that ring you and dart in, which a pulse
+  breaks; two **hunters**, elite interceptors that burst at you. And a prize ace a
+  quarter of the way along (but in the run's last world); the last stand and its
+  repair kits as in Free;
+- Eclipse's hole with 300 m of pull, so its flagship's duel at the hole's edge fits
+  the view.
 
 ## Races
 

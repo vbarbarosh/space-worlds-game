@@ -449,9 +449,9 @@ function base_damage_enemy(enemy, damage)
 
 // What touches the ship itself: what it crashes into (a raider's ram, a rock, debris, a cliff's falling rock), what
 // stings it (arcade_swarm.js) and what runs into it (arcade_worm.js; arcade_ball.js: riders, shields, the executioner's
-// ball; arcade_frost.js: the clock's hand). A touch goes past the shield, straight to the hull; shots, missiles, blasts
-// and the rest hit the shield first
-const damage_crashes = new Set(['ram', 'rock', 'debris', 'rockfall', 'swarm', 'worm', 'ball', 'riders', 'shields', 'hand']);
+// ball; arcade_frost.js: the clock's hand; arcade_sun.js: a shade's bite). A touch goes past the shield, straight to
+// the hull; shots, missiles, blasts and the rest hit the shield first
+const damage_crashes = new Set(['ram', 'rock', 'debris', 'rockfall', 'swarm', 'worm', 'ball', 'riders', 'shields', 'hand', 'bite']);
 
 // blast: a missile's wave or a ship's explosion, which a dash's grace (dash_grace, the arcade's) does not cover; cause
 // and by, what hit you and the shot or raider that did, go to the play log (play_log_hurt)

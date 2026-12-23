@@ -63,13 +63,12 @@ function music_drive_step(p, step, t, eighth, level)
     const beat = eighth*2;
     const lead = music_leads[v.lead];
     if (level === 2) {
-        music_voices_level = v.boss.kit;
-        music_drive_boss_kit(music_kits[v.kit], s, t, half);
-        music_voices_level = v.boss.bass;
+        music_drive_boss_kit(music_kits[v.kit], s, t, half, v.boss.kit);
+        music_part(v.boss.bass, 'bass');
         music_basses[v.bass]({f: midi_frequency(root), t, d: half*0.9, a: 0.075});
         music_basses[v.bass]({f: midi_frequency(root + ((s % 2) ? 12 : 0)), t: t + half, d: half*0.9, a: 0.075});
         // its riff on the world's lead with an edge of sawtooth under it, the chord stabbed
-        music_voices_level = v.boss.lead;
+        music_part(v.boss.lead, 'lead');
         const note = root + 24 + music_boss_riff[s % music_boss_riff.length];
         lead({f: midi_frequency(note), t, d: eighth*0.8, a: 0.03, pan: -0.15, beat});
         music_tone({t, d: eighth*0.8, a: 0.012, f: midi_frequency(note - 12), type: 'sawtooth', cutoff: 1500, attack: 0.004, pan: 0.15});
@@ -81,18 +80,19 @@ function music_drive_step(p, step, t, eighth, level)
         return;
     }
     music_drive_groove(p, s, t, eighth, chord, root);
-    music_voices_level = v.drive.kit;
+    music_part(v.drive.kit, 'high');
     if (s % 64 === 0) {
         music_air({t, d: 1.2, a: 0.016, cutoff: 5500, filter: 'highpass', attack: 0.01, pan: -0.3});
     }
-    music_voices_level = v.drive.lead;
-    if ((section > 0) && (s % 2 === 0)) {
+    music_part(v.drive.lead, 'tune');
+    // (a task that says how loud the tune is has it at once)
+    if (((section > 0) || music_shares.tune) && (s % 2 === 0)) {
         const degree = p.motif[(s/2) % p.motif.length];
         if (degree !== null) {
             lead({f: midi_frequency(p.root + 24 + p.scale[degree % p.scale.length]), t, d: eighth*1.8, a: 0.03, pan: -0.15, beat, tune: true});
         }
     }
-    music_voices_level = v.drive.pad;
+    music_part(v.drive.pad, 'pad');
     if (s % 16 === 0) {
         for (let i = 0, end = chord.length; i < end; ++i) {
             music_pads[v.pad]({f: midi_frequency(p.root + 12 + chord[i]), t, d: eighth*16 + 0.6, a: 0.008, pan: (i % 2) ? 0.4 : -0.4, i, beat});
@@ -125,11 +125,13 @@ function music_drive_groove(p, s, t, eighth, chord, root)
             }
         }
     }
-    music_voices_level = v.drive.kit;
+    music_part(v.drive.kit, 'low');
     row(g.low, (c, when) => kit.low(when, 0.1*music_groove_hits[c]));
+    music_part(v.drive.kit, 'mid');
     row(g.mid, (c, when) => kit.mid(when, 0.05*music_groove_hits[c], 0));
+    music_part(v.drive.kit, 'high');
     row(g.high, (c, when, k) => kit.high(when, 0.014*music_groove_hits[c], (k % 2) ? -0.2 : 0.2));
-    music_voices_level = v.drive.bass;
+    music_part(v.drive.bass, 'bass');
     row(g.bass, function (c, when, k) {
         if (c === '-') {
             return;
@@ -140,7 +142,7 @@ function music_drive_groove(p, s, t, eighth, chord, root)
         }
         music_basses[v.bass]({f: midi_frequency(root + music_groove_notes[c]), t: when, d: length*slot*0.92, a: 0.075});
     });
-    music_voices_level = v.drive.lead;
+    music_part(v.drive.lead, 'arp');
     row(g.arp, function (c, when, k) {
         const i = p.drive.arp[(bar*g.grid + k) % p.drive.arp.length] % chord.length;
         lead({f: midi_frequency(p.root + 24 + chord[i]), t: when, d: slot*0.9, a: 0.012, pan: (k % 2) ? 0.35 : -0.35, beat: eighth*2});
@@ -152,17 +154,19 @@ function music_drive_groove(p, s, t, eighth, chord, root)
     });
 }
 
-// The drums of one eighth of a boss fight, on the world's kit: four on the floor with sixteenth hats and a snare roll
-// into every fourth bar
-function music_drive_boss_kit(kit, s, t, half)
+// The drums of one eighth of a boss fight, on the world's kit at its level there: four on the floor with sixteenth hats
+// and a snare roll into every fourth bar
+function music_drive_boss_kit(kit, s, t, half, level)
 {
     const bar = s % 8;
+    music_part(level, 'low');
     if (bar % 2 === 0) {
         kit.low(t, 0.1);
     }
     if (bar === 7) {
         kit.low(t + half, 0.07);
     }
+    music_part(level, 'mid');
     if ((bar === 2) || (bar === 6)) {
         kit.mid(t, 0.05, 0);
     }
@@ -170,6 +174,7 @@ function music_drive_boss_kit(kit, s, t, half)
         kit.mid(t, 0.03, -0.2);
         kit.mid(t + half, 0.034, 0.2);
     }
+    music_part(level, 'high');
     kit.high(t, 0.014, 0.2);
     kit.high(t + half, 0.009, -0.2);
     if (s % 64 === 0) {

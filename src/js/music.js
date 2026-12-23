@@ -94,7 +94,10 @@ function schedule_music()
     const audible = !muted && (volume_settings.music > 0) && (volume_settings.master > 0);
     // the arcade and a flagship fight play the driving music (music_drive.js); the change lands on the next step, a
     // boss fight's with a hit
-    const drive = music_drive_level();
+    const flight_level = music_drive_level();
+    const own = ((state === 'playing') && arcade_task()?.music?.(flight_level)) || null;
+    const drive = own?.level ?? flight_level;
+    music_shares = own?.shares || {};
     const active = (settings_open || ['menu', 'playing', 'upgrade', 'transit', 'victory', 'finale', 'lane_clear'].includes(state)) && !document.hidden && audible;
     const level = active
         ? (state === 'menu')
@@ -121,7 +124,7 @@ function schedule_music()
         sound.next = now + 0.04;
         return;
     }
-    const p = world_audio[campaign.world];
+    const p = own?.theme || world_audio[campaign.world];
     // the music changes at once: the old one's notes fade out on its own bus (the author heard both at a flagship's
     // arrival), the new one starts at its level
     if (sound.drive !== drive) {
@@ -428,6 +431,33 @@ const sfx_by_kind = {
     frost_avalanche: sfx_frost_avalanche,
     frost_ends: sfx_frost_ends,
     frost_hand_hit: sfx_frost_hand_hit,
+    sun_flare: sfx_sun_flare,
+    sun_eyes: sfx_sun_eyes,
+    sun_growl: sfx_sun_growl,
+    sun_leap: sfx_sun_leap,
+    sun_bite: sfx_sun_bite,
+    sun_burn: sfx_sun_burn,
+    sun_note: sfx_sun_note,
+    sun_ember: sfx_sun_ember,
+    sun_piece: sfx_sun_piece,
+    sun_lamp_out: sfx_sun_lamp_out,
+    sun_seen: sfx_sun_seen,
+    sun_rail_loads: sfx_sun_rail_loads,
+    sun_rail: sfx_sun_rail,
+    sun_shroud: sfx_sun_shroud,
+    sun_shroud_falls: sfx_sun_shroud_falls,
+    sun_crowd: sfx_sun_crowd,
+    sun_column: sfx_sun_column,
+    sun_glass: sfx_sun_glass,
+    sun_night_calls: sfx_sun_night_calls,
+    sun_night_bursts: sfx_sun_night_bursts,
+    sun_eye_rises: sfx_sun_eye_rises,
+    sun_hurt: sfx_sun_hurt,
+    sun_eclipse: sfx_sun_eclipse,
+    sun_heart: sfx_sun_heart,
+    sun_risen: sfx_sun_risen,
+    sun_ends: sfx_sun_ends,
+    sun_dawn: sfx_sun_dawn,
 };
 // The sound that plays for `kind`: a gun with none of its own fires with the raiders'
 function sfx_kind(kind)
