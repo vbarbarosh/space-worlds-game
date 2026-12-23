@@ -412,12 +412,13 @@ const cases = [
             // the mouse: time runs while a press steers you and stands as it is let go; a click runs it until you are
             // there
             const pace = {};
+            // (a press by the game's own time: on a busy machine its frames are fewer, and a short one is a click)
             await page.mouse.move(1000, 300);
             await page.mouse.down();
-            await page.waitForTimeout(600);
+            await page.waitForFunction(() => window.__t('frost_run.pressed') > 0.45, null, {timeout: 8000});
             pace.held = await t('frost_run.pace');
             await page.mouse.up();
-            await page.waitForTimeout(500);
+            await page.waitForFunction(() => window.__t('frost_run.pace') < 0.1, null, {timeout: 4000}).catch(() => null);
             pace.let_go = await t('frost_run.pace');
             await page.mouse.click(1000, 300);
             await page.waitForTimeout(350);
