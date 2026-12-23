@@ -119,8 +119,9 @@ Three modes ([docs/modes.md](docs/modes.md) has each in detail):
                      Eclipse, a ring race and drifting debris close by in
                      Haven and Eclipse), at any window size, pixel ratio
                      and difficulty; see docs/performance-2026-10-05.md
-    bin/playtest     a bot plays arcade runs on a virtual clock (about a
-                     minute each) and counts per world and wave the hull
+    bin/playtest     a bot plays arcade runs on a virtual clock (the same
+                     seed flies the same run, to the last number) and
+                     counts per world and wave the hull
                      lost, kills off the screen, salvage left and, for
                      waves 1 and 2, the seconds with under 3 raiders in
                      play and how many are in play, flying
