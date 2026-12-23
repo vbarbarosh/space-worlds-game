@@ -122,99 +122,103 @@ function render_shock_waves()
     }
 }
 
-// The ripple a strong wave leaves on the picture (the author's video: a wave from the blast bends all it crosses,
-// pushing it out and letting it spring back): the frame drawn so far is copied once, and for each strong wave in view
-// redrawn in thin rings along the wave's band, each a little magnified about the blast, so what lies under the band
-// is pushed outward by up to shock_ripple_push px and comes back as the front passes on. Only on screen: nothing in
-// the world moves for it; only with full effects, and only while the frames keep up
-let shock_ripple_copy = null;
 // A wave this strong and up ripples the picture: a flagship's last blast (1), not a tank's (0.22): the ripple reads the
 // picture back, which a fight full of tanks' waves could not afford
 const shock_ripple_min = 0.5;
-// The push at its strongest (a flagship's last blast, just gone off), in screen px at a zoom of 1, and the rings
+// The push at its strongest (a flagship's last blast, just gone off), in screen px, and at most this share of the band
+// (from 0.32 on the picture would fold over at the band's back)
 const shock_ripple_push = 45;
-const shock_ripple_rings = 4;
-// A ring is drawn in arcs about this long, px
-const shock_ripple_arc = 220;
+const shock_ripple_share = 0.24;
+// The band is drawn in rings, each stretched to meet the next one, and a ring in arcs about this long, px
+const shock_ripple_rings = 5;
+const shock_ripple_arc = 130;
 // At most this many waves ripple in one frame: the strongest
 const shock_ripple_limit = 2;
 
+// The ripple a strong wave leaves on the picture: for each strong wave in view, a band behind its front is drawn again
+// from the frame so far, pushed outward: not at all at its outer edge, most at its middle, not at all at its inner
+// edge. So what lies under the band bends in one piece, as through a lens, and comes back as the front passes on. Only
+// on screen: nothing in the world moves for it; only with full effects, and only while the frames keep up
 function render_shock_ripple()
 {
-    // it reads the picture back, which makes the canvas draw the frame there and then: on a software canvas it cost 8
-    // to 10 ms for a flagship's wave at 1920 × 1080, so a machine whose frames already fall behind (the adaptive
+    // it reads the picture back, which makes the canvas draw the frame there and then: on a software canvas it costs 7
+    // to 13 ms for a flagship's wave at 1920 × 1080, so a machine whose frames already fall behind (the adaptive
     // resolution has stepped down, or given up) goes without it
     if (!full_fx || (resolution.level > 0) || resolution.futile) {
         return;
     }
     const waves = shock_waves.filter(v => (v.t > 0) && (v.strength >= shock_ripple_min) && in_view(v, v.r + v.band)).sort((a, b) => b.strength - a.strength).slice(0, shock_ripple_limit);
-    if (!waves.length) {
-        return;
-    }
-    if (!shock_ripple_copy) {
-        shock_ripple_copy = document.createElement('canvas');
-    }
-    if ((shock_ripple_copy.width !== canvas.width) || (shock_ripple_copy.height !== canvas.height)) {
-        shock_ripple_copy.width = canvas.width;
-        shock_ripple_copy.height = canvas.height;
-    }
-    const copy = shock_ripple_copy.getContext('2d', {alpha: false});
     // device px: the view's transform is dpr × (ox, oy + scale × (world − camera) × zoom)
     const k = dpr*scale*zoom;
-    const rings = [];
+    const bands = [];
     for (const w of waves) {
         const q = w.r/w.reach;
-        const push = shock_ripple_push*w.strength*Math.pow(1 - q, 1.1)*dpr*scale;
+        // the bend begins behind the front's bright line, which stays a circle
+        const wide = w.band*(1 - q*0.3)*k;
+        const front = w.r*k - wide*0.2;
+        const band = Math.min(front, wide*0.8);
+        const push = Math.min(shock_ripple_push*w.strength*Math.pow(1 - q, 1.1)*dpr*scale, band*shock_ripple_share);
         if (push < 0.5) {
             continue;
         }
         const cx = dpr*(ox + scale*(w.x - camera.x)*zoom);
         const cy = dpr*(oy + scale*(w.y - camera.y)*zoom);
-        const front = w.r*k;
-        const band = Math.min(front, w.band*(1 - q*0.3)*k*0.8);
-        // the ring is drawn in arcs, each in a small square of its own: a ring's own square is most of the screen, and a
-        // software canvas pays for all of it (9 ms a frame for a flagship's wave)
-        const arcs = clamp(Math.ceil(Math.PI*2*front/shock_ripple_arc), 8, 64);
-        // only the band is copied, a push deep more inward (what the rings draw from)
-        for (let j = 0; j < arcs; ++j) {
-            const box = shock_ripple_arc_box(cx, cy, Math.max(0, front - band - push - 2), front + 2, j*Math.PI*2/arcs, (j + 1)*Math.PI*2/arcs);
-            if (box) {
-                copy.drawImage(canvas, box[0], box[1], box[2], box[3], box[0], box[1], box[2], box[3]);
-            }
-        }
-        rings.push({cx, cy, front, band, push, arcs});
+        // in arcs, each in a small square of its own: a ring's own square is most of the screen, and a software canvas
+        // pays for all of it
+        const arcs = clamp(Math.ceil(Math.PI*2*front/shock_ripple_arc), 12, 96);
+        bands.push({cx, cy, front, band, push, arcs});
+    }
+    if (!bands.length) {
+        return;
     }
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    for (const v of rings) {
-        for (let i = 0; i < shock_ripple_rings; ++i) {
-            const outer = v.front - v.band*i/shock_ripple_rings;
-            const inner = Math.max(0, v.front - v.band*(i + 1)/shock_ripple_rings);
-            if (outer <= 0) {
-                break;
-            }
-            // the push swells and falls across the band, most at its middle; f magnifies about the blast
-            const d = v.push*Math.sin(Math.PI*(i + 0.5)/shock_ripple_rings);
-            const f = 1 + d/Math.max(1, (outer + inner)/2);
-            for (let j = 0; j < v.arcs; ++j) {
-                const a0 = j*Math.PI*2/v.arcs;
-                const a1 = (j + 1)*Math.PI*2/v.arcs;
-                const box = shock_ripple_arc_box(v.cx, v.cy, inner, outer, a0, a1);
-                if (!box) {
-                    continue;
-                }
-                ctx.save();
-                ctx.beginPath();
-                ctx.arc(v.cx, v.cy, outer, a0, a1);
-                ctx.arc(v.cx, v.cy, inner, a1, a0, true);
-                ctx.closePath();
-                ctx.clip();
-                ctx.drawImage(shock_ripple_copy, v.cx + (box[0] - v.cx)/f, v.cy + (box[1] - v.cy)/f, box[2]/f, box[3]/f, box[0], box[1], box[2], box[3]);
-                ctx.restore();
-            }
-        }
+    // (a pattern keeps the canvas as it is now, whatever is drawn on it after)
+    const paint = ctx.createPattern(canvas, 'no-repeat');
+    ctx.fillStyle = paint;
+    for (const v of bands) {
+        shock_ripple_draw(v, paint);
     }
     ctx.restore();
+}
+
+// One wave's band out of the frame (`paint`), an arc of a ring at a time: turned to the arc's own way out, the picture
+// is stretched along it, and across it by as much as it now lies further out
+function shock_ripple_draw({cx, cy, front, band, push, arcs}, paint)
+{
+    const half = Math.PI/arcs;
+    // (a stretch along one line for a whole arc: true for the arc's mean, a px off at its middle and its ends)
+    const mean = Math.sin(half)/half;
+    for (let i = 0; i < shock_ripple_rings; ++i) {
+        // the ring's two edges, and how far out the picture shown there was
+        const outer = front - band*i/shock_ripple_rings;
+        const inner = front - band*(i + 1)/shock_ripple_rings;
+        const outer_was = outer - push*Math.sin(Math.PI*i/shock_ripple_rings)**2;
+        const inner_was = inner - push*Math.sin(Math.PI*(i + 1)/shock_ripple_rings)**2;
+        const along = (outer - inner)/(outer_was - inner_was);
+        const across = (outer + inner)/(outer_was + inner_was);
+        const off = (outer - outer_was*along)*mean;
+        // (each a little over its edges, or what lies under shows through between two)
+        const lap = 0.7/outer;
+        for (let j = 0; j < arcs; ++j) {
+            const a = (j*2 + 1)*half;
+            const box = shock_ripple_arc_box(cx, cy, inner, outer, a - half, a + half);
+            if (!box) {
+                continue;
+            }
+            const c = Math.cos(a);
+            const s = Math.sin(a);
+            const xx = along*c*c + across*s*s;
+            const xy = (along - across)*c*s;
+            const yy = along*s*s + across*c*c;
+            paint.setTransform({a: xx, b: xy, c: xy, d: yy, e: cx + off*c - xx*cx - xy*cy, f: cy + off*s - xy*cx - yy*cy});
+            ctx.beginPath();
+            ctx.arc(cx, cy, outer + 0.7, a - half - lap, a + half + lap);
+            ctx.arc(cx, cy, Math.max(0, inner), a + half + lap, a - half - lap, true);
+            ctx.closePath();
+            ctx.fill();
+        }
+    }
 }
 
 // The square round an arc of a ring (radii inner to outer, angles a0 to a1) about cx, cy, cut to the canvas, in
