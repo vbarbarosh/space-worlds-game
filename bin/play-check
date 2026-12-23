@@ -1162,14 +1162,15 @@ const cases = [
             for (const {query, held} of screens) {
                 await open('dev', query);
                 await page.waitForTimeout(1500);
-                const v = await page.evaluate(page_canvases_lost, held);
+                const most = held ? 1 : 60;
+                const v = await page.evaluate(page_canvases_lost, {held, most});
                 if (v.count < 20) {
                     out.push(`${query}: only ${v.count} canvases were there to lose`);
                 }
                 if (v.blank.length) {
                     out.push(`${query}: after a loss drawn out of a blank canvas by ${v.blank.slice(0, 4).join('; ')}`);
                 }
-                if (v.other > (held ? 1 : 60)) {
+                if (v.other > most) {
                     out.push(`${query}: ${v.other.toFixed(1)}% of the picture is another after a loss`);
                 }
             }
@@ -1739,10 +1740,11 @@ function page_canvases_watched()
     };
 }
 
-// In the page: all its canvases lost, and the picture a second later beside the one before: how many there were, who
-// drew out of a blank one, and how much of the picture is another (%). `held`: a screen that stands still, compared by
-// its own canvas if it has one; a flight goes on meanwhile, so it is compared by its colours alone
-async function page_canvases_lost(held)
+// In the page: all its canvases lost, and the picture beside the one before, looked at each second until no more than
+// `most` of it is another (%), for ten seconds: how many there were, who drew out of a blank one, and how much is
+// another. `held`: a screen that stands still, compared by its own canvas if it has one; a flight goes on meanwhile, so
+// it is compared by its colours alone
+async function page_canvases_lost({held, most})
 {
     const view = (held && document.querySelector('#local_navigation_canvas, .arsenal-art')) || document.getElementById('arena');
     function look() {
@@ -1755,12 +1757,17 @@ async function page_canvases_lost(held)
     }
     const before = look();
     const count = window.canvases_lose();
-    await new Promise(v => setTimeout(v, 1000));
-    const after = look();
-    let other = 0;
-    for (let i = 0; i < before.length; i += 4) {
-        const off = Math.max(...[0, 1, 2, 3].map(v => Math.abs(before[i + v] - after[i + v])));
-        other += (off > 24) ? 400/before.length : 0;
+    const time0 = performance.now();
+    let other = 100;
+    // they come back over a few frames, the icons of a map last; on a busy machine that took two seconds and a half
+    while ((other > most) && (performance.now() - time0 < 10000)) {
+        await new Promise(v => setTimeout(v, 1000));
+        const after = look();
+        other = 0;
+        for (let i = 0; i < before.length; i += 4) {
+            const off = Math.max(...[0, 1, 2, 3].map(v => Math.abs(before[i + v] - after[i + v])));
+            other += (off > 24) ? 400/before.length : 0;
+        }
     }
     return {count, other, blank: [...window.canvases_blank]};
 }
