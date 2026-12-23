@@ -1666,7 +1666,7 @@ Frost Crystal.
 |---|---|---|
 | the ground | a lake of 4.8 × 3.2 km, the station in its north-west corner, the clock's face in its middle, 780 m in radius; no rocks; the same every run but for the columns of the third stage | `frost_ground`, `frost_face` |
 | your flight | a firm grip in place of the world's long drift (response 12, thrust 1,000), to be out of twelve lines in half a second | the task's `flight` |
-| time | runs while you steer: a key, a finger, the mouse held, a click until you are there; else it stands (at 1.5%), and who is loaded fixes his line on you; as you go on they all fire within 0.07 s | `frost_time`, `frost_stops`, `frost_goes` |
+| time | runs while you steer: a key, a finger, the mouse held, a click until you are there; else it stands (at 1.5%; before you first steer it comes to rest, so the first icicles wait), and who is loaded fixes his line on you; as you go on they all fire within 0.07 s | `frost_time`, `frost_stops`, `frost_goes` |
 | the cold | comes in after 6, 4.5, 3.5 s of standing, 1.6 times that until it has bitten once; 3 s later it bites, 4 every 0.6 s | `frost_cold` |
 | time run back (Space) | 0.75 s, for 50 of the pulse's bar: every icicle in the air flies home, and may hit on its way; your hull is what it was 3 s ago | `frost_back` |
 | the turbo | the world stands while it burns, 2.3 times as fast as elsewhere; whom you pass within 46 m costs 0.55 s more and breaks as time runs on, 0.055 s after the one before | `frost_cut` |

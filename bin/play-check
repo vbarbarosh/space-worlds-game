@@ -357,8 +357,8 @@ const cases = [
                 out.push(`the world's start: ${JSON.stringify(start)}`);
             }
             const time = await play(page_frost_time);
-            if ((time.stands > 12) || (time.runs < 90) || !time.hushed || time.plays) {
-                out.push(`an icicle in the air, a second with no key and 0.4 s with one: ${JSON.stringify(time)}, expected it to stand and then to fly, and the music to wait and then to play`);
+            if ((time.waits !== 12) || time.lost || (time.stands > 12) || (time.runs < 45) || !time.hushed || time.plays) {
+                out.push(`the first icicles, a minute with no key, a second more and 0.4 s with one: ${JSON.stringify(time)}, expected all twelve to stand and then to fly, and the music to wait and then to play`);
             }
             const ring = await play(page_frost_stop);
             if ((ring.lines !== 12) || (ring.gold !== 12) || (ring.n < 11) || ring.lost || (ring.points !== ring.owed) || (ring.pay !== ring.paid) || ring.again || ring.shots) {
@@ -3324,10 +3324,13 @@ function page_frost_ring(kind, x = player.x, y = player.y)
 // The world as it opens: twelve icicles in the air, no key for a second, then one held
 function page_frost_time()
 {
+    // (nobody steers for a minute as the world begins: the first icicles wait all the same)
+    const lost = page_frost_fly(60);
+    const waits = frost_run.darts.length;
     const [dart] = frost_run.darts;
-    const from = {x: dart.x, y: dart.y};
+    const from = {x: dart?.x, y: dart?.y};
     page_frost_fly(1);
-    const out = {stands: Math.round(distance(dart, from)), hushed: frost_hushed()};
+    const out = {waits, lost, stands: Math.round(distance(dart, from)), hushed: frost_hushed()};
     page_frost_fly(0.4, null, ['KeyD']);
     Object.assign(out, {runs: Math.round(distance(dart, from)), plays: frost_hushed()});
     return out;

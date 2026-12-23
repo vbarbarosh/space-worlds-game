@@ -55,9 +55,11 @@ const frost_stage_names = ['', 'The heart', 'The great clock', 'The mirror', 'Th
 // What a stage is told by as it begins
 const frost_stage_news = [null, null, ['THE GREAT CLOCK RISES', 'STAND BETWEEN TWO HOURS AS ONE STRIKES'], ['THE ICE IS A MIRROR', 'YOUR REFLECTION GOES AS YOU GO · FLY IT INTO THE COLUMNS'], null];
 
-// Time: how fast it runs as it stands, so that nothing looks like a picture; how fast it lets go and brakes (1/s); how
-// short a gap between two keys is none, and how short a press of the mouse is a click (s)
-const frost_time = {still: 0.015, runs: 18, brakes: 14, blink: 0.07, click: 0.3};
+// Time: how fast it runs as it stands, so that nothing looks like a picture, and by when it has come to rest while you
+// have not steered yet (s of the world's own), so that what is in the air as a stage begins waits for you however long
+// you read; how fast it lets go and brakes (1/s); how short a gap between two keys is none, and how short a press of the
+// mouse is a click (s)
+const frost_time = {still: 0.015, rests: 0.16, runs: 18, brakes: 14, blink: 0.07, click: 0.3};
 // The cold: after how long standing it comes in (s, the screen's), how long until it bites, what it takes and how often
 const frost_cold = {waits: {chill: 6, normal: 4.5, overload: 3.5}, comes: 3, harm: 4, again: 0.6, thaws: 1.6};
 // Time run back: how long it does (s), what it costs of the pulse's bar and what it needs, how fast an icicle flies
@@ -366,7 +368,8 @@ function frost_pace(dt)
             sfx(stands ? 'frost_stop' : 'frost_go');
         }
     }
-    const wanted = stands ? frost_time.still : Math.max(0.35, steer || 1);
+    const still = frost_time.still*(s.woke ? 1 : clamp(1 - s.t/frost_time.rests, 0, 1));
+    const wanted = stands ? still : Math.max(0.35, steer || 1);
     s.pace += (wanted - s.pace)*(1 - Math.exp(-dt*((wanted > s.pace) ? frost_time.runs : frost_time.brakes)));
     s.stood = stands ? s.stood + dt : 0;
     if (stands) {
