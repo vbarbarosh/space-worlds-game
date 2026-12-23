@@ -270,9 +270,8 @@ function render_marksman_aims()
 function render_enemies()
 {
     for (const enemy of enemies) {
-        // a flagship's nest is drawn by its duel (boss_duels.js), a raider of a world's task by the task (arcade_tasks),
-        // and so is a juggernaut (arcade_juggernauts.js)
-        if (!in_view(enemy, enemy.r + 40) || enemy.duel_owner || enemy.task || enemy.juggernaut) {
+        // a flagship's nest is drawn by its duel (boss_duels.js), a raider of a world's task by the task (arcade_tasks)
+        if (!in_view(enemy, enemy.r + 40) || enemy.duel_owner || enemy.task) {
             continue;
         }
         const color = (enemy.flash > 0) ? '#e5faff' : enemy.color || pink;

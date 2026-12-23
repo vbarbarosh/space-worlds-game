@@ -146,7 +146,7 @@ A gun with no sound of its own would fire with the raiders' of its kind
 | `enemy_railgun` | a raider's rail gun | 0.12 s | one crack and the sky rolling after it, heard across the field |
 | `enemy_beam` | a raider's beam, a flagship's, Ion Reach's arc pylons | 0.1 s | steady current |
 | `enemy_missile` | a raider or a flagship launches a missile (dart, seeker, torpedo) | 0.18 s | a motor going off and rising, a warning as much as a shot |
-| `kill` | a raider breaking up, over its blast; a Dustfall cliff falling; a flagship's part destroyed or rammed | 0.09 s | plates and rivets let go |
+| `kill` | a raider breaking up, over its blast; a cliff falling on Dustfall's Scroll lane; a flagship's part destroyed or rammed | 0.09 s | plates and rivets let go |
 | `wreck` | a raider's end, a moment after its blast | 0.12 s | what its world makes of a wreck ([below](#how-a-recording-plays)) |
 
 ### Explosions
@@ -347,7 +347,11 @@ part of the game has to call for most of these.
 | `train_couple`, `train_cut`, `train_brakes`, `train_bell` | the same train's wagons: a coupling knocking home, as what is left closes up; a wagon broken and the string behind it let go; the string's brakes as it rolls to a stop; a bell as a train comes to it, faster the nearer it is |
 | `train_crash`, `train_blow`, `train_note`, `cargo_loose` | a crash: the engine striking the first wagon; each wagon that goes up, and a note with it, one step up the scale from the last; a wagon that goes up by itself, its cargo bursting open |
 | `train_tug`, `train_switch` | a tug taking hold of a loose wagon (it jumps away with it by `portal`); a switch thrown |
-| `juggernaut_charge`, `juggernaut_stun`, `juggernaut_plate`, `juggernaut_buried` | Dustfall's juggernauts in the arcade (`src/js/arcade_juggernauts.js`): its drive winding up before a charge; the charge ending in a rock; a shot its plating shrugs off; a cliff come down on it. It arrives with `event_danger`, and five buried ring `upgrade` |
+| `worm_slide`, `worm_roar`, `worm_lunge`, `worm_sink`, `worm_rise` | Dustfall's worm in the arcade's Free kind (`src/js/arcade_worm.js`, `src/js/arcade_worm_sound.js`): stones over its back, a loop from where it is, louder the faster it runs; its roar as it rears; the lunge; the sand sinking away where it dives, and its mouth coming up there |
+| `worm_snap`, `worm_gulp`, `worm_note`, `worm_fuel` | the same worm's meals: its jaws; one going down, and a note with it, a step up the scale from the last; fuel catching fire in it, and then its breath, `swarm_fire`'s loop |
+| `worm_spit`, `worm_scrape`, `worm_harpoon_shot`, `worm_harpoon` | you out of its throat again; you, or the Sawtooth's blade, along its plates; a harpooner's line fired, and struck home |
+| `worm_tracks`, `worm_track`, `worm_whole`, `worm_saw` | what it hunts: the engines and links of the columns, a loop; a track of the harvester coming off; the harvester going down whole; the Sawtooth's blade, a loop that slows where it is stuck |
+| `worm_comes`, `worm_ride`, `worm_leap` | the ride: the ground swelling under you, and a breath of silence; you on its head; its leap |
 | `star_burst`, `star_fire`, `star_rise`, `star_tongue`, `star_flash` | Nova Forge's star in the arcade's Free kind (`src/js/arcade_escape.js`, `src/js/arcade_escape_sound.js`): the star bursting as you arrive; the fire behind you, a loop that grows as it nears; a surge in it as it closes in; a tongue striking; a flash. A flash is told with `event_danger` |
 | `relay_lit`, `door_open`, `door_shut`, `door_burst`, `crew_aboard` | the same world's doors and crews: a relay lit (all of them ring `upgrade`); a door sliding open, shutting behind you, and giving way to the fire, as a bulkhead does; a crew taken aboard |
 | `wire_tie`, `wire_live`, `wire_snap` | Ion Reach's live wire in the arcade's Free kind (`src/js/arcade_circuit.js`, `src/js/arcade_circuit_sound.js`): the wire tied to a pylon, a step up the scale with each; its hum while it is on you, a loop that rises as it is stretched; the wire snapping, or a link cut |
@@ -596,16 +600,23 @@ over the root.
   grit blows across the screen.
 - **Flight:** "low-gravity drift": you coast, slow to turn and stop; shots
   fly farther; rocks are solid cover that enemy fire wears down.
-- **Cliffs (arcade):** six rock faces; struck, a cliff rumbles for 0.6 s
+- **In the arcade's Free kind** a great worm lives under the dunes, and you hear it
+  before you see it: stones over its back, behind you, on the side it is on
+  (`worm_slide`). Your engine is what it hears, so letting go of the keys is a
+  sound too: silence, then the sand sinking. What it swallows goes down with a
+  gulp and a note, up the scale through one meal.
+- **Cliffs (its Scroll lane):** six rock faces; struck, a cliff rumbles for 0.6 s
   ("ROCKFALL", `mine`) and falls (`kill`), crushing raiders and you and
-  leaving rubble. Half the squadrons warp in under a cliff.
+  leaving rubble.
 - **Raiders:** the Dune Marauders, with missiles (`enemy_missile`, reloading
   twice as slowly in the arcade); a third are marksmen. Elites charge.
   Events: jammer, convoy.
 - **Flagship, the Sawtooth:** coasts; missiles from its hatches, flak from its
   pods, a spinning saw charge (`boost`) that leaves bursts of dust. In the
-  arcade it jousts: its blade lets half a shot through, and a charge that ends
-  on a rock stuns it with its hull open (`kill` as it rams).
+  arcade's Free kind its saw sticks in the sand at the end of a charge, its loop
+  (`worm_saw`) slowing to nothing: then the worm can bite it. On a Scroll lane it
+  jousts: its blade lets half a shot through, and a charge that ends on a rock
+  stuns it with its hull open (`kill` as it rams).
 - **Music:** G minor pentatonic, a caravan's trot: a twanging plucked string
   over a drone of the root and fifth, a picked low string, a hand drum.
 - **Its sounds can carry:** dry and gritty: sand, stone, rockfalls, the saw.
@@ -634,7 +645,7 @@ over the root.
   in its second phase. On an arcade Scroll lane a turning shell with two gaps;
   its arcs light every plate but the gaps (`enemy_beam`, then `storm`). In
   Free it rolls over the web, its drive winding up before each roll
-  (`juggernaut_charge`), and a loop closed round it opens it.
+  (`wheel_winds`), and a loop closed round it opens it.
 - **Music:** A minor, a brisk rain of notes: glassy digital notes with two
   echoes and an arpeggio between them, a sub bass, a thin pad, tight hats.
 - **Its sounds can carry:** electricity: crackle, hum, thunder.

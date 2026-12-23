@@ -361,16 +361,17 @@ function boss_attack_begin(v, s, p, name)
     boss_attack_kinds[p.kind].begin(v, s, s.attack);
 }
 
-// An attack ends: a stall opens the hull, and the next waits for the gap
+// An attack ends: a stall (s, or a table of them by the arcade's mode) opens the hull, and the next waits for the gap
 function boss_attack_end(v, s)
 {
-    const p = s.attack.p;
+    const given = s.attack.p.stall || 0;
+    const stall = given.normal ? arcade_mode_pick(given) : given;
     s.attack = null;
-    if (p.stall) {
-        boss_expose(v, s, p.stall);
+    if (stall) {
+        boss_expose(v, s, stall);
     }
     if (s.design) {
-        s.gap = s.design.gap + (p.stall ? p.stall*0.6 : 0);
+        s.gap = s.design.gap + stall*0.6;
     }
 }
 
@@ -1591,7 +1592,8 @@ function boss_hull_draw(v, s)
         ctx.font = `bold ${Math.round(12/zoom)}px ui-monospace,monospace`;
         ctx.textAlign = 'center';
         ctx.fillStyle = boss_open_color;
-        ctx.fillText(`EXPOSED · ${s.exposed.toFixed(1)} S`, v.x, v.y - v.r*(boss_duel_kinds[s.duel?.kind]?.above || 1.6));
+        // (clear of its drawing, which is 1.77 of its radius to each end, when it points up or down)
+        ctx.fillText(`EXPOSED · ${s.exposed.toFixed(1)} S`, v.x, v.y - v.r*(boss_duel_kinds[s.duel?.kind]?.above || 1.95));
     }
 }
 

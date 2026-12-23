@@ -40,10 +40,10 @@ function rock_weight(rock)
 }
 
 // A rock that stands where it is, whatever shoves it, and breaks its own way: a cliff falls (arcade_cliffs.js), a
-// great slag rock never breaks (arcade_escape.js)
+// great rock never breaks (Nova Forge's slag, arcade_escape.js; Dustfall's mesas, arcade_worm.js)
 function rock_rooted(rock)
 {
-    return ['cliff', 'slag'].includes(rock.type);
+    return ['cliff', 'great'].includes(rock.type);
 }
 
 // Shove a rock by `dv` m/s for a weight of 1, along (nx, ny): a rooted one does not move

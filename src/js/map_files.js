@@ -8,7 +8,7 @@
 
 // The kinds a map file may hold besides its size and station, each where the game has it (bin/build checks the
 // same): holes in the campaign and arcade Eclipse, storms in Ion Reach and Nova Forge (flares there), pylons and
-// charge fields in Ion Reach, spires in Obsidian, cliffs in arcade Dustfall; the Races mode has no world tricks
+// charge fields in Ion Reach, spires in Obsidian, cliffs on Dustfall's Scroll lane; the Races mode has no world tricks
 const map_kinds = ['fields', 'caches', 'holes', 'storms', 'pylons', 'charge_fields', 'spires', 'cliffs'];
 
 // The layout of the map being made: the campaign's (the Races mode's too), arcade Free's, or a Scroll run's lane
@@ -66,7 +66,7 @@ function map_kind_here(kind)
     case 'spires':
         return (campaign.world === spire_world) && tricks;
     case 'cliffs':
-        return arcade.active && (campaign.world === cliff_world);
+        return (campaign.world === cliff_world) && (map_layout() === 'lane');
     default:
         return true;
     }
@@ -201,7 +201,7 @@ function map_file_spires()
     return true;
 }
 
-// The map file's cliffs (arcade Dustfall), each with its hull and the rubble its fall leaves, or null (cliffs_generate)
+// The map file's cliffs (Dustfall's lane), each with its hull and the rubble its fall leaves, or null (cliffs_generate)
 function map_file_cliffs(hp)
 {
     const list = map_file_list('cliffs');

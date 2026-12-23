@@ -58,8 +58,8 @@ const arcade_modes = {
 // A world's task: its own way through a Free world's six waves (a run of eight worlds flew as the same six waves
 // eight times, so each world gets a task of its own, one world at a time). A task is its world's entry here (by the
 // world's number, Haven 0), a set of hooks the waves ask; each may be left out, and a world with no task flies its
-// waves as it always did. A Scroll lane has none. arcade_train.js is Haven's, arcade_swarm.js Verdant's,
-// arcade_juggernauts.js Dustfall's, arcade_circuit.js Ion Reach's, arcade_escape.js Nova Forge's.
+// waves as it always did. A Scroll lane has none. arcade_train.js is Haven's, arcade_swarm.js Verdant's, arcade_worm.js
+// Dustfall's, arcade_circuit.js Ion Reach's, arcade_escape.js Nova Forge's.
 //   wave_start(n)   a wave begins (the first one: the world)
 //   update(dt)      each frame of the world after its first, between waves too
 //   source(size)    where the build-up's next squadron comes from and how many of its `size` come now:
@@ -105,11 +105,14 @@ const arcade_modes = {
 //   wave(v, kind)   a ring of yours reaches v (pulse_hit): the share of its damage that is done, all of it when it says
 //                   nothing; holds(v): whether v stands still and holds its fire (stasis_scale)
 //   ram(v)          what running into v takes of your hull, null for its type's (update)
+//   low(v)          whether v is on the ground now, so that you fly over it (update, bodies_resolve)
 //   draws_in()      whether all salvage comes to you, from anywhere (update_pickups)
+//   safe()          whether nothing harms you now (damage_player)
 //   held()          whether the streak's time stands still (streak_held)
 //   counts()        whether the task says a count of its own, so the chain's is not shown (pulse_chain_update)
 //   push            what the push wave is for here, in words, for the run's first crowd (arcade_update)
 // And it draws and sounds what it has:
+//   covers          true where its ground covers the whole view: the sky under it is not drawn (render)
 //   draw            by layer (arcade_task_draw): ground (on the map, under all that flies), under and over (the raiders),
 //                   top (over your ship), light (over the whole view), marks (on the screen's edge), and
 //                   map(draw, sx, sy, w, h, left, top), what the chart and the minimap show of it
@@ -323,6 +326,12 @@ function arcade_mode_pick(values)
 function arcade_task()
 {
     return (arcade.active && !arcade_lane_kind() && arcade_tasks[campaign.world]) || null;
+}
+
+// Whether a raider is on the ground, under you: neither runs into the other (arcade_tasks: low)
+function arcade_low(v)
+{
+    return !!arcade_task()?.low?.(v);
 }
 
 // One layer of what the world's task draws (arcade_tasks: draw)
@@ -732,12 +741,6 @@ function arcade_squad_form(size)
     const mix = arcade_squad_mix(type, size);
     // on a Scroll lane most squadrons come as a formation across the screen (arcade_scroll.js)
     if (ahead && arcade_scroll_formation(type, size, elite, mix)) {
-        return;
-    }
-    // in Dustfall a share of them warp in under a cliff (arcade_cliffs.js), in one line
-    const spot = !ahead && cliff_squad_spot();
-    if (spot) {
-        arcade_squad_line(type, size, Math.atan2(spot.y - player.y, spot.x - player.x), elite, mix, distance(spot, player));
         return;
     }
     // a pincer: the line split to both sides of you; on a lane, to the two front corners

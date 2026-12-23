@@ -92,17 +92,35 @@ ships. "Modes" is arcade, campaign or both.
   `src/js/deposits.js` (the reserve and its cutting), `src/js/mining.js`;
   `resolve_solid_ore` in `src/js/flight.js`.
 
-### Cliffs (arcade Dustfall)
+### Cliffs (arcade Dustfall, Scroll)
 
-- Six rock faces round the middle of the arcade's Dustfall, each leaning over
-  a strip of ground it would fall on (its fall zone, drawn faint, warmer with
-  raiders under it). Shoot the crack in its foot: broken, it rumbles and
-  falls, crushing what is in the zone (raiders, and you) and leaving its
-  rubble there as rocks; where it stood is open. Half of Dustfall's squadrons
-  warp in under a cliff, and the guns turn to a crack with raiders under it.
+- Six rock faces along Dustfall's Scroll lane, each leaning over a strip of
+  ground it would fall on (its fall zone, drawn faint, warmer with raiders under
+  it). Shoot the crack in its foot: broken, it rumbles and falls, crushing what is
+  in the zone (raiders, and you) and leaving its rubble there as rocks; where it
+  stood is open. The guns turn to a crack with raiders under it.
 - Solid; your shots damage it, a bar once hit; raiders' shots stop on it.
-  Arcade, Dustfall only. Where: `src/js/arcade_cliffs.js`; numbers in
+  Scroll, Dustfall only. Where: `src/js/arcade_cliffs.js`; numbers in
   [balance.md](balance.md#dustfalls-cliffs).
+
+### The worm and its desert (arcade Dustfall, Free)
+
+- **The worm:** it follows your line, dives where that ends in silence and comes
+  up there, and lunges at you now and then. A ring longer for every three it
+  swallows. Out of the sand its body is a wall; under it, a ridge.
+- **Your line:** gold, where your engine burned. The worm takes what is on it.
+- **Crawlers:** one bite each, in a column behind one that has a gun.
+- **Tankers:** their fuel burns in the worm for 4.5 s, and it breathes fire.
+- **Haulers:** count as four. Three bites, or one from below.
+- **Runners:** raiders in plates, on your line right behind you. They only ram.
+- **Harpooners:** trucks with a line each. Two lines hold the worm. Your guns take
+  them.
+- **The harvester:** a refinery on four tracks with two guns. Each track takes
+  its bites; with none it stands, and goes down whole.
+- **Mesas:** stone. By one the worm does not hear you.
+- None of what drives on the sand is solid: you fly over it. Arcade Free, Dustfall
+  only. Where: `src/js/arcade_worm.js`, drawn by `src/js/arcade_worm_draw.js`;
+  numbers in [balance.md](balance.md#dustfalls-worm).
 
 ### The great train (arcade Haven, Free)
 

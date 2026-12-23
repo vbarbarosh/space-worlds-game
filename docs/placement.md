@@ -40,8 +40,8 @@ Every thing you act on has a range, taken from the code:
   starts and ends there, so the rest is measured from it. **In the arcade,
   where its world's shape puts it** (`arcade_shapes`,
   `src/js/arcade_shapes.js`; in Free a world's task may set another): each
-  arcade world has its own size and proportions (4.6 × 3 km boards to Dustfall's
-  7.6 × 6.6 km and Obsidian's 5.6 × 8), its station in the middle, at an end or
+  arcade world has its own size and proportions (4.6 × 3 km boards to Eclipse's
+  7.6 × 6 km and Obsidian's 5.6 × 8), its station in the middle, at an end or
   on a rim, and its rock fields in a pattern of its own (strewn, a band, a ring,
   a belt, columns, outcrops). The rules below hold for every shape. *Checked.*
 - **Its shelter (900 m) holds no portal, gate or fight.** The space round
@@ -176,12 +176,13 @@ start line on the five places along it (298 m from its middle).
   the most.** What you must fly through, touch or light is never shut by a
   rock the dice threw. *Checked* over many ways; placed by `escape_generate`,
   `src/js/arcade_escape.js`.
-- **Dustfall's juggernauts (arcade Free) come in 900 m from you, 200 m inside
-  the map's edge, off the depot (100 m and its own size beyond the shield's
-  ring), 40 m clear of every rock and out of every standing cliff's fall
-  zone.** A juggernaut never arrives inside a rock, on the depot or already
-  under a cliff. Not checked by `bin/map-check`: the place is found as each
-  comes in (`juggernaut_spawn_spot`, `src/js/arcade_juggernauts.js`), the
-  first of sixteen bearings that fits, the last one toward the map's middle.
+- **Dustfall's desert (arcade Free) is laid by dice each run and kept empty: five
+  mesas on it and no other rock; the worm at its largest passes between any two
+  of them; the first column has its place within sight of where you are set down;
+  the harvester comes in 60 m or more clear of every mesa.** You draw your line
+  where you like, and nothing you must lead the worm to stands against stone.
+  *Checked* over many deserts; laid by `worm_generate`, `worm_column_new` and
+  `worm_harvester_new`, `src/js/arcade_worm.js`. A later column comes in 380 m or
+  more from the others and 110 m clear of the mesas on its first 600 m.
 - Storm and flare zones keep 200 m beyond their edge from a gate
   (`src/js/environment.js`).

@@ -307,14 +307,14 @@ function update(dt, frame_dt = dt)
             }
         }
     }
-    // With no raider close the guns mine: any rock in the arcade that breaks (a great slag rock never does); in
+    // With no raider close the guns mine: any rock in the arcade that breaks (a great one never does); in
     // the campaign the rock you point at, or any while you follow a mining stage (mining.js)
     const pointed = arcade.active ? null : ore_pointed();
     if ((near > 600) && (arcade.active || pointed || mining_aim())) {
         for (let i = 0; i < ore_nodes.length; ++i) {
             const v = ore_nodes[i];
             const d = distance(v, player);
-            if ((v.hp > 0) && (d < 650) && (d < near) && (v.type !== 'slag') && (!pointed || (v === pointed)) && ((v.type !== 'cliff') || cliff_idle_target(v)) && (!lane || in_view(v, 0))) {
+            if ((v.hp > 0) && (d < 650) && (d < near) && (v.type !== 'great') && (!pointed || (v === pointed)) && ((v.type !== 'cliff') || cliff_idle_target(v)) && (!lane || in_view(v, 0))) {
                 near = d;
                 target = v;
             }
@@ -427,7 +427,7 @@ function update(dt, frame_dt = dt)
         if (v.type === 'shooter') {
             move = (d < 220) ? -0.6 : (d < 320) ? 0.18 : 1;
             v.fire_cd -= enemy_dt;
-            if ((v.fire_cd <= 0) && (v.age > 0.8) && !v.race_leave) {
+            if ((v.fire_cd <= 0) && (v.age > 0.8) && !v.race_leave && !v.unarmed) {
                 // you, a race's rivals and the guards move fast: the shot leads them
                 enemy_fire(v, ((waypoint === player) || waypoint.rival || waypoint.guard_ship) ? raider_aim(v, waypoint, 180 + threat_wave()*4) : a, 180 + threat_wave()*4);
                 v.fire_cd = Math.max(1.2, 2.1 - threat_wave()*0.04)*raider_reload(v);
@@ -485,7 +485,7 @@ function update(dt, frame_dt = dt)
         v.x = clamp(v.x, 24, world.w - 24);
         v.y = clamp(v.y, 24, world.h - 24);
         update_enemy_portal(v, enemy_dt);
-        if (d < v.r + player.r) {
+        if ((d < v.r + player.r) && !arcade_low(v)) {
             // in the arcade you both bounce off, its course knocked off and its hull hurt by the crash (blasts.js)
             if (arcade.active) {
                 crash_ram(v);

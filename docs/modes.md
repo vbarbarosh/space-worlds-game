@@ -44,10 +44,9 @@ stand**), and a kill drops a repair kit, one in 20 s at most.
 
 ### A world's task
 
-Each world is to get a task of its own for its waves, one world at a time;
-a world with none flies the waves above. A Scroll lane has no task. In
-Dustfall the task is flown over the waves; Haven's, Verdant's, Ion Reach's
-and Nova Forge's take their place.
+Each world is to get a task of its own in place of its waves, one world at a
+time; a world with none flies the waves above. A Scroll lane has no task. Haven,
+Verdant, Dustfall, Ion Reach and Nova Forge have theirs.
 
 Haven's is **chase the great train**: no waves, no depot. One long train runs
 round and round on rails of light, and you wreck it with its own wagons. Break
@@ -134,23 +133,46 @@ what to do next, and its arrow alone is enough to learn the world by. The map
 shows the hives and every thornling, and the cleared screen pays for each one
 burnt.
 
-Dustfall's is **bury the juggernauts**. As each of the five waves begins, a
-Dune Marauder juggernaut comes in, plated all round, and comes for you,
-slower than you cruise. Your guns barely mark it. Lead it under one of the
-world's six cliffs and stand clear of the cliff's fall zone: the guns turn
-to the crack, the cliff falls, and the juggernaut is buried at once. When it
-has you lined up it stops, shows the lane of its charge and runs it; a rock
-or a cliff in the lane stuns it for a few seconds, the lesson the Sawtooth
-then asks for. The wave's squadrons are its escort. Buried, or ground down
-by the guns the slow way, the wave's crest comes, its escort's last
-squadron, then the breather and the next juggernaut; after the fifth, the
-Sawtooth. Nothing fails: six cliffs stand for five juggernauts, and with
-none left the guns grind one down in about a minute. While the task runs the
-guns turn to a crack only for the juggernaut, or where you point, so no
-cliff is spent on its escort by itself. The card counts the juggernauts
-buried, of 5, and points to the nearest cliff still standing, the map marks
-the juggernaut and the cliffs, and the world's cleared screen pays for the
-burials in score.
+Dustfall's is **wake the worm**: no waves, no depot. You fly over the dunes, and
+a great worm sleeps under them. One rule carries the world: it goes where your
+engine burns. Your way is drawn behind you as a gold line, the worm follows it as
+fast as you fly, and all that is on it is swallowed. The Marauders cross the
+desert in plated columns that no gun marks and none aims at, so you draw your
+line through them. One meal pays the more the longer it goes on: each one
+swallowed counts one more than the last, a note higher, and makes the worm a
+piece longer. Two columns on one line pay nearly twice what two meals do.
+
+The same rule works the other way round. Cut your engine, and after 0.4 s the
+worm dives and comes up right under the place where the noise ended, round all
+that stands there. That is how it takes what is too large for a bite, and you,
+if you stay. By a mesa the ground is stone and carries no sound. Every few
+seconds it rears, roars and lunges straight at you: a step aside, and it takes
+those behind you. Swallowed, you come out again ahead of it for a tenth of your
+hull.
+
+Four stages, the desert laid anew each run:
+
+- **the first bite**: columns of crawlers, a tanker in some, whose fuel has the
+  worm breathe fire for a while; and runners, plated too, which chase you in
+  single file on your own line, right in front of it;
+- **the harpooners**: haulers come, which take three bites or one from below; and
+  crews who want the worm for themselves. Two of their lines hold it down, until
+  your guns take one: those they do mark;
+- **the harvester**: a refinery on four tracks, which lets crawlers down behind
+  it. Lead the worm over the tracks, one after another. With the last one gone it
+  stands, and from below the worm takes it whole;
+- **the Sawtooth**: the flagship. Its blade throws the worm off and cuts rings
+  from its tail. But each charge ends with its saw stuck in the sand, and then
+  the worm can bite it, the deeper the longer you have fed it.
+
+When it has the Sawtooth too it comes for you, and you ride it: for 17 s it goes
+where you point, nothing can harm you, and all that flees before you goes down
+whole. Then it leaps, you are off at the top, and it dives.
+
+A death costs a life and starts again at the stage it came in. The card says
+what to do next, and its arrow alone is enough to learn the world by. The map
+shows the worm, your line and the columns, and the cleared screen pays for each
+one swallowed.
 
 Nova Forge's is **outrun the star**: no waves, no depot, one way. The star
 bursts as you arrive, a wall of fire comes from the west and swallows the
@@ -255,7 +277,8 @@ own way to be won:
   circling you with its fans and strafing runs;
 - the Thorn Beetle (Verdant) is a hive that flies, and opens to your guns when
   its own swarm burns beside it; on a Scroll lane its own nests shield it;
-- the Sawtooth (Dustfall) stuns itself on a rock it charges into;
+- the Sawtooth (Dustfall) sticks in the sand after a charge, and there its worm
+  can bite it; on a Scroll lane it stuns itself on a rock it charges into;
 - the Storm Wheel (Ion Reach) opens to your guns when a loop of lightning
   closes round it; on a Scroll lane it is hurt through the gaps of its turning
   shell;
@@ -282,11 +305,11 @@ Three worlds change the fight, in the arcade and the campaign alike:
   alike, so a spire covers whoever keeps it between them and the guns; a
   spire is solid and nothing breaks it.
 
-Each arcade world has a shape of its own: its size (up to Dustfall's 7.6 ×
-6.6 km) and proportions (Obsidian 5.6 × 8 km tall, Cryosphere 8.8 × 5.4 km
-wide, Nova Forge a corridor of 21.6 × 3.6 km, Haven, Verdant and Ion Reach
-boards of 4.6 × 3 km or a little less), its station in the middle, at an end or
-on a rim, and its rock fields strewn, in a ring, a belt, columns or outcrops.
+Each arcade world has a shape of its own: its size (up to Cryosphere's 8.8 ×
+5.4 km) and proportions (Obsidian 5.6 × 8 km tall, Nova Forge a corridor of
+21.6 × 3.6 km, Haven, Verdant, Dustfall and Ion Reach boards of 4.8 × 3.2 km or
+a little less), its station in the middle, at an end or on a rim, and its rock
+fields strewn, in a ring, a belt, columns or outcrops.
 
 ### The depot and the reactor
 

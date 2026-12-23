@@ -1,7 +1,7 @@
 // The arcade's worlds each have a shape of their own (the campaign's maps are drawn from world_extents, far larger):
 // its size and proportions, where its station stands, how its rock fields lie and which portal crossings it has. The
-// world's own rules are placed round that as in any map: Dustfall's cliffs on their ring, Eclipse's hole where its
-// shape sets it, the storms and the planet at their offsets from the station. Before 2026-10-19 every arcade world
+// world's own rules are placed round that as in any map: Eclipse's hole where its shape sets it, the storms and the
+// planet at their offsets from the station. Before 2026-10-19 every arcade world
 // was the same 7.2 × 5.6 km with the station in its middle and its fields strewn alike.
 
 // Each world, Haven to Eclipse (campaign.world): scroll, its lane's length on a Scroll run, in m (the world stretched
@@ -15,9 +15,9 @@ const arcade_shapes = [
     // a long river valley: the station at its west end, the fields a band along the middle the current runs down
     // (its Scroll lane's and a map file's; in Free its task has a smaller ground of its own: arcade_swarm.js)
     {scroll: 19000, extent: [9600, 4400], station: [0.2, 0.5], fields: 'band', crossings: [[[0.45, 0.1], [0.95, 0.9]], [[0.45, 0.9], [0.95, 0.1]]]},
-    // a broad canyon floor: the station on its south rim, the fields in outcrops, the cliffs' ring (cliffs) north of
-    // the middle, clear of the depot so all six stand
-    {scroll: 18000, extent: [7600, 6600], station: [0.5, 0.8], fields: 'clusters', cliffs: [0.5, 0.4], crossings: [[[0.07, 0.1], [0.93, 0.1]], [[0.08, 0.5], [0.92, 0.5]]]},
+    // a broad canyon floor: the station on its south rim, the fields in outcrops (its Scroll lane's and a map file's; in
+    // Free its task has a smaller ground of its own: arcade_worm.js)
+    {scroll: 18000, extent: [7600, 6600], station: [0.5, 0.8], fields: 'clusters', crossings: [[[0.07, 0.1], [0.93, 0.1]], [[0.08, 0.5], [0.92, 0.5]]]},
     // a square storm field: the station in the middle, the fields a ring round it, the storms between
     {scroll: 18000, extent: [6400, 6400], station: [0.5, 0.5], fields: 'ring', crossings: [[[0.1, 0.1], [0.9, 0.9]], [[0.1, 0.9], [0.9, 0.1]]]},
     // tall and deep: the station at the top, a belt of rock across the planet's side below it
@@ -49,6 +49,8 @@ const arcade_cluster_apart = 540;
 
 // the zoom you had before a world showed more of itself (arcade_view_begin), null while it is yours
 let arcade_view_mine = null;
+// the zoom the world gave you
+let arcade_view_given = 1;
 
 // A world whose task needs more in view than you have: at least `half` m above and below you, and no closer than the zoom
 // `most`. Your own comes back with the next map (arcade_view_end)
@@ -61,6 +63,19 @@ function arcade_view_begin(half, most)
     if (wide < arcade_view_mine) {
         zoom_target = null;
         zoom_apply(wide);
+        sync_zoom_controls(wide);
+    }
+    arcade_view_given = zoom_target ?? zoom;
+}
+
+// More of it as its task goes on, eased; a view you have set yourself since is left as it is
+function arcade_view_widen(half)
+{
+    const wide = clamp(Math.round(H/2/half*100)/100, 0.5, 2);
+    const now = zoom_target ?? zoom;
+    if ((arcade_view_mine !== null) && (Math.abs(now - arcade_view_given) < 0.011) && (wide < now)) {
+        zoom_target = wide;
+        arcade_view_given = wide;
         sync_zoom_controls(wide);
     }
 }

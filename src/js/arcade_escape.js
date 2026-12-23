@@ -389,7 +389,7 @@ function escape_lay_rocks(random)
         const door = s.doors[n - 1];
         for (const side of escape_flash_gaps[n] ? [-1, 1] : []) {
             const at = {x: door.x - escape_slag_door[0] - random()*60, y: door.gap + side*(escape_slag_door[1] + random()*60)};
-            great.push(ore_node_new({...at, r: 70 + random()*14, hp: 1e6, max_hp: 1e6, type: 'slag', field: -1, angle: random()*6.28, flash: 0}));
+            great.push(ore_node_new({...at, r: 70 + random()*14, hp: 1e6, max_hp: 1e6, type: 'great', field: -1, angle: random()*6.28, flash: 0}));
         }
         for (let i = 0; i < count; ++i) {
             for (let tries = 0; tries < 40; ++tries) {
@@ -399,7 +399,7 @@ function escape_lay_rocks(random)
                 if (!escape_clear(x, y, r + 90) || great.some(v => Math.hypot(v.x - x, v.y - y) < 430)) {
                     continue;
                 }
-                great.push(ore_node_new({x, y, r, hp: 1e6, max_hp: 1e6, type: 'slag', field: -1, angle: random()*6.28, flash: 0}));
+                great.push(ore_node_new({x, y, r, hp: 1e6, max_hp: 1e6, type: 'great', field: -1, angle: random()*6.28, flash: 0}));
                 break;
             }
         }

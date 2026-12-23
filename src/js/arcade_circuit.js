@@ -1250,7 +1250,7 @@ boss_duel_kinds.circuit = {
         if (!d.rolls && !d.next && (d.left < circuit_wheel_tell)) {
             d.next = circuit_wheel_next(d);
             // its drive winds up as it shows its way
-            sfx('juggernaut_charge', 0.9, v, undefined, 0.85);
+            sfx('wheel_winds', 0.9, v, undefined, 0.85);
         }
         if (!d.rolls && (d.left <= 0)) {
             d.from = d.cell;

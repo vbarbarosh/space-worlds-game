@@ -492,6 +492,32 @@ frame and a sort of at most 2048 twice a second, is lost in the noise.
 saw comes back at ×1.3 (40% fewer pixels than ×1.7) or needs ×1.15 is for the
 next play log to show, in its `dpr` beside `fps`.
 
+## 23 December: only what is drawn, and a ground in squares
+
+Dustfall's worm at its longest, with its ground over the whole view, first
+cost 105 ms a frame with its raster at 100% zoom and 88 ms at 50%, where the
+other worlds' arcade scenes cost 22 to 50. By `--mode=layers` the ground was
+half of it (two patterns laid over the view every frame), the worm's rings an
+eighth, the dust a tenth. What changed:
+
+- `sprites.js` `sprite_fill()`: the part of its square that a drawing fills is
+  found once for each sprite, and `sprite_draw_box()` draws only that part.
+  The canvas works through every pixel it is given, the empty ones too; a
+  ring of the worm fills a third of its square. Every sprite of every world
+  is drawn so.
+- `arcade_paint.js` `arcade_ground_draw()`: a ground that covers the view is
+  painted once for the whole map, stretched to the screen in squares of 512
+  device pixels as they come into view, and each square copied to the nearest
+  device pixel. While the zoom moves it is stretched as it is.
+- `arcade_worm_draw.js`: dust is thrown up by time, not in every picture (a
+  screen of 144 Hz drew more than twice as much of it as one of 60), and only
+  what is in view is drawn.
+
+The worm's scene is now 47 and 36 ms, Haven's 47 and 38. The canvases of the
+calm scenes of all eight worlds at both zooms are the same but for the
+engine's sparks, whose places are drawn by lot; the ground in squares differs
+from the ground drawn whole by at most 2 of 255.
+
 ## Running it
 
     bin/build

@@ -9,6 +9,7 @@ const bodies_numbers = {
     x: new Float64Array(64),
     y: new Float64Array(64),
     r: new Float64Array(64),
+    low: new Uint8Array(64),
     sx: new Float64Array(256),
     sy: new Float64Array(256),
     sr: new Float64Array(256),
@@ -117,7 +118,7 @@ function bodies_statics_load()
     n.statics = bodies_static.length;
 }
 
-// The raiders' x, y and r as numbers, and the solid things' and the player's again
+// The raiders' x, y and r as numbers, and whether you fly over them, and the solid things' and the player's again
 function bodies_numbers_load(alive)
 {
     const n = bodies_numbers;
@@ -125,11 +126,13 @@ function bodies_numbers_load(alive)
         n.x = new Float64Array(alive.length*2);
         n.y = new Float64Array(alive.length*2);
         n.r = new Float64Array(alive.length*2);
+        n.low = new Uint8Array(alive.length*2);
     }
     for (let i = 0; i < alive.length; ++i) {
         n.x[i] = alive[i].x;
         n.y[i] = alive[i].y;
         n.r[i] = alive[i].r;
+        n.low[i] = arcade_low(alive[i]) ? 1 : 0;
     }
     bodies_statics_load();
     n.count = alive.length;
@@ -148,7 +151,7 @@ function bodies_settle(n)
         for (let k = 0; k < n.statics; ++k) {
             bodies_push_point(n, i, sx[k], sy[k], sr[k]);
         }
-        if (n.player) {
+        if (n.player && !n.low[i]) {
             bodies_push_point(n, i, n.px, n.py, n.pr);
         }
     }

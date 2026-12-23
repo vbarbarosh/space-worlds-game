@@ -1,10 +1,10 @@
-// Dustfall's cliffs (arcade): a few rock faces lean out over the dust, each over a strip of ground it would fall on.
-// They are rocks as any other (in ore_nodes, of type 'cliff'): ships crash into them, every shot stops on them, raiders
-// steer round them. Your shots wear a cliff down to its crack (raiders' fire only chips the face), and the crack gives
-// to the guns aimed at it; broken, the cliff rumbles for a moment and falls: whatever stands in its fall zone is
-// crushed, you too, and its rubble lies there as new rocks, closing that way and opening the one where the cliff
-// stood. Here a fight is won by where you lead the raiders, not only by shooting them: half of Dustfall's squadrons
-// warp in under a cliff, and the guns turn to a crack when raiders are under it.
+// Dustfall's cliffs, on its Scroll lane (in Free the world is its worm's: arcade_worm.js): a few rock faces lean out
+// over the dust, each over a strip of ground it would fall on. They are rocks as any other (in ore_nodes, of type
+// 'cliff'): ships crash into them, every shot stops on them, raiders steer round them. Your shots wear a cliff down
+// to its crack (raiders' fire only chips the face), and the crack gives to the guns aimed at it; broken, the cliff
+// rumbles for a moment and falls: whatever stands in its fall zone is crushed, you too, and its rubble lies there as
+// new rocks, closing that way and opening the one where the cliff stood. Here a fight is won by where you lead the
+// raiders, not only by shooting them: the guns turn to a crack when raiders are under it.
 let cliffs = [];
 // the cliff the guns aim at this frame (cliff_target), or null: only its crack gives
 let cliff_aim = null;
@@ -12,8 +12,7 @@ let cliff_aim = null;
 const cliff_world = 2;
 const cliff_count = 6;
 const cliff_size = [115, 150];
-// how far from the map's middle they stand (the depot's shield reaches 1400 m), and apart from each other
-const cliff_ring = [1500, 2300];
+// how far apart from each other they stand (m)
 const cliff_apart = 1100;
 // A cliff's hull before the mode's and the step's growth, as a raider's (arcade_modes: hull, growth): 351 at NORMAL's
 // third step, 2.3 s of a step-two kit's fire (two cannons) and 4.7 s of the first gun's
@@ -50,21 +49,17 @@ const cliff_aim_reach = 600;
 const cliff_aim_least = 2;
 const cliff_primed = 0.25;
 const cliff_aim_margin = 60;
-// The share of Dustfall's lines and pincers that warp in under a cliff, a third of the way down its zone, when one
-// stands this far (m) from you and you are out of its zone
-const cliff_squad_share = 0.5;
-const cliff_squad_range = [500, 1400];
 // the world's palette for the stone: its shadow side, its face, its lit rim, the crack's glow, and the zone's warning
 const cliff_colors = {dark: '#22100a', face: '#5a2f1c', top: '#8f4f2c', rim: '#e39a5c', crack: '#ffd16e', warn: '#ff8a3d', fall: '#ff5a3d'};
 
-// Dustfall's cliffs for an arcade map, the same every visit (their own seed): round the middle, each leaning across
-// the ring (its fall zone runs along it, not at the depot), clear of the depot's shield, the portals and each other,
-// its rubble's places on the map; the ore rocks under a cliff and down its fall go, and the drifting pieces in it
+// Dustfall's cliffs for its lane, the same every visit (their own seed): along it, either side in turn, each falling
+// across it, clear of the depot's shield, the portals and each other, its rubble's places on the map; the ore rocks under
+// a cliff and down its fall go, and the drifting pieces in it
 function cliffs_generate()
 {
     cliffs = [];
     cliff_aim = null;
-    if (!arcade.active || (campaign.world !== cliff_world)) {
+    if ((campaign.world !== cliff_world) || (map_layout() !== 'lane')) {
         return;
     }
     const random = visual_random_from_seed(6151);
@@ -75,17 +70,13 @@ function cliffs_generate()
     const edited = map_file_cliffs(hp);
     for (let i = 0; !edited && (i < cliff_count); ++i) {
         for (let tries = 0; tries < 60; ++tries) {
-            const a = (i/cliff_count)*Math.PI*2 + random()*0.7;
-            const d = cliff_ring[0] + random()*(cliff_ring[1] - cliff_ring[0]);
+            // (two of the dice go unused: the lane's cliffs keep the places they have had)
+            random();
+            random();
             const r = cliff_size[0] + random()*(cliff_size[1] - cliff_size[0]);
-            // round the middle of the map, or where the world's shape sets the ring (arcade_shapes.js); on a Scroll
-            // run's lane along it instead, either side in turn, each falling across the lane
-            const middle = arcade_shape().cliffs || [0.5, 0.5];
-            const lane = arcade_lane_kind() ? arcade_lane_point((i + 0.3 + random()*0.4)*arcade_shape().scroll/cliff_count, ((i % 2) ? 1 : -1)*(500 + random()*400), world.w, world.h) : null;
-            const across = lane && arcade_lane_point((i + 0.5)*arcade_shape().scroll/cliff_count, 0, world.w, world.h);
-            const x = lane ? lane.x : world.w*middle[0] + Math.cos(a)*d;
-            const y = lane ? lane.y : world.h*middle[1] + Math.sin(a)*d*(world.h/world.w);
-            const fall = lane ? Math.atan2(across.y - y, across.x - x) + (random() - 0.5)*0.6 : a + ((random() < 0.5) ? 1 : -1)*Math.PI/2 + (random() - 0.5)*0.6;
+            const {x, y} = arcade_lane_point((i + 0.3 + random()*0.4)*arcade_shape().scroll/cliff_count, ((i % 2) ? 1 : -1)*(500 + random()*400), world.w, world.h);
+            const across = arcade_lane_point((i + 0.5)*arcade_shape().scroll/cliff_count, 0, world.w, world.h);
+            const fall = Math.atan2(across.y - y, across.x - x) + (random() - 0.5)*0.6;
             const c = {rock: {x, y, r}, fall, rumble: 0, front: null, marks: 0, landed: 0, hit: [], crushed: 0, shape: [], rubble: []};
             const tip = cliff_point(c, r + cliff_reach, 0);
             if (![c.rock, tip].every(v => (Math.min(v.x, v.y, world.w - v.x, world.h - v.y) > r + 200))) {
@@ -228,11 +219,6 @@ function cliff_fall_update(c, dt)
             continue;
         }
         c.hit.push(enemy);
-        // a juggernaut is buried whole, and its task pays for it (arcade_juggernauts.js)
-        if (enemy.juggernaut) {
-            juggernaut_bury(enemy);
-            continue;
-        }
         const share = (enemy.type === 'boss') ? cliff_crush_flagship : (cliff_heavy.includes(enemy.type) || enemy.elite) ? cliff_crush_heavy : cliff_crush;
         damage_enemy(enemy, share*(enemy.max_hp + (enemy.max_shield || 0)));
         c.crushed += (enemy.hp <= 0) ? 1 : 0;
@@ -291,9 +277,8 @@ function cliff_target()
             continue;
         }
         if (!(pointed && (distance(pointer, v) < v.r))) {
-            // while Dustfall's task runs, only with its juggernaut where the fall would catch it (arcade_juggernauts.js)
-            const due = juggernauts_on() ? juggernaut_cliff_due(c) : (cliff_under(c) >= ((v.hp <= v.max_hp*cliff_primed) ? 1 : cliff_aim_least));
-            if (cliff_zone_has(c, player, player.r + cliff_aim_margin) || !due) {
+            const least = (v.hp <= v.max_hp*cliff_primed) ? 1 : cliff_aim_least;
+            if (cliff_zone_has(c, player, player.r + cliff_aim_margin) || (cliff_under(c) < least)) {
                 continue;
             }
         }
@@ -310,31 +295,10 @@ function cliff_idle_target(v)
     return !!c && (v.hp > v.max_hp*cliff_primed) && (c.rumble <= 0) && !cliff_zone_has(c, player, player.r + cliff_aim_margin);
 }
 
-// Where a Dustfall squadron warps in under a cliff, or null: a third of the way down the zone of the nearest standing
-// cliff that far from you, when you are out of its zone, for a share of the squadrons
-function cliff_squad_spot()
-{
-    if (!cliffs.length || (Math.random() >= cliff_squad_share)) {
-        return null;
-    }
-    let out = null;
-    let near = cliff_squad_range[1];
-    for (const c of cliffs) {
-        const p = cliff_point(c, c.rock.r + cliff_reach/3, 0);
-        const d = distance(p, player);
-        if ((c.rock.hp > 0) && (c.rumble <= 0) && (d > cliff_squad_range[0]) && (d < near) && !cliff_zone_has(c, player, player.r + 100)) {
-            near = d;
-            out = p;
-        }
-    }
-    return out;
-}
-
-// The run's arrival in Dustfall says once what its cliffs are for; where the world's task runs, its juggernaut's
-// arrival says it (arcade_juggernauts.js)
+// The run's arrival in Dustfall says once what its cliffs are for
 function cliffs_hint()
 {
-    if (cliffs.length && !juggernauts_on()) {
+    if (cliffs.length) {
         show_toast('CLIFFS', 'SHOOT A CLIFF\'S CRACK · THE ROCK FALLS ON WHAT IS UNDER IT', 4);
     }
 }

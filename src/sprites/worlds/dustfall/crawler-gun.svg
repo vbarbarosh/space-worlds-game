@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<defs>
+<linearGradient id="barrel" gradientUnits="userSpaceOnUse" x1="0" y1="-4" x2="0" y2="4"><stop offset="0" stop-color="#dfe6ea"/><stop offset="0.3" stop-color="#a5afb8"/><stop offset="0.7" stop-color="#5d6772"/><stop offset="1" stop-color="#2b323b"/></linearGradient>
+<radialGradient id="dome" gradientUnits="userSpaceOnUse" cx="-3" cy="-4" r="14"><stop offset="0" stop-color="#f2f6f8"/><stop offset="0.45" stop-color="#98a3ad"/><stop offset="1" stop-color="#39424c"/></radialGradient>
+</defs>
+<g id="hull">
+<g transform="translate(128 128) scale(4)">
+<rect x="4" y="-3.4" width="24" height="6.8" rx="2.2" fill="url(#barrel)" stroke="#160a08" stroke-width="2"/><rect x="24" y="-4.6" width="6" height="9.2" rx="1.8" fill="#39414a" stroke="#160a08" stroke-width="1.8"/><ellipse cx="0" cy="0" rx="10.4" ry="10.4" fill="url(#dome)" stroke="#160a08" stroke-width="2.4"/><path d="M-7 -5.4 Q-2 -9.4 5 -7.6" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-opacity="0.65"/><ellipse cx="1" cy="0" rx="4" ry="4" fill="#232a32" stroke="#160a08" stroke-width="1.4"/><ellipse cx="1" cy="0" rx="1.7" ry="1.7" fill="#ff5a2a"/>
+</g>
+</g>
+</svg>

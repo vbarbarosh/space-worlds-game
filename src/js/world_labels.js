@@ -256,10 +256,6 @@ function target_plate_name(target)
     if (own) {
         return own;
     }
-    // Dustfall's juggernaut (arcade_juggernauts.js)
-    if (target.juggernaut) {
-        return 'JUGGERNAUT';
-    }
     // a flagship's nest (boss_duels.js)
     if (target.duel_owner) {
         return 'NEST';

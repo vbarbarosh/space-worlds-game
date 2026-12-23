@@ -6,15 +6,15 @@ const path = require('node:path');
 const {chromium} = require('playwright');
 
 const data_dir = path.join(__dirname, '..', 'data', 'playtest');
-// fly Nova Forge's way out, Ion Reach's circuit, Haven's chase of a train and Verdant's swarm, in the game's scope beside
-// the bot
-const pilots = ['star_pilot.js', 'circuit_pilot.js', 'train_pilot.js', 'swarm_pilot.js'].map(v => fs.readFileSync(path.join(__dirname, '..', 'src', 'js', 'agent', v), 'utf8')).join('\n');
+// fly Nova Forge's way out, Ion Reach's circuit, Haven's chase of a train, Verdant's swarm and Dustfall's worm, in the
+// game's scope beside the bot
+const pilots = ['star_pilot.js', 'circuit_pilot.js', 'train_pilot.js', 'swarm_pilot.js', 'worm_pilot.js'].map(v => fs.readFileSync(path.join(__dirname, '..', 'src', 'js', 'agent', v), 'utf8')).join('\n');
 const kinds = ['free', 'scroll'];
 const modes = ['chill', 'normal', 'overload'];
 const picks = ['boon', 'gamble', 'trade', 'random', 'none'];
 const routes = ['low', 'high', 'random'];
 // the worlds a Free run can begin in (src/js/arcade_break.js), by their numbers
-const firsts = {'haven': 0, 'verdant': 1, 'ion-reach': 3, 'nova-forge': 6};
+const firsts = {'haven': 0, 'verdant': 1, 'dustfall': 2, 'ion-reach': 3, 'nova-forge': 6};
 // The bot's builds (--build), each on the same small core (Prism 1, Phase armor 1, Shield capacitor 1): mixed, the
 // default, Prism and Hotter plasma first with armour and the shield between; guns, Hotter plasma, Rapid resonance and
 // Prism; tank, armour, shield, drones and nanites; evasion, the Evasive thrusters, Slipstream, the pulse and the generator
@@ -44,9 +44,9 @@ const usage = `usage: bin/playtest [--mode=normal] [--kind=free] [--seeds=1,2,3]
     as it comes round into its wagons (src/js/arcade_train.js; a world's entry keeps the wagons wrecked and got away,
     and the most in one crash), draws Verdant's swarms over their hives and turbos through them as they glow
     (src/js/arcade_swarm.js; a world's entry keeps the hives and the thornlings burnt, and the most in one fire), leads
-    Dustfall's juggernaut across the zone of the nearest
-    standing cliff and waits clear of it for the guns to take the crack (src/js/arcade_juggernauts.js; a world's entry
-    keeps the juggernauts buried and ground down), outruns Nova Forge's star by its crews, relays, doors and covers
+    Dustfall's worm along the columns, cuts the engine over what is too large for one bite and steers it from its back
+    (src/js/arcade_worm.js; a world's entry keeps what it swallowed, the most in one meal and how many from its back),
+    outruns Nova Forge's star by its crews, relays, doors and covers
     (src/js/arcade_escape.js; a world's entry keeps the crews it saved and lost), ties Ion Reach's pylons and closes
     loops of lightning round its raiders (src/js/arcade_circuit.js; a world's entry keeps the raiders it caught, its
     loops and the most in one), waits by the station when no raider is left, keeps off the radiation at the
@@ -79,8 +79,8 @@ const usage = `usage: bin/playtest [--mode=normal] [--kind=free] [--seeds=1,2,3]
     At each break between worlds (src/js/arcade_break.js) it takes a card and chooses the next world:
     --pick takes the boon, the gamble or the trade-off (another when it cannot pay for it), a card at random, or
     none (the break's card skipped, as the game before cards was); --route takes the lower world offered (today's
-    order), the higher, or one at random. --first is the world a Free run begins in: haven, verdant, ion-reach or
-    nova-forge.
+    order), the higher, or one at random. --first is the world a Free run begins in: haven, verdant, dustfall,
+    ion-reach or nova-forge.
 
     --build picks the bot's build (mixed, the default; guns; tank; evasion: see the builds in this file), or gives its
     own order: module keys, a key a level (damage,damage,armor is Hotter plasma 1 and 2, then Phase armor 1).
@@ -452,9 +452,7 @@ function page_bot(options)
     // alive, the deaths in this world so far
     function interest_sample() {
         const entry = world_entry();
-        // Dustfall's juggernaut (src/js/arcade_juggernauts.js) is anchored, as it flies its own way, and is a raider to
-        // fight
-        const alive = enemies.filter(v => (v.hp > 0) && (!v.anchor || v.juggernaut));
+        const alive = enemies.filter(v => (v.hp > 0) && !v.anchor);
         for (const v of alive) {
             if (distance(v, player) < 900) {
                 news((v.type === 'boss') ? ((v.hp < v.max_hp*0.5) ? 'flagship half' : 'flagship') : `${v.elite ? 'elite ' : ''}${v.job ? v.job.kind : v.type}`);
@@ -466,14 +464,15 @@ function page_bot(options)
         }
         const train = ((typeof train_on === 'function') && train_on()) ? train_sample(entry) : 0;
         const swarm = ((typeof swarm_on === 'function') && swarm_on()) ? swarm_sample(entry) : 0;
+        const worm = ((typeof worm_on === 'function') && worm_on() && worm_run.worm) ? worm_sample(entry) : 0;
         B.second.frames++;
         if (B.second.frames < 60) {
             return;
         }
-        const near = star + train + swarm + alive.reduce((n, v) => n + ((distance(v, player) < 700) ? ((v.type === 'boss') ? 4 : 1) : 0), 0);
-        const far = !star && !train && !swarm && !alive.some(v => distance(v, player) < 900);
+        const near = star + train + swarm + worm + alive.reduce((n, v) => n + ((distance(v, player) < 700) ? ((v.type === 'boss') ? 4 : 1) : 0), 0);
+        const far = !star && !train && !swarm && !worm && !alive.some(v => distance(v, player) < 900);
         const lost = B.second.lost/(hull_max() + shield_max());
-        entry.trace.push({t: Math.round(entry.time), n: near, far: far ? 1 : 0, lost: Number(lost.toFixed(3)), k: B.second.kills, e: B.second.earned, hp: Number((player.hp/hull_max()).toFixed(2)), w: arcade.wave, f: (alive.some(v => v.type === 'boss') || (star && escape_running())) ? 1 : 0, d: entry.deaths, c: combo, s: (typeof streak === 'object') ? streak.count : 0, g: (typeof streak === 'object') ? streak.grazes : 0});
+        entry.trace.push({t: Math.round(entry.time), n: near, far: far ? 1 : 0, lost: Number(lost.toFixed(3)), k: B.second.kills, e: B.second.earned, hp: Number((player.hp/hull_max()).toFixed(2)), w: arcade.wave, f: (alive.some(v => v.type === 'boss') || (star && escape_running()) || (worm && worm_run.ride)) ? 1 : 0, d: entry.deaths, c: combo, s: (typeof streak === 'object') ? streak.count : 0, g: (typeof streak === 'object') ? streak.grazes : 0});
         B.second = {lost: 0, kills: 0, earned: 0, frames: 0};
     }
     // Nova Forge's star as the interest measures take it: its fire behind you as raiders close by, 8 at your heels, none
@@ -584,6 +583,54 @@ function page_bot(options)
         B.swarm_awake = awake;
         return Math.min(8, Math.round(near/14)) + (close.some(v => ['gather', 'dive', 'close', 'bite'].includes(v.mode) || v.folded) ? 3 : 0);
     }
+    // Dustfall's worm as the interest measures take it: itself behind you as Nova Forge's fire is, 8 raiders at your heels
+    // and none from 700 m, and as 4 more while it rears, throws itself or comes up within 500 m; each gun of what crosses
+    // the dunes as a raider within its reach. From its back all that flee within 700 m count as raiders, 8 at most, and
+    // that part with the flagship as the climax. Its things as you meet them are news. A choice is each time three or more
+    // would go down if you cut the engine where you are (again after 3 s without), or fly on along them, and each meal of
+    // five with others within 900 m of you, to turbo over to them or let it end
+    function worm_sample(entry) {
+        const s = worm_run;
+        const w = s.worm;
+        const far = distance(w, player);
+        const herd = s.herd.filter(v => !v.gone);
+        const boss = enemies.find(v => (v.type === 'boss') && (v.hp > 0));
+        const raiders = enemies.filter(v => (v.hp > 0) && (distance(v, player) < 900));
+        const parts = {
+            'worm': (w.mode !== 'sleep') && (far < 700),
+            'column': herd.some(v => distance(v, player) < 700),
+            'meal': s.meal?.n > 4,
+            'lunge': w.mode === 'lunge',
+            'from below': w.mode === 'maw',
+            'its throat': player.swallowed > 0,
+            'fire breath': w.burns > 0,
+            'runner': raiders.some(v => v.task?.part === 'runner'),
+            'hauler': herd.some(v => (v.kind === 'hauler') && (distance(v, player) < 700)),
+            'harpooner': raiders.some(v => v.task?.part === 'harpooner'),
+            'tied': w.mode === 'tied',
+            'harvester': !!s.harvester && (distance(s.harvester, player) < 900),
+            'harvester stands': s.harvester?.stands > 0,
+            'stuck Sawtooth': !!boss && (boss_states.get(boss)?.exposed > 0),
+            'Sawtooth bitten': w.mode === 'holds',
+            'ride': w.mode === 'ridden',
+            'leap': w.mode === 'leap',
+        };
+        for (const what of Object.keys(parts).filter(v => parts[v])) {
+            news(what);
+        }
+        if (s.ride) {
+            return Math.min(8, herd.filter(v => distance(v, player) < 700).length);
+        }
+        const below = herd.filter(v => distance(v, player) < worm_rise.reach*worm_size(w)).length;
+        const fed = (s.meal?.n > 4) && herd.some(v => distance(v, player) < 900);
+        entry.choices += ((below > 2) && (s.t - (B.worm_below ?? -9) > 3)) ? 1 : 0;
+        entry.choices += (fed && !B.worm_fed) ? 1 : 0;
+        B.worm_below = (below > 2) ? s.t : B.worm_below;
+        B.worm_fed = fed;
+        const strikes = ['rear', 'lunge', 'rise', 'maw'].includes(w.mode) && (far < 500);
+        const guns = herd.filter(v => v.armed && (distance(v, player) < worm_prey[v.kind].reach)).length;
+        return Math.round((w.mode === 'sleep') ? 0 : Math.max(0, 1 - far/700)*8) + (strikes ? 4 : 0) + guns;
+    }
     function steer(dx, dy) {
         keys.clear();
         const d = Math.hypot(dx, dy) || 1;
@@ -620,6 +667,10 @@ function page_bot(options)
         }
         if ((typeof swarm_on === 'function') && swarm_on()) {
             swarm_fly_keys();
+            return;
+        }
+        if ((typeof worm_on === 'function') && worm_on()) {
+            worm_fly_keys();
             return;
         }
         // an anchored raider (a flagship's nest) is the duel's (below), not one to circle
@@ -676,80 +727,6 @@ function page_bot(options)
             else if (!nearest) {
                 dx = station.x - player.x;
                 dy = station.y - player.y;
-            }
-        }
-        // Dustfall's juggernauts (src/js/arcade_juggernauts.js), where the build has them: it leads the one out under
-        // the standing cliff nearest it, as a pilot follows the card's arrow: to a place clear of the cliff's zone, past
-        // the zone's middle from the juggernaut, so the juggernaut comes to it across the zone and the guns take the
-        // crack; there it waits, stepping aside from shots; out of the lane of a charge it steps across; with no cliff
-        // standing it circles the juggernaut 150 to 260 m off, so the guns grind it down; the salvage within 250 m it
-        // picks up first, with fewer than three raiders close. A world's entry keeps the juggernauts buried and ground
-        // down, the cliffs left and the seconds a juggernaut was out
-        const juggernaut = ((typeof juggernaut_run === 'object') && juggernaut_run.ship && (juggernaut_run.ship.hp > 0)) ? juggernaut_run.ship : null;
-        if ((typeof juggernaut_run === 'object') && (campaign.world === juggernaut_world)) {
-            world_entry().buried = juggernaut_run.buried;
-            world_entry().ground = juggernaut_run.ground;
-            // the cliffs standing as the flagship's wave begins: its own fight fells them by its own rule
-            world_entry().cliffs_left = (arcade.wave < arcade_free_waves) ? cliffs.filter(v => v.rock.hp > 0).length : world_entry().cliffs_left;
-        }
-        if (juggernaut) {
-            // the seconds a juggernaut was out, and the longest one's
-            world_entry().juggernaut_time = (world_entry().juggernaut_time || 0) + 1/60;
-            B.juggernaut_out = (B.juggernaut_seen === juggernaut) ? B.juggernaut_out + 1/60 : 1/60;
-            B.juggernaut_seen = juggernaut;
-            world_entry().juggernaut_longest = Math.max(world_entry().juggernaut_longest || 0, B.juggernaut_out);
-            const cliff = juggernaut_cliff_nearest();
-            const charge = ['sign', 'charge'].includes(juggernaut_run.mode) ? juggernaut_run.lane : null;
-            const off = (charge === null) ? Infinity : (player.x - juggernaut.x)*Math.sin(charge) - (player.y - juggernaut.y)*Math.cos(charge);
-            const loot = (near(400) < 3) ? pickups.reduce((best, v) => (!best || (distance(v, player) < distance(best, player))) ? v : best, null) : null;
-            if (Math.abs(off) < 140) {
-                dx = ((off >= 0) ? 1 : -1)*Math.sin(charge);
-                dy = ((off >= 0) ? -1 : 1)*Math.cos(charge);
-            }
-            else if (loot && (distance(loot, player) < 250)) {
-                dx = loot.x - player.x;
-                dy = loot.y - player.y;
-            }
-            else if (cliff) {
-                const end = cliff.rock.r + cliff_reach;
-                const middle = cliff_point(cliff, end*0.55, 0);
-                const far = Math.max(1, distance(juggernaut, middle));
-                const ux = (middle.x - juggernaut.x)/far;
-                const uy = (middle.y - juggernaut.y)/far;
-                let stand = middle;
-                for (let step = 60; step <= 720; step += 30) {
-                    stand = {x: middle.x + ux*step, y: middle.y + uy*step};
-                    if (!cliff_zone_has(cliff, stand, player.r + cliff_aim_margin + 50)) {
-                        break;
-                    }
-                }
-                const d = distance(stand, player);
-                dx = (d > 50) ? (stand.x - player.x)/d : 0;
-                dy = (d > 50) ? (stand.y - player.y)/d : 0;
-                if (dodge) {
-                    dx += dodge.x*1.5;
-                    dy += dodge.y*1.5;
-                }
-            }
-            else {
-                const d = Math.max(1, distance(juggernaut, player));
-                const gap = d - juggernaut.r;
-                const toward = (gap > 260) ? 1 : (gap < 150) ? -1 : 0;
-                dx = ((juggernaut.x - player.x)/d)*toward - ((juggernaut.y - player.y)/d)*0.8;
-                dy = ((juggernaut.y - player.y)/d)*toward + ((juggernaut.x - player.x)/d)*0.8;
-                if (dodge) {
-                    dx += dodge.x*1.5;
-                    dy += dodge.y*1.5;
-                }
-            }
-            // away from a rock whose rim is within 110 m, harder the nearer, as a pilot steers round what is ahead; a cliff
-            // too
-            for (const v of ore_nodes) {
-                const gap = (v.hp > 0) ? distance(v, player) - v.r - player.r : Infinity;
-                if (gap < 110) {
-                    dx += ((player.x - v.x)/distance(v, player))*2*(1 - Math.max(0, gap)/110);
-                    dy += ((player.y - v.y)/distance(v, player))*2*(1 - Math.max(0, gap)/110);
-                }
             }
         }
         // a flagship's duel (src/js/boss_duels.js), where the build has one: with no raider close, or a plan to keep
@@ -884,6 +861,21 @@ function page_bot(options)
         }
         keys.clear();
         for (const code of swarm_pilot_keys()) {
+            keys.add(code);
+        }
+        kit_use(v => enemies.filter(vv => (vv.hp > 0) && (distance(vv, player) < v)).length);
+    }
+    // Dustfall's worm (src/js/arcade_worm.js), where the build has it, by the pilot an agent's autopilot has
+    // (src/js/agent/worm_pilot.js); a choice every 7 frames, as a hand makes them
+    function worm_fly_keys() {
+        const entry = world_entry();
+        Object.assign(entry, {swallowed: worm_run.total, best_meal: worm_run.best, from_back: worm_run.ride?.n || 0});
+        B.worm_frame = (B.worm_frame || 0) + 1;
+        if (B.worm_frame % 7) {
+            return;
+        }
+        keys.clear();
+        for (const code of worm_pilot_keys()) {
             keys.add(code);
         }
         kit_use(v => enemies.filter(vv => (vv.hp > 0) && (distance(vv, player) < v)).length);

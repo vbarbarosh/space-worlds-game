@@ -134,28 +134,22 @@ there is a decision to make.
 
 `ARCADE` is a run through the eight worlds, about five minutes each: six
 waves of raiders in each (three on a Scroll lane), the world's flagship in the
-last, and a break and the depot between worlds. Four Free worlds have no
-waves and are games of their own: Haven, Verdant, Ion Reach and Nova Forge
-(below).
+last, and a break and the depot between worlds. Five Free worlds have no
+waves and are games of their own: Haven, Verdant, Dustfall, Ion Reach and Nova
+Forge (below).
 A Free run begins where you say: `Where does the run begin?` (screen
-`arcade_break`) offers Haven, Verdant, Ion Reach and Nova Forge; press a world, then
-`Begin in <World>` (`Menu` goes back). A Scroll run begins in Haven. Every run
+`arcade_break`) offers Haven, Verdant, Dustfall, Ion Reach and Nova Forge; press a
+world, then `Begin in <World>` (`Menu` goes back). A Scroll run begins in Haven. Every run
 ends in Eclipse; the worlds between come in an order you choose, and the
 raiders grow with the step of the run, not with the world. A
 wave ends when its raiders are down; in Free the first five bring theirs
 over 48 s each. Each flagship is a fight of its own,
-said when it arrives and in `status` (its `flagship` line): on a Scroll lane
-nests shield the Thorn Beetle; the Sawtooth's blade turns your shots until it rams a
-rock; the Iron Stair is hurt at its one glowing weak point; the Frost Crystal
-while it glows; on a Scroll lane the Storm Wheel is hurt through the gaps of
-its turning shell, and the Furnace's ring of fire closes in and burns outside; the
-Eclipse Eye's
-dome opens only while you are at the hole's edge. In
-Dustfall's Free world each of the first five waves brings a juggernaut, a
-plated raider your guns barely mark, which comes for you and charges in a
-straight line: lead it into the fall zone of a cliff and stand clear, and
-your guns bring the cliff down on it. The autopilot does not lead it: fly
-to a cliff yourself.
+said when it arrives and in `status` (its `flagship` line): the Iron Stair is
+hurt at its one glowing weak point; the Frost Crystal while it glows; the Eclipse
+Eye's dome opens only while you are at the hole's edge. On a Scroll lane nests
+shield the Thorn Beetle, the Sawtooth's blade turns your shots until it rams a
+rock, the Storm Wheel is hurt through the gaps of its turning shell, and the
+Furnace's ring of fire closes in and burns outside.
 
 Haven's Free world has four stages, no waves and no depot. A long train runs
 round on rails, and no gun breaks its engine. Shoot a wagon and all behind it
@@ -197,6 +191,20 @@ five openings. The autopilot flies all of it, crews first, and `status` says
 under `arcade.star` which leg it is on, the crews aboard and how far behind
 the fire is. A death starts again at the last door passed. `dock` does
 nothing there: the fire takes the depot as you arrive.
+
+Dustfall's Free world has four stages, no waves and no depot. A great worm hunts
+your engine: it follows the line you fly while the engine burns and swallows all
+that is on it. No gun marks the Marauders' plates, so fly through their columns
+and lead it there; the more in one meal, the more each one pays. Let go of the
+keys over what is too large for one bite: the engine silent, the worm dives and
+comes up there, so be gone by then. Step aside when it rears. Shoot the
+harpooners who tie it down; lead it over the harvester's four tracks, and cut the
+engine over that once it stands. The Sawtooth can be bitten only while its saw is
+stuck in the sand after a charge. Then you ride the worm: point it at those who
+flee. By a mesa it does not hear you. The autopilot flies all of it, and `status`
+says under `arcade.worm` the stage, how many are swallowed of how many, how long
+the worm is, how many it would take if the engine fell silent now, how many lines
+hold it, and what to do next. A death starts again at the stage it came in.
 
 Ion Reach's Free world has five stages, no waves and no depot. Its raiders
 wear storm shields that stop every gun; only lightning goes through. Fly

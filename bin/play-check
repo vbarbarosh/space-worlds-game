@@ -258,7 +258,7 @@ const cases = [
             // the recordings and what plays them name each other: a take with no file is a silent shot, a file with no
             // take is weight for nothing
             const takes = await t(`(function () {
-                const named = ['engine_1', 'thrust_1', 'star_fire_1', 'star_rise_1', 'wire_live_1', 'train_run_1', 'swarm_hum_1', 'swarm_fire_1'];
+                const named = ['engine_1', 'thrust_1', 'star_fire_1', 'star_rise_1', 'wire_live_1', 'train_run_1', 'swarm_hum_1', 'swarm_fire_1', 'worm_slide_1', 'worm_saw_1', 'worm_tracks_1'];
                 for (const [kind, effect] of Object.entries(sfx_by_kind)) {
                     const names = effect.worlds ? worlds.map((_, i) => kind + '_' + world_slug(i)) : [kind];
                     for (let i = 1; i <= effect.takes; ++i) {
@@ -346,7 +346,7 @@ const cases = [
                 }
             }
             await t('menu_start(\'arcade\')');
-            await expect('Arcade from the menu, for the first time', 'asks Haven, Verdant, Ion Reach, Nova Forge: Haven');
+            await expect('Arcade from the menu, for the first time', 'asks Haven, Verdant, Dustfall, Ion Reach, Nova Forge: Haven');
             await page.keyboard.press('Escape');
             await expect('Escape in the choice', 'menu');
             await t('menu_start(\'arcade\')');
@@ -354,15 +354,19 @@ const cases = [
             await page.keyboard.press('Enter');
             await expect('Enter in it', 'flies Haven, world 1, wave 1 of 4');
             await t('document.getElementById(\'restart_button\').click()');
-            await expect('New run from a flight begun in Haven', 'asks Haven, Verdant, Ion Reach, Nova Forge: Verdant');
+            await expect('New run from a flight begun in Haven', 'asks Haven, Verdant, Dustfall, Ion Reach, Nova Forge: Dustfall');
+            await page.keyboard.press('Enter');
+            await expect('Enter in it', 'flies Dustfall, world 1, wave 1 of 4');
+            await t('document.getElementById(\'restart_button\').click()');
+            await expect('New run from a flight begun in Dustfall', 'asks Haven, Verdant, Dustfall, Ion Reach, Nova Forge: Verdant');
             await page.keyboard.press('Enter');
             await expect('Enter in it', 'flies Verdant, world 1, wave 1 of 4');
             await t('document.getElementById(\'restart_button\').click()');
-            await expect('New run from a flight begun in Verdant', 'asks Haven, Verdant, Ion Reach, Nova Forge: Ion Reach');
+            await expect('New run from a flight begun in Verdant', 'asks Haven, Verdant, Dustfall, Ion Reach, Nova Forge: Ion Reach');
             await page.keyboard.press('Enter');
             await expect('Enter in it', 'flies Ion Reach, world 1, wave 1 of 5');
             await t('document.getElementById(\'restart_button\').click()');
-            await expect('New run from a flight begun in Ion Reach', 'asks Haven, Verdant, Ion Reach, Nova Forge: Nova Forge');
+            await expect('New run from a flight begun in Ion Reach', 'asks Haven, Verdant, Dustfall, Ion Reach, Nova Forge: Nova Forge');
             await page.keyboard.press('Enter');
             await expect('Enter in it', 'flies Nova Forge, world 1, wave 1 of 5');
             await t('menu_open(); arcade_kind_pick(\'scroll\'); menu_start(\'arcade\')');
@@ -1086,141 +1090,90 @@ const cases = [
         },
     },
     {
-        name: 'dustfall-juggernauts',
-        about: 'Dustfall\'s Free world: a juggernaut under a falling cliff is buried and brings its wave\'s crest, one ground down by the guns brings it too, the fifth the flagship; a load starts the count again',
+        name: 'worm',
+        about: 'Dustfall\'s Free world: the worm swallows the column on your line, each one paying more than the last, and no gun is aimed at it; your engine off, it comes up where the noise ended and takes a hauler whole, and you if you stay; a step aside of its lunge is enough; no shot marks a runner; a load and a retry begin at the stage; two harpoons hold the worm until one is shot; the harvester\'s tracks take their bites, on none it goes down whole; no gun marks the Sawtooth while its saw turns, the saw cuts the worm, and stuck it is bitten by the worm\'s length; then you ride: nothing harms you, all goes down whole, and the world is over; flown only where the card says, the first stage is done',
         page: 'dev',
-        query: 'world=dustfall&screen=arcade',
+        query: 'world=dustfall&screen=arcade&step=1&god=0',
         run: async function ({page, t}) {
             const out = [];
-            if (await t('typeof juggernaut_run') !== 'object') {
-                out.push('Dustfall\'s Free world has no juggernauts');
-                return out;
-            }
-            // the juggernaut, the world's count, the cliffs, the wave, its crest and the card; your hull kept full
             function now() {
-                return t(`player.hp = hull_max(); ({
-                    wave: arcade.wave,
-                    crest: !!arcade.pace?.crest,
-                    pause: arcade.pause > 0,
-                    out: !!juggernaut_run.ship,
-                    bodies: enemies.filter(v => v.juggernaut && (v.hp > 0)).length,
-                    fire: juggernaut_run.ship ? juggernaut_run.ship.max_hp/arcade_base_kit_damage() : 0,
-                    buried: juggernaut_run.buried,
-                    ground: juggernaut_run.ground,
-                    end: juggernaut_run.end,
-                    standing: cliffs.filter(v => v.rock.hp > 0).length,
-                    flagship: enemies.some(v => (v.type === 'boss') && (v.hp > 0)),
-                    card: document.getElementById('mc_title').textContent,
-                })`);
+                return t('({state, stage: worm_run.stage, wave: arcade.wave, fed: worm_run.fed, total: worm_run.total, rings: worm_run.worm ? Math.round(worm_run.worm.rings) : 0, mesas: worm_run.mesas.length, lives: arcade.lives})');
             }
-            function crest() {
-                return page.waitForFunction(() => window.__t('!!arcade.pace?.crest'), null, {timeout: 15000}).catch(() => null);
-            }
-            // the juggernaut put stunned 200 m down a cliff's zone, you clear of it to a side, and the cliff's crack
-            // broken as the guns aimed at it break it (damage_ore); then the rumble, the fall and the crest
-            async function bury(i) {
-                await t(`(function () {
-                    const c = cliffs[${i}];
-                    const s = juggernaut_run;
-                    Object.assign(s.ship, cliff_point(c, c.rock.r + 200, 0));
-                    s.mode = 'stun';
-                    s.t = 30;
-                    Object.assign(player, cliff_point(c, c.rock.r + 200, c.rock.r + cliff_spread + 300));
-                    cliff_aim = c.rock;
-                    damage_ore(c.rock, c.rock.hp + 1);
-                })()`);
-                await crest();
-                await page.waitForTimeout(300);
-                return now();
-            }
-            // the wave's raiders down, the breather seen and cut short, the next wave begun
-            async function next_wave() {
-                for (let i = 0; (i < 10) && await t('enemies.some(v => v.hp > 0)'); ++i) {
-                    await t('for (const v of enemies) { if (v.hp > 0) { damage_enemy(v, 1e9); } }');
-                    await page.waitForTimeout(150);
-                }
-                await page.waitForFunction(() => window.__t('arcade.pause > 0'), null, {timeout: 10000}).catch(() => null);
-                // the HUD writes the card every 0.12 s (boot.js): read it once it has
-                await page.waitForTimeout(300);
-                const rest = await now();
-                const wave = rest.wave;
-                await t('arcade.pause = Math.min(arcade.pause, 0.2)');
-                await page.waitForFunction(v => window.__t('arcade.wave') > v, wave, {timeout: 10000}).catch(() => null);
-                await page.waitForTimeout(200);
-                return rest;
+            // one of the page's functions below, with the flight they share
+            function play(v) {
+                return t(`${page_worm_fly}; ${page_worm_keys}; ${page_worm_lay}; ${page_worm_column}; (${v})()`);
             }
             const start = await now();
-            if ((start.wave !== 1) || !start.out || (start.bodies !== 1) || (start.standing !== 6) || (start.fire < 20) || !start.card.startsWith('Lead it under a cliff: buried 0 of 5')) {
-                out.push(`the world's start: wave ${start.wave}, ${start.out ? 'a juggernaut out' : 'no juggernaut'}, its hull ${start.fire.toFixed(1)} s of the kit's fire, ${start.standing} of 6 cliffs standing, card "${start.card}"`);
+            if ((start.stage !== 1) || (start.wave !== 1) || start.total || (start.mesas !== 5) || (await t('arcade_wave_count()') !== 4)) {
+                out.push(`the world's start: ${JSON.stringify(start)}`);
             }
-            // escorts alone under a cliff do not turn the guns to its crack; the juggernaut there does
-            const guns = await t(`(function () {
-                const c = cliffs[1];
-                const s = juggernaut_run;
-                const keep = {x: s.ship.x, y: s.ship.y};
-                Object.assign(player, cliff_point(c, c.rock.r + 200, c.rock.r + cliff_spread + 300));
-                for (let i = 0; i < 3; ++i) {
-                    Object.assign(spawn_enemy('chaser'), cliff_point(c, c.rock.r + 150 + i*40, 0));
-                }
-                const escort = cliff_target() === c.rock;
-                Object.assign(s.ship, cliff_point(c, c.rock.r + 200, 0));
-                s.mode = 'stun';
-                s.t = 30;
-                const juggernaut = cliff_target() === c.rock;
-                Object.assign(s.ship, keep);
-                return {escort, juggernaut};
-            })()`);
-            if (guns.escort || !guns.juggernaut) {
-                out.push(`the guns and a cliff's crack: ${guns.escort ? 'turned' : 'not turned'} to it with three escorts under it, ${guns.juggernaut ? 'turned' : 'not turned'} with the juggernaut there`);
+            const line = await play(page_worm_line);
+            if ((line.gone !== 5) || line.shots || (line.points !== 450) || (line.pay !== 15) || line.lost) {
+                out.push(`five crawlers on your line: ${JSON.stringify(line)}, expected all five swallowed for 450 points and 15 salvage, no shot at them and none of your hull`);
             }
-            const first = await bury(0);
-            if ((first.wave !== 1) || !first.crest || (first.end !== 'buried') || (first.buried !== 1) || (first.standing !== 5) || first.bodies || !first.card.startsWith('Destroy its escort')) {
-                out.push(`a juggernaut under a falling cliff: wave ${first.wave}, ${first.end || 'still out'}, crest ${first.crest ? 'come' : 'not come'}, ${first.buried} buried, ${first.standing} cliffs standing, card "${first.card}"`);
+            if ((line.under.gone !== 'eaten') || (line.under.n !== 4) || line.under.lost) {
+                out.push(`the engine off over a hauler: ${JSON.stringify(line.under)}, expected it swallowed whole, as four, and you out of it`);
             }
-            const rest = await next_wave();
-            if (!rest.pause || (rest.card !== 'Juggernauts buried 1 of 5 · next one soon')) {
-                out.push(`its escort down: ${rest.pause ? 'a breather' : 'no breather'}, card "${rest.card}"`);
+            if ((line.stays !== 10) || (line.lunge.stays !== 10) || line.lunge.aside) {
+                out.push(`${line.stays} of your hull lost where the worm comes up (10), ${line.lunge.stays} in its lunge (10), ${line.lunge.aside} two hundred metres aside of it`);
             }
-            // the second ground down as the guns grind it, no cliff spent
+            if ((line.runner.n !== 3) || line.runner.hurt) {
+                out.push(`the runners behind you under your guns for three seconds: ${JSON.stringify(line.runner)}`);
+            }
+            const over = await play(page_worm_feed);
             const second = await now();
-            await t('damage_enemy(juggernaut_run.ship, juggernaut_run.ship.hp + 1)');
-            await crest();
-            await page.waitForTimeout(300);
-            const ground = await now();
-            if ((second.wave !== 2) || !second.out || (ground.end !== 'ground') || !ground.crest || (ground.buried !== 1) || (ground.ground !== 1) || (ground.standing !== 5) || ground.bodies) {
-                out.push(`a juggernaut ground down: wave ${second.wave} began with ${second.out ? 'one out' : 'none'}; then ${ground.end || 'still out'}, crest ${ground.crest ? 'come' : 'not come'}, ${ground.buried} buried, ${ground.ground} ground down, ${ground.standing} cliffs standing`);
+            if (!over || (second.stage !== 2) || (second.wave !== 2) || second.fed) {
+                out.push(`the first stage's quota swallowed: ${JSON.stringify(second)}`);
             }
-            // saved in the third wave, its juggernaut buried, then the slot loaded: the world again from its first
-            // wave, six cliffs standing, its first juggernaut out, the count from nothing
-            await next_wave();
+            // some swallowed on the second stage, saved there, then the slot loaded: the stage again from its start, and
+            // nothing counted of what it was before
+            await play(page_worm_line);
+            const more = await now();
             await t('save_to_slot(0)');
-            await bury(1);
             await t('load_from_slot(0)');
             await page.waitForTimeout(800);
             const loaded = await now();
-            if ((loaded.wave !== 1) || loaded.crest || !loaded.out || (loaded.bodies !== 1) || (loaded.buried !== 0) || (loaded.ground !== 0) || (loaded.standing !== 6) || !loaded.card.startsWith('Lead it under a cliff: buried 0 of 5')) {
-                out.push(`after a load: wave ${loaded.wave}, crest ${loaded.crest ? 'on' : 'off'}, ${loaded.out ? 'a juggernaut out' : 'no juggernaut'}, ${loaded.bodies} of them on the map, ${loaded.buried} buried, ${loaded.ground} ground down, ${loaded.standing} of 6 cliffs standing, card "${loaded.card}"`);
+            if ((more.total < second.total + 9) || (loaded.state !== 'playing') || (loaded.stage !== 2) || (loaded.wave !== 2) || (loaded.total !== second.total) || loaded.fed || (loaded.rings !== Math.round(15 + second.total*0.32))) {
+                out.push(`stage 2 begun with ${second.total} swallowed, some more (${more.total}), saved and loaded: ${JSON.stringify(loaded)}, expected the worm as long as those made it`);
             }
-            // five buried, a cliff to spare; the fifth's escort down, the breather says the flagship comes, and it
-            // does, with no juggernaut
-            let fifth = null;
-            for (let i = 0; i < 5; ++i) {
-                fifth = await bury(i);
-                if (i < 4) {
-                    await next_wave();
-                }
+            await t('player.invincible = 0; player.shield = 0; damage_player(1e6)');
+            await page.waitForFunction(() => window.__t('state') === 'dead', null, {timeout: 8000});
+            await t('arcade_retry()');
+            await page.waitForTimeout(500);
+            await t('document.getElementById(\'arcade_depot_launch\')?.click()');
+            await page.waitForTimeout(800);
+            const again = await now();
+            if ((again.state !== 'playing') || (again.stage !== 2) || (again.total !== second.total) || (again.lives !== loaded.lives - 1)) {
+                out.push(`a death on stage 2 with ${loaded.lives} lives, then a retry: ${JSON.stringify(again)}`);
             }
-            if ((fifth.wave !== 5) || !fifth.crest || (fifth.buried !== 5) || (fifth.standing !== 1)) {
-                out.push(`the fifth juggernaut buried: wave ${fifth.wave}, crest ${fifth.crest ? 'come' : 'not come'}, ${fifth.buried} buried, ${fifth.standing} cliff standing`);
+            const tied = await play(page_worm_harpoons);
+            if ((tied.cables < 2) || (tied.pace > 60) || !tied.loose) {
+                out.push(`the harpooners: ${JSON.stringify(tied)}, expected two lines or more to hold the worm, and it loose with one`);
             }
-            const last_rest = await next_wave();
-            if (!last_rest.pause || (last_rest.card !== 'Juggernauts buried 5 of 5 · now the flagship')) {
-                out.push(`the fifth's escort down: ${last_rest.pause ? 'a breather' : 'no breather'}, card "${last_rest.card}"`);
+            const harvester = await play(page_worm_harvester);
+            if ((harvester.passed !== 2) || (harvester.below !== 1) || (harvester.left !== 1) || harvester.early) {
+                out.push(`the harvester: ${JSON.stringify(harvester)}, expected a bite out of two tracks as the worm goes by, a whole one from below, and a bite out of its hull once it stands`);
             }
-            const last = await now();
-            const pays = await t('arcade_task().cleared()');
-            if ((last.wave !== 6) || !last.flagship || last.out || last.bodies || (pays.points !== 4000) || !pays.line.startsWith('all 5 juggernauts buried')) {
-                out.push(`after the breather: wave ${last.wave}, ${last.flagship ? 'the flagship out' : 'no flagship'}, ${last.out ? 'a juggernaut out' : 'no juggernaut'}; the world's end pays ${pays.points} (4000), its line "${pays.line}"`);
+            if ((harvester.gone !== 'eaten') || (harvester.loot !== 8) || !harvester.over) {
+                out.push(`the engine off over the harvester as it stands: ${JSON.stringify(harvester)}, expected it swallowed, eight pieces and the stage over`);
+            }
+            const boss = await play(page_worm_sawtooth);
+            if ((boss.guns !== 1) || (boss.cut !== 26) || (Math.abs(boss.bite - 0.166) > 0.004) || (boss.bites > 7) || (boss.kits !== 1)) {
+                out.push(`the Sawtooth: ${boss.guns} of its hull after the guns, the worm ${boss.cut} rings of 30 after its saw went through it (26), ${boss.bite} of its hull bitten off by a worm of 15 (0.166); down after ${boss.bites} bites, ${boss.kits} repair kits`);
+            }
+            const ride = await play(page_worm_ride);
+            if (!ride.on || (ride.lost !== 0) || (ride.n < 24) || (ride.harvester !== 'eaten') || !ride.over) {
+                out.push(`the ride: ${JSON.stringify(ride)}, expected none of your hull lost, two dozen swallowed and more, a harvester in one bite, and the worm back in the sand`);
+            }
+            await page.waitForFunction(() => window.__t('state') === 'finale', null, {timeout: 15000});
+            const said = await t('document.getElementById(\'finale_line\').textContent');
+            if (!/^Flagship down · \d+ swallowed, \d+ from its back \+/.test(said)) {
+                out.push(`the world cleared: "${said}"`);
+            }
+            await t('arcade_start(worm_world, null, [worm_world])');
+            const arrow = await play(page_worm_arrow);
+            if (!arrow.done) {
+                out.push(`flown only where the card says, ${arrow.fed} swallowed in ${arrow.seconds} s, the first stage not done: ${arrow.said.join(' / ')}`);
             }
             return out;
         },
@@ -1593,7 +1546,7 @@ function page_escape_slag()
     const {pods} = escape_run;
     escape_run.pods = [];
     // (the farthest from the fire, which would silence the guns)
-    const rock = ore_nodes.filter(v => v.type === 'slag').reduce((best, v) => (v.x > best.x) ? v : best);
+    const rock = ore_nodes.filter(v => v.type === 'great').reduce((best, v) => (v.x > best.x) ? v : best);
     // the most shots in flight at once over 2 s beside rock v
     function shots_beside(v) {
         ore_nodes = [v];
@@ -2449,6 +2402,300 @@ function page_swarm_beetle()
     }
     page_swarm_fly(3);
     return out;
+}
+
+// Dustfall's desert goes on for so many s, or until `until` says so: no raider but the world's own, no shot, no other
+// column, your hull full; you fly with these keys held (or those `held` gives), or are kept where `at` says. What it cost
+// you of your hull
+function page_worm_fly(seconds, until = null, held = [], at = null)
+{
+    let out = 0;
+    for (let t = 0; (t < seconds) && !until?.(); t += 1/60) {
+        Object.assign(worm_run, {raiders: 0, herd_left: 99});
+        enemies = enemies.filter(v => v.task || (v.type === 'boss'));
+        hostile = [];
+        keys.clear();
+        for (const v of (typeof held === 'function') ? held() : held) {
+            keys.add(v);
+        }
+        Object.assign(player, at ? {vx: 0, vy: 0, push_vx: 0, push_vy: 0, ...at()} : {}, {hp: hull_max()});
+        update(1/60);
+        out += Math.round(hull_max() - player.hp);
+    }
+    keys.clear();
+    return out;
+}
+
+// The keys that fly you at a place, as a hand would press them
+function page_worm_keys(to)
+{
+    const far = to ? distance(to, player) : 0;
+    const out = [];
+    if (to && (Math.abs(to.x - player.x) > far*0.38)) {
+        out.push((to.x > player.x) ? 'KeyD' : 'KeyA');
+    }
+    if (to && (Math.abs(to.y - player.y) > far*0.38)) {
+        out.push((to.y > player.y) ? 'KeyS' : 'KeyW');
+    }
+    return out;
+}
+
+// You fly east through the middle of the desert, the worm behind you on your line (dev_worm_line), nothing else about
+function page_worm_lay(rings = 15)
+{
+    enemies = enemies.filter(v => v.type === 'boss');
+    dev_worm_line();
+    Object.assign(worm_run, {silent: 0, mesas: []});
+    Object.assign(worm_run.worm, {rings, grown: rings});
+    Object.assign(player, {invincible: 0, swallowed: 0});
+    ore_nodes = [];
+    drifting_debris = [];
+    pickups = [];
+    bullets = [];
+}
+
+// These on your line, the first of them so many m ahead of you, driving on along it
+function page_worm_column(kinds, ahead)
+{
+    const column = {id: 1, a: 0, bend: 0};
+    const out = kinds.map((v, i) => worm_prey_new(v, player.x + ahead - i*worm_column.apart, player.y, 0, {column, i, came: 5, armed: false}));
+    worm_run.herd.push(...out);
+    return out;
+}
+
+// Five crawlers on your line; the engine off over a hauler, then where you are yourself; its lunge, you aside of it and
+// where it aims; and the runners behind you under your guns
+function page_worm_line()
+{
+    const s = worm_run;
+    const out = {};
+    page_worm_lay();
+    const five = page_worm_column(['crawler', 'crawler', 'crawler', 'crawler', 'crawler'], 640);
+    const before = {score, salvage};
+    out.lost = page_worm_fly(4, () => five.every(v => v.gone), ['KeyD']);
+    out.shots = bullets.length;
+    out.gone = five.filter(v => v.gone === 'eaten').length;
+    out.lost += page_worm_fly(3, () => !s.meal);
+    out.points = score - before.score;
+    out.pay = salvage - before.salvage;
+    page_worm_lay();
+    const [hauler] = page_worm_column(['hauler'], 500);
+    page_worm_fly(4, () => distance(hauler, player) < 40, ['KeyD']);
+    const lost = page_worm_fly(4, () => hauler.gone);
+    out.under = {gone: hauler.gone, n: s.meal?.n || 0, lost};
+    page_worm_lay();
+    page_worm_fly(1, null, ['KeyD']);
+    const spot = {x: player.x, y: player.y};
+    out.stays = page_worm_fly(6, () => player.swallowed === 0 && s.worm.mode === 'lost', [], () => spot);
+    // its lunge, from the moment its way is fixed: `aside` m to the side of it, and there you stay
+    function lunge(aside) {
+        page_worm_lay();
+        s.worm.lunge_left = 0;
+        page_worm_fly(6, () => (s.worm.mode === 'rear') && (s.worm.left < worm_lunge.fixed - 0.02), ['KeyD']);
+        const place = {x: player.x, y: player.y + aside};
+        return page_worm_fly(3, () => ['hunt', 'lost'].includes(s.worm.mode) && !(player.swallowed > 0), ['KeyD'], () => place);
+    }
+    out.lunge = {aside: lunge(200), stays: lunge(0)};
+    page_worm_lay();
+    s.runner_left = 0;
+    const place = {x: player.x, y: player.y};
+    page_worm_fly(3, () => enemies.some(v => v.task?.part === 'runner'), ['KeyD']);
+    const runners = enemies.filter(v => v.task?.part === 'runner');
+    page_worm_fly(3, null, ['KeyD'], () => place);
+    out.runner = {n: runners.length, hurt: runners.filter(v => !v.eaten && (v.hp < v.max_hp)).length};
+    enemies = [];
+    return out;
+}
+
+// Column after column on your line until the stage's quota is swallowed, then on into the next stage
+function page_worm_feed()
+{
+    const s = worm_run;
+    const {stage} = s;
+    for (let i = 0; (i < 9) && !s.over && (s.stage === stage); ++i) {
+        page_worm_lay();
+        const some = page_worm_column(['crawler', 'crawler', 'crawler', 'crawler', 'crawler', 'crawler', 'crawler'], 800);
+        page_worm_fly(5, () => some.every(v => v.gone), ['KeyD']);
+        page_worm_fly(3, () => !s.meal);
+    }
+    page_worm_fly(9, () => s.stage > stage);
+    return s.stage > stage;
+}
+
+// The harpooners of the second stage: how many lines are in the worm as it is held, how fast it still goes after a second
+// of it, and whether it is loose once your guns have left one
+function page_worm_harpoons()
+{
+    const s = worm_run;
+    // round and round, the engine on
+    let a = -Math.PI/2;
+    function round() {
+        a += 1/60;
+        // (your guns would shoot them)
+        bullets = [];
+        const r = cruise_speed();
+        return {x: worm_middle.x + Math.cos(a)*r, y: worm_middle.y + r + Math.sin(a)*r, vx: -Math.sin(a)*r, vy: Math.cos(a)*r};
+    }
+    // (the worm may swallow those who come: then the next ones)
+    for (let i = 0; (i < 6) && (s.worm.mode !== 'tied'); ++i) {
+        page_worm_lay();
+        s.harpoon_left = 0;
+        page_worm_fly(15, () => s.worm.mode === 'tied', ['KeyD'], round);
+    }
+    const out = {cables: worm_cables().length};
+    page_worm_fly(1, null, ['KeyD'], round);
+    out.pace = Math.round(s.worm.pace);
+    for (const v of worm_cables().slice(1)) {
+        damage_enemy(v, 1e5);
+    }
+    page_worm_fly(0.2, null, ['KeyD'], round);
+    out.loose = s.worm.mode === 'hunt';
+    enemies = [];
+    return out;
+}
+
+// The harvester: how many of its tracks have a bite out of them once the worm has gone by along one side; how many it
+// loses to the worm from below; its hull's bites taken as the worm goes by once it stands; and then the engine off over it
+function page_worm_harvester()
+{
+    enemies = [];
+    arcade_wave_start(3);
+    const s = worm_run;
+    const v = s.harvester;
+    const out = {};
+    // it stands before you, `aside` m off your line; no crawler comes out of it
+    function put(aside) {
+        page_worm_lay();
+        Object.assign(v, {x: player.x + 560, y: player.y + aside, a: 0, came: 9, drop_left: 99});
+        s.herd = [];
+    }
+    function on() {
+        return v.tracks.filter(vv => vv.left > 0).length;
+    }
+    put(96);
+    page_worm_fly(5, () => player.x > v.x + 700, ['KeyD']);
+    page_worm_fly(1.2);
+    out.passed = v.tracks.filter(vv => vv.left === vv.bites - 1).length;
+    put(0);
+    const before = on();
+    page_worm_fly(5, () => distance(v, player) < 30, ['KeyD']);
+    page_worm_fly(4, () => on() < before);
+    out.below = before - on();
+    for (const vv of v.tracks) {
+        vv.left = 0;
+    }
+    v.stands = 1;
+    put(0);
+    const {left} = v;
+    page_worm_fly(5, () => v.left < left, ['KeyD']);
+    out.left = left - v.left;
+    out.early = !!v.gone || (s.over > 0);
+    put(0);
+    page_worm_fly(5, () => distance(v, player) < 30, ['KeyD']);
+    page_worm_fly(4, () => v.gone);
+    out.gone = v.gone;
+    // (once the stage is over what it leaves comes to you: counted before that)
+    out.loot = pickups.filter(vv => vv.type === 'salvage').length;
+    page_worm_fly(6, () => s.over > 0);
+    out.over = s.over > 0;
+    return out;
+}
+
+// The Sawtooth: the share of its hull left after a blow while its saw turns; the rings of a worm of thirty after the saw
+// has gone through its tenth; its hull after a worm of fifteen has bitten it stuck; then bite after bite by a long one
+// until it is down, and the repair kits it lets go
+function page_worm_sawtooth()
+{
+    enemies = [];
+    arcade_wave_start(4);
+    const s = worm_run;
+    page_worm_fly(20, () => boss_states.get(worm_saw_boss())?.duel, [], () => worm_start);
+    const boss = worm_saw_boss();
+    const state = boss_states.get(boss);
+    const out = {kits: 0};
+    function share() {
+        return Math.round(Math.max(0, boss.hp)/boss.max_hp*1000)/1000;
+    }
+    // stuck on your line before you, until the worm has had its bite
+    function bite(rings) {
+        page_worm_lay(rings);
+        Object.assign(boss, {x: player.x + 420, y: player.y, vx: 0, vy: 0});
+        Object.assign(state.duel, {flies: 0});
+        state.attack = null;
+        boss_expose(boss, state, 6);
+        // (what the worm takes, apart from what your guns do meanwhile)
+        let {hp} = boss;
+        const {bites} = state.duel;
+        page_worm_fly(7, function () {
+            const done = (state.duel.bites > bites) || (boss.hp <= 0);
+            out.kits = Math.max(out.kits, pickups.filter(v => v.type === 'medkit').length);
+            hp = done ? hp : boss.hp;
+            return done;
+        }, ['KeyD']);
+        return Math.round((hp - Math.max(0, boss.hp))/boss.max_hp*1000)/1000;
+    }
+    damage_enemy(boss, 1e5);
+    out.guns = share();
+    page_worm_lay(30);
+    Object.assign(boss, {x: 400, y: 400});
+    page_worm_fly(6, () => worm_ring_at(s.worm, 10, {}).z > 0.4, ['KeyD']);
+    const ring = worm_ring_at(s.worm, 10, {});
+    Object.assign(boss, {x: ring.x, y: ring.y});
+    state.duel.cut = -99;
+    worm_saw_cut(boss, state.duel);
+    out.cut = Math.round(s.worm.rings);
+    out.bite = bite(15);
+    out.bites = 1;
+    while ((boss.hp > 0) && (out.bites < 9)) {
+        bite(40);
+        out.bites++;
+    }
+    return out;
+}
+
+// On its head to the end, steered where the card says: the hull a blow takes of you there, how many go down, what becomes
+// of the harvester that comes, and whether the worm is back in the sand
+function page_worm_ride()
+{
+    const s = worm_run;
+    const out = {};
+    let harvester = null;
+    page_worm_fly(12, () => s.worm.mode === 'ridden');
+    out.on = s.worm.mode === 'ridden';
+    Object.assign(player, {hp: hull_max(), invincible: 0});
+    damage_player(1e6);
+    out.lost = hull_max() - player.hp;
+    out.lost += page_worm_fly(32, function () {
+        harvester = harvester || s.harvester;
+        return s.over > 0;
+    }, () => page_worm_keys(worm_card().target));
+    Object.assign(out, {n: s.ride?.n || 0, harvester: harvester?.gone || null, over: s.over > 0});
+    return out;
+}
+
+// Dustfall's first stage by a newcomer who does what the card says and nothing else, hurt by nothing: flies where its
+// arrow points, and sideways as it says to step aside: whether the stage is done within two and a half minutes
+function page_worm_arrow()
+{
+    const s = worm_run;
+    const said = new Set();
+    let seconds = 0;
+    while ((seconds < 150) && (s.stage < 2)) {
+        const {title, target} = worm_card() || {title: ''};
+        said.add(title);
+        const {a} = s.worm;
+        // (aside is square to the way it comes)
+        const to = target || (title.startsWith('Step') ? {x: player.x - Math.sin(a)*400, y: player.y + Math.cos(a)*400} : null);
+        keys.clear();
+        for (const v of page_worm_keys(to)) {
+            keys.add(v);
+        }
+        player.hp = hull_max();
+        update(1/60);
+        seconds += 1/60;
+    }
+    keys.clear();
+    return {done: s.stage > 1, fed: s.fed, seconds: Math.round(seconds), said: [...said]};
 }
 
 // An arcade run in Ion Reach, no raiders let near: the nearest rock under the guns until it breaks, each hit counted, and

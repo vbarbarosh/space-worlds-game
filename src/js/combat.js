@@ -269,8 +269,6 @@ function base_spawn_enemy(type)
         // a raider of a kind the world's task has: what the task keeps of it (arcade_tasks), as a wagon of Haven's train
         // (arcade_train.js)
         task: null,
-        // Dustfall's juggernaut (arcade_juggernauts.js)
-        juggernaut: false,
         // its storm shield and what lightning does to it in Ion Reach's circuit (arcade_circuit.js)
         storm: null,
         operation_id: null,
@@ -452,14 +450,14 @@ function base_damage_enemy(enemy, damage)
 // What touches the ship itself: what it crashes into (a raider's ram, a rock, debris, a cliff's falling rock) and what
 // stings it (arcade_swarm.js). A touch goes past the shield, straight to the hull; shots, missiles, blasts and the rest
 // hit the shield first
-const damage_crashes = new Set(['ram', 'rock', 'debris', 'rockfall', 'swarm']);
+const damage_crashes = new Set(['ram', 'rock', 'debris', 'rockfall', 'swarm', 'worm']);
 
 // blast: a missile's wave or a ship's explosion, which a dash's grace (dash_grace, the arcade's) does not cover; cause
 // and by, what hit you and the shot or raider that did, go to the play log (play_log_hurt)
 function damage_player(amount, blast = false, cause = 'other', by = null)
 {
     // on a Turbo race's track the ship cannot steer round a drifting rock, so none costs it anything
-    if ((player.invincible > 0) || ((player.dash_grace > 0) && !blast) || (state !== 'playing') || race_rail_riding() || arcade_hit_held(cause, by)) {
+    if ((player.invincible > 0) || ((player.dash_grace > 0) && !blast) || (state !== 'playing') || race_rail_riding() || arcade_hit_held(cause, by) || arcade_task()?.safe?.()) {
         return;
     }
     const multiplier = (difficulty === 'chill') ? 0.65 : (difficulty === 'overload') ? 1.2 : 1;

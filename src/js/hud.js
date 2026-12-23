@@ -60,7 +60,7 @@ function show_toast(title, sub, duration = 2.5, kind = null)
     const amount = /◆\s*([\d\s]+)\s*$/.exec(sub || '');
     const type = kind || (amount ? 'income' : /LOST|RAID|DANGER|HOSTILE|FATAL|WARNING|CRITICAL/.test(title) ? 'danger' : 'info');
     const news = {
-        title: ui_sentence(title),
+        title: ui_sentence_names(title, false),
         sub: ui_sentence_names(amount ? sub.slice(0, amount.index).replace(/[\s·]+$/, '') : (sub || '')),
         amount: amount ? Number(amount[1].replace(/\s/g, '')) : 0,
         type,
@@ -198,12 +198,13 @@ function show_banner(kind, eyebrow, title, line, duration = 3)
     holder.append(b);
 }
 
-// A capitalised line in sentence case with the worlds, stations, ships and guns named as they are: 43 UNITS SOLD AT
-// HAVEN ANCHORAGE becomes 43 units sold at Haven Anchorage
-function ui_sentence_names(text)
+// A capitalised line in sentence case with the worlds, stations and flagships named as they are, and (things) the ships
+// and guns: 43 UNITS SOLD AT HAVEN ANCHORAGE becomes 43 units sold at Haven Anchorage
+function ui_sentence_names(text, things = true)
 {
     let out = ui_sentence(text);
-    const names = [...worlds.flatMap(v => [v.station, v.name]), ...ship_catalog.map(v => v.name), ...weapon_catalog.map(v => v.name)];
+    const flagships = boss_designs.map(v => v.name.replace(/^THE /, '').toLowerCase().replace(/\b[a-z]/g, vv => vv.toUpperCase()));
+    const names = [...worlds.flatMap(v => [v.station, v.name]), ...flagships, ...(things ? [...ship_catalog, ...weapon_catalog].map(v => v.name) : [])];
     for (const name of names) {
         out = out.replace(new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), name);
     }
@@ -280,7 +281,7 @@ function sync_arcade_card()
     const wave = Math.max(1, arcade.wave);
     const left = spawn_left + enemies.filter(v => v.hp > 0).length;
     // a Free wave says the seconds its build-up has to go (arcade_pace.js), then the raiders left; a world whose task
-    // ends the build-up (Dustfall's juggernauts) has no clock to say
+    // ends the build-up (Haven's trains) has no clock to say
     const clock = (arcade_wave_timed() && !arcade_task()?.crest_due && (arcade.wave_clock < pace_build)) ? Math.ceil(pace_build - arcade.wave_clock) : 0;
     const threat = hud_threat();
     const flagship = enemies.some(v => (v.hp > 0) && (v.type === 'boss'));

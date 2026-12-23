@@ -126,6 +126,7 @@ function dev_panel_init()
         dev_circuit_open();
         dev_train_open();
         dev_swarm_open();
+        dev_worm_open();
         dev_map_play_note();
         dev_maker_fly_note(sounds_made);
     }, 0);

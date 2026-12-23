@@ -674,7 +674,7 @@ Salvage (◆) is the one currency.
 - **Rocks:** a broken ore rock drops 3 artifacts of 4 + wave / 5 (2 in an
   arcade Free world, `arcade_free_rock_drops`; a cache there holds 3, not 5)
   (`base_damage_ore` in `src/js/render.js`); a broken drifting rock or wreck
-  one of 2. A Dustfall cliff that falls (arcade) drops 2 of them and one more
+  one of 2. A Dustfall cliff that falls (Scroll) drops 2 of them and one more
   a raider it crushed ([Dustfall's cliffs](#dustfalls-cliffs)).
 - **Arcade:** a cleared world pays 80 + 40 × the step, so 80 for
   the first world up to 320 for the seventh (`arcade_clear_bonus`); Eclipse ends the run.
@@ -767,7 +767,7 @@ an ore rock cuts it by its damage (the arcade's rocks break and drop salvage,
 | | Arcade | Campaign |
 |---|---|---|
 | Elite | from the mode's first elite world, the leader of every second squadron from wave 2: hull ×3, size ×1.35, shield 40 + 25 × step, drops a repair kit or an EMP; a trick of its world (below) | the target of an `elite` stage: hull ×3.5 (at least 600), armour +12% (at most 72%), shield ×1.6 (at least 80), speed ×0.8; carries missiles in Haven |
-| Flagship | 1500 × (1 + 0.6 × step) hull × the design's factor of the step's world on the map's order (so any world's flagship at step 3 has Ion Reach's design) × its own duel's factor over its own design's, for its way to be won (so on the worlds' own order it is the duel's factor: Haven and Verdant 1, Dustfall 0.7, Ion Reach 2.6, Obsidian 3, Cryosphere 2.3, Nova Forge 1.5, Eclipse 4.5) (CHILL ×0.8, OVERLOAD ×1.25), × a card's factor; fights its world's duel (below); calls escorts and a last stand where its duel has it (66% and 33% for most); on OVERLOAD, overdrive at 15% | 10500 hull, 19000 in Eclipse; three times the world's shield |
+| Flagship | 1500 × (1 + 0.6 × step) hull × the design's factor of the step's world on the map's order (so any world's flagship at step 3 has Ion Reach's design) × its own duel's factor over its own design's, for its way to be won (so on the worlds' own order it is the duel's factor: Haven and Verdant 1, Dustfall 0.7, or 2.2 in Free, Ion Reach 2.6, Obsidian 3, Cryosphere 2.3, Nova Forge 1.5, Eclipse 4.5) (CHILL ×0.8, OVERLOAD ×1.25), × a card's factor; fights its world's duel (below); calls escorts and a last stand where its duel has it (66% and 33% for most); on OVERLOAD, overdrive at 15% | 10500 hull, 19000 in Eclipse; three times the world's shield |
 
 - Where: `arcade_elite_make`, `arcade_flagship_spawn`,
   `arcade_flagship_update` in `src/js/arcade.js`; `spawn_operation_enemy` in
@@ -821,7 +821,7 @@ an ore rock cuts it by its damage (the arcade's rocks break and drop salvage,
   |---|---|---|---|
   | Haven, the Crescent | in Free it is the engine of a train, and only a crash into its own wagons opens it ([Haven's great train](#havens-great-train)); on a lane it has no duel and fights as in the campaign | in Free 2 s between attacks (the campaign's 1.1), fans and no strafe; on a lane the campaign's | 50%, no last stand |
   | Verdant, the Thorn Beetle | in Free it is a hive that flies, and only a fire of its own swarm beside it opens it ([Verdant's swarm](#verdants-swarm)); on a lane 2, 3, 3 nests 600 m round it, unarmed, a tenth of its hull each; while one stands grown, a shield round the Beetle stops every hit; at half its hull 1, 2, 2 more sprout, and the shield rises again 2.5 s later | as the campaign's | 50%, no last stand |
-  | Dustfall, the Sawtooth | its blade lets half of a shot through; a charge that ends on a rock stuns it 4.5, 3.6, 3.2 s, hits ×2; the rock in its lane is lit while it winds up | saw charge, hatch missiles, charge, flak; then two charges in a row, more missiles; two lancers at half | 40%, no last stand |
+  | Dustfall, the Sawtooth | in Free only the worm can bite it, once its saw is stuck in the sand ([Dustfall's worm](#dustfalls-worm)); on a lane its blade lets half of a shot through; a charge that ends on a rock stuns it 4.5, 3.6, 3.2 s, hits ×2; the rock in its lane is lit while it winds up | in Free saw charge, flak, charge, then two charges in a row; on a lane saw charge, hatch missiles, charge, flak; then two charges in a row, more missiles; two lancers at half | 40%, in Free 50%, no last stand |
   | Ion Reach, the Storm Wheel | in Free it rolls over the web and only a loop of lightning opens it ([Ion Reach's web of pylons](#ion-reachs-web-of-pylons)); on a lane a shell of six plates with two gaps turns round its core at 0.32 rad/s and stops your shots; below half eight plates, two gaps, 0.45 rad/s, turning back every 6 s; lit lanes show the gaps | its spokes become arcs: lightning out to 700 m across each plate's side, 12 a hit and your pulse drained, safe in the gaps; no pods | 50%, no last stand |
   | Obsidian, the Iron Stair | stands still and turns its bow to you at 0.3 rad/s; armour stops your shots but at one weak point, each a quarter of its hull, opening in turn at its stern, a flank, the other flank, its bow; a broken one opens the hull 2 s | three rail sights, never five; they hold fire while you are more than 1.1 rad off its bow; 1.8 s between attacks | 50%, no last stand |
   | Cryosphere, the Frost Crystal | ice lets 15% of a hit through; it glows (×1.5) after its spiral, while it gathers its nova and 3 s after it, and while it roars at half | no plates; its nova gathers 2.4 s (the campaign's 1.4) | 66%, 33% |
@@ -1078,10 +1078,10 @@ an ore rock cuts it by its damage (the arcade's rocks break and drop salvage,
   | Jammer | a gunner with twice the hull, 900–1300 m off; while it lives the minimap and the radar show only it | Verdant, Dustfall, Obsidian |
   | Heat surge | every 6 s a line of 8 vents, 1400 m long, across your way; each warns for 1.4 s, then bursts for 22 within 80 m | Nova Forge, Eclipse |
 
-  Haven, Verdant, Ion Reach and Nova Forge draw their events on a Scroll lane
-  only: in their Free worlds Haven's trains, Verdant's swarms, the storm
-  striking Ion Reach's pylons and the flashes of Nova Forge's star stand in
-  their place.
+  Haven, Verdant, Dustfall, Ion Reach and Nova Forge draw their events on a
+  Scroll lane only: in their Free worlds Haven's trains, Verdant's swarms,
+  Dustfall's worm, the storm striking Ion Reach's pylons and the flashes of Nova
+  Forge's star stand in their place.
   The ion storm (your shield at 0 for the wave, wherever you were) went on
   2026-10-15: there was no answer to it, and it undid Ion Reach's own storms.
 - A ship that explodes sends a front 900 m/s over 1.8 × its blast size; each
@@ -1170,14 +1170,15 @@ order; any world flown at that step has its numbers):
 
 ## Dustfall's cliffs
 
-In the arcade, Dustfall is the world where you change the ground, not only
-shoot what flies over it (`src/js/arcade_cliffs.js`; the campaign has none).
+On its Scroll lane Dustfall is the world where you change the ground, not only
+shoot what flies over it (`src/js/arcade_cliffs.js`; the campaign has none, and
+in Free the world is [its worm's](#dustfalls-worm)).
 
 - **Six cliffs** (`cliff_count`), 115 to 150 m across in radius
-  (`cliff_size`), 1.5 to 2.3 km round the middle, 1.1 km apart, each leaning
-  across the ring, the same every visit (their own seed). The ore rocks under
-  a cliff and down its fall zone go (78 rocks stay of 95), so the zone is
-  bare ground until the cliff falls.
+  (`cliff_size`), one to each sixth of the lane, 500 to 900 m to either side of
+  its middle in turn, 1.1 km apart, each leaning across the lane, the same every
+  visit (their own seed). The ore rocks under a cliff and down its fall zone go,
+  so the zone is bare ground until the cliff falls.
 - **The fall zone:** from the cliff's middle 520 m out past its face
   (`cliff_reach`), as wide as the cliff at its foot and 130 m wider each
   side at its far end (`cliff_spread`); drawn faint, warmer with a raider
@@ -1206,28 +1207,13 @@ shoot what flies over it (`src/js/arcade_cliffs.js`; the campaign has none).
 - **The pay:** the crushed raiders' kills (the combo counting up through
   them), 60 × n × n score on top (`cliff_points`), and 2 + n pieces of a
   rock's salvage in the zone (`cliff_salvage`): a toast CRUSHED ×n.
-- **Squadrons come to the cliffs:** half of Dustfall's lines and pincers
-  (`cliff_squad_share`) warp in a third of the way down the zone of the
-  nearest standing cliff 500 to 1400 m from you (`cliff_squad_range`), when
-  you are out of it, in one line.
 - The world's arrival says it once: CLIFFS · SHOOT A CLIFF'S CRACK · THE ROCK
   FALLS ON WHAT IS UNDER IT.
-- **While Dustfall's task runs** (Free, the five waves before the flagship's:
-  [Dustfall's juggernauts](#dustfalls-juggernauts)) a cliff's hull is 1.5 s of
-  your kit's fire, the guns aim at a crack only when the fall would catch the
-  wave's juggernaut, or where you point, a juggernaut the fall reaches is
-  buried whole and is not counted in CRUSHED ×n, and the juggernaut's arrival
-  says what the cliffs are for in place of the line above. The flagship's wave
-  keeps the rules above, with the hull the task set; a Scroll lane keeps them
-  all.
-- Measured (`bin/playtest`'s bot, NORMAL, seeds 1 to 4, Dustfall third): no
-  deaths in Dustfall before or after; its time 94, 88, 109, 117 s against
-  143, 107, 243, 92 before (mean 102 against 146); hull lost there 56, 24,
-  0, 0 against 16, 24, 57, 15, all damage 135 to 192 against 126 to 380. The
-  bot does not seek the cliffs: its guns felled 2 to 5 a run, each with
-  raiders under it, and crushed 6 to 10 raiders a run (up to 6 at once); no
-  fall caught the bot. With the last quarter open to any shot (the first
-  try), 14 falls of 21 came down on no raider, shot through by fire at
+- Measured while Free had them too (`bin/playtest`'s bot, NORMAL, seeds 1 to 4,
+  Dustfall third): the bot does not seek the cliffs, its guns felled 2 to 5 a
+  run, each with raiders under it, and crushed 6 to 10 raiders a run (up to 6 at
+  once); no fall caught the bot. With the last quarter open to any shot (the
+  first try), 14 falls of 21 came down on no raider, shot through by fire at
   raiders round them, and two caught the bot (30 each).
 
 ## Ion Reach's arc pylons and charge fields
@@ -1482,95 +1468,93 @@ hives in eleven worlds of twelve. What the interest counts there is in
 the second world, and once in each of three runs as the first; two runs of three
 were won either way, as with the nests.
 
-## Dustfall's juggernauts
+## Dustfall's worm
 
-Dustfall's task in the arcade's Free kind (`src/js/arcade_juggernauts.js`;
-none on a Scroll lane, none in the campaign): bury the Dune Marauders' five
-juggernauts, each a wave, then the flagship. The world's arrival says it:
-Bury the juggernauts · 5 juggernauts of the Dune Marauders · a cliff buries
-one · then its flagship; the first juggernaut's arrival says what to do:
-GUNS BARELY MARK IT · LEAD IT UNDER A CLIFF AND SHOOT THE CRACK.
+Dustfall's task in the arcade's Free kind (`src/js/arcade_worm.js`; none on a
+Scroll lane, none in the campaign) takes the place of the waves: a great worm
+hunts your engine along the way you flew, and swallows all that is on it. No gun
+marks the Marauders' plates. The world's arrival says it: WAKE THE WORM · IT
+HUNTS YOUR ENGINE · IT SWALLOWS ALL THAT IS ON YOUR LINE. Three values in a row
+are CHILL, NORMAL and OVERLOAD, four the stages: the first bite, the harpooners,
+the harvester, the Sawtooth.
 
 | What | Value | Where |
 |---|---|---|
-| juggernauts | 5, one a wave before the flagship's; the world's six cliffs stand for them, one to spare | `juggernaut_count`, `cliff_count` |
-| arrival | 900 m from you, on the map, off the depot, clear of the rocks and of the cliffs' zones ([placement.md](placement.md#round-them)) | `juggernaut_come`, `juggernaut_spawn_spot` |
-| speed | 100, 120 and 135 m/s on CHILL, NORMAL and OVERLOAD (your cruise is 285), turning 1.5 rad/s; left behind, more: up to 2.1 times that from 700 m to 1.1 km from you | `juggernaut_speeds`, `juggernaut_turn`, `juggernaut_far`, `juggernaut_rush` |
-| hull | 16 s of the whole kit's fire as its wave begins × the mode's raider hull (1, 1.5, 1.8) × a card's raider hull: 16, 24 and 29 s; by the kit, not by the run's step; no armour and no shield | `juggernaut_burn`, `juggernaut_hull_now` |
-| a cliff's hull while the task runs | 1.5 s of the kit's fire on every mode, set as the world's first wave begins (by the run's step it was 351 at NORMAL's third: 2.3 s of two cannons, 4.7 s of the first gun) | `juggernaut_cliff_burn` |
-| the guns and a crack while the task runs | only with the wave's juggernaut in the zone and still there once the crack and the 0.6 s rumble are through, by its speed and heading, or stunned there; never during its charge; or where you point; and you out of the zone, as ever | `juggernaut_cliff_due`, `cliff_target` |
-| the charge | with you 240 to 700 m off and within 0.3 rad of its bow, once in 7, 6 and 5 s: it stops 0.9 s, its lane drawn, turning with you until the last 0.3 s; then 540 m/s down the lane, 160 m past where you stood, 900 m at most; in the open it then stands 0.8 s | `juggernaut_charge_range`, `juggernaut_aim`, `juggernaut_charge_gap`, `juggernaut_sign`, `juggernaut_sign_lock`, `juggernaut_charge_speed`, `juggernaut_charge_over`, `juggernaut_charge_most`, `juggernaut_recover` |
-| a stun | a rock of 16 m or more, a cliff or its rubble in the lane ends the charge there: stunned 4.5, 3.8 and 3.2 s, its next charge after half the gap | `juggernaut_stun`, `juggernaut_stunned` |
-| what moves it | its own flight only: a push wave, a blast and a crash do not shove it, a portal does not take it; stasis slows it and its sign as it slows a raider (120 m/s to 42) | `juggernauts_update`, `juggernaut_fly` |
-| its plating's answer | sparks off its rim on your side at most once in 0.25 s of fire; PLATING HOLDS once in 4 s, not while it is under a standing cliff | `juggernaut_spark_gap`, `juggernaut_word_gap` |
-| its escort | the wave's squadrons, as the director calls them, round you, half of them under a cliff as Dustfall's come; with fewer raiders within 900 m of you than the director wants for 3 s, those farther warp in round you, 650 m off | `juggernaut_regroup_after`, `juggernaut_regroup` |
-| a burial | the fall takes its whole hull: 600 points × the combo, 8 pieces of salvage of 4 ◆ (2 more a step of the run), a repair where the mode lets repairs drop; the kill's own score is a tank's; it is not counted in the cliff's CRUSHED ×n | `juggernaut_points`, `juggernaut_salvage`, `juggernaut_bury`, `juggernaut_down` |
-| the crest | 0.7 s after it is buried or ground down: the wave's crest as in any wave, round you | `juggernaut_crest_delay` |
-| the world's end | 300 points a burial, 2,500 more for all five (4,000), said on the cleared screen's line | `juggernaut_points_end`, `juggernaut_points_all` |
+| the ground | a desert of 4.8 × 3.2 km, the station at its west end; its life keeps to 3.3 × 2.4 km round the middle, with five mesas of 74 to 120 m laid by the run's dice | `worm_ground`, `worm_board`, `worm_mesas` |
+| your line | a point each 14 m while your engine burns; none within 110 m of a mesa: stone carries no sound | `worm_line_step`, `worm_stone_quiet` |
+| the worm | 15 rings, one more for three it swallows, 58 at most; 33 m a ring, 92 m wide, a third wider at its longest | `worm_body` |
+| how close it follows | 470, 390, 320 m, at your own pace, faster when it falls behind | `worm_follow`, `worm_pace` |
+| silence | after 0.4 s with no engine it dives, runs under the sand at 1.9 of your cruise to where the noise ended, and 0.55 s later comes up round all within 150 m, up to a third more as it grows; you only within 62% of that | `worm_silent_after`, `worm_rise` |
+| the lunge | from 170 to 640 m behind you, every 10, 7.5, 5.5 s: it rears for 1.05, 0.85, 0.7 s, its way fixed for the last 0.26, then goes 260 m past where you were at 1 020 m/s, and what is in its way goes down whole | `worm_lunge` |
+| swallowed yourself | 7, 10, 16% of your hull, and out ahead of it; along its body 3%, once in 0.9 s; past your shield | `worm_harm`, `damage_crashes` |
+| the columns | four to seven, one more every third step of the run, 84 m apart, 52 m/s; two columns at a time, one in the last two stages; a tanker among them; the first one armed, a shot every 5, 4, 2.8 s within 460 m | `worm_column`, `worm_prey` |
+| a hauler | counts as four, armed; three bites in passing, whole in a lunge or from below | `worm_prey` |
+| swallowed fuel | 4.5 s of fire, 250 m ahead of its mouth; a tanker that burns takes those beside it along | `worm_fire` |
+| the runners | 2, 3, 3, 2; 3, 4, 4, 3; 4, 5, 6, 4 at once, the first after 16 s, more every 7 s; on your line 175 m behind you, no gun; running into one takes 5 | `worm_runner` |
+| the harpooners | in the second stage 2, 3, 4 at once, the first after 13 s, more every 18 s; each line slows the worm by 40%, two hold it for 13 s, unless your guns take one | `worm_harpoon` |
+| the harvester | four tracks of 2, 3, 4 bites, two at once in a lunge, a whole track from below; standing, its hull 2, 3, 4 more, or all of it from below or in a lunge; counts as 12 | `worm_harvester` |
+| a stage's end | 18, 24, 30 swallowed; 26, 36, 46; the harvester; the Sawtooth; 8% more a step of the run | `worm_quotas`, `worm_quota_more` |
+| the raiders your guns are for | at once 1 in each stage; 1, 1, 2, 1; 2, 2, 3, 2, one more every second step; in all 2, 2, 3, 1; 3, 3, 4, 2; 6, 7, 9, 4, one more a step | `worm_raiders`, `worm_raiders_all` |
+| the Sawtooth | 2.2 of a flagship's hull, no gun marks it while its saw turns; its charge ends with the saw stuck for 8, 6.6, 5.2 s. A bite then takes 10% of its hull and 0.44% more for each ring, 34% at most; your guns do 0.6 of a hit; its saw takes 14% of the worm's rings where that lies in its lane, once in 11 s | the task's `duel`, `worm_saw` |
+| flying into it | 20 of your hull (any other flagship's ram: 35); you fly over it while it is stuck | `worm_saw`, `worm_low` |
+| the ride | 19, 17, 15 s at 1.12 of your cruise or on turbo, its mouth half as wide again; all goes down whole, mesas too, and a second harvester after 7 s in one bite; nothing harms you | `worm_ride` |
+| what it pays | the n-th of a meal 30 × n points and n ◆, from the fourteenth on as the fourteenth; a meal ends 2.6 s after its last; from ten on it leaves a repair kit; from the worm's back 90 points and 2 ◆ each; the harvester eight pieces of 14 ◆ and three more a step besides | `worm_meal`, `worm_ride` |
+| the world's end | 30 points for each swallowed | `worm_meal` |
+| its mark for the rank | the largest meal, 14, one more a step | `worm_rank_mark` |
 
-Measured (`bin/playtest`'s bot, Free, Dustfall as the run's second world
-(`--route=high`), cut as its third begins; before the juggernauts and with
-them in alternating batches of four seeds, the bot not being repeatable;
-means of a world). The bot leads the juggernaut out across the zone of the
-standing cliff nearest it: it flies to a place clear of the zone, past the
-zone's middle from the juggernaut, waits there for the guns to take the
-crack, steps across the lane of a charge, and picks up the salvage within
-250 m on the way. The last column is the same bot on a page where it is told
-no cliff stands, so it circles each juggernaut 150 to 260 m off and the guns
-grind it down.
+Five in one meal pay 15 ◆ and ten pay 55, so there is a reason to draw one line
+through two columns. The worm is as fast as you are, so it never falls out of the
+fight and never simply catches you: what gets you is a lunge you did not step
+aside of, or your own silence.
 
-| | before | with the juggernauts | never using a cliff |
-|---|---|---|---|
-| runs | 16 | 16 | 4 |
-| worlds cleared | 16 | 16 | 4 |
-| minutes in Dustfall | 5.4 | 5.0 | 6.4 |
-| deaths | 0 | 0 | 0 |
-| juggernauts buried of 5 |  | 4.9 (4 to 5) | 0.0 (0 to 0) |
-| ground down |  | 0.1 | 5.0 |
-| cliffs left as the flagship comes |  | 1.1 | 6.0 |
-| seconds a juggernaut is out |  | 28 | 51 |
-| the longest one out |  | 84 | 69 |
-| raiders down | 335 | 255 | 338 |
-| salvage earned | 1572 | 1589 | 1082 |
-| interest | 46 | 51 | 49 |
-| seconds with no raider within 900 m | 31% | 26% | 13% |
-| hull and shield lost, in full sets | 2.4 | 2.5 | 4.5 |
+Flown by scripted pilots faster than real time, as a run's first world in the
+first ship, later with the kit the bot's won run brought into its world of that
+step (`arcade_trial_kits`). The first steers anew every frame, the slow one three
+times a second; both fly through the nearest column, cut the engine over a hauler
+and step aside of a lunge. How many cleared the world, with the lives all of them
+lost, and the middle one's seconds:
 
-| | CHILL before | CHILL | OVERLOAD before | OVERLOAD |
-|---|---|---|---|---|
-| runs | 8 | 8 | 6 | 7 |
-| worlds cleared | 8 | 8 | 6 | 7 |
-| minutes in Dustfall | 5.1 | 4.6 | 5.2 | 4.8 |
-| deaths | 0 | 0 | 0 | 0 |
-| juggernauts buried of 5 |  | 4.9 (4 to 5) |  | 5.0 (5 to 5) |
-| ground down |  | 0.1 |  | 0.0 |
-| cliffs left as the flagship comes |  | 1.1 |  | 1.0 |
-| seconds a juggernaut is out |  | 29 |  | 28 |
-| the longest one out |  | 68 |  | 61 |
-| raiders down | 326 | 242 | 322 | 288 |
-| salvage earned | 1600 | 1496 | 1694 | 1539 |
-| interest | 49 | 46 | 62 | 60 |
-| seconds with no raider within 900 m | 35% | 25% | 35% | 24% |
-| hull and shield lost, in full sets | 1.5 | 1.5 | 3.6 | 4.1 |
+| The run's world | NORMAL | s | NORMAL, slow | s | OVERLOAD | OVERLOAD, slow | CHILL, slow |
+|---|---|---|---|---|---|---|---|
+| first | 6 of 6 | 247 | 6 of 6 | 237 | 6 of 6, 6 lives | 5 of 6, 4 lives | 3 of 3 |
+| second | 4 of 4 | 223 | 3 of 3 | 224 | 3 of 3 | 2 of 2 | 2 of 2 |
+| third, fourth | 8 of 8 | 244 | 6 of 6 | 246 | 6 of 6 | 4 of 4 | 2 of 2 |
+| fifth to seventh | 12 of 12 | 268 | 9 of 9 | 234 | 3 of 3 | 3 of 3 | 2 of 2 |
 
-No run lost a life in Dustfall, before or with the juggernauts, on any mode;
-on OVERLOAD two runs of eight before and one with them were lost in Haven
-and are not counted. The steps of the tuning (NORMAL, four seeds each, the
-bot as it then was): with a hull of 30 s of the kit's fire (45 on NORMAL)
-and no regroup of the escort, 43% of a world's seconds had no raider within
-900 m (one run); with the regroup and the catch-up speed 34%, a world of 4.4
-minutes with all five buried, but the bot that never used a cliff took 87 to
-140 s a juggernaut's wave and 10.4 minutes a world. A juggernaut is to be
-ground down in about a wave's build-up and a half (54 s) at the most: at 16
-s of fire (24 on NORMAL) one is out 51 s, the longest 69, so the hull stays at
-16 s, not several times it, and the plating reads by its sparks, its word and a
-bar that barely moves beside a raider's. Led to a cliff, a
-juggernaut is out 28 s, 23 s less than the guns' way takes. Of the 80
-juggernauts of the 16 NORMAL runs the bot buried 79; the other was ground
-down with a cliff unspent (two cliffs left in that run), and the longest
-any was out, in that run, was 84 s. Fewer raiders fall than before, 255
-against 335, in a world 0.4 minutes shorter; the salvage earned stays (1589
-against 1572), a burial dropping 48 ◆ at the run's second step.
+The salvage grew from 880 in the first world to 1 860 in the seventh, 170 to 260
+were swallowed a world, and the largest meal before the ride was of 51. The worm
+swallowed the pilots too, three to seven times a world. A ship that nobody flies
+is dead after 105 s.
+
+A third pilot stands for a newcomer: it flies only where the card's arrow points,
+dodges nothing and uses no pulse. It cleared CHILL 9 times of 9 and NORMAL 18 of
+18, and lost no life.
+
+Then by `bin/playtest`'s bot, whole runs in Free: Dustfall as the run's third
+world, with the five juggernauts it had over its waves (version 0.24.0; eight
+NORMAL runs, six OVERLOAD) and with its worm (four); and with the worm as its
+first (four NORMAL, three OVERLOAD).
+
+| | juggernauts, third | the worm, third | the worm, first | juggernauts, third, OVERLOAD | the worm, first, OVERLOAD |
+|---|---|---|---|---|---|
+| seconds in the world | 317 (249 to 361) | 202 (187 to 216) | 232 (185 to 293) | 356 (284 to 393) | 236 (221 to 249) |
+| lives lost in it | 0 | 0 | 0 | 0 | 1 in three runs |
+| hull lost | 109 | 125 | 107 | 231 | 330 |
+| raiders down | 273 | 22 | 15 | 298 | 20 |
+| salvage earned | 1910 | 1554 | 1168 | 1855 | 1739 |
+| things new to the run | 13 | 22 | 25 | 14 | 27 |
+| the longest stretch with none, s | 70 (50 to 90) | 32 (21 to 46) | 43 (24 to 67) | 68 (53 to 76) | 44 (36 to 56) |
+| tension's peaks in five minutes | 2.0 | 2.9 | 4.3 | 3.5 | 6.0 |
+| the longest lull, s | 30 | 7 | 6 | 28 | 6 |
+| seconds with nobody within 900 m | 24% | 6% | 6% | 26% | 3% |
+| interest | 51 | 65 | 67 | 51 | 71 |
+
+It fed the worm some 240 a world, 18 to 38 in the largest meal, 55 to 123 of them
+from its back. What the interest counts there is in
+[interest.md](interest.md#the-measures). All lives lost in the NORMAL runs with
+the worm were lost at Eclipse; they won 7 of 8, those with the juggernauts 5 of 8.
+With a third more for a meal and half as much again for a ride, Dustfall as the
+first world paid the bot 1 460, where the other worlds pay 730 to 1 060 there.
 
 ## Nova Forge's star
 
@@ -1815,8 +1799,8 @@ At each break between two worlds (after the cleared screen, before the
 depot: `src/js/arcade_break.js`) the player takes one of three cards, then
 chooses the next world of two.
 
-- **The route** (`src/js/arcade_route.js`): Haven or, in Free, Verdant, Ion
-  Reach or Nova Forge first, as you choose when the run begins
+- **The route** (`src/js/arcade_route.js`): Haven or, in Free, Verdant,
+  Dustfall, Ion Reach or Nova Forge first, as you choose when the run begins
   (`arcade_route_firsts`; Scroll begins in Haven), Eclipse last. A run not begun in Haven has it as its
   second or third world. The offer is the lowest world left on the map's
   order and one more of those at most a step past the next one (its tier at
@@ -1830,10 +1814,10 @@ chooses the next world of two.
   12 in its place, both with two guns. So the first three worlds after Haven
   are Verdant, Dustfall and Ion Reach in an order of yours (VDI, VID, DVI,
   DIV), and Cryosphere and Nova Forge come after Obsidian in either order:
-  eight routes on Scroll. In Free Verdant, Ion Reach and Nova Forge may come at
-  any step but Obsidian's (their tasks' `steps`: the star's fire is the same
-  danger to any kit, lightning and the swarm's own fire burn what no gun does,
-  and their raiders go by the step), so there are 120.
+  eight routes on Scroll. In Free Verdant, Dustfall, Ion Reach and Nova Forge may
+  come at any step but Obsidian's (their tasks' `steps`: the star's fire is the
+  same danger to any kit, lightning, the swarm's own fire and the worm take what
+  no gun does, and their raiders go by the step), so there are 144.
 - **What goes by the step**, whichever world it is: the raiders' hull, armour
   and shield, their threat level (hull, speed, the shooters' bolts and
   reload, the flagship's pattern speed: `threat_wave`), their hits, the wave
@@ -2334,9 +2318,11 @@ weaker pilot is still open.
 - Arcade Ion Reach: a loop closed on n raiders scores their kills and
   n × (n − 2) × 60 on top: 900 for five, 4 800 for ten, 11 700 for fifteen
   ([Ion Reach's web of pylons](#ion-reachs-web-of-pylons)).
-- Arcade Dustfall: raiders crushed by one cliff's fall score their kills
-  (the combo counting up through them) and 60 × n × n on top: 240 for two,
-  960 for four (`cliff_points`).
+- Arcade Dustfall: what the worm swallows scores 30, 60, 90 and so on through
+  one meal, 420 each from the fourteenth on: 450 for five, 1 650 for ten
+  ([Dustfall's worm](#dustfalls-worm)). On its Scroll lane raiders crushed by
+  one cliff's fall score their kills (the combo counting up through them) and
+  60 × n × n on top: 240 for two, 960 for four (`cliff_points`).
 - Arcade: salvage left at the end scores 10 each.
 - Campaign: a claimed contract scores 10 × its reward
   (`expedition_base_guide_base_claim_contract` in `src/js/station.js`).

@@ -77,6 +77,18 @@ once and the Beetle open, each once a run. A choice is each swarm that begins to
 glow, to light it now or lead it on to its hive first, and each second hive that
 wakes.
 
+Dustfall's Free world has a worm behind you (`worm_sample`). It counts as up to
+eight raiders, the nearer the more, none from 700 m on, and as four more while it
+rears, lunges or comes up within 500 m; each crawler or hauler whose gun has you
+within its reach counts as one. On its back all within
+700 m count, eight at most, and the ride counts with the flagship as the world's
+climax. New are the worm, a column, a meal of five, a lunge, a bite from below,
+its throat, its fire, a runner, a hauler, a harpooner, the worm tied down, the
+harvester, that one standing, the Sawtooth stuck, a bite out of it, the ride and
+the leap, each once a run. A choice is each moment three or more would go down if
+you cut the engine where you are, and each meal of five with others near enough to
+lead it on to.
+
 **The score**, 0 to 100, is the mean of seven parts, each 0 to 1 against
 its aim: peaks, spread, climax, dead, news, choices and close calls.
 `bin/playtest` prints it per world under the run's table, with the run's
@@ -178,3 +190,20 @@ four NORMAL runs each; its other numbers:
 
 Before the great moth rose at the end of its third stage the same world had 58 as
 the second and 62 as the third, with 84 and 86 s in which nothing new came.
+
+Dustfall's Free world as a hunt with a great worm in place of its juggernauts
+(2026-12-23; NORMAL runs, eight with the juggernauts and four each with the worm;
+its other numbers: [balance.md](balance.md#dustfalls-worm)):
+
+| Dustfall | juggernauts, third | the worm, third | the worm, first |
+|---|---|---|---|
+| interest | 51 | 65 | 67 |
+| things new to the run | 13 | 22 | 25 |
+| the longest stretch with nothing new | 70 s | 32 s | 43 s |
+| tension's peaks in five minutes | 2.0 | 2.9 | 4.3 |
+| the longest lull | 30 s | 7 s | 6 s |
+| interest of the whole run | 62 | 67 | 64 |
+
+The flagship's stage is no tenser than the ones before it, 0.9 of them on average:
+the worm is behind you from the first minute on. What sets the end apart is the
+ride, where nothing can harm you, and that no measure here counts.

@@ -202,7 +202,6 @@ function base_render_screen_controls()
     render_radar();
     boss_duel_marker();
     render_arcade_jammer_marker();
-    juggernauts_render_marks();
     arcade_task_draw('marks');
 }
 
@@ -222,7 +221,10 @@ function render()
     if (full_fx && (shake > 0)) {
         ctx.translate(rand(-shake, shake)*0.4, rand(-shake, shake)*0.4);
     }
-    draw_background();
+    // (a task's ground that covers the view leaves nothing of the sky)
+    if (!arcade_task()?.covers || (state === 'menu')) {
+        draw_background();
+    }
     if (state === 'menu') {
         ctx.globalAlpha = 0.25;
         for (let i = 0; i < 5; ++i) {
@@ -278,11 +280,9 @@ function render()
     boss_render();
     render_raider_trails();
     arcade_task_draw('under');
-    juggernauts_render();
     render_enemies();
     raider_jobs_render();
     boss_duel_render_over();
-    juggernauts_render_over();
     arcade_task_draw('over');
     race_render_rivals();
     guards_render();

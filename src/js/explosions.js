@@ -28,15 +28,19 @@ const hurt_duration = 0.45;
 const explosion_durations = {spark: 0.25, muzzle: 0.07, flash: 0.09, shield: 0.45, warp: 0.4, smoke: 0.9, impact: 0.38, collect: 0.34};
 
 // size is the fireball's radius in world units: about 40 for a raider, 70 for a tank, 220 for a flagship;
-// kind 'blast' is the full explosion, the others are the small effects listed in explosion_durations;
+// kind 'blast' is the full explosion; 'hushed' is one too, but unheard and without a wreck, for what has a sound of its
+// own; the others are the small effects listed in explosion_durations;
 // shake and flash, for a blast, are what the screen does the moment it goes off (a delayed one included)
 function explode(x, y, size, color, delay = 0, kind = 'blast', shake = 0, flash = 0)
 {
-    if (kind !== 'blast') {
+    const heard = kind === 'blast';
+    if (!heard && (kind !== 'hushed')) {
         explosion_light_add(x, y, size, color, delay, kind);
         return;
     }
-    explosion_sound(x, y, size, delay);
+    if (heard) {
+        explosion_sound(x, y, size, delay);
+    }
     shock_wave_add(x, y, size, delay);
     const sparks = [];
     for (let i = 0, end = Math.round(6 + size/6); i < end; ++i) {
@@ -60,12 +64,12 @@ function explode(x, y, size, color, delay = 0, kind = 'blast', shake = 0, flash 
     const duration = 0.7 + size/180;
     // the debris is the hull, burnt dark; a color given another way burns plain dark
     const hull = /^#[0-9a-f]{6}$/i.test(color) ? color_mix(color, '#1a171c', 0.55) : '#2a2528';
-    explosions.push({x, y, size, color, hull, kind, t: -delay, duration, sparks, debris, puffs, shake, flash, lit: false});
+    explosions.push({x, y, size, color, hull, kind: 'blast', t: -delay, duration, sparks, debris, puffs, shake, flash, lit: false});
     if (explosions.length > explosion_limit) {
         explosions.splice(0, explosions.length - explosion_limit);
     }
     // a ship leaves a wreck; a missile's blast and smaller go without
-    if (full_fx && (size >= explosion_ship_size)) {
+    if (full_fx && heard && (size >= explosion_ship_size)) {
         wreck_add(x, y, size, hull, delay + duration*0.3, Math.round(1 + size/30));
     }
 }

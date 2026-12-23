@@ -22,7 +22,7 @@ const screens = [
     {value: 'arcade', label: 'hud-arcade-nests', world: 'verdant', query: '&kind=scroll&wave=flagship', phone: true},
     {value: 'arcade', label: 'hud-arcade-shell', world: 'ion-reach', query: '&kind=scroll&wave=flagship', phone: true},
     {value: 'arcade', label: 'hud-arcade-arena', world: 'nova-forge', query: '&kind=scroll&wave=flagship', phone: true},
-    {value: 'arcade', label: 'hud-arcade-joust', world: 'dustfall', query: '&wave=flagship', phone: true},
+    {value: 'arcade', label: 'hud-arcade-joust', world: 'dustfall', query: '&kind=scroll&wave=flagship', phone: true},
     {value: 'arcade', label: 'hud-arcade-weak-points', world: 'obsidian', query: '&wave=flagship', phone: true},
     {value: 'arcade', label: 'hud-arcade-glow', world: 'cryosphere', query: '&wave=flagship', phone: true},
     {value: 'arcade', label: 'hud-arcade-edge', world: 'eclipse', query: '&wave=flagship', phone: true},
@@ -50,10 +50,23 @@ const screens = [
     {value: 'arcade', label: 'hud-arcade-train-head', world: 'haven', query: '&step=1&wave=3&train=head', phone: true},
     {value: 'arcade', label: 'hud-arcade-train-crescent', world: 'haven', query: '&step=1&wave=flagship', phone: true},
     {value: 'arcade', label: 'hud-arcade-train-open', world: 'haven', query: '&step=1&wave=flagship&train=open', phone: true},
-    // Dustfall's task (src/js/arcade_juggernauts.js): its arrival's title and its card with the first juggernaut
-    // out, then its fifth, the card's count at its longest
-    {value: 'arcade', label: 'hud-arcade-juggernauts', world: 'dustfall', phone: true},
-    {value: 'arcade', label: 'hud-arcade-juggernauts-last', world: 'dustfall', query: '&wave=5', phone: true},
+    // Dustfall's task (src/js/arcade_worm.js): its arrival's title and its card; the worm on a column and its count; as it
+    // rears; coming up where the noise ended; held by the harpooners' lines; the harvester's marks and news, and its card
+    // as it stands; you in its throat; the Sawtooth as it charges, stuck, and in its jaws; and the ride, its count and what
+    // is left of it, then the leap
+    {value: 'arcade', label: 'hud-arcade-worm', world: 'dustfall', query: '&step=1', phone: true},
+    {value: 'arcade', label: 'hud-arcade-worm-column', world: 'dustfall', query: '&step=1&worm=column&rings=24', phone: true},
+    {value: 'arcade', label: 'hud-arcade-worm-rear', world: 'dustfall', query: '&step=1&worm=rear', phone: true},
+    {value: 'arcade', label: 'hud-arcade-worm-maw', world: 'dustfall', query: '&step=1&worm=maw', phone: true},
+    {value: 'arcade', label: 'hud-arcade-worm-tied', world: 'dustfall', query: '&step=1&wave=2&worm=tied', phone: true},
+    {value: 'arcade', label: 'hud-arcade-worm-harvester', world: 'dustfall', query: '&step=1&wave=3&worm=harvester', phone: true},
+    {value: 'arcade', label: 'hud-arcade-worm-stands', world: 'dustfall', query: '&step=1&wave=3&worm=stands', phone: true},
+    {value: 'arcade', label: 'hud-arcade-worm-throat', world: 'dustfall', query: '&step=1&worm=throat', phone: true},
+    {value: 'arcade', label: 'hud-arcade-worm-saw', world: 'dustfall', query: '&step=1&wave=flagship&worm=saw', phone: true},
+    {value: 'arcade', label: 'hud-arcade-worm-stuck', world: 'dustfall', query: '&step=1&wave=flagship&worm=stuck', phone: true},
+    {value: 'arcade', label: 'hud-arcade-worm-jaws', world: 'dustfall', query: '&step=1&wave=flagship&worm=jaws&rings=40', phone: true},
+    {value: 'arcade', label: 'hud-arcade-worm-ride', world: 'dustfall', query: '&step=1&wave=flagship&worm=ride&rings=48', phone: true},
+    {value: 'arcade', label: 'hud-arcade-worm-leap', world: 'dustfall', query: '&step=1&wave=flagship&worm=leap&rings=48', phone: true},
     // Ion Reach's task (src/js/arcade_circuit.js): its arrival's title and its card as a run's first world; three pylons
     // tied round its raiders; the storm about to strike a pylon; a cutter over a link; the stage's last discharge, the
     // card with nothing to point at; and the Storm Wheel, the card and the marker of its duel
@@ -87,10 +100,10 @@ const screens = [
     {value: 'arcade-world-cleared', label: 'arcade-world-cleared-scroll', query: '&t=7&kind=scroll', phone: true},
     {value: 'arcade-world-cleared', label: 'arcade-world-cleared-scroll-long', query: '&t=7&kind=scroll&long=1', phone: true},
     {value: 'arcade-world-cleared', label: 'arcade-world-cleared-long', query: '&t=7&long=1', phone: true},
-    // Dustfall's task on the cleared screen's line (src/js/arcade_juggernauts.js): three buried; &long=1 four, the
-    // line at its longest, and the flagship away
-    {value: 'arcade-world-cleared', label: 'arcade-world-cleared-juggernauts', world: 'dustfall', query: '&t=7', phone: true},
-    {value: 'arcade-world-cleared', label: 'arcade-world-cleared-juggernauts-long', world: 'dustfall', query: '&t=7&long=1', phone: true},
+    // Dustfall's task on the cleared screen's line (src/js/arcade_worm.js): what the worm swallowed, and how many from its
+    // back; &long=1 at their widest, and the flagship away
+    {value: 'arcade-world-cleared', label: 'arcade-world-cleared-worm', world: 'dustfall', query: '&t=7', phone: true},
+    {value: 'arcade-world-cleared', label: 'arcade-world-cleared-worm-long', world: 'dustfall', query: '&t=7&long=1', phone: true},
     // Ion Reach's: its raiders caught and the most in one loop; &long=1 at their widest, and the Storm Wheel away
     {value: 'arcade-world-cleared', label: 'arcade-world-cleared-circuit', world: 'ion-reach', query: '&t=7', phone: true},
     {value: 'arcade-world-cleared', label: 'arcade-world-cleared-circuit-long', world: 'ion-reach', query: '&t=7&long=1', phone: true},
@@ -110,10 +123,11 @@ const screens = [
     {value: 'arcade-depot', label: 'arcade-depot-full', world: 'ion-reach', query: '&ship=gunship&modules=damage:3,armor:2,shield:2,spread:1,rate:1,drone:2,magnet:3', phone: true, hover: true},
     {value: 'arcade-depot', label: 'arcade-depot-long', world: 'ion-reach', query: '&ship=gunship&long=1', phone: true, hover: true},
     {value: 'arcade-depot', label: 'arcade-depot-swap', world: 'ion-reach', query: '&ship=gunship&modules=damage:3,armor:2,shield:2,spread:1,rate:1,drone:2,magnet:3&swap=scout', phone: true},
-    // where a run begins (src/js/arcade_break.js): each of its four worlds chosen; and seven to choose from, as many as
+    // where a run begins (src/js/arcade_break.js): each of its five worlds chosen; and seven to choose from, as many as
     // there can be, the one with the longest name chosen
     {value: 'arcade-first', label: 'arcade-first', world: 'haven', phone: true},
     {value: 'arcade-first', label: 'arcade-first-verdant', world: 'verdant', phone: true},
+    {value: 'arcade-first', label: 'arcade-first-dustfall', world: 'dustfall', phone: true},
     {value: 'arcade-first', label: 'arcade-first-ion-reach', world: 'ion-reach', phone: true},
     {value: 'arcade-first', label: 'arcade-first-nova-forge', world: 'nova-forge', phone: true},
     {value: 'arcade-first', label: 'arcade-first-seven', world: 'cryosphere', query: '&firsts=7', phone: true},
@@ -207,9 +221,9 @@ const screens = [
     {value: 'race-results', label: 'race-results', query: '&race_place=last&race_crashes=3&race_long=1', phone: true},
     {value: 'race-results', label: 'race-results-wrecked', query: '&race_end=wrecked&race_crashes=6', phone: true},
     // the dev page's map editor (src/js/dev/map_editor.js): the largest world, a cliff's panel at its fullest (its five
-    // numbers) on arcade Dustfall, and Ion Reach's long lane with a pylon selected
+    // numbers) on Dustfall's lane, and Ion Reach's long lane with a pylon selected
     {value: 'map-editor', label: 'map-editor', world: 'eclipse', phone: true},
-    {value: 'map-editor', label: 'map-editor-cliff', world: 'dustfall', query: '&kind=free&select=cliff', phone: true},
+    {value: 'map-editor', label: 'map-editor-cliff', world: 'dustfall', query: '&kind=scroll&select=cliff', phone: true},
     {value: 'map-editor', label: 'map-editor-lane', world: 'ion-reach', query: '&kind=scroll&select=pylon', phone: true},
     // the dev page's sound maker (src/js/dev/sound_maker.js): a shot's four layers, and a flagship's blast, its nine
     {value: 'sound-maker', label: 'sound-maker', query: '&sound=shot', phone: true},

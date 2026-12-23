@@ -28,28 +28,8 @@ function swarm_sound_watch(now, flight)
         }
     }
     const heard = (flight && swarm_on()) ? swarm_sound_heard() : null;
-    swarm_loop_follow(swarm_loops.hum, now, heard?.hum);
-    swarm_loop_follow(swarm_loops.fire, now, heard?.fire);
-}
-
-// A loop goes to what is heard of it: {loud, rate, cutoff, pan}, or silence
-function swarm_loop_follow(v, now, heard)
-{
-    if (heard?.loud && !v.loop) {
-        v.loop = voice_loop(v.name);
-    }
-    if (!v.loop) {
-        return;
-    }
-    const {source, gain, filter, pan} = v.loop;
-    const loud = heard ? v.level*heard.loud : 0;
-    const [rise, fall] = v.follows;
-    gain.gain.setTargetAtTime(loud, now, (loud > gain.gain.value) ? rise : (heard ? fall : 0.05));
-    if (loud) {
-        filter.frequency.setTargetAtTime(heard.cutoff, now, 0.1);
-        source.playbackRate.setTargetAtTime(heard.rate, now, 0.12);
-        pan.pan.setTargetAtTime(heard.pan, now, 0.12);
-    }
+    voice_loop_follow(swarm_loops.hum, now, heard?.hum);
+    voice_loop_follow(swarm_loops.fire, now, heard?.fire);
 }
 
 // What is in the air now, of the hum and of the fire: every third thornling is listened to, each louder the nearer it is

@@ -8,9 +8,9 @@ breaks one changes this file first.
 A thing in space is either solid or background, and you can tell which at a
 glance.
 
-- **Solid:** asteroids and ore rocks, Dustfall's cliffs and their rubble (arcade),
-  Nova Forge's doors, bulkheads and slag rocks (arcade), Obsidian's magnetic
-  spires, drifting debris and wrecks, the convoy's freighter, every hull (yours
+- **Solid:** asteroids and ore rocks, Dustfall's mesas, and the cliffs of its
+  Scroll lane and their rubble (arcade), Nova Forge's doors, bulkheads and slag
+  rocks (arcade), Obsidian's magnetic spires, drifting debris and wrecks, the convoy's freighter, every hull (yours
   and the raiders').
   Shots stop on them, and ships collide with them: a hit pushes the ship off,
   and above cruising speed it costs hull.
@@ -41,12 +41,12 @@ glance.
   eight would wall you off right where the train is about to come in. The rails
   are light on the ground, and nothing stops on them
   (`src/js/arcade_train.js`).
-- A juggernaut (Dustfall's task in the arcade) is a raider too, solid as any
-  raider and hit by all that hits one, drawn in full colour with a dark
-  outline. Its plating is a thick hull, not a closed one: every hit counts,
-  and its sparks and a word say how little. It flies its own way: a shove does
-  not move it, a portal does not take it, and stasis slows it
-  (`src/js/arcade_juggernauts.js`).
+- Dustfall's worm (arcade) is a body only where it is out of the sand: there shots
+  stop on it, raiders break on it, and you scrape along it. Under the sand it is a
+  ridge you fly over. What drives across the desert, the columns, the harvester
+  and the harpooners' trucks, is on the ground, under every ship: you fly over it,
+  as you must to lead the worm there. So is the Sawtooth while its saw is stuck.
+  Its shadow lies right by it, a ship's farther off (`src/js/arcade_worm.js`).
 - A door or a bulkhead of Nova Forge's way out (arcade) is a steel wall across
   the whole way, solid but in its opening: ships and shots go through that and
   stop on the rest. A shut door's opening is as solid as its wall. The slag
@@ -113,8 +113,8 @@ shows a health bar (its armour or energy, and how much is left as it is hit).
 - Your ship's shield has its own blue gauge beside the hull's, and its ring
   round the ship. Shots, missiles, blasts and an arc pylon's strike hit the
   shield first and the hull only once it is gone; a crash (a raider's ram, a rock, debris, a
-  cliff's falling rock) and the stings of Verdant's swarm go past it, straight to the hull
-  (`damage_crashes` in `src/js/combat.js`). It mends once 5 s pass with no
+  cliff's falling rock), the stings of Verdant's swarm and Dustfall's worm go past
+  it, straight to the hull (`damage_crashes` in `src/js/combat.js`). It mends once 5 s pass with no
   hit, and the gauge glows while it does (`shield_mending` in
   `src/js/helpers.js`). Every ship has one, the Wisp Scout's the smallest
   (15).
@@ -150,17 +150,20 @@ shows a health bar (its armour or energy, and how much is left as it is hit).
     shot stops on one and does it no harm, so a spire has no bar. It is the
     world's rock, the cover the world gives both sides; a spire shot down
     would leave the world without its trick (`src/js/obsidian_spires.js`).
-  - **Dustfall's cliffs** (arcade): solid; your shots, the pulse and your
+  - **Dustfall's cliffs** (its Scroll lane): solid; your shots, the pulse and your
     missiles wear one down to its crack (a quarter left: primed), and the
     crack gives only to the guns aimed at it, so a cliff falls when you mean
     it to. Raiders' shots stop on a cliff and do not wear it, unlike
     Dustfall's ore rocks. A bar over it once hit, orange once primed.
     Broken, it rumbles 0.6 s and falls along its zone; its rubble are ore
-    rocks with their own bars (`src/js/arcade_cliffs.js`). While Dustfall's
-    task runs (arcade Free, the five waves before the flagship's), a
-    cliff's hull is by your kit, and the guns aim at a crack only when the
-    fall would catch the wave's juggernaut, or where you point
-    (`src/js/arcade_juggernauts.js`).
+    rocks with their own bars (`src/js/arcade_cliffs.js`).
+  - **Dustfall's Marauders** (arcade Free): no gun, missile or blast of yours
+    marks a crawler, a hauler, the harvester or a runner, and none is aimed at
+    them. The worm swallows them, or its breath burns them. What has more than
+    one bite in it shows what is gone: glowing holes in a hauler, a track shorter
+    with each bite, pieces out of the harvester once it stands. The mesas are
+    stone that nothing breaks but the worm with you on it
+    (`src/js/arcade_worm.js`).
   - **Verdant's swarm** (arcade Free): no gun and no missile harms a thornling
     or a hive, and none is aimed at them. Fire does: the turbo's flame, the
     pulse close by, a blast. A thornling that would burn with most of its swarm
@@ -282,7 +285,7 @@ so the eye sees the wave do the work.
   discharge as a stage ends is a front that runs out from you at 2.2 km/s
   (`circuit_strikes_update`, `circuit_web_update` in
   `src/js/arcade_circuit.js`).
-- A cliff's fall (arcade Dustfall) runs down its zone from the cliff's foot at
+- A cliff's fall (Dustfall's Scroll lane) runs down its zone from the cliff's foot at
   2 km/s: each raider, you and each piece of rubble are hit or land as the
   front gets there (`cliff_fall_update` in `src/js/arcade_cliffs.js`).
 - Where it lives: `src/js/pulse.js` (`pulse_fire`, `emp_fire`,

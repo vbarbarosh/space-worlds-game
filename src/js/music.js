@@ -293,10 +293,6 @@ const sfx_by_kind = {
     streak_lost: sfx_streak_lost,
     life_gained: sfx_life_gained,
     cargo_loose: sfx_cargo_loose,
-    juggernaut_charge: sfx_juggernaut_charge,
-    juggernaut_stun: sfx_juggernaut_stun,
-    juggernaut_plate: sfx_juggernaut_plate,
-    juggernaut_buried: sfx_juggernaut_buried,
     overheat: sfx_overheat,
     guns_ready: sfx_guns_ready,
     combo: sfx_combo,
@@ -324,6 +320,7 @@ const sfx_by_kind = {
     web_burst: sfx_web_burst,
     storm_gather: sfx_storm_gather,
     cutter_dash: sfx_cutter_dash,
+    wheel_winds: sfx_wheel_winds,
     // Haven's great train (arcade_train.js)
     train_rails: sfx_train_rails,
     train_horn: sfx_train_horn,
@@ -352,6 +349,24 @@ const sfx_by_kind = {
     swarm_thorns: sfx_swarm_thorns,
     swarm_feed: sfx_swarm_feed,
     swarm_wing: sfx_swarm_wing,
+    // Dustfall's worm (arcade_worm.js)
+    worm_roar: sfx_worm_roar,
+    worm_lunge: sfx_worm_lunge,
+    worm_sink: sfx_worm_sink,
+    worm_rise: sfx_worm_rise,
+    worm_snap: sfx_worm_snap,
+    worm_gulp: sfx_worm_gulp,
+    worm_note: sfx_worm_note,
+    worm_spit: sfx_worm_spit,
+    worm_scrape: sfx_worm_scrape,
+    worm_harpoon_shot: sfx_worm_harpoon_shot,
+    worm_harpoon: sfx_worm_harpoon,
+    worm_fuel: sfx_worm_fuel,
+    worm_track: sfx_worm_track,
+    worm_whole: sfx_worm_whole,
+    worm_comes: sfx_worm_comes,
+    worm_ride: sfx_worm_ride,
+    worm_leap: sfx_worm_leap,
 };
 // The sound that plays for `kind`: a gun with none of its own fires with the raiders'
 function sfx_kind(kind)

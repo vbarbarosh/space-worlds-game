@@ -97,6 +97,12 @@ function captain_status()
             const gold = groups.filter(v => v.gold).sort((v, vv) => vv.over - v.over || vv.n - v.n);
             out.arcade.swarm = {stage: swarm_stage_names[stage], hives_standing: `${swarm_hives_up().length} / ${hives.length}`, hives_burnt: fallen, flying: bugs.length, golden: gold.reduce((sum, v) => sum + v.n, 0), would_take: gold[0]?.hive ? swarm_hive_percent(gold[0]) : null, next: swarm_card().title};
         }
+        // Dustfall's worm (src/js/arcade_worm.js): the stage, what it has swallowed there, how long it is, how many it would
+        // take as you fly now, how many lines hold it, and what to do next
+        if (worm_on() && worm_run.stage) {
+            const {stage, fed, worm, due} = worm_run;
+            out.arcade.worm = {stage: worm_stage_names[stage], swallowed: worm_quota() ? `${fed} / ${worm_quota()}` : fed, rings: Math.floor(worm.rings), would_take: due, tied_by: worm_cables().length, next: worm_card().title};
+        }
     }
     out.enemies_near = enemies.filter(v => (v.hp > 0) && (distance(v, player) < 900)).length;
     out.run_time = format_time(run_time);
@@ -181,8 +187,8 @@ function captain_pilot_tick()
 
 // Keep raiders at gun range (the guns aim on their own), sidestep their fire, collect pickups when the sky is clear,
 // keep off gravity wells, arc pylons and magnetic spires, or outrun Nova Forge's star, or tie Ion Reach's pylons round
-// them, or wreck Haven's great train, or burn Verdant's swarm over its hives; repair, EMP and pulse when survival needs
-// them, since the agent thinks too slowly for that.
+// them, or wreck Haven's great train, or burn Verdant's swarm over its hives, or lead Dustfall's worm through its columns;
+// repair, EMP and pulse when survival needs them, since the agent thinks too slowly for that.
 function captain_arcade_pilot()
 {
     if ((player.hp < hull_max()*0.45) && supplies.medkit) {
@@ -206,6 +212,11 @@ function captain_arcade_pilot()
     // Verdant's swarm, lit with the turbo as it glows (swarm_pilot.js)
     if (swarm_on()) {
         captain_pilot_keys_set(swarm_pilot_keys());
+        return;
+    }
+    // Dustfall's worm, led over what crosses the dunes (worm_pilot.js)
+    if (worm_on()) {
+        captain_pilot_keys_set(worm_pilot_keys());
         return;
     }
     let x = 0;

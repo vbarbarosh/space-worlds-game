@@ -32,18 +32,18 @@ Three modes ([docs/modes.md](docs/modes.md) has each in detail):
 - **Arcade**: one run through the eight worlds, about five minutes each:
   six waves of raiders, each building to a crest and a breather, something
   new from the third, the world's flagship in the last, each flagship a
-  fight of its own. Four worlds are games of their own, and a run begins in
+  fight of its own. Five worlds are games of their own, and a run begins in
   the one you choose. In Haven a great train runs on rails of light: shoot a
   wagon, all behind it comes loose, and the train comes round and wrecks
   itself on its own wagons. In Verdant a swarm of a hundred and more flies as
   one body, full of pollen: let it close in on you over its hive, light it with
-  your turbo, and one lights the next. In Ion Reach the raiders' shields stop
-  your guns: you fly from pylon to pylon with a live wire behind you, and all
-  that is inside the loop you close burns at once. In Nova Forge the star has
-  burst, and you outrun its fire through four doors, picking up the crews left
-  behind. A world may set a task of its own over its waves: in Dustfall each
-  wave is a plated juggernaut that guns barely mark, to lead under a cliff and
-  bury.
+  your turbo, and one lights the next. In Dustfall a great worm sleeps under the
+  dunes and hunts the sound of your engine: draw your line through the plated
+  columns, and it swallows all that is on it, until at the end you ride it. In
+  Ion Reach the raiders' shields stop your guns: you fly from pylon to pylon with
+  a live wire behind you, and all that is inside the loop you close burns at
+  once. In Nova Forge the star has burst, and you outrun its fire through four
+  doors, picking up the crews left behind.
   Salvage buys weapons, ships and modules at the depot between worlds, as
   many as the ship's reactor can power. Three lives, a score and a best; no
   stations or contracts. Two kinds: **Free**, the world open around you,
@@ -101,9 +101,10 @@ Three modes ([docs/modes.md](docs/modes.md) has each in detail):
                      (every world calm and in a fight, zoom 100% and 50%,
                      the arcade in seven worlds, Haven beside the Crescent
                      as it runs into its wagons, Verdant with a fire in one
-                     of the Beetle's two swarms, Ion Reach with a loop
-                     closed on the Storm Wheel, Nova Forge at its last
-                     gate with the fire close behind,
+                     of the Beetle's two swarms, Dustfall with its worm
+                     at its longest and the Sawtooth, Ion Reach with a
+                     loop closed on the Storm Wheel, Nova Forge at its
+                     last gate with the fire close behind,
                      Scroll lanes in Dustfall, Obsidian, Nova Forge and
                      Eclipse, a ring race and drifting debris close by in
                      Haven and Eclipse), at any window size, pixel ratio
@@ -115,8 +116,8 @@ Three modes ([docs/modes.md](docs/modes.md) has each in detail):
                      play and how many are in play, flying
                      a build of modules (--build=mixed, guns, tank or
                      evasion), Free or Scroll runs (--kind=scroll), begun in
-                     Haven, Verdant, Ion Reach or Nova Forge
-                     (--first=ion-reach),
+                     Haven, Verdant, Dustfall, Ion Reach or Nova
+                     Forge (--first=ion-reach),
                      or idle, no key pressed (--idle, in
                      data/playtest/<mode>-idle/); and each world's
                      interest, 0 to 100: how the fight builds and lets
@@ -199,8 +200,12 @@ In Haven's Free world (`world=haven&screen=arcade`) the waves are the lines of i
 two rings, `4` the Crescent; `&train=cut` has wagons cut loose and the train on its way to them, `&train=tug` a tug that
 has hold of one, `&train=crash` the crash, `&train=dome` you under a dome (wave 2), `&train=head` two trains about to
 meet head on (wave 3), `&train=open` the Crescent open in its own wreck (`&wave=flagship`).
-In Dustfall's Free world (`world=dustfall&screen=arcade`) a wave past the first counts the juggernauts before it as
-buried, so `&wave=5` brings the fifth with 4 of 5 buried and all six cliffs standing.
+In Dustfall's Free world (`world=dustfall&screen=arcade`) the waves are the stages of its worm: `&wave=2` the
+harpooners, `3` the harvester, `4` the Sawtooth; `&worm=column` has your line through a column and the worm on it,
+`&worm=rear` and `lunge` its lunge at you, `&worm=maw` its mouth where your engine fell silent, `&worm=throat` you in it,
+`&worm=fire` its breath, `&worm=tied` two harpooners holding it (wave 2), `&worm=harvester` a track of that gone and
+`stands` all four (wave 3), `&worm=saw` the Sawtooth in its charge, `stuck` at the end of it and `jaws` in the worm's
+(`&wave=flagship`), `&worm=mount`, `ride`, `leap` and `dives` the ride; `&rings=n` how long the worm is.
 In Nova Forge's Free world (`world=nova-forge&screen=arcade`) the waves are the legs of its way out: `&wave=2` the slag
 rivers, `3` the flashes, `4` the last gate and its flagship, `5` the run out; `&star=door` lights the leg's relays, so
 its door is unlocking, `&star=flash` has the star about to flash (legs 3 and 4), `&star=fire` puts the front 260 m

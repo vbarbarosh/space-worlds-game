@@ -12,11 +12,13 @@ const modes = [
     {value: '&screen=arcade&kind=scroll', label: 'scroll'},
 ];
 // the worlds whose Free run is laid by dice, by their place in the order: Haven's rails (src/js/arcade_train.js),
-// Verdant's hives (src/js/arcade_swarm.js), Ion Reach's pylons (src/js/arcade_circuit.js) and Nova Forge's way out
-// (src/js/arcade_escape.js), each with what looks it over in the page, and over how many runs
+// Verdant's hives (src/js/arcade_swarm.js), Dustfall's mesas (src/js/arcade_worm.js), Ion Reach's pylons
+// (src/js/arcade_circuit.js) and Nova Forge's way out (src/js/arcade_escape.js), each with what looks it over in the page,
+// and over how many runs
 const dice_worlds = {
     0: {check: 'dev_train_lines', runs: 40, what: 'sets of rails'},
     1: {check: 'dev_swarm_boards', runs: 40, what: 'boards of hives'},
+    2: {check: 'dev_worm_boards', runs: 40, what: 'deserts'},
     3: {check: 'dev_circuit_webs', runs: 40, what: 'webs of pylons'},
     6: {check: 'dev_star_ways', runs: 40, what: 'ways out'},
 };
@@ -28,7 +30,7 @@ const usage = `usage: bin/map-check
     keep apart from each other and the station, no gravity well or solid lies on any of them; the campaign's race
     courses (js/race.js) keep their rings and start line out of every range, rock and pull, their legs off gravity,
     portals and the station, and turn at each ring; the Races mode's Turbo track of each difficulty (js/race_rail.js)
-    keeps its width clear of gates, beacons and pulls; arcade Dustfall's cliffs and the rubble each leaves
+    keeps its width clear of gates, beacons and pulls; the cliffs of Dustfall's lane and the rubble each leaves
     once it falls stand a ship's width clear of the station, gates, portals and beacons, as every solid; Ion Reach's
     arc pylons and charge fields (js/ion_pylons.js) are there but in a Free run, and their reach keeps out of the
     station's shelter, 150 m beyond every range, out of the pulls and the storms, a pylon's 400 m from another's, and no
@@ -41,7 +43,10 @@ const usage = `usage: bin/map-check
     another's, their solid body a ship's width clear of every rock, and no race ring or leg crosses a field; arcade
     Verdant's hives and blossoms (js/arcade_swarm.js), laid by dice each run, are all there in each stage, 300 m from the
     map's edge and the station and 160 m clear of every rock, the hives 450 m apart and 260 m from where you are set
-    down, over ${dice_worlds[1].runs} runs (window.dev_swarm_boards, src/js/dev/swarm.js); arcade Nova Forge's way out
+    down, over ${dice_worlds[1].runs} runs (window.dev_swarm_boards, src/js/dev/swarm.js); arcade Dustfall's mesas
+    (js/arcade_worm.js), laid by dice each run, stand 200 m from the map's edge, 300 m from the station, 260 m from where
+    you are set down and far enough apart for the worm at its largest, with room for the first column by you and for the
+    harvester to come in, over ${dice_worlds[2].runs} runs (window.dev_worm_boards, src/js/dev/worm.js); arcade Nova Forge's way out
     (js/arcade_escape.js), laid by dice each run, keeps the rocks off its doors' openings, relays and crews and its crews
     out of the slag, over ${dice_worlds[6].runs} runs (window.dev_star_ways, src/js/dev/star.js). A world
     with a map file of src/maps/ is checked on the map the file makes, as the game flies it; the rules themselves are

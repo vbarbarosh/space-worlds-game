@@ -5,8 +5,8 @@ function damage_ore(v, amount)
         cliff_damage(v, amount);
         return;
     }
-    // a great slag rock never breaks: it is there to hide behind (arcade_escape.js)
-    if (v.type === 'slag') {
+    // a great rock never breaks: Nova Forge's slag, to hide behind (arcade_escape.js), Dustfall's mesas (arcade_worm.js)
+    if (v.type === 'great') {
         return;
     }
     // in the campaign a hit cuts ore out of the rock, and the rock breaks when none is left (deposits.js)
@@ -29,14 +29,14 @@ function generate_map()
     refresh_mining_resources(true);
     generate_drifting_debris();
     cliffs_generate();
-    juggernauts_reset();
     // last: a world of another shape is laid over all of it (arcade_escape.js, arcade_circuit.js, arcade_train.js,
-    // arcade_swarm.js), and the view is yours again until one asks for more
+    // arcade_swarm.js, arcade_worm.js), and the view is yours again until one asks for more
     arcade_view_end();
     escape_generate();
     circuit_generate();
     train_generate();
     swarm_generate();
+    worm_generate();
 }
 
 function expedition_base_reset_run(resume = false)

@@ -157,6 +157,27 @@ function voice_loop(name)
     return {source, gain, filter, pan};
 }
 
+// A loop of a world's follows what is heard of it: {loud, rate, cutoff, pan}, or silence. `v`: {name, level (at the most),
+// follows ([rising, falling], s), loop (as it plays, null at first)}
+function voice_loop_follow(v, now, heard)
+{
+    if (heard?.loud && !v.loop) {
+        v.loop = voice_loop(v.name);
+    }
+    if (!v.loop) {
+        return;
+    }
+    const {source, gain, filter, pan} = v.loop;
+    const loud = heard ? v.level*heard.loud : 0;
+    const [rise, fall] = v.follows;
+    gain.gain.setTargetAtTime(loud, now, (loud > gain.gain.value) ? rise : (heard ? fall : 0.05));
+    if (loud) {
+        filter.frequency.setTargetAtTime(heard.cutoff, now, 0.1);
+        source.playbackRate.setTargetAtTime(heard.rate, now, 0.12);
+        pan.pan.setTargetAtTime(heard.pan, now, 0.12);
+    }
+}
+
 // A voice ends: its nodes let go
 function voice_end(source, nodes)
 {

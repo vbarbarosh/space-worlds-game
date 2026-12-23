@@ -39,6 +39,65 @@ function arcade_count_place(x, y, wide, high, lined)
     return out;
 }
 
+// The ground of a world that covers the view: `art`, all of it painted once, `m` m to its px, its corner at x, y.
+// Stretched to the screen it costs the software canvas several times what a plain copy does, so it is stretched once,
+// in squares of so many device px made as they come into view, and each is copied to the nearest device pixel. While
+// the zoom moves all of them would be made every frame, so it is stretched then as it is.
+const arcade_ground_px = 512;
+const arcade_ground = {art: null, scale: 0, squares: new Map(), spare: []};
+
+function arcade_ground_draw(art, m, x, y)
+{
+    if (zoom_target !== null) {
+        ctx.drawImage(art, x, y, art.width*m, art.height*m);
+        return;
+    }
+    const s = arcade_ground;
+    const side = arcade_ground_px;
+    const t = ctx.getTransform();
+    if ((s.art !== art) || (s.scale !== t.a)) {
+        s.art = art;
+        s.scale = t.a;
+        s.spare.push(...s.squares.values());
+        s.squares.clear();
+    }
+    const left = Math.round(t.e);
+    const top = Math.round(t.f);
+    const from = {i: Math.floor(-left/side), j: Math.floor(-top/side)};
+    const to = {i: Math.floor((ctx.canvas.width - 1 - left)/side), j: Math.floor((ctx.canvas.height - 1 - top)/side)};
+    for (const [key, v] of s.squares) {
+        if ((v.i < from.i - 1) || (v.i > to.i + 1) || (v.j < from.j - 1) || (v.j > to.j + 1)) {
+            s.squares.delete(key);
+            s.spare.push(v);
+        }
+    }
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    for (let j = from.j; j <= to.j; ++j) {
+        for (let i = from.i; i <= to.i; ++i) {
+            const key = i*10000 + j;
+            let v = s.squares.get(key);
+            if (!v) {
+                v = s.spare.pop() || arcade_ground_square();
+                v.i = i;
+                v.j = j;
+                v.draw.setTransform(t.a*m, 0, 0, t.a*m, x*t.a - i*side, y*t.a - j*side);
+                v.draw.drawImage(art, 0, 0);
+                s.squares.set(key, v);
+            }
+            ctx.drawImage(v.draw.canvas, left + i*side, top + j*side);
+        }
+    }
+    ctx.restore();
+}
+
+function arcade_ground_square()
+{
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = arcade_ground_px;
+    return {draw: canvas.getContext('2d', {alpha: false}), i: 0, j: 0};
+}
+
 // A square canvas `size` px wide, painted once by `paint`
 function arcade_canvas(size, paint)
 {
