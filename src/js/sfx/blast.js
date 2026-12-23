@@ -1,7 +1,8 @@
 // A small blast (a missile's, a mine's, a drone's); a chain of them is heard blast by blast (queue)
 const sfx_blast = {
-    takes: 6,
-    level: -4,
+    takes: 4,
+    level: -5,
+    ways: 'blast',
     limit: 0.07,
     room: 0.6,
     most: 4,

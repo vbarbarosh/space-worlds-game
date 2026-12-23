@@ -4,8 +4,9 @@
 // every take is brought to one loudness when it is made; `takes` how many there are; `vary` how far its pitch wanders
 // (0.04 unless it says); `steps` for a pitch that climbs a scale through a run of them (`streak` s apart at most);
 // `tuned` for brass and bells, played in the world's own key; `most` how many ring at once, the oldest let go; `duck`
-// how far and how long the music gives way; `under` for what a blast covers (the guns); `worlds` when each world has
-// its own takes (`wreck_haven_1`); `delay` how long after its call it starts.
+// how far and how long the music gives way; `own` for your own guns, which go past the glue; `under` for what a blast
+// covers (the hits, the raiders' guns); `ways` when its takes come in several ways, one of them picked (sound_ways.js);
+// `worlds` when each world has its own takes (`wreck_haven_1`); `delay` how long after its call it starts.
 
 // The music's level under the recordings, against the one its notes are written at
 const sound_track_music = 1.5;
@@ -89,8 +90,8 @@ function sound_track_graph(c)
     sound.glue = c.createGain();
     sound.glue.connect(glue);
     glue.connect(clip);
-    // the glue lifts what it presses: brought back down
-    level.gain.value = 0.64;
+    // the glue lifts what it presses: brought back down, and under your own guns
+    level.gain.value = 0.48;
     // the top taken down a little: a hundred shots a minute are heard for an hour, and it is their edge that tires
     top.type = 'highshelf';
     top.frequency.value = 4500;
@@ -99,7 +100,8 @@ function sound_track_graph(c)
     top.connect(level);
     level.connect(sound.fx_bus);
     sound.fx_wet.connect(sound.glue);
-    // what a blast covers: the guns and the hits, let down for a moment while a near one goes off
+    sound_track_own_bus(c);
+    // what a blast covers: the hits and the raiders' guns, let down for a moment while a near one goes off
     sound.under_bus = c.createGain();
     sound.under_bus.connect(sound.glue);
     // far sounds: dull, and heard mostly as the place answering
@@ -114,6 +116,30 @@ function sound_track_graph(c)
     dull.connect(dry);
     dry.connect(sound.glue);
     dull.connect(sound.fx_send);
+}
+
+// Your own guns' way into the mix, past the glue: there each blast would press them down for as long as it rings, and
+// what you do is heard whatever else goes off. A compressor of their own keeps a stream of shots even
+function sound_track_own_bus(c)
+{
+    const press = c.createDynamicsCompressor();
+    const top = c.createBiquadFilter();
+    const level = c.createGain();
+    press.threshold.value = -14;
+    press.knee.value = 8;
+    press.ratio.value = 3;
+    press.attack.value = 0.002;
+    press.release.value = 0.09;
+    // their edge, a little down: it is heard for an hour
+    top.type = 'highshelf';
+    top.frequency.value = 6500;
+    top.gain.value = -2;
+    level.gain.value = 0.82;
+    sound.own_bus = c.createGain();
+    sound.own_bus.connect(press);
+    press.connect(top);
+    top.connect(level);
+    level.connect(sound.fx_bus);
 }
 
 // The room every effect of world `id` sounds in (sound_rooms), made when the world is entered
@@ -173,7 +199,7 @@ function sound_track_play(kind, effect, o)
     if (!state) {
         state = sound.kits[kind] = {last: -1, streak: 0, until: 0, ringing: [], input: c.createGain(), send: c.createGain()};
         state.send.gain.value = effect.room ?? 0.5;
-        state.input.connect(effect.under ? sound.under_bus : sound.glue);
+        state.input.connect(effect.own ? sound.own_bus : effect.under ? sound.under_bus : sound.glue);
         state.input.connect(state.send);
         state.send.connect(sound.fx_send);
     }
@@ -189,7 +215,7 @@ function sound_track_play(kind, effect, o)
     const vary = effect.vary ?? 0.04;
     const far = o.far > sound_track_far;
     const voice = voice_sample({
-        name: `${kind}${effect.worlds ? `_${world_slug()}` : ''}_${state.last + 1}`,
+        name: `${kind}${effect.ways ? `_${sound_way_picked(effect.ways)}` : ''}${effect.worlds ? `_${world_slug()}` : ''}_${state.last + 1}`,
         t,
         a: sound_track_gain*Math.pow(10, effect.level/20)*o.volume,
         rate: o.pitch*climb*key*(1 - vary + Math.random()*vary*2),

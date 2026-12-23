@@ -339,7 +339,7 @@ function guard_fire(g, target)
     const y = g.y + Math.sin(g.angle)*guard_length*0.4;
     guard_shots.push({x, y, px: x, py: y, from: {x, y}, vx: Math.cos(a)*speed, vy: Math.sin(a)*speed, r: 3, life: guard_gun_reach*1.25/speed, damage, color: g.color, at_you});
     if (in_view(g, 0) && (distance(g, player) < 900)) {
-        sfx('shot', 0.25, g);
+        sfx('shot', 0.12, g);
     }
 }
 

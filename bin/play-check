@@ -560,7 +560,8 @@ const cases = [
             const takes = await t(`(function () {
                 const named = ['engine_1', 'thrust_1', 'star_fire_1', 'star_rise_1', 'wire_live_1', 'train_run_1', 'swarm_hum_1', 'swarm_fire_1', 'worm_slide_1', 'worm_saw_1', 'worm_tracks_1', 'ball_swing_1', 'ball_tether_1', 'ball_engines_1', 'ball_iron_1', 'frost_still_1', 'frost_cold_1', 'frost_hand_1', 'frost_last_1', 'sun_hum_1', 'sun_ray_1', 'sun_gaze_1', 'sun_whispers_1', 'sun_fire_1'];
                 for (const [kind, effect] of Object.entries(sfx_by_kind)) {
-                    const names = effect.worlds ? worlds.map((_, i) => kind + '_' + world_slug(i)) : [kind];
+                    const ways = effect.ways && Object.keys(sound_ways[effect.ways].ways).map(v => kind + '_' + v);
+                    const names = effect.worlds ? worlds.map((_, i) => kind + '_' + world_slug(i)) : ways || [kind];
                     for (let i = 1; i <= effect.takes; ++i) {
                         named.push(...names.map(v => v + '_' + i));
                     }
@@ -589,8 +590,76 @@ const cases = [
                 out.push(`no voice for ${silent.join(', ')}`);
             }
             const rows = await t('[...document.querySelectorAll(\'#audio_overlay .settings-row > span\')].map(v => v.textContent)');
-            if (rows.join() !== 'Music,Sound,Effects,Resolution,Fullscreen') {
-                out.push(`the rows of Settings: ${rows.join(', ')} (Music, Sound, Effects, Resolution, Fullscreen)`);
+            if (rows.join() !== 'Music,Sound,Shots7,Blasts8,Effects,Resolution,Fullscreen') {
+                out.push(`the rows of Settings: ${rows.join(', ')} (Music, Sound, Shots 7, Blasts 8, Effects, Resolution, Fullscreen)`);
+            }
+            return out;
+        },
+    },
+    {
+        name: 'sound-ways',
+        about: 'the ways of the shots and of the blasts: 7 and 8 step them in flight and the news line says which, Settings has a button for each, each plays takes of its own, the pick is kept across a load and nonsense reads as the first; your guns go past the glue, and one that fires faster is quieter each time',
+        page: 'index',
+        storage: {pulse_drift_sound_ways: '{"shot":"toString","blast":"film"}'},
+        run: async function ({page, t, open}) {
+            const out = [];
+            const read = '({shot: sound_way_picked(\'shot\'), blast: sound_way_picked(\'blast\'), line: hud_news.shown?.title, pressed: [...document.querySelectorAll(\'[data-setting^="sound_way_"] [aria-pressed="true"]\')].map(v => v.dataset.value).join(\' \')})';
+            const first = await t(read);
+            if ((first.shot !== 'bolt') || (first.blast !== 'film')) {
+                out.push(`stored nonsense and film: the shots ${first.shot}, the blasts ${first.blast} (bolt and film)`);
+            }
+            await t(`start_audio(); muted = false; ${run_start}`);
+            await t('sound.samples_ready.then(() => 1)');
+            // what plays from now on, by its take and where it goes
+            await t(`window.__takes = []; {
+                const base = voice_sample;
+                voice_sample = function (v) {
+                    const bus = Object.keys(sound).find(vv => sound[vv] && (sound[vv] === v.bus));
+                    window.__takes.push([v.name, bus || 'its own', v.a]);
+                    return base(v);
+                };
+            }`);
+            for (const [key, family, names] of [['Digit7', 'shot', ['blaster', 'cannon', 'bolt']], ['Digit8', 'blast', ['reactor', 'deep', 'film']]]) {
+                const labels = await t(`Object.fromEntries(Object.entries(sound_ways.${family}.ways).map(([k, v]) => [k, sound_ways.${family}.label + ': ' + v.label]))`);
+                for (const name of names) {
+                    await t('window.__takes = []');
+                    await page.keyboard.press(key);
+                    const now = await t(read);
+                    const takes = (await t('window.__takes.map(v => v[0])')).filter(v => (family === 'shot') ? /^(shot|impact)_/.test(v) : /^blast_/.test(v));
+                    if ((now[family] !== name) || (now.line !== labels[name]) || !takes.length || takes.some(v => !v.includes(`_${name}_`))) {
+                        out.push(`${key} in flight: ${now[family]}, the line says ${now.line}, plays ${[...new Set(takes)].join(', ') || 'nothing'} (${name}, ${labels[name]})`);
+                    }
+                }
+            }
+            await t('document.querySelector(\'[data-setting="sound_way_shot"] [data-value="cannon"]\').click(); document.querySelector(\'[data-setting="sound_way_blast"] [data-value="reactor"]\').click()');
+            const picked = await t(read);
+            if ((picked.shot !== 'cannon') || (picked.blast !== 'reactor') || (picked.pressed !== 'cannon reactor')) {
+                out.push(`Settings' buttons Cannon and Reactor: the shots ${picked.shot}, the blasts ${picked.blast}, pressed ${picked.pressed}`);
+            }
+            const ways = await t(`(function () {
+                const own = Object.keys(sfx_by_kind).filter(v => sfx_by_kind[v].own);
+                const guns = ['shot', 'missile', ...Object.keys(sfx_by_kind).filter(v => v.startsWith('gun_'))];
+                player.shoot_cd = 0;
+                const loud = [0, 4].map(function (level) {
+                    upgrades.rate = level;
+                    window.__takes = [];
+                    sound.cues = {};
+                    fire_equipped_weapon();
+                    return window.__takes.find(v => v[0].startsWith('shot_'))?.[2];
+                });
+                upgrades.rate = 0;
+                return {own: own.sort().join(' '), guns: guns.sort().join(' '), loud};
+            })()`);
+            if (ways.own !== ways.guns) {
+                out.push(`past the glue go ${ways.own} (${ways.guns})`);
+            }
+            if (!(ways.loud[1] < ways.loud[0])) {
+                out.push(`a shot plays at ${ways.loud[0]}, with Rapid resonance 4 at ${ways.loud[1]} (less)`);
+            }
+            await open('index');
+            const kept = await t(read);
+            if ((kept.shot !== 'cannon') || (kept.blast !== 'reactor')) {
+                out.push(`after a load of the page: the shots ${kept.shot}, the blasts ${kept.blast} (cannon and reactor)`);
             }
             return out;
         },

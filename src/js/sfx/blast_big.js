@@ -3,6 +3,7 @@
 const sfx_blast_big = {
     takes: 5,
     level: 0,
+    ways: 'blast',
     limit: 0.12,
     room: 0.7,
     most: 4,

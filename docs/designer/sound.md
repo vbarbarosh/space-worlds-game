@@ -114,24 +114,45 @@ laid over each other, cut, slowed and filtered into one take, long before
 the game plays it, with a little synthesis under them (a blast's lowest
 octave). Each recording's author and licence are in `src/sounds/README.md`.
 
-**Real guns, real explosions.** What a fight is made of is heavy: your gun is
-machine guns and rifles, whole; a ship's blast is charges going off in the
-open, with bits raining after; salvage is drawn in on a jet's rush, and a
-latch shuts on it. Two other ways were made beside this one and heard in the
-game (0.20.0): blasters of a film with charged blasts, and everything slowed
-to deep thunder. This one was chosen.
+**A shot is energy let go, not a gun.** Your ship throws bundles of light, so
+its shot is a line that falls from the top of hearing to under 100 Hz in a
+tenth to a third of a second and lands on a low thump: one blow a shot, never
+two. Real guns were tried here (0.20.0) and heard as slaps: 30 to 50 ms of
+noise with no line in it. The hit that ends a shot was the same slap once
+more; now it is the bolt bursting, with sparks and the plate under it.
+
+**A blast is a crunch, then deep.** Its top is over in a tenth of a second and
+its body lies under 250 Hz for a second and a half, with the middle 10 dB down
+and more: heavy, and the shots go on over it. Filled from 200 Hz to 4 kHz for
+as long, a blast is a wall that everything else is lost behind.
+
+**Three ways of each, for now** (`src/js/sound_ways.js`). They are heard in a
+fight and not on a page, so the game has all of them for the time of choosing:
+7 steps your shots, 8 the blasts, and Settings has a button for each.
+
+| Shots | What it is |
+|---|---|
+| Bolt | one steep fall in 0.1 s, a crack at its head and a small thump at its foot; made in code |
+| Blaster | three lines side by side, 0.25 s on their way down, long and round; a recording, a line of its own under it |
+| Cannon | the blow first, a ring over it, and a thin hot line leaving; two recordings over a low thump |
+
+| Blasts | What it is |
+|---|---|
+| Deep | heavy recordings with a short crunch and a long low swell, the middle left free |
+| Film | explosions of films, brighter and wider, their fire heard to the end |
+| Reactor | an explosion that a great bolt falls through, and sparks raining after it |
 
 ### Your weapons
 
 | Sound | When | Cooldown | What it is |
 |---|---|---:|---|
-| `shot` | your Pulse cannon (plasma) fires; also its shots in the hangar's preview | 0.065 s | machine guns and rifles, six takes; the sound heard most, so it lies lowest |
+| `shot` | your Pulse cannon (plasma) fires; also its shots in the hangar's preview | 0.065 s | energy let go, a line that falls and lands on a thump, six takes; in three ways |
 | `gun_scatter` | your Scatter gun fires | 0.1 s | a wide short blast of many |
 | `gun_ion` | your Ion gun fires | 0.08 s | a quick light crackle |
 | `gun_rail` | your Rail gun fires | 0.12 s | one hard crack and the air it tears |
 | `gun_beam` | your Beam fires | 0.1 s | a burst of steady current |
 | `missile` | your Seeker launcher fires | 0.12 s | the kick as it leaves its rail, then its motor going away |
-| `impact` | your shot landing on a raider's hull or shield | 0.05 s | a short knock on armour, six takes |
+| `impact` | your shot landing on a raider's hull or shield | 0.05 s | the bolt bursts, sparks fly, the plate answers; six takes, quieter than the shot; in three ways |
 
 A gun with no sound of its own would fire with the raiders' of its kind
 (`sfx_kind`).
@@ -157,8 +178,8 @@ plays none. A larger ship's plays lower.
 
 | Sound | What explodes (size) | Cooldown | What it is |
 |---|---|---:|---|
-| `blast` | a missile's blast, a mine, a shard or a drone dying (12 to 35) | 0.07 s | a small charge, six takes |
-| `blast_big` | every other raider dying (a chaser 40, a shooter 46, a lancer or splitter 48, a bulwark 70, a tank 72, a carrier 74); a flagship's chain of blasts (36 to 179) | 0.12 s | a charge in the open and bits raining after, five takes; every other level is measured against it |
+| `blast` | a missile's blast, a mine, a shard or a drone dying (12 to 35) | 0.07 s | a small charge, over in half a second, four takes; in three ways |
+| `blast_big` | every other raider dying (a chaser 40, a shooter 46, a lancer or splitter 48, a bulwark 70, a tank 72, a carrier 74); a flagship's chain of blasts (36 to 179) | 0.12 s | a crunch, then a long low swell, five takes; in three ways; every other level is measured against it |
 | `blast_huge` | a flagship's last blast (180 and over) | 0.8 s | the loudest sound of the game, the music all but gone under it |
 
 ### You
@@ -208,22 +229,29 @@ LUFS over its loudest 150 ms), so its place in the mix is one number,
 |---:|---|
 | +2, +1 | a flagship's last blast; your pulse |
 | 0 | a ship's blast |
-| -3, -4 | your hull struck; a small blast, your shield broken, a life lost, a portal, a world cleared |
-| -5 to -6 | a crest breaking, a wave, a win, a storm's strike, a flare, the world's debris |
-| -8 to -11 | your shield struck, a hull breaking up, the turbo, the alarms and calls, docking, a supply, the raiders' rail guns, missiles and scatter guns, your rail gun |
-| -12 to -16 | your missile and scatter gun, salvage, the raiders' plasma, ion guns and beams, a graze, the ready notes |
-| -17 to -20 | your plasma, ion gun and beam, a shot landing, the combo, a button, the counter's tick |
+| -3, -4 | your hull struck; your shield broken, a life lost, a portal, a world cleared |
+| -5 to -6 | a small blast, a crest breaking, a wave, a win, a storm's strike, a flare, the world's debris |
+| -8 to -11 | your shield struck, a hull breaking up, the turbo, the alarms and calls, docking, a supply, the raiders' rail guns, missiles and scatter guns |
+| -12 to -16 | a shot landing, salvage, the raiders' plasma, ion guns and beams, a graze, the ready notes |
+| -17 to -20 | the combo, a button, the counter's tick |
 
-What is heard oftenest lies lowest: a gun fires five times a second and adds
-up.
+Your own guns (`own`) lie on a way of their own, and there -8 is your plasma,
+your ion gun and your beam, -5 a missile, -3 your rail gun and your scatter
+gun, which fire once where the others fire five times.
 
-**Its way through the mix.** Every sound goes through one quick compressor
-and a soft clip (`sound_track_graph`), so a fight is one dense sound and not
-a row of clicks standing out of it, then the effects bus. Two things branch
-off before that:
+**Its way through the mix.** Every sound but those of your own guns goes
+through one quick compressor and a soft clip, the glue (`sound_track_graph`),
+so a fight is one dense sound and not a row of clicks standing out of it, then
+the effects bus. Three things branch off:
 
-- **What a blast covers.** The guns and the hits (`under`) go down by 4 dB
-  for a moment while a near blast sounds, so it needs no more level to be
+- **Your own guns go past the glue** (`own`, `sound_track_own_bus`), through a
+  compressor of their own. In the glue each blast pressed them down for as long
+  as it rang, on top of standing 17 dB over them; past it, a shot is as loud
+  under a flagship's last blast as alone. What you do is heard, whatever else
+  goes off. A gun that fires faster is quieter each time, so its stream stays
+  as loud.
+- **What a blast covers.** The hits and the raiders' guns (`under`) go down by
+  4 dB for a moment while a near blast sounds, so it needs no more level to be
   heard.
 - **What the music gives way to** (`duck`): down to half under a ship's blast
   for 0.2 s, to a quarter under a flagship's for 1.1 s, and back in about
@@ -291,14 +319,20 @@ same fights in 0.19.1:
 
 | | 0.19.1 | Now |
 |---|---:|---:|
-| Your shots under the blasts, by the mean loudness of each | 21 dB | 15 dB |
-| A shot landing, under the blasts | 31 dB | 20 dB |
+| Your shots under the blasts, by the mean loudness of each | 21 dB | 2 dB |
+| A shot landing, under the blasts | 31 dB | 15 dB |
 | Different recordings in a fight | 14 to 18 | 43 to 53 |
 | The one played oftenest, times a minute | 182 to 533 | 47 to 77 |
 | The peak above the mean (high for a row of clicks, low for a dense fight) | 17 to 21 dB | 13 to 16 dB |
 | The sides against the middle (0 is mono) | 0.01 to 0.06 | 0.18 to 0.34 |
 | The effects over the music | 3 to 13 dB | 1 to 11 dB |
 | The world named from the 2.4 s after a raider's end (chance: 13%) | 52% | 79% |
+
+The first two lines were measured anew when the shots and the blasts were made
+anew (2026-12-23); in between they stood at 16 dB and 20 dB, and 22 of 100
+shots were lost under the rest of a fight. Now none of the 9 429 shots of
+three whole runs is: each stands out in three bands at least of the 0.14 s
+after it.
 
 The last line is a listening model's (LAION CLAP). It also chose between the
 tries for what is heard oftenest (the shot, salvage, a supply, the combo):
@@ -310,8 +344,9 @@ to an ear.
 
 ### To change a sound or add one
 
-1. Put its takes in `src/sounds/<kind>_<n>.mp3`, numbered from 1. Bring each
-   to -16 LUFS over its loudest 150 ms, start it within 80 ms, and name its
+1. Put its takes in `src/sounds/<kind>_<n>.mp3`, numbered from 1
+   (`<kind>_<way>_<n>.mp3` for one that comes in several ways). Bring each to
+   -16 LUFS over its loudest 150 ms, start it within 80 ms, and name its
    sources in `src/sounds/README.md`.
 2. Say how it plays in `src/js/sfx/<kind>.js`; a new kind is also named in
    `sfx_by_kind` (`src/js/music.js`). What each word there means is at the

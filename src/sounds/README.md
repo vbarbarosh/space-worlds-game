@@ -1,7 +1,8 @@
 # The recordings the game plays
 
-A file is one take of one sound: `shot_3.mp3` is the third take of `shot`, `wreck_haven_2.mp3` the second of what
-Haven makes of a wreck; how each sound plays, and how many takes it has, is in its file of `src/js/sfx/`.
+A file is one take of one sound: `kill_3.mp3` is the third take of `kill`, `wreck_haven_2.mp3` the second of what
+Haven makes of a wreck, `shot_bolt_1.mp3` the first of your shot in the way called Bolt (`src/js/sound_ways.js`); how
+each sound plays, and how many takes it has, is in its file of `src/js/sfx/`.
 `engine_1` and `thrust_1`, the engine's, `star_fire_1`, the roar of Nova Forge's bursting star, `wire_live_1`, the hum
 of Ion Reach's live wire, `train_run_1`, Haven's great train on its rails, `swarm_hum_1` and `swarm_fire_1`, the
 wings of Verdant's swarms and the fire that runs through them, `worm_slide_1`, `worm_saw_1` and `worm_tracks_1`,
@@ -18,15 +19,16 @@ that star, is played by `src/js/arcade_escape_sound.js` on the flash's own clock
 names.
 
 Every take is brought to one loudness when it is made, -16 LUFS over its loudest 150 ms, so a file's own level says
-nothing: the level each plays at is `level` in its file of `src/js/sfx/`. Stereo, 32 kHz at 64 kbit/s for what a
-fight is made of (the guns, the hits, the blasts, salvage coming aboard), 24 kHz at 40 kbit/s for the rest: nothing in
-it reaches higher. What has a pitch is in D and in open fifths, for the game to play it in the world's own key
-(`tuned`).
+nothing: the level each plays at is `level` in its file of `src/js/sfx/`. Stereo: 44.1 kHz at 112 kbit/s for your shot
+and its hit, whose line begins at the top of hearing; 32 kHz at 64 kbit/s for the rest a fight is made of (the other
+guns, the blasts, salvage coming aboard); 24 kHz at 40 kbit/s for everything else, as nothing in it reaches higher. What
+has a pitch is in D and in open fifths, for the game to play it in the world's own key (`tuned`).
 
 ## Where they come from
 
 Each file is made of several recordings laid over each other, cut, slowed and filtered, with a little synthesis under
-them (a blast's lowest octave, a beam's hum). All the recordings are from [Freesound](https://freesound.org), under
+them (a blast's lowest octave, a beam's hum); the shots called Bolt and every hit of a shot are synthesis alone. All the
+recordings of the first table are from [Freesound](https://freesound.org), under
 [CC0](https://creativecommons.org/publicdomain/zero/1.0/), taken from the FSD50K collection (E. Fonseca, X. Favory,
 J. Pons, F. Font and X. Serra; CC BY 4.0 as a collection), which names each clip's author and licence. A recording's
 page is `https://freesound.org/s/<number>/`.
@@ -53,6 +55,7 @@ page is `https://freesound.org/s/<number>/`.
 | 70885 | spukkin | mallet.wav |
 | 73257 | jakobhandersen | Ship groans in harbour.wav |
 | 78966 | RoofDog | Bike Flag.wav |
+| 80501 | ggctuk | exp_obj_large05.wav |
 | 82801 | payattention | snapping ruler vibration.aif |
 | 84614 | Langerium | Clock.wav |
 | 87168 | RytmenPinnen | fire.wav |
@@ -63,12 +66,15 @@ page is `https://freesound.org/s/<number>/`.
 | 97605 | cognito perceptu | gravel drive.wav |
 | 104017 | RutgerMuller | Big Fan at Hilversum Trainstation.aif |
 | 106135 | j1987 | woodstairwalking.wav |
+| 113747 | Klerrp | kl_ex1bb.wav |
+| 113749 | Klerrp | kl_ex1dd.wav |
 | 114618 | jennycollen | sawtime.aif |
 | 115916 | issalcake | Glass Hits floor, breaks, shatters.wav |
 | 118198 | MegaPenguin13 | Bottle Smash.aif |
 | 119902 | ftpalad | Camera Flash Charging.aif |
 | 125320 | adeluc4 | Clock Wind.wav |
 | 126043 | mhtaylor67 | Hand Brake |
+| 127845 | Cyberkineticfilms | Tank fire Mixed.wav |
 | 130411 | mmiron | ghe_4.wav |
 | 130416 | mmiron | tun.wav |
 | 131385 | musicmasta1 | CarStartSkidCrash.wav |
@@ -141,6 +147,7 @@ page is `https://freesound.org/s/<number>/`.
 | 183450 | corkscr3w | Wood Crack 5 |
 | 184418 | qubodup | Shotgun Shots.flac |
 | 185825 | LloydEvans09 | Stones in a Gong |
+| 186965 | ReadeOnly | explosion1.wav |
 | 189223 | Starvolt | Fence Rattle 2 Rear.wav |
 | 189224 | Starvolt | Fence Rattle 2 Front.wav |
 | 193812 | geoneo0 | Four_Voices_Whispering_6.wav |
@@ -175,6 +182,7 @@ page is `https://freesound.org/s/<number>/`.
 | 244394 | Werra | Bang/Explosion Metallic |
 | 244592 | Cornwallis89 | Concrete Walking |
 | 245204 | Mafon2 | Machette drawn from a sheath |
+| 245372 | Quaker540 | HQ Explosion |
 | 245581 | waddlesplash | explosion and a grinding crash |
 | 248321 | mannhawks | concrete_block2.wav |
 | 249159 | MHockett | RatchetStrap_Tightening.wav |
@@ -184,6 +192,7 @@ page is `https://freesound.org/s/<number>/`.
 | 253953 | Yoyodaman234 | Thunder 1 |
 | 254866 | blukotek | swish twig.wav |
 | 256308 | Kodack | Lighter |
+| 256960 | Quaker540 | Supernatural Explosion |
 | 257875 | eCo77 | mp40 1 shot.wav |
 | 259553 | nicktermer | small metal object fall |
 | 262278 | Ubehag | Warning Siren / War Siren  - Trondheim Norway.mp3 |
@@ -277,6 +286,8 @@ page is `https://freesound.org/s/<number>/`.
 | 363092 | FractalStudios | Fire Crackle and Flames 002 |
 | 365844 | niittymaa | Eat_Slime_01.wav |
 | 366086 | benjaminharveydesign | Huge Explosion Part 3 - Long Crash |
+| 366088 | benjaminharveydesign | Huge Explosion Part 2 - Impact |
+| 366090 | benjaminharveydesign | Tectonic Plates Collide |
 | 367221 | elliottmoo | Heavy_wooden_door_close_mansion.wav |
 | 367622 | FxKid2 | Explosion with Debris.wav |
 | 369394 | Terry93D | Timpani C2 |
@@ -384,6 +395,7 @@ page is `https://freesound.org/s/<number>/`.
 | 425704 | moogy73 | Woosh_Low_Short_01.wav |
 | 426586 | MootMcnoodles | Door close medium distance.wav |
 | 427417 | s-light | Thunder big (wav) |
+| 430977 | AudioPapkin | Big impact.wav |
 | 431825 | moosegravy | Medium distance shotgun 1.wav |
 | 431831 | moosegravy | Sauer 404 close shot 3.wav |
 | 432686 | Vortichez | Boots gravel wind |
@@ -402,3 +414,21 @@ Samulis, CC0 as well, 83 recordings of it:
 374022, 374029, 374037, 374042, 374043, 374044, 374196, 374212, 374231, 374239, 374250, 374252, 374256, 374261,
 374263, 374265, 374269, 374270, 374959, 374962, 374963, 374972, 374975, 374977, 374980, 374986, 374993, 374994,
 374996, 375002, 375023, 375026, 375027, 375063, 375068, 375496, 375497, 375532, 375553, 375555, 375557.
+
+The shots and the blasts take these besides. The ones from Freesound are under CC0 too; the ones from
+[Pixabay](https://pixabay.com/sound-effects/) are under its Content License: free to use in a game, not to be handed on
+as they are, so each is here only cut and laid over others.
+
+| From | By | Its title | In |
+|---|---|---|---|
+| Freesound 819682 | hotpin7 | Blaster pew | the shots, Blaster |
+| Freesound 466834 | MikeE63 | enhanced blaster.wav | the shots, Cannon |
+| Freesound 730564 | tradeachest | Scifi_Gun_Blast | the shots, Cannon |
+| Freesound 665092 | tgerginov | Explosion | the blasts, Deep |
+| Freesound 568877 | FusionWolf3740 | Self Destruct/Alpha-11 Warhead Explosion | the blasts, Deep and Reactor |
+| Pixabay 190268 | daviddumaisaudio | Sci-Fi Explosion 09 | the blasts, Film |
+| Pixabay 40472 | freesound_community | Medium Explosion | the blasts, Film |
+| Pixabay 592670 | rsf_studios | Big Explosion | the blasts, Film |
+| Pixabay 168600 | voicebosch | Missile Explosion | the blasts, Film |
+| Pixabay 457507 | lordsonny_two | Debris Break 2 | the blasts, Film |
+| Pixabay 567193 | universfield | Cartoon Explosion | the blasts, Film |

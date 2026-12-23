@@ -30,6 +30,12 @@ function settings_set(name, value)
     else if (name === 'resolution') {
         resolution_mode_set(value);
     }
+    else if (name === 'sound_way_shot') {
+        sound_way_pick('shot', value);
+    }
+    else if (name === 'sound_way_blast') {
+        sound_way_pick('blast', value);
+    }
     sync_settings();
     sync_settings_rows();
 }
@@ -42,6 +48,8 @@ function sync_settings_rows()
         sound: muted ? 'off' : 'on',
         effects: full_fx ? 'on' : 'off',
         resolution: resolution.mode,
+        sound_way_shot: sound_way_picked('shot'),
+        sound_way_blast: sound_way_picked('blast'),
     };
     for (const v of document.querySelectorAll('[data-setting] [data-value]')) {
         const on = now[v.parentElement.dataset.setting] === v.dataset.value;

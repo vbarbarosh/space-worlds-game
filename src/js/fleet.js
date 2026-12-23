@@ -392,7 +392,9 @@ function fire_equipped_weapon(mount = null)
         player.gun_fired = player.gun_fired || [];
         player.gun_fired[mount] = clock;
     }
-    sfx((v.id === 'plasma') ? 'shot' : v.missile ? 'missile' : `gun_${v.id}`, 1, null, undefined, sound_ship().gun);
+    // the faster it fires, the quieter each shot, so that its stream stays as loud
+    const loud = Math.min(1, Math.sqrt(player.shoot_cd/v.interval));
+    sfx((v.id === 'plasma') ? 'shot' : v.missile ? 'missile' : `gun_${v.id}`, loud, null, undefined, sound_ship().gun);
 }
 
 // A gun's muzzle flash against the cannon's: the slug's the largest, a lance's the smallest, fired ten times a second
