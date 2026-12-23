@@ -1,6 +1,7 @@
+// How a ship flies in the world and what else is its own: a world's task may have another flight (arcade_tasks)
 function current_world_rules()
 {
-    return world_rules[campaign.world];
+    return arcade_task()?.flight || world_rules[campaign.world];
 }
 
 function generate_environment()

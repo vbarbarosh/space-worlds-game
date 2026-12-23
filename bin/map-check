@@ -13,13 +13,14 @@ const modes = [
 ];
 // the worlds whose Free run is laid by dice, by their place in the order: Haven's rails (src/js/arcade_train.js),
 // Verdant's hives (src/js/arcade_swarm.js), Dustfall's mesas (src/js/arcade_worm.js), Ion Reach's pylons
-// (src/js/arcade_circuit.js) and Nova Forge's way out (src/js/arcade_escape.js), each with what looks it over in the page,
-// and over how many runs
+// (src/js/arcade_circuit.js), Cryosphere's columns of ice (src/js/arcade_frost.js) and Nova Forge's way out
+// (src/js/arcade_escape.js), each with what looks it over in the page, and over how many runs
 const dice_worlds = {
     0: {check: 'dev_train_lines', runs: 40, what: 'sets of rails'},
     1: {check: 'dev_swarm_boards', runs: 40, what: 'boards of hives'},
     2: {check: 'dev_worm_boards', runs: 40, what: 'deserts'},
     3: {check: 'dev_circuit_webs', runs: 40, what: 'webs of pylons'},
+    5: {check: 'dev_frost_lakes', runs: 63, what: 'lakes'},
     6: {check: 'dev_star_ways', runs: 40, what: 'ways out'},
 };
 const usage = `usage: bin/map-check
@@ -46,7 +47,9 @@ const usage = `usage: bin/map-check
     down, over ${dice_worlds[1].runs} runs (window.dev_swarm_boards, src/js/dev/swarm.js); arcade Dustfall's mesas
     (js/arcade_worm.js), laid by dice each run, stand 200 m from the map's edge, 300 m from the station, 260 m from where
     you are set down and far enough apart for the worm at its largest, with room for the first column by you and for the
-    harvester to come in, over ${dice_worlds[2].runs} runs (window.dev_worm_boards, src/js/dev/worm.js); arcade Nova Forge's way out
+    harvester to come in, over ${dice_worlds[2].runs} runs (window.dev_worm_boards, src/js/dev/worm.js); arcade Cryosphere's columns
+    of ice (js/arcade_frost.js), laid by dice each run, all grow on the clock's face, off its middle, not on you, and
+    leave a ship's way between any two, over ${dice_worlds[5].runs} runs (window.dev_frost_lakes, src/js/dev/frost.js); arcade Nova Forge's way out
     (js/arcade_escape.js), laid by dice each run, keeps the rocks off its doors' openings, relays and crews and its crews
     out of the slag, over ${dice_worlds[6].runs} runs (window.dev_star_ways, src/js/dev/star.js). A world
     with a map file of src/maps/ is checked on the map the file makes, as the game flies it; the rules themselves are

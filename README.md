@@ -32,7 +32,7 @@ Three modes ([docs/modes.md](docs/modes.md) has each in detail):
 - **Arcade**: one run through the eight worlds, about five minutes each:
   six waves of raiders, each building to a crest and a breather, something
   new from the third, the world's flagship in the last, each flagship a
-  fight of its own. Six worlds are games of their own, and a run begins in
+  fight of its own. Seven worlds are games of their own, and a run begins in
   the one you choose. In Haven a great train runs on rails of light: shoot a
   wagon, all behind it comes loose, and the train comes round and wrecks
   itself on its own wagons. In Verdant a swarm of a hundred and more flies as
@@ -44,7 +44,9 @@ Three modes ([docs/modes.md](docs/modes.md) has each in detail):
   a live wire behind you, and all that is inside the loop you close burns at
   once. In Obsidian an army marches in step on an iron plain, and a wrecking ball
   hangs on your ship: swing it by how you turn, and each one it sends flying
-  takes the next with him. In Nova Forge the star has burst, and you outrun its
+  takes the next with him. In Cryosphere time moves only when you do: let go,
+  and it stands, and all round you aim at the place where you stopped; go on,
+  and they hit each other. In Nova Forge the star has burst, and you outrun its
   fire through four doors, picking up the crews left behind.
   Salvage buys weapons, ships and modules at the depot between worlds, as
   many as the ship's reactor can power. Three lives, a score and a best; no
@@ -101,12 +103,13 @@ Three modes ([docs/modes.md](docs/modes.md) has each in detail):
                      needs Playwright's Chromium and ffmpeg
     bin/perf         frame times, garbage and drawing costs over 58 scenes
                      (every world calm and in a fight, zoom 100% and 50%,
-                     the arcade in seven worlds, Haven beside the Crescent
+                     the arcade in every world, Haven beside the Crescent
                      as it runs into its wagons, Verdant with a fire in one
                      of the Beetle's two swarms, Dustfall with its worm
                      at its longest and the Sawtooth, Ion Reach with a
                      loop closed on the Storm Wheel, Obsidian with your
                      ball thrown into the blocks round the Iron Stair,
+                     Cryosphere with its last army breaking round you,
                      Nova Forge at its last gate with the fire close behind,
                      Scroll lanes in Dustfall, Obsidian, Nova Forge and
                      Eclipse, a ring race and drifting debris close by in
@@ -119,8 +122,8 @@ Three modes ([docs/modes.md](docs/modes.md) has each in detail):
                      play and how many are in play, flying
                      a build of modules (--build=mixed, guns, tank or
                      evasion), Free or Scroll runs (--kind=scroll), begun in
-                     Haven, Verdant, Dustfall, Ion Reach, Obsidian or
-                     Nova Forge (--first=ion-reach),
+                     Haven, Verdant, Dustfall, Ion Reach, Obsidian,
+                     Cryosphere or Nova Forge (--first=ion-reach),
                      or idle, no key pressed (--idle, in
                      data/playtest/<mode>-idle/); and each world's
                      interest, 0 to 100: how the fight builds and lets
@@ -152,8 +155,9 @@ Three modes ([docs/modes.md](docs/modes.md) has each in detail):
                      them, race courses clear of all of it, Ion Reach's
                      pylons and charge fields and Obsidian's spires out of
                      every range, and arcade Haven's rails, Verdant's hives
-                     and blossoms, Ion Reach's web of pylons and Nova
-                     Forge's way out clear over 40 throws of their dice;
+                     and blossoms, Ion Reach's web of pylons, Cryosphere's
+                     columns of ice and Nova Forge's way out clear over 40
+                     throws of their dice and more;
                      exit 1 on a failure
     bin/play-check   the game's rules played through its own functions, in
                      build/index.html and build/dev.html: what a run keeps
@@ -217,6 +221,14 @@ blocks aiming, `press` one coming on with its shields, `&ball=powder` it at a ca
 the executioner at his whirl, `sent` with his hands empty and `lies` on the ground (wave 3), `&ball=stair` the Stair and
 its squares, `flies` as a blow sends it off, `square` its guard closed round it, `keep` it on its keep, `iron` all the
 iron on its way to you and `storm` you in it (`&wave=flagship`).
+In Cryosphere's Free world (`world=cryosphere&screen=arcade`) the waves are the stages of its clock, and as no key is held
+time stands in each moment until you steer: `&wave=2` the great clock, `3` the mirror, `4` the Frost Crystal;
+`&frost=lines` has you stopped in the midst of a star, all of it aiming, `&frost=fire` its icicles in the air,
+`&frost=chain` a figure breaking, `&frost=burst` an ice star going up in it, `&frost=turbo` you across a rank,
+`&frost=back` time running back, `&frost=lesson` what you are told as icicles come near, `&frost=cold` you standing too
+long, `&frost=clock` an hour striking and `last` the last one left (wave 2), `&frost=mirror` your reflection, `five` and
+`eleven` of them (wave 3), `&frost=crystal` its icicles hung round it, `heart` its arms off, `army` all of them called,
+`cuts` only you going on and `breaks` time going on (`&wave=flagship`; `&speed=0.1` makes the last three last).
 In Nova Forge's Free world (`world=nova-forge&screen=arcade`) the waves are the legs of its way out: `&wave=2` the slag
 rivers, `3` the flashes, `4` the last gate and its flagship, `5` the run out; `&star=door` lights the leg's relays, so
 its door is unlocking, `&star=flash` has the star about to flash (legs 3 and 4), `&star=fire` puts the front 260 m

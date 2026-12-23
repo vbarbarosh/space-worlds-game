@@ -59,7 +59,8 @@ const arcade_modes = {
 // eight times, so each world gets a task of its own, one world at a time). A task is its world's entry here (by the
 // world's number, Haven 0), a set of hooks the waves ask; each may be left out, and a world with no task flies its
 // waves as it always did. A Scroll lane has none. arcade_train.js is Haven's, arcade_swarm.js Verdant's, arcade_worm.js
-// Dustfall's, arcade_ball.js Obsidian's, arcade_circuit.js Ion Reach's, arcade_escape.js Nova Forge's.
+// Dustfall's, arcade_ball.js Obsidian's, arcade_circuit.js Ion Reach's, arcade_escape.js Nova Forge's, arcade_frost.js
+// Cryosphere's.
 //   wave_start(n)   a wave begins (the first one: the world)
 //   update(dt)      each frame of the world after its first, between waves too
 //   source(size)    where the build-up's next squadron comes from and how many of its `size` come now:
@@ -111,6 +112,11 @@ const arcade_modes = {
 //   held()          whether the streak's time stands still (streak_held)
 //   counts()        whether the task says a count of its own, so the chain's is not shown (pulse_chain_update)
 //   push            what the push wave is for here, in words, for the run's first crowd (arcade_update)
+//   pace(dt)        how fast time runs this frame, 0 to 1, asked with the screen's time (arcade_time_step);
+//                   hushed(): whether the music waits meanwhile (schedule_music)
+//   flight          the rules your ship flies by here, in place of the world's (current_world_rules); haste(): how many
+//                   times as fast it is now (fly_in_world); looks(): what the view looks at, {x, y}, in place of your
+//                   ship (update_camera)
 //   space           what Space, the right button and the pulse's button do here in place of the pulse (pulse):
 //                   {press, called as one goes down; least, the charge it needs; name and line, its words on the HUD}
 // And it draws and sounds what it has:
@@ -1761,11 +1767,13 @@ function arcade_best_note(total, previous)
 // A flagship's death plays at 30% speed for a moment; elsewhere the clock runs as it is.
 function arcade_time_step(dt)
 {
+    // (a world's task may set its time's pace: arcade_tasks)
+    const paced = dt*(arcade_task()?.pace?.(dt) ?? 1);
     if (arcade.slowmo <= 0) {
-        return dt;
+        return paced;
     }
     arcade.slowmo -= dt;
-    return dt*0.3;
+    return paced*0.3;
 }
 
 // A kill shakes the screen by the size of what died.

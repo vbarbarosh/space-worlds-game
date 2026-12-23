@@ -139,6 +139,12 @@ function schedule_music()
     if (sound.next < now - 0.2) {
         sound.next = now + 0.035;
     }
+    // where time moves only as you do, the music waits at its step while time stands (arcade_tasks): the beat stops, what
+    // sounds rings out, and it goes on as you go
+    if ((state === 'playing') && arcade_task()?.hushed?.()) {
+        sound.next = now + 0.05;
+        return;
+    }
     while (sound.next < now + 0.18) {
         if (drive) {
             music_drive_step(p, sound.step, sound.next, eighth, drive);
@@ -395,6 +401,33 @@ const sfx_by_kind = {
     ball_storm: sfx_ball_storm,
     ball_heap: sfx_ball_heap,
     ball_riders: sfx_ball_riders,
+    frost_tick: sfx_frost_tick,
+    frost_stop: sfx_frost_stop,
+    frost_go: sfx_frost_go,
+    frost_aim: sfx_frost_aim,
+    frost_shot: sfx_frost_shot,
+    frost_break: sfx_frost_break,
+    frost_note: sfx_frost_note,
+    frost_burst: sfx_frost_burst,
+    frost_rise: sfx_frost_rise,
+    frost_hour: sfx_frost_hour,
+    frost_chip: sfx_frost_chip,
+    frost_falls: sfx_frost_falls,
+    frost_clock_ends: sfx_frost_clock_ends,
+    frost_cut: sfx_frost_cut,
+    frost_back: sfx_frost_back,
+    frost_bite: sfx_frost_bite,
+    frost_mirror: sfx_frost_mirror,
+    frost_mirror_breaks: sfx_frost_mirror_breaks,
+    frost_crystal_rises: sfx_frost_crystal_rises,
+    frost_wreath: sfx_frost_wreath,
+    frost_crystal_hit: sfx_frost_crystal_hit,
+    frost_army: sfx_frost_army,
+    frost_frozen: sfx_frost_frozen,
+    frost_on: sfx_frost_on,
+    frost_avalanche: sfx_frost_avalanche,
+    frost_ends: sfx_frost_ends,
+    frost_hand_hit: sfx_frost_hand_hit,
 };
 // The sound that plays for `kind`: a gun with none of its own fires with the raiders'
 function sfx_kind(kind)

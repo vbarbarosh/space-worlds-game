@@ -2323,15 +2323,15 @@ function ball_solid()
             continue;
         }
         if (s.keep) {
-            ball_hold(v, ball_keep, ball_keep_reach() + v.r);
+            bodies_hold(v, ball_keep, ball_keep_reach() + v.r);
         }
         for (const stone of stones) {
-            ball_hold(v, stone, ball_stone.holds + v.r);
+            bodies_hold(v, stone, ball_stone.holds + v.r);
         }
     }
     if (s.giant && !s.giant.gone && (s.giant.mode !== 'comes')) {
         ball_throw_off(s.giant, s.giant.r*0.8 + player.r);
-        ball_hold(player, s.giant, s.giant.r*0.8 + player.r);
+        bodies_hold(player, s.giant, s.giant.r*0.8 + player.r);
     }
     const boss = ball_boss();
     if (boss && !s.storm && !ball_stair_up(boss)) {
@@ -2351,24 +2351,6 @@ function ball_throw_off(p, reach)
     const side = Math.sign(player.vy*Math.cos(a) - player.vx*Math.sin(a)) || 1;
     player.push_vx += Math.cos(a)*ball_thrown_off[0] - Math.sin(a)*side*ball_thrown_off[1];
     player.push_vy += Math.sin(a)*ball_thrown_off[0] + Math.cos(a)*side*ball_thrown_off[1];
-}
-
-// A ship is held off a thing, so far from its middle (m), and keeps the part of its way that goes round it
-function ball_hold(v, p, reach)
-{
-    const d = distance(v, p);
-    if ((d >= reach) || !d) {
-        return;
-    }
-    const nx = (v.x - p.x)/d;
-    const ny = (v.y - p.y)/d;
-    v.x = p.x + nx*reach;
-    v.y = p.y + ny*reach;
-    const into = v.vx*nx + v.vy*ny;
-    if (into < 0) {
-        v.vx -= nx*into*1.1;
-        v.vy -= ny*into*1.1;
-    }
 }
 
 // ---- the Iron Stair

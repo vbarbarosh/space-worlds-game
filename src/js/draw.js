@@ -104,8 +104,10 @@ function update_camera(dt, snap = false)
     }
     const vw = W/zoom;
     const vh = H/zoom;
-    const tx = clamp(player.x - vw/2, 0, Math.max(0, world.w - vw));
-    const ty = clamp(player.y - vh/2, 0, Math.max(0, world.h - vh));
+    // (a world's task may have it look at more than you: arcade_tasks)
+    const at = arcade_task()?.looks?.() || player;
+    const tx = clamp(at.x - vw/2, 0, Math.max(0, world.w - vw));
+    const ty = clamp(at.y - vh/2, 0, Math.max(0, world.h - vh));
     const smooth = snap ? 1 : 1 - Math.exp(-10*dt);
     camera.x = clamp(camera.x + (tx - camera.x)*smooth, 0, Math.max(0, world.w - vw));
     camera.y = clamp(camera.y + (ty - camera.y)*smooth, 0, Math.max(0, world.h - vh));

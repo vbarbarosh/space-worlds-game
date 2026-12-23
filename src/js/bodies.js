@@ -224,3 +224,21 @@ function bodies_push_out(v, s, bounce = false)
         }
     }
 }
+
+// What stands there holds v off, so far from its middle: v goes no further into it, and slides along it
+function bodies_hold(v, p, reach)
+{
+    const d = distance(v, p);
+    if ((d >= reach) || !d) {
+        return;
+    }
+    const nx = (v.x - p.x)/d;
+    const ny = (v.y - p.y)/d;
+    v.x = p.x + nx*reach;
+    v.y = p.y + ny*reach;
+    const into = v.vx*nx + v.vy*ny;
+    if (into < 0) {
+        v.vx -= nx*into*1.1;
+        v.vy -= ny*into*1.1;
+    }
+}

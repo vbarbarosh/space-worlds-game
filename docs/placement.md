@@ -41,7 +41,7 @@ Every thing you act on has a range, taken from the code:
   where its world's shape puts it** (`arcade_shapes`,
   `src/js/arcade_shapes.js`; in Free a world's task may set another): each
   arcade world has its own size and proportions (4.6 × 3 km boards to
-  Cryosphere's 8.8 × 5.4 km and Eclipse's 7.6 × 6), its station in the middle, at an end or
+  Eclipse's 7.6 × 6), its station in the middle, at an end or
   on a rim, and its rock fields in a pattern of its own (strewn, a band, a ring,
   a belt, columns, outcrops). The rules below hold for every shape. *Checked.*
 - **Its shelter (900 m) holds no portal, gate or fight.** The space round
@@ -161,6 +161,14 @@ start line on the five places along it (298 m from its middle).
   152 to 183 m from the next and 205 m high, so that one that falls always reaches
   the next. You begin 1.5 km before the gate. Laid by `ball_generate`,
   `ball_ring_rise` and `ball_row_rise`, `src/js/arcade_ball.js`.
+- **Cryosphere's lake (arcade Free) is one clock face, 780 m from its middle to its
+  rim, in the middle of the map, with no rock on it and the station in the corner,
+  2.3 km from its middle.** Its twelve hours stand 640 m out, always in the same places. The
+  columns of ice of its third stage are laid by dice each run: 210 to 740 m from the
+  middle, 144 m or more from one to the next (their middles; a column is 88 m wide),
+  so that a ship goes between any two, and none closer than 200 m to you as it
+  rises. *Checked* over many lakes; laid by `frost_columns_grow`,
+  `src/js/arcade_frost.js`.
 - **Verdant's hives and blossoms (arcade Free) are laid by dice each run on a
   board kept empty: none within 300 m of the map's edge or the station or within
   160 m of a rock; no hive within 450 m of another, 140 m of a blossom or 260 m

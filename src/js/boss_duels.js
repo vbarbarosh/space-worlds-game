@@ -15,7 +15,8 @@
 //   point; each holds a quarter of its hull, and the next opens on another side: its stern, a flank, the other flank,
 //   and last its bow, before its guns.
 // - Cryosphere, the glow: ice turns your shots; the Crystal is hurt as it glows: after its spiral, while it gathers its
-//   nova and after it.
+//   nova and after it. In Free no gun hurts it: it breaks under its own icicles, and stops time for all but you
+//   (arcade_frost.js: the duel `crystal`).
 // - Nova Forge, the arena: a ring of fire round the fight closes in as the Furnace heats; outside it burns. In Free the
 //   Furnace holds the last gate of the way out instead (arcade_escape.js: the duel `gate`).
 // - Eclipse, the edge: the Eye keeps to the black hole's edge; its dome opens only while you are at the edge too, and

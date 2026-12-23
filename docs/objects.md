@@ -146,6 +146,27 @@ ships. "Modes" is arcade, campaign or both.
   `src/js/arcade_ball.js`, drawn by `src/js/arcade_ball_draw.js`; numbers in
   [balance.md](balance.md#obsidians-wrecking-ball).
 
+### The stopped clock and its lake (arcade Cryosphere, Free)
+
+- **Frost Sentinels:** ice in the shape of a star with a bow, in figures of 8 to 30
+  round a heart: rings, stars, ranks, spirals. One icicle breaks one, and so does
+  your turbo. No gun of yours marks one, and a shot stops on him.
+- **Icicles:** they fly at the place where you stopped. In your turbo and as time
+  stands they hang in the air. The push wave throws them back.
+- **Lines:** where each will shoot. Gold ends in one of their own, pink in nobody.
+- **Ice stars:** burst into 16 splinters to all sides when anything meets them.
+- **The hours:** twelve stones of ice, I to XII, 640 m from the middle. Each takes
+  two or three icicles, or as many passes of your turbo; its stump stays.
+- **The hand:** 585 m long. It sweeps along whom it meets, but not in turbo.
+- **Your reflections:** one, five, then eleven, under the ice and as fast as you.
+  They break the columns they fly into, and form again. They shoot at you too.
+- **Columns of ice:** only a reflection breaks one.
+- **The Frost Crystal:** in the middle of the clock, with six arms round its heart.
+- The hours, the columns and the Crystal are solid, for ships and for shots; a
+  Sentinel or an ice star breaks as you fly into it. Arcade Free, Cryosphere only.
+  Where: `src/js/arcade_frost.js`, drawn by `src/js/arcade_frost_draw.js`; numbers
+  in [balance.md](balance.md#cryospheres-stopped-clock).
+
 ### The great train (arcade Haven, Free)
 
 - **Rails:** bars of light on the ground, by the line: an oval, an eight, two

@@ -45,8 +45,8 @@ stand**), and a kill drops a repair kit, one in 20 s at most.
 ### A world's task
 
 Each world is to get a task of its own in place of its waves, one world at a
-time; a world with none flies the waves above. A Scroll lane has no task. Haven,
-Verdant, Dustfall, Ion Reach, Obsidian and Nova Forge have theirs.
+time; a world with none flies the waves above. A Scroll lane has no task. All
+have theirs but Eclipse.
 
 Haven's is **chase the great train**: no waves, no depot. One long train runs
 round and round on rails of light, and you wreck it with its own wagons. Break
@@ -216,6 +216,49 @@ A death costs a life and starts again at the stage it came in. The card says wha
 to do next, and its arrow alone is enough to learn the world by. The map shows the
 army, the stones and your ball, and the cleared screen pays for each one broken.
 
+Cryosphere's is **stop the clock**: no waves, no depot. One rule carries the
+world: time moves only when you do. Steer, and it runs; let go, and all of it
+stands, the icicles in the air, the Frost Sentinels in mid-turn, the music
+between two notes. No gun of yours marks a Sentinel. Each one that is loaded aims
+at the place where you stopped, along a line you can see, and fires as you go on.
+So you choose where a whole crowd shoots. Stop in the heart of a ring, and every
+line runs through you into the one across: those are gold. Go on between two of
+them, and they hit each other, and who breaks throws splinters into the next. The
+more that break after one stop, the more each one pays.
+
+While time stands you can look and think, but not for long: the cold comes in from
+the edges of the view, and then it bites. Two things are out of time. In turbo you
+go and the world stands, and whom you cross breaks as time runs on. Space runs time
+back for a moment: every icicle in the air flies home to who fired it, and your
+hull is as it was three seconds ago.
+
+Four stages:
+
+- **the heart**: rings, stars, ranks and spirals of Sentinels rise out of the ice
+  about you, each with a best place of its own to stop. Soon one in three fires
+  three at once, and an ice star among them bursts to all sides when it is hit;
+- **the great clock**: twelve hours come up through the ice, and a hand that all but
+  reaches them goes round. Each hour it passes strikes: a fan of icicles at you.
+  Stand between two hours and step aside, and it goes into those across.
+  The hand sweeps you along if it meets you, and it turns faster as they fall;
+- **the mirror**: the ice shows a reflection of you, left for right, and it goes as
+  you go. Rings on the ice say where to fly so that it meets a column of ice. Then
+  the mirror breaks, and there are five of them, and then eleven: a whole star of
+  frost that you steer at once, while Sentinels rise about you as before;
+- **the Frost Crystal**: the flagship. It throws out a wreath of icicles that hang
+  in the air and aim at you as you stop. So stop where it stands in their way: its
+  six arms go first, then its heart, and by then it turns the hands of the clock
+  round itself. Its last hit calls all of them, a snowflake of 174 across the
+  whole face, and stops time. For nine seconds only you go on, and eleven
+  reflections with you, through everyone you can reach. Then time goes on, and
+  all of it breaks at once.
+
+A death costs a life and starts again at the stage it came in. The card says what
+to do next, and its arrow alone is enough to learn the world by. The dial round
+your ship shows how many are ready to fire, and in gold how many of them would hit
+their own if you stopped now; the map shows the Sentinels, the hours, the columns
+and your reflections, and the cleared screen pays for each one broken.
+
 Nova Forge's is **outrun the star**: no waves, no depot, one way. The star
 bursts as you arrive, a wall of fire comes from the west and swallows the
 station, and the world is a corridor 21.6 km long to the last gate in the
@@ -326,7 +369,9 @@ own way to be won:
   shell;
 - the Iron Stair (Obsidian) loses a step to each blow of your ball, and ends in all
   the iron of its own army; on a Scroll lane it is hurt at one weak point at a time;
-- the Frost Crystal (Cryosphere) while it glows;
+- the Frost Crystal (Cryosphere) breaks under the icicles meant for you, arm by arm
+  and then its heart, and stops time for all but you at its end; on a Scroll lane it
+  is hurt while it glows;
 - the Furnace (Nova Forge) holds the last gate, and a flash of the star opens
   its core; on a Scroll lane its ring of fire closes in as it heats;
 - the Eclipse Eye's dome opens only while you are at the black hole's edge
@@ -349,10 +394,10 @@ Three worlds change the fight, in the arcade and the campaign alike:
   spire is solid and nothing breaks it. In the arcade's Free kind there are none,
   and the magnet is yours: the tether your ball hangs on (above).
 
-Each arcade world has a shape of its own: its size (up to Cryosphere's 8.8 ×
-5.4 km) and proportions (Nova Forge a corridor of 21.6 × 3.6 km, Haven, Verdant,
-Dustfall, Ion Reach and Obsidian boards of 4.8 × 3.2 km or a little less), its station in the middle, at an end or on a rim, and its rock
-fields strewn, in a ring, a belt, columns or outcrops.
+Each arcade world has a shape of its own: its size (up to Eclipse's 7.6 × 6 km)
+and proportions (Nova Forge a corridor of 21.6 × 3.6 km, the other six boards of
+4.8 × 3.2 km or a little less), its station in the middle, at an end or on a rim,
+and its rock fields strewn, in a ring, a belt, columns or outcrops.
 
 ### The depot and the reactor
 

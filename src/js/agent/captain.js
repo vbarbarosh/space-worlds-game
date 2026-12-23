@@ -112,6 +112,13 @@ function captain_status()
             const row = (rings > 2) ? row_from : 0;
             out.arcade.ball = {stage: ball_stage_names[stage], broken: (stage === 1) ? `${fed} / ${quota}` : fed, stones: (stage === 2) ? `${felled - row} / ${quota - row}` : null, fast: ball_breaks(), does: ball.mode, whirl: `${Math.round(player.energy)}%`, blocks: blocks.length, next: ball_card().title};
         }
+        // Cryosphere's stopped clock (src/js/arcade_frost.js): the stage, how many have broken in it, how much of it is
+        // done, whether time stands now, how many are loaded, how many of their lines would hit their own if you stopped
+        // here, and what to do next
+        if (frost_on() && frost_run.stage) {
+            const {stage, fed, stands, ready, would} = frost_run;
+            out.arcade.clock = {stage: frost_stage_names[stage], broken: fed, done: `${Math.round(frost_share()*100)}%`, time_stands: stands, lines: ready, would_hit_their_own: would, next: frost_card()?.title};
+        }
     }
     out.enemies_near = enemies.filter(v => (v.hp > 0) && (distance(v, player) < 900)).length;
     out.run_time = format_time(run_time);
@@ -197,8 +204,8 @@ function captain_pilot_tick()
 // Keep raiders at gun range (the guns aim on their own), sidestep their fire, collect pickups when the sky is clear,
 // keep off gravity wells, arc pylons and magnetic spires, or outrun Nova Forge's star, or tie Ion Reach's pylons round
 // them, or wreck Haven's great train, or burn Verdant's swarm over its hives, or lead Dustfall's worm through its
-// columns, or swing Obsidian's wrecking ball through its ranks; repair, EMP and pulse when survival needs them, since
-// the agent thinks too slowly for that.
+// columns, or swing Obsidian's wrecking ball through its ranks, or stop Cryosphere's clock in the midst of its
+// Sentinels; repair, EMP and pulse when survival needs them, since the agent thinks too slowly for that.
 function captain_arcade_pilot()
 {
     if ((player.hp < hull_max()*0.45) && supplies.medkit) {
@@ -232,6 +239,11 @@ function captain_arcade_pilot()
     // Obsidian's wrecking ball, swung, whirled and let go (ball_pilot.js)
     if (ball_on()) {
         captain_pilot_keys_set(ball_pilot_keys());
+        return;
+    }
+    // Cryosphere's clock, stopped where the Sentinels hit their own (frost_pilot.js)
+    if (frost_on()) {
+        captain_pilot_keys_set(frost_pilot_keys());
         return;
     }
     let x = 0;

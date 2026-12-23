@@ -360,6 +360,15 @@ part of the game has to call for most of these.
 | `ball_rises`, `ball_stone`, `ball_crash`, `ball_eye` | the standing stones: grinding up out of the ground; one struck; one falling flat; one that looks at you and fires |
 | `ball_step`, `ball_chain`, `ball_wind`, `ball_clash`, `ball_plate`, `ball_giant_falls` | the executioner: his foot, on every second beat; the chain through his hands; his ball going round before the throw; iron on iron, his ball met by yours, the keep or the Stair; a plate off him; his fall |
 | `ball_wall`, `ball_storm`, `ball_heap` | the keep giving way; all the iron of the plain getting up, for 3 s; and all of it falling apart |
+| `frost_still`, `frost_cold`, `frost_hand`, `frost_last` | Cryosphere's stopped clock in the arcade's Free kind (`src/js/arcade_frost.js`, `src/js/arcade_frost_sound.js`), four loops: the rims of glasses and a wind a long way off while time stands; the cold over them as it comes in; the clock's hand as it goes by you, on its side; and at the end what is left of the time, rubbed out of a glass, a fifth higher as it runs out |
+| `frost_tick`, `frost_stop`, `frost_go` | the same clock: tick and tock on the beat of the music for as long as time runs; time standing, a tick and a tock too late and too low; time going on |
+| `frost_aim`, `frost_shot`, `frost_break`, `frost_note` | the Sentinels: all who are loaded drawing as you stop, higher the more of them will hit their own; an icicle leaving a bow; one of them broken, and a wine glass with it, a step up the scale from the last |
+| `frost_rise`, `frost_burst`, `frost_cut` | a figure of them coming up through the ice; an ice star bursting; your turbo going through one, who does not know it yet |
+| `frost_back`, `frost_bite` | time run back: glass that puts itself together; the cold biting |
+| `frost_hour`, `frost_chip`, `frost_falls`, `frost_hand_hit`, `frost_clock_ends` | the great clock: an hour striking, a tower's bell under the lake; thick ice struck and standing; an hour or a column falling; its hand taking you along; its spring letting go at the end |
+| `frost_mirror`, `frost_mirror_breaks` | the ice becoming a mirror, and breaking from shore to shore |
+| `frost_crystal_rises`, `frost_wreath`, `frost_crystal_hit`, `frost_army` | the Frost Crystal coming up; its wreath thrown out, to hang there; a hit on it; its call to them all |
+| `frost_frozen`, `frost_on`, `frost_avalanche`, `frost_ends` | the end: all there is to hear drawn in, and gone; time going on; all you cut breaking, round the lake; the Crystal down |
 | `star_burst`, `star_fire`, `star_rise`, `star_tongue`, `star_flash` | Nova Forge's star in the arcade's Free kind (`src/js/arcade_escape.js`, `src/js/arcade_escape_sound.js`): the star bursting as you arrive; the fire behind you, a loop that grows as it nears; a surge in it as it closes in; a tongue striking; a flash. A flash is told with `event_danger` |
 | `relay_lit`, `door_open`, `door_shut`, `door_burst`, `crew_aboard` | the same world's doors and crews: a relay lit (all of them ring `upgrade`); a door sliding open, shutting behind you, and giving way to the fire, as a bulkhead does; a crew taken aboard |
 | `wire_tie`, `wire_live`, `wire_snap` | Ion Reach's live wire in the arcade's Free kind (`src/js/arcade_circuit.js`, `src/js/arcade_circuit_sound.js`): the wire tied to a pylon, a step up the scale with each; its hum while it is on you, a loop that rises as it is stretched; the wire snapping, or a link cut |
@@ -697,10 +706,21 @@ over the root.
 - **Raiders:** the Frost Sentinels, with cryo scatter guns
   (`enemy_scatter`), heavy shields. Elites cast a frost ring. Events: convoy,
   ace.
+- **In the arcade's Free kind** time moves only while you steer, and the ear is the
+  first to know: let go, and the music waits on the note it has reached, the clock
+  stops between tick and tock, and only the rims of glasses go on, with a wind a
+  long way off. Steer, and the music goes on from there. A clock ticks on its beat
+  under the ice. The sound of the bows drawn as you stop is higher the more of them
+  will hit their own, so a good place can be heard before it is seen; and what
+  breaks then climbs a scale of glasses, a step with each one. The common blast is
+  not heard here: ten break in a second.
 - **Flagship, the Frost Crystal:** glides; ice plates orbit it and stop your
   shots; shard spirals, icicles dropping where you are (`mine`), a frost nova
-  that pulls the plates in (`enemy_beam`, then `pulse`). In the arcade it can
-  be hurt only while it glows.
+  that pulls the plates in (`enemy_beam`, then `pulse`). In the arcade's Free kind
+  it stands in the middle of the lake and breaks under its own icicles
+  (`frost_crystal_hit`), and at its end it stops the clock for all but you: all
+  there is to hear is drawn in, and nine seconds are heard running out. On a Scroll
+  lane it can be hurt only while it glows.
 - **Music:** D minor, the slowest but one: a celesta ringing long over a thin
   glass pad and a band of air, no low bass, ice cracking now and then.
 - **Its sounds can carry:** ice and glass: chimes, crystal, cracking, a cold
@@ -752,8 +772,9 @@ over the root.
 
 ## What has no sound of its own
 
-Anything of Cryosphere's cold but its background, the heat surge's vents, an
-arcade event while it lasts (each has a call as it begins).
+Anything of Cryosphere's cold but its background (in the arcade's Free kind it has
+one), the heat surge's vents, an arcade event while it lasts (each has a call as it
+begins).
 
 ## The author's notes
 

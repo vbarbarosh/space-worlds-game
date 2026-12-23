@@ -531,6 +531,20 @@ things keep it there:
 - one that lands adds a blast of its own only while fewer than a dozen are seen
   (`ball_fly.blasts`).
 
+Cryosphere's stopped clock, some fifty Sentinels with their icicles and lines and a
+hundred and seventy-four at its end, costs 26 and 27 ms a frame with its raster at
+100% and 50% zoom, where the waves of raiders it took the place of cost 26 and 30
+(`bin/perf --mode=raster arcade-w5-z100 arcade-w5-z50`; one frame in twenty takes 39
+and 37 ms, it was 43 and 74). It was 40 and 42 until three things changed:
+
+- the dark and the frost that lie over the view while time stands are painted once at
+  the screen's own pixels and copied from there: scaled over the view in every frame
+  they took 17 ms of the 40 (`frost_still_get()`);
+- the army of the end stands still, so each of its 174 is copied from a drawing
+  turned and scaled once (`sprite_draw_still()`), to the nearest of 150 ways;
+- the lines your turbo cuts are laid over what is there: added to its light, and
+  with a soft edge, they took 8 ms at the end (`frost_slashes_draw()`).
+
 A view can be wider than the map (2,560 px and more at half zoom). Past the art's
 edges the ground goes on turned over, copy after copy, in the squares there; a
 square inside costs what it did.

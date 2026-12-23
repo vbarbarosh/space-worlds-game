@@ -339,6 +339,121 @@ const cases = [
         },
     },
     {
+        name: 'frost',
+        about: 'Cryosphere\'s Free world: time runs as you steer and stands as you let go, the music with it; twelve round you who are loaded aim as it stands and fire as it goes on, each into the one across, and none of them at you once you are out of the lines; a chain pays more with each one, once, as it ends; your guns leave the Sentinels alone, and a shot stops on what holds a ship and does it no harm, but an ice star bursts; the turbo is out of time: who is crossed breaks when it is over, and no icicle moves meanwhile; Space fires no pulse, but the icicles in the air fly home and your hull is as it was; who stands too long is bitten by the cold; the last of two figures close up together, and end the stage; a load and a retry begin at the stage; an hour of the clock takes its hits and strikes a fan at you, and the last one ends the stage; your reflection flown into a column breaks it, and the mirror breaks twice; the Crystal takes no harm at its heart while an arm is on, then it stops the clock for all but you: those you and your reflections cross break as time goes on, and it with them; and the first stage is done flying only where the card says',
+        page: 'dev',
+        query: 'world=cryosphere&screen=arcade&step=1&god=0',
+        run: async function ({page, t}) {
+            const out = [];
+            function now() {
+                return t('({state, stage: frost_run.stage, wave: arcade.wave, fed: frost_run.fed, total: frost_run.total, men: frost_run.men.length, darts: frost_run.darts.length, hours: frost_run.hours.length, lives: arcade.lives})');
+            }
+            // one of the page's functions below, with those they share
+            function play(v) {
+                return t(`${page_frost_fly}; ${page_frost_keys}; ${page_frost_lay}; ${page_frost_ring}; (${v})()`);
+            }
+            const start = await now();
+            if ((start.stage !== 1) || (start.wave !== 1) || (start.men !== 12) || (start.darts !== 12) || (await t('arcade_wave_count()') !== 4)) {
+                out.push(`the world's start: ${JSON.stringify(start)}`);
+            }
+            const time = await play(page_frost_time);
+            if ((time.stands > 12) || (time.runs < 90) || !time.hushed || time.plays) {
+                out.push(`an icicle in the air, a second with no key and 0.4 s with one: ${JSON.stringify(time)}, expected it to stand and then to fly, and the music to wait and then to play`);
+            }
+            const ring = await play(page_frost_stop);
+            if ((ring.lines !== 12) || (ring.gold !== 12) || (ring.n < 11) || ring.lost || (ring.points !== ring.owed) || (ring.pay !== ring.paid) || ring.again || ring.shots) {
+                out.push(`a stop in the midst of twelve: ${JSON.stringify(ring)}, expected each to aim at the one across, eleven broken or more and none of it at you, paid by their number and once, and no shot of yours at them`);
+            }
+            const turbo = await play(page_frost_turbo);
+            if ((turbo.cut !== 8) || turbo.early || (turbo.flew > 1) || (turbo.after !== 8)) {
+                out.push(`turbo along a rank of eight: ${JSON.stringify(turbo)}, expected all eight cut and none broken while it burns, no icicle to move, and all eight broken after it`);
+            }
+            const back = await play(page_frost_back);
+            if (back.pulses || (back.bar !== 50) || (back.broken < 5) || (back.hull !== back.full)) {
+                out.push(`Space with five icicles before you and your hull just hurt: ${JSON.stringify(back)}, expected no pulse, half the bar to go, five broken by their own, and the hull whole again`);
+            }
+            const cold = await play(page_frost_cold);
+            if ((cold.first < 7) || (cold.first > 12) || (cold.each !== 4) || cold.later) {
+                out.push(`standing still: ${JSON.stringify(cold)}, expected the cold to bite after 8 to 11 s, 4 of the hull at a time, and no more of it once you go on`);
+            }
+            const shots = await play(page_frost_shots);
+            if (shots.alive || !shots.man || (shots.hour !== 2) || !shots.star || shots.stump) {
+                out.push(`shots at a Sentinel, an hour and an ice star, then at the hour's stump: ${JSON.stringify(shots)}, expected each to stop there and harm nothing, and the star to burst`);
+            }
+            const last = await play(page_frost_first_done);
+            if ((last.figures !== 1) || (Math.abs(last.across - 180) > 4) || (last.gold !== 2) || last.left) {
+                out.push(`one left of each of two figures, side by side: ${JSON.stringify(last)}, expected them to close up across from each other, both lines gold, and neither left as you go on`);
+            }
+            const second = await now();
+            if ((second.stage !== 2) || (second.wave !== 2) || second.fed || (second.hours !== 12)) {
+                out.push(`the last figure of the first stage broken: ${JSON.stringify(second)}`);
+            }
+            // some broken on the second stage, saved there, then the slot loaded: the stage again from its start, and
+            // nothing counted of what it was before
+            await play(page_frost_some);
+            const more = await now();
+            await t('save_to_slot(0)');
+            await t('load_from_slot(0)');
+            await page.waitForTimeout(800);
+            const loaded = await now();
+            if ((more.total < second.total + 4) || (loaded.state !== 'playing') || (loaded.stage !== 2) || (loaded.wave !== 2) || (loaded.total !== second.total) || loaded.fed || (loaded.hours !== 12)) {
+                out.push(`stage 2 begun with ${second.total} broken, some more (${more.total}), saved and loaded: ${JSON.stringify(loaded)}`);
+            }
+            await t('player.invincible = 0; player.shield = 0; damage_player(1e6)');
+            await page.waitForFunction(() => window.__t('state') === 'dead', null, {timeout: 8000});
+            await t('arcade_retry()');
+            await page.waitForTimeout(500);
+            await t('document.getElementById(\'arcade_depot_launch\')?.click()');
+            await page.waitForTimeout(800);
+            const again = await now();
+            if ((again.state !== 'playing') || (again.stage !== 2) || (again.total !== second.total) || (again.lives !== loaded.lives - 1)) {
+                out.push(`a death on stage 2 with ${loaded.lives} lives, then a retry: ${JSON.stringify(again)}`);
+            }
+            // the mouse: time runs while a press steers you and stands as it is let go; a click runs it until you are
+            // there
+            const pace = {};
+            await page.mouse.move(1000, 300);
+            await page.mouse.down();
+            await page.waitForTimeout(600);
+            pace.held = await t('frost_run.pace');
+            await page.mouse.up();
+            await page.waitForTimeout(500);
+            pace.let_go = await t('frost_run.pace');
+            await page.mouse.click(1000, 300);
+            await page.waitForTimeout(350);
+            pace.clicked = await t('frost_run.pace');
+            if ((pace.held < 0.9) || (pace.let_go > 0.1) || (pace.clicked < 0.9)) {
+                out.push(`how fast time runs with the mouse held, let go, and after a click: ${JSON.stringify(pace)}, expected it to run, to stand and to run`);
+            }
+            const clock = await play(page_frost_clock);
+            if ((clock.fan !== 5) || (clock.across < 3) || (clock.hits !== 3) || clock.early || !clock.over) {
+                out.push(`the clock: ${JSON.stringify(clock)}, expected five icicles as an hour strikes and three or more of them into those across, an hour down at its third hit, and the stage over with the last one`);
+            }
+            const mirror = await play(page_frost_mirror);
+            if ((mirror.stage !== 3) || (mirror.gone !== 1) || (mirror.fed !== 2) || !mirror.anew || (mirror.copies.join() !== '1,5,11') || !mirror.over) {
+                out.push(`the mirror: ${JSON.stringify(mirror)}, expected your reflection to break the column it flies into, two counted, and to form again; then five and eleven of them as the ice goes, and the stage over with its last column`);
+            }
+            const crystal = await play(page_frost_crystal);
+            if ((crystal.stage !== 4) || crystal.shut || !crystal.arms || !crystal.bare || (crystal.army < 174) || !crystal.told) {
+                out.push(`the Frost Crystal: ${JSON.stringify(crystal)}, expected no harm at its heart while an arm is on, then its heart bare, and at its last hit an army and the clock stopped`);
+            }
+            if ((crystal.cut < 24) || (crystal.alone >= crystal.cut) || crystal.moved || crystal.lost || (crystal.broken < crystal.cut) || !crystal.ends) {
+                out.push(`only you go on: ${JSON.stringify(crystal)}, expected your reflections to cut with you, nobody to move or to hurt you, all who were cut to break as time goes on, and the Crystal with them`);
+            }
+            await page.waitForFunction(() => window.__t('state') === 'finale', null, {timeout: 40000});
+            const said = await t('document.getElementById(\'finale_line\').textContent');
+            if (!/^Flagship down · [\d\s,]+ broken, \d+ at one stop \+/.test(said)) {
+                out.push(`the world cleared: "${said}"`);
+            }
+            await t('arcade_start(frost_world, null, [frost_world])');
+            const arrow = await play(page_frost_arrow);
+            if (!arrow.done) {
+                out.push(`flown only where the card says, ${arrow.fed} broken in ${arrow.seconds} s, the first stage not done: ${arrow.said.join(' / ')}`);
+            }
+            return out;
+        },
+    },
+    {
         name: 'recordings',
         about: 'the sounds are recordings: every take named is packed and every one packed is named, all of them in memory once the sound starts, and every sound makes a voice of its own; Settings has no set to choose, and one chosen when there were two changes nothing',
         page: 'index',
@@ -348,7 +463,7 @@ const cases = [
             // the recordings and what plays them name each other: a take with no file is a silent shot, a file with no
             // take is weight for nothing
             const takes = await t(`(function () {
-                const named = ['engine_1', 'thrust_1', 'star_fire_1', 'star_rise_1', 'wire_live_1', 'train_run_1', 'swarm_hum_1', 'swarm_fire_1', 'worm_slide_1', 'worm_saw_1', 'worm_tracks_1', 'ball_swing_1', 'ball_tether_1', 'ball_engines_1', 'ball_iron_1'];
+                const named = ['engine_1', 'thrust_1', 'star_fire_1', 'star_rise_1', 'wire_live_1', 'train_run_1', 'swarm_hum_1', 'swarm_fire_1', 'worm_slide_1', 'worm_saw_1', 'worm_tracks_1', 'ball_swing_1', 'ball_tether_1', 'ball_engines_1', 'ball_iron_1', 'frost_still_1', 'frost_cold_1', 'frost_hand_1', 'frost_last_1'];
                 for (const [kind, effect] of Object.entries(sfx_by_kind)) {
                     const names = effect.worlds ? worlds.map((_, i) => kind + '_' + world_slug(i)) : [kind];
                     for (let i = 1; i <= effect.takes; ++i) {
@@ -435,7 +550,7 @@ const cases = [
                     out.push(`${what}: ${seen}, not "${line}"`);
                 }
             }
-            const asked = 'asks Haven, Verdant, Dustfall, Ion Reach, Obsidian, Nova Forge';
+            const asked = 'asks Haven, Verdant, Dustfall, Ion Reach, Obsidian, Cryosphere, Nova Forge';
             await t('menu_start(\'arcade\')');
             await expect('Arcade from the menu, for the first time', `${asked}: Haven`);
             await page.keyboard.press('Escape');
@@ -446,7 +561,7 @@ const cases = [
             await expect('Enter in it', 'flies Haven, world 1, wave 1 of 4');
             // a run begun in each world that was not begun in yet, the newest first, with how many stages it has
             let before = 'Haven';
-            for (const [name, stages] of [['Obsidian', 4], ['Dustfall', 4], ['Verdant', 4], ['Ion Reach', 5], ['Nova Forge', 5]]) {
+            for (const [name, stages] of [['Cryosphere', 4], ['Obsidian', 4], ['Dustfall', 4], ['Verdant', 4], ['Ion Reach', 5], ['Nova Forge', 5]]) {
                 await t('document.getElementById(\'restart_button\').click()');
                 await expect(`New run from a flight begun in ${before}`, `${asked}: ${name}`);
                 await page.keyboard.press('Enter');
@@ -3131,6 +3246,394 @@ function page_ball_arrow()
     }
     keys.clear();
     return {done: s.stage > 1, fed: s.fed, seconds: Math.round(seconds), said: [...said]};
+}
+
+// Cryosphere's lake goes on for so many s of the clock on the wall, or until `until` says so, as the game's own frames
+// have it (boot.js): no raider, your hull full; you hold these keys (or those `held` gives), or are kept where `at`
+// says. What it cost you of your hull
+function page_frost_fly(seconds, until = null, held = [], at = null)
+{
+    let out = 0;
+    for (let t = 0; (t < seconds) && !until?.(); t += 1/60) {
+        frost_run.raiders = 0;
+        enemies = enemies.filter(v => v.type === 'boss');
+        keys.clear();
+        for (const v of (typeof held === 'function') ? held() : held) {
+            keys.add(v);
+        }
+        Object.assign(player, at ? {vx: 0, vy: 0, push_vx: 0, push_vy: 0, ...at()} : {}, {hp: hull_max(), shield: 0, invincible: 0});
+        clock += 1/60;
+        const dt = arcade_time_step(1/60);
+        if (hit_stop > 0) {
+            hit_stop -= 1/60;
+        }
+        else {
+            update(dt, 1/60);
+        }
+        out += Math.round(hull_max() - player.hp);
+    }
+    keys.clear();
+    return out;
+}
+
+// The keys that fly you at a place, as a hand would press them
+function page_frost_keys(to)
+{
+    const far = to ? distance(to, player) : 0;
+    const out = [];
+    if (to && (Math.abs(to.x - player.x) > far*0.38)) {
+        out.push((to.x > player.x) ? 'KeyD' : 'KeyA');
+    }
+    if (to && (Math.abs(to.y - player.y) > far*0.38)) {
+        out.push((to.y > player.y) ? 'KeyS' : 'KeyW');
+    }
+    return out;
+}
+
+// Nobody on the lake and nothing in the air, you in the middle of it, and no figure to come; on the first stage two
+// stand at its far edge and do not load, for with nobody left it would be over
+function page_frost_lay()
+{
+    const s = frost_run;
+    Object.assign(s, {figures: [], men: [], stars: [], darts: [], shards: [], cuts: [], chain: null, chains: [], hull: [], act: 9, act_at: s.t + 999, kit_at: s.t, woke: true, stood: 0, cold: 0, bites: 0});
+    Object.assign(player, {x: frost_face.x, y: frost_face.y, vx: 0, vy: 0, angle: 0, energy: 100});
+    hostile = [];
+    bullets = [];
+    pickups = [];
+    if (s.stage === 1) {
+        const far = frost_figure_new('ring', 420, 420, 0);
+        Object.assign(far, {men: far.men.slice(0, 2), whole: 2, stays: true});
+        s.men = far.men.slice();
+        for (const v of far.men) {
+            Object.assign(v, {load: 0, loads: 999});
+        }
+    }
+}
+
+// A figure round a place, up and loaded, that stays where it is
+function page_frost_ring(kind, x = player.x, y = player.y)
+{
+    const out = frost_figure_new(kind, x, y, 0);
+    Object.assign(out, {spin: 0, stays: true});
+    for (const v of out.men) {
+        Object.assign(v, {up: 1, load: 1, wait: 0, waits: 99, fan: false, a: Math.atan2(y - v.y, x - v.x)});
+    }
+    return out;
+}
+
+// The world as it opens: twelve icicles in the air, no key for a second, then one held
+function page_frost_time()
+{
+    const [dart] = frost_run.darts;
+    const from = {x: dart.x, y: dart.y};
+    page_frost_fly(1);
+    const out = {stands: Math.round(distance(dart, from)), hushed: frost_hushed()};
+    page_frost_fly(0.4, null, ['KeyD']);
+    Object.assign(out, {runs: Math.round(distance(dart, from)), plays: frost_hushed()});
+    return out;
+}
+
+// You stop in the midst of twelve, and go on between two of their lines
+function page_frost_stop()
+{
+    const s = frost_run;
+    page_frost_lay();
+    const spot = {x: player.x, y: player.y};
+    page_frost_ring('ring');
+    page_frost_fly(0.1, null, ['KeyD'], () => spot);
+    page_frost_fly(0.4, null, [], () => spot);
+    const lines = s.men.flatMap(v => v.lines || []);
+    const out = {lines: lines.length, gold: lines.filter(frost_gold).length};
+    const before = {score, salvage};
+    // (their lines are 30 degrees apart: between two of them, a little way out)
+    const way = {x: spot.x + Math.cos(Math.PI/12)*150, y: spot.y + Math.sin(Math.PI/12)*150};
+    out.lost = page_frost_fly(6, () => s.chain, ['KeyD'], () => way);
+    out.lost += page_frost_fly(6, () => !s.chain, ['KeyD'], () => way);
+    const [chain] = s.chains;
+    let sum = 0;
+    for (let i = 1; i <= (chain?.n || 0); ++i) {
+        sum += Math.min(i, frost_chain.most);
+    }
+    Object.assign(out, {n: chain?.n, points: score - before.score, owed: sum*frost_chain.points, pay: salvage - before.salvage, paid: Math.round(sum*frost_chain.pay)});
+    page_frost_fly(2, null, ['KeyD'], () => way);
+    out.again = salvage - before.salvage - out.pay;
+    // and your guns, with nobody but Sentinels about
+    page_frost_lay();
+    page_frost_ring('ring');
+    for (const v of s.men) {
+        v.loads = 99;
+        v.load = 0;
+    }
+    page_frost_fly(1.5, null, ['KeyD'], () => spot);
+    out.shots = bullets.length;
+    return out;
+}
+
+// Along a rank of eight in turbo, an icicle in the air beside it
+function page_frost_turbo()
+{
+    const s = frost_run;
+    page_frost_lay();
+    const men = page_frost_ring('ranks', player.x - 230, player.y).men.filter(v => v.x > player.x - 60).sort((v, vv) => vv.y - v.y);
+    for (const v of s.men) {
+        Object.assign(v, {load: 0, loads: 99});
+    }
+    Object.assign(player, {x: men[0].x, y: men[0].y + 150, angle: -Math.PI/2});
+    player.turbo_fuel = 99;
+    frost_dart_new({x: player.x - 500, y: player.y}, -Math.PI/2);
+    const [dart] = s.darts;
+    let from = null;
+    const top = men[7].y - 90;
+    page_frost_fly(4, function () {
+        from = from || (player.turbo_active ? {x: dart.x, y: dart.y} : null);
+        return player.y < top;
+    }, ['KeyW', 'ShiftLeft']);
+    const out = {cut: men.filter(v => v.cut || v.gone).length, early: men.filter(v => v.gone).length, flew: from ? Math.round(distance(dart, from)) : null};
+    page_frost_fly(3, () => men.every(v => v.gone), ['KeyD']);
+    out.after = men.filter(v => v.gone).length;
+    return out;
+}
+
+// Five have fired at you, and you are hurt; then Space
+function page_frost_back()
+{
+    const s = frost_run;
+    page_frost_lay();
+    const men = page_frost_ring('ring', player.x + 330, player.y).men.slice().sort((v, vv) => distance(v, player) - distance(vv, player)).slice(-5);
+    for (const v of s.men) {
+        Object.assign(v, {load: 0, loads: 99});
+    }
+    page_frost_fly(1, null, ['KeyA'], () => ({x: frost_face.x, y: frost_face.y}));
+    s.darts = [];
+    for (const v of men) {
+        frost_dart_new(v, Math.atan2(player.y - v.y, player.x - v.x), distance(v, player) - 120);
+    }
+    const out = {full: hull_max()};
+    player.hp -= 30;
+    pulse();
+    Object.assign(out, {pulses: pulse_waves.length, bar: Math.round(player.energy), hull: player.hp});
+    page_frost_fly(1.5, null, [], () => ({x: frost_face.x, y: frost_face.y}));
+    out.broken = men.filter(v => v.gone).length;
+    return out;
+}
+
+// Nobody about, and no key: when the cold bites first and how hard, and whether it does so after you have gone on
+function page_frost_cold()
+{
+    page_frost_lay();
+    page_frost_fly(0.2, null, ['KeyD']);
+    const out = {first: 0, each: 0};
+    const from = clock;
+    page_frost_fly(20, function () {
+        const lost = Math.round(hull_max() - player.hp);
+        out.each = lost;
+        return lost > 0;
+    });
+    out.first = Math.round(clock - from);
+    out.later = page_frost_fly(2, null, ['KeyD']);
+    return out;
+}
+
+// A shot of yours and a raider's at a Sentinel, one of yours at an ice star, and one of each at an hour of the clock,
+// whole and broken: where they stop, and what they do
+function page_frost_shots()
+{
+    const s = frost_run;
+    page_frost_lay();
+    const [man] = page_frost_ring('ring').men;
+    const star = {x: player.x, y: player.y - 240, star: true, a: 0, slot: {x: 0, y: -240}, figure: s.figures[s.figures.length - 1], up: 1, cut: null, seed: 0.5, r: frost_star.r};
+    s.stars.push(star);
+    const hour = {hour: 3, x: player.x, y: player.y + 500, a: 0, r: frost_hour.r, hull: 2, all: 2, up: 1, struck: -9, hit: -9};
+    s.hours = [hour];
+    function shoot(list, at) {
+        const a = Math.atan2(at.y - player.y, at.x - player.x);
+        const out = {x: at.x - Math.cos(a)*150, y: at.y - Math.sin(a)*150, vx: Math.cos(a)*900, vy: Math.sin(a)*900, r: 3, life: 2, damage: 20, color: '#fff', weapon: 'cannon', homing: 0};
+        list.push(out);
+        return out;
+    }
+    const heart = {x: player.x, y: player.y};
+    const shots = [shoot(bullets, man), shoot(hostile, man), shoot(bullets, hour), shoot(hostile, hour), shoot(bullets, star)];
+    page_frost_fly(0.3, null, ['KeyD'], () => heart);
+    const out = {alive: shots.filter(v => v.life > 0).length, man: !man.gone, hour: hour.hull, star: !!star.gone};
+    hour.hull = 0;
+    hour.gone = true;
+    const late = shoot(bullets, hour);
+    page_frost_fly(0.3, null, ['KeyD'], () => heart);
+    out.stump = late.life > 0;
+    s.hours = [];
+    return out;
+}
+
+// The last two of the first stage, one of each of two figures, both to the same side of you: they close up together,
+// and as you have stopped between them and go on, they hit each other
+function page_frost_first_done()
+{
+    const s = frost_run;
+    page_frost_lay();
+    Object.assign(s, {figures: [], men: []});
+    const heart = {x: player.x, y: player.y};
+    for (const dy of [-60, 60]) {
+        const [last] = page_frost_ring('ring').men;
+        Object.assign(last, {x: heart.x + 200, y: heart.y + dy});
+        last.figure.men = [last];
+        s.men = s.men.filter(v => (v.figure !== last.figure) || (v === last));
+    }
+    page_frost_fly(1.5, null, ['KeyD'], () => heart);
+    const [a, b] = s.men.map(v => Math.atan2(v.y - heart.y, v.x - heart.x));
+    const out = {figures: s.figures.length, across: Math.round(Math.abs(a - b)*180/Math.PI)};
+    page_frost_fly(0.4, null, [], () => heart);
+    out.gold = s.men.flatMap(v => v.lines || []).filter(frost_gold).length;
+    page_frost_fly(2, () => !s.men.length, ['KeyD'], () => ({x: heart.x - Math.sin(a)*150, y: heart.y + Math.cos(a)*150}));
+    out.left = s.men.length;
+    page_frost_fly(12, () => s.stage > 1, ['KeyD'], () => heart);
+    return out;
+}
+
+// Twelve broken on the second stage
+function page_frost_some()
+{
+    page_frost_lay();
+    page_frost_ring('ring');
+    for (const v of frost_run.men.slice()) {
+        frost_break(v, 0);
+    }
+    page_frost_fly(3, () => !frost_run.chain, ['KeyD'], () => ({x: frost_face.x, y: frost_face.y}));
+}
+
+// The clock is up; an hour strikes with you in the middle; then each takes its hits
+function page_frost_clock()
+{
+    const s = frost_run;
+    page_frost_lay();
+    const spot = {x: frost_face.x, y: frost_face.y + 40};
+    page_frost_fly(12, () => (s.rises >= 1) && s.hours.every(v => v.up >= 1), ['KeyD'], () => spot);
+    page_frost_lay();
+    const [hour] = s.hours;
+    frost_hour_strikes(hour);
+    const out = {fan: s.darts.length};
+    const hull = s.hours.reduce((v, vv) => v + vv.hull, 0);
+    s.hand = hour.a + 0.1;
+    page_frost_fly(4, () => !s.darts.length, ['KeyD'], () => ({x: frost_face.x + 90, y: frost_face.y + 60}));
+    out.across = hull - s.hours.reduce((v, vv) => v + vv.hull, 0);
+    out.hits = 0;
+    while (!hour.gone && (out.hits < 9)) {
+        frost_hour_hit(hour, 0);
+        out.hits++;
+    }
+    const left = s.hours.filter(v => v.hull > 0);
+    for (const v of left) {
+        out.early = s.ends;
+        while (v.hull > 0) {
+            frost_hour_hit(v, 0);
+        }
+    }
+    page_frost_fly(12, () => s.over > 0, ['KeyD'], () => spot);
+    out.over = s.over > 0;
+    return out;
+}
+
+// Your reflection flown into a column; then the columns go, the mirror breaks twice, and the last of them ends it
+function page_frost_mirror()
+{
+    const s = frost_run;
+    page_frost_fly(20, () => (s.stage === 3) && s.columns.every(v => v.up >= 1) && (s.mirror.copies[0].up >= 1), ['KeyD'], () => ({x: frost_face.x - 40, y: frost_face.y}));
+    page_frost_lay();
+    const [column, ...others] = s.columns;
+    const out = {stage: s.stage, copies: [s.mirror.copies.length]};
+    // it alone, on the right of the middle: you come at its reflection's place from below
+    s.columns = [column];
+    Object.assign(column, {x: frost_face.x + 300, y: frost_face.y});
+    Object.assign(player, {x: frost_face.x - 300, y: frost_face.y + 170, vx: 0, vy: 0});
+    page_frost_fly(0.1, null, ['KeyS'], () => ({x: frost_face.x - 300, y: frost_face.y + 170}));
+    const fed = s.fed;
+    page_frost_fly(3, () => column.gone, ['KeyW']);
+    Object.assign(out, {gone: column.gone ? 1 : 0, fed: s.fed - fed});
+    page_frost_fly(2, () => s.mirror.copies[0].up >= 1, ['KeyA'], () => ({x: frost_face.x - 60, y: frost_face.y}));
+    out.anew = s.mirror.copies[0].up >= 1;
+    s.columns = [column, ...others];
+    for (const n of [1, 2, 3]) {
+        const standing = s.columns.filter(v => !v.gone);
+        const gone = s.columns.length - standing.length;
+        const wanted = frost_mirrors[n - 1].breaks ? arcade_mode_pick(frost_mirrors[n - 1].breaks) : s.columns.length;
+        for (const v of standing.slice(0, wanted - gone)) {
+            v.gone = true;
+        }
+        page_frost_fly(1, () => (s.mirror?.n === n) || !s.mirror, ['KeyA'], () => ({x: frost_face.x - 30, y: frost_face.y}));
+        if (s.mirror) {
+            out.copies.push(s.mirror.copies.length);
+        }
+    }
+    page_frost_fly(12, () => s.over > 0, ['KeyA'], () => ({x: frost_face.x - 30, y: frost_face.y}));
+    out.over = s.over > 0;
+    return out;
+}
+
+// The Frost Crystal: its heart hit while its arms are on, its arms, its heart; then the end
+function page_frost_crystal()
+{
+    const s = frost_run;
+    const spot = {x: frost_face.x, y: frost_face.y + 330};
+    page_frost_fly(20, () => s.crystal?.up >= 1, ['KeyD'], () => spot);
+    page_frost_lay();
+    const {crystal: c} = s;
+    const boss = frost_boss();
+    const hp = boss.hp;
+    frost_strike(c.core, 0);
+    const out = {stage: s.stage, shut: Math.round(hp - boss.hp)};
+    for (const v of c.arms) {
+        while (!v.gone) {
+            frost_strike(v, 0);
+        }
+    }
+    Object.assign(out, {arms: c.arms.every(v => v.gone), bare: !c.core.shut && (boss.hp < hp)});
+    for (let i = 0; (i < 99) && !s.frozen; ++i) {
+        frost_strike(c.core, 0);
+    }
+    out.army = s.men.length;
+    const {frozen: z} = s;
+    page_frost_fly(5, () => z.told, ['KeyD'], () => ({x: frost_face.x + 20, y: frost_face.y + 215}));
+    out.told = z.told;
+    // out along the arm of the star below you, and back
+    const [man] = s.men;
+    const from = {x: man.x, y: man.y};
+    Object.assign(player, {x: frost_face.x, y: frost_face.y + 200, vx: 0, vy: 0});
+    out.lost = page_frost_fly(1.2, null, () => ['KeyS']);
+    out.cut = z.n;
+    // (those whom you alone would have crossed: straight down from there)
+    out.alone = s.men.filter(v => (Math.abs(v.x - frost_face.x) < frost_end.reach + 6) && (v.y > frost_face.y + 140)).length;
+    out.moved = Math.round(distance(man, from));
+    z.left = 0;
+    const fed = s.fed;
+    out.lost += page_frost_fly(12, () => z.done, ['KeyD']);
+    out.broken = s.fed - fed;
+    out.ends = z.done && (boss.hp <= 0);
+    return out;
+}
+
+// Cryosphere's first stage by a newcomer who does what the card says and nothing else, hurt by nothing: flies where its
+// arrow points, lets go for a second where it says so, and goes one way or another where it says to go: whether the
+// stage is done within three minutes
+function page_frost_arrow()
+{
+    const s = frost_run;
+    const said = new Set();
+    const from = clock;
+    let way = 0;
+    while ((clock - from < 180) && (s.stage < 2)) {
+        const {title, target} = (s.stage && frost_card()) || {title: ''};
+        said.add(title);
+        if (title.startsWith('Let go')) {
+            page_frost_fly(0.8);
+        }
+        else if (title.startsWith('Go')) {
+            way++;
+            page_frost_fly(0.7, null, [['KeyD'], ['KeyS'], ['KeyA'], ['KeyW']][way % 4]);
+        }
+        else {
+            page_frost_fly(0.1, null, target ? page_frost_keys(target) : ['KeyD']);
+        }
+    }
+    return {done: s.stage > 1, fed: s.fed, seconds: Math.round(clock - from), said: [...said]};
 }
 
 // An arcade run in Ion Reach, no raiders let near: the nearest rock under the guns until it breaks, each hit counted, and

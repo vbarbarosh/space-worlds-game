@@ -101,6 +101,20 @@ that keep falling and all the iron, each once a run. A choice is each time a blo
 stands in the whirl's reach with a third of the bar full, to whirl now or to save
 it, and each cart or standing stone with three men where it would throw them down.
 
+Cryosphere's Free world has Sentinels round you and a clock that stands with you
+(`frost_sample`). Three of them within 700 m count as a raider close by, eight at
+most, and their lines on you as time stands as four more; three icicles in the air
+within 400 m count as one, up to four, and a hand within 200 m as two. The nine
+seconds in which only you go on count with the flagship as the world's climax. New
+are each figure they stand in (a ring, a star, ranks, a spiral, an eight, a flake),
+the first time their lines are on you, one that fires three at once, an ice star,
+the cold, the great clock, an hour that strikes, its hand, its last hours, its end,
+the mirror, five of you, eleven of you, a chain of over twenty, the Crystal, its
+wreath, its bare heart, its hands, the army, time that stands for all but you, and
+time that goes on, each once a run. A choice is each time three or more would hit
+their own if you stopped now, to stop or to wait for more, and each ice star with
+three of them in its reach.
+
 **The score**, 0 to 100, is the mean of seven parts, each 0 to 1 against
 its aim: peaks, spread, climax, dead, news, choices and close calls.
 `bin/playtest` prints it per world under the run's table, with the run's
@@ -241,3 +255,23 @@ and the waves had a flagship 1.7 times as tense as what came before it, where th
 army is tense from its first volley on (1.0). Its end, all the iron on your tether,
 is again one where little can harm you. On OVERLOAD it has 78, where the waves had
 62.
+
+Cryosphere's Free world as a lake where time moves only as you steer, in place of its
+six waves (2026-12-23; NORMAL runs, seven with the waves, three with the clock as the
+sixth world and four as the first; its other numbers:
+[balance.md](balance.md#cryospheres-stopped-clock)):
+
+| Cryosphere | six waves, sixth | the clock, sixth | the clock, first |
+|---|---|---|---|
+| interest | 57 | 68 | 74 |
+| things new to the run | 11 | 30 | 36 |
+| the longest stretch with nothing new | 68 s | 25 s | 24 s |
+| tension's peaks in five minutes | 1.3 | 1.1 | 2.6 |
+| the longest lull | 40 s | 11 s | 11 s |
+| choices in five minutes | 4 | 34 | 37 |
+| interest of the whole run | 66 | 68 | 68 |
+
+Its tension has few peaks, for it hardly falls between them: somebody is loaded and
+near from the first figure to the last. What it is made of is the choice of where to
+stop, which comes every eight or nine seconds. On OVERLOAD it has 79, where the waves
+had 58.

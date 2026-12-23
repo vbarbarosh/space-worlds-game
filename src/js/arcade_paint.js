@@ -187,6 +187,33 @@ function arcade_path(points)
     }
 }
 
+// The part of a shape that is nearer to a than to b
+function arcade_half(points, a, b)
+{
+    const out = [];
+    const mx = (a.x + b.x)/2;
+    const my = (a.y + b.y)/2;
+    const nx = b.x - a.x;
+    const ny = b.y - a.y;
+    function side(p) {
+        return (p[0] - mx)*nx + (p[1] - my)*ny;
+    }
+    for (let i = 0; i < points.length; ++i) {
+        const p = points[i];
+        const q = points[(i + 1) % points.length];
+        const sp = side(p);
+        const sq = side(q);
+        if (sp <= 0) {
+            out.push(p);
+        }
+        if ((sp < 0) !== (sq < 0)) {
+            const k = sp/(sp - sq);
+            out.push([p[0] + (q[0] - p[0])*k, p[1] + (q[1] - p[1])*k]);
+        }
+    }
+    return out;
+}
+
 // A count said large over what it counts (a loop's raiders, a crash's wagons), and a line under it, both kept in view and
 // above the marks on the screen's lower edge. pop: s since it was said, for it starts larger; rise: s it has been rising
 function arcade_count_draw(p, text, line, {size, pop = 1, rise = 0, alpha = 1, color, dark})

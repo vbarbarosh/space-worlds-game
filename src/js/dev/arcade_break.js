@@ -1,7 +1,6 @@
 // The arcade's break on the dev page (bin/layout-check): `&screen=arcade-first` opens the choice of a run's first world,
-// that of `&world=` chosen (`&firsts=7`: among as many of them, in the map's order), `arcade-pick` the break at its card,
-// `arcade-route` at the next world, after the world of `&world=` (Haven to Cryosphere; Nova Forge's break offers Eclipse
-// alone). Its states:
+// that of `&world=` chosen, `arcade-pick` the break at its card, `arcade-route` at the next world, after the world of
+// `&world=` (Haven to Cryosphere; Nova Forge's break offers Eclipse alone). Its states:
 // `&cards=wager,overclock,prototype` draws those (a gamble, a trade-off, a boon), `&cards=long` gives the three drawn
 // the longest texts there could be, `&salvage=n` the salvage at hand (a card with a price out of reach),
 // `&route=0,2,1` the route flown, `&won=1` a gamble won in the world just cleared, `&card_hud=1` the cards in force in
@@ -14,9 +13,6 @@ function dev_break_open(screen)
         difficulty = dev_scenario.difficulty;
         arcade_kind_pick('free');
         arcade_first_open();
-        if (dev_break_params.has('firsts')) {
-            arcade_break.offers = worlds.map((_, i) => i).slice(0, Number(dev_break_params.get('firsts')));
-        }
         arcade_break_choose(Math.max(0, arcade_break.offers.indexOf(dev_scenario.world)));
         return;
     }

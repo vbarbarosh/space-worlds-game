@@ -6,15 +6,15 @@ const path = require('node:path');
 const {chromium} = require('playwright');
 
 const data_dir = path.join(__dirname, '..', 'data', 'playtest');
-// fly Nova Forge's way out, Ion Reach's circuit, Haven's chase of a train, Verdant's swarm, Dustfall's worm and
-// Obsidian's wrecking ball, in the game's scope beside the bot
-const pilots = ['star_pilot.js', 'circuit_pilot.js', 'train_pilot.js', 'swarm_pilot.js', 'worm_pilot.js', 'ball_pilot.js'].map(v => fs.readFileSync(path.join(__dirname, '..', 'src', 'js', 'agent', v), 'utf8')).join('\n');
+// fly Nova Forge's way out, Ion Reach's circuit, Haven's chase of a train, Verdant's swarm, Dustfall's worm, Obsidian's
+// wrecking ball and Cryosphere's stopped clock, in the game's scope beside the bot
+const pilots = ['star_pilot.js', 'circuit_pilot.js', 'train_pilot.js', 'swarm_pilot.js', 'worm_pilot.js', 'ball_pilot.js', 'frost_pilot.js'].map(v => fs.readFileSync(path.join(__dirname, '..', 'src', 'js', 'agent', v), 'utf8')).join('\n');
 const kinds = ['free', 'scroll'];
 const modes = ['chill', 'normal', 'overload'];
 const picks = ['boon', 'gamble', 'trade', 'random', 'none'];
 const routes = ['low', 'high', 'random'];
 // the worlds a Free run can begin in (src/js/arcade_break.js), by their numbers
-const firsts = {'haven': 0, 'verdant': 1, 'dustfall': 2, 'obsidian': 4, 'ion-reach': 3, 'nova-forge': 6};
+const firsts = {'haven': 0, 'verdant': 1, 'dustfall': 2, 'obsidian': 4, 'cryosphere': 5, 'ion-reach': 3, 'nova-forge': 6};
 // The bot's builds (--build), each on the same small core (Prism 1, Phase armor 1, Shield capacitor 1): mixed, the
 // default, Prism and Hotter plasma first with armour and the shield between; guns, Hotter plasma, Rapid resonance and
 // Prism; tank, armour, shield, drones and nanites; evasion, the Evasive thrusters, Slipstream, the pulse and the generator
@@ -48,6 +48,8 @@ const usage = `usage: bin/playtest [--mode=normal] [--kind=free] [--seeds=1,2,3]
     (src/js/arcade_worm.js; a world's entry keeps what it swallowed, the most in one meal and how many from its back),
     swings Obsidian's wrecking ball through the ranks, whirls it as they come near and lets it go at what stands further off
     (src/js/arcade_ball.js; a world's entry keeps what it broke, the most at one blow and how many with all the iron),
+    stops Cryosphere's clock where its Sentinels would hit their own and leaves between their lines (src/js/arcade_frost.js;
+    a world's entry keeps what broke, the most at one stop, and how many it cut while only it went on),
     outruns Nova Forge's star by its crews, relays, doors and covers
     (src/js/arcade_escape.js; a world's entry keeps the crews it saved and lost), ties Ion Reach's pylons and closes
     loops of lightning round its raiders (src/js/arcade_circuit.js; a world's entry keeps the raiders it caught, its
@@ -468,12 +470,13 @@ function page_bot(options)
         const swarm = ((typeof swarm_on === 'function') && swarm_on()) ? swarm_sample(entry) : 0;
         const worm = ((typeof worm_on === 'function') && worm_on() && worm_run.worm) ? worm_sample(entry) : 0;
         const army = ((typeof ball_on === 'function') && ball_on() && ball_run.ball) ? ball_sample(entry) : 0;
+        const lake = ((typeof frost_on === 'function') && frost_on() && frost_run.stage) ? frost_sample(entry) : 0;
         B.second.frames++;
         if (B.second.frames < 60) {
             return;
         }
-        const near = star + train + swarm + worm + army + alive.reduce((n, v) => n + ((distance(v, player) < 700) ? ((v.type === 'boss') ? 4 : 1) : 0), 0);
-        const far = !star && !train && !swarm && !worm && !army && !alive.some(v => distance(v, player) < 900);
+        const near = star + train + swarm + worm + army + lake + alive.reduce((n, v) => n + ((distance(v, player) < 700) ? ((v.type === 'boss') ? 4 : 1) : 0), 0);
+        const far = !star && !train && !swarm && !worm && !army && !lake && !alive.some(v => distance(v, player) < 900);
         const lost = B.second.lost/(hull_max() + shield_max());
         entry.trace.push({t: Math.round(entry.time), n: near, far: far ? 1 : 0, lost: Number(lost.toFixed(3)), k: B.second.kills, e: B.second.earned, hp: Number((player.hp/hull_max()).toFixed(2)), w: arcade.wave, f: (alive.some(v => v.type === 'boss') || (star && escape_running()) || (worm && worm_run.ride) || (army && ball_run.storm)) ? 1 : 0, d: entry.deaths, c: combo, s: (typeof streak === 'object') ? streak.count : 0, g: (typeof streak === 'object') ? streak.grazes : 0});
         B.second = {lost: 0, kills: 0, earned: 0, frames: 0};
@@ -689,6 +692,56 @@ function page_bot(options)
         B.ball_prize = prize ? s.t : B.ball_prize;
         return Math.min(8, Math.round(men/5)) + aims*2 + eyes + (giant ? 4 + (['spin', 'sent'].includes(g.mode) ? 4 : 0) : 0);
     }
+    // Cryosphere's Sentinels as the interest measures take them: three within 700 m as a raider, 8 at most; their lines
+    // on you as time stands as 4 more, three icicles in the air within 400 m as 1, up to 4, the clock's hand within 200
+    // m as 2. The end, as only you go on, is of the flagship's part, the climax. Its things as you meet them are news.
+    // A choice is each time three or more would hit their own if you stopped (again after 3 s without): to stop now or
+    // to wait for more; and each ice star with three of them in its reach, to shoot at it or to leave it
+    function frost_sample(entry) {
+        const s = frost_run;
+        const {crystal: c, frozen: z, mirror: m} = s;
+        const men = s.men.filter(v => (v.up >= 1) && (distance(v, player) < 700)).length;
+        const darts = s.darts.filter(v => !v.mine && (distance(v, player) < 400)).length;
+        const lines = s.stands && s.men.some(v => v.lines);
+        const hand = ((s.stage === 2) && (s.rises >= 1) && (segment_distance(player, frost_face, frost_hand_tip()) < 200)) || (c?.hands >= 1);
+        const parts = {
+            'time stands': lines,
+            'fan of three': s.men.some(v => v.fan && v.lines),
+            'ice star': s.stars.some(v => distance(v, player) < 600),
+            'the cold': s.cold > 0.2,
+            'great clock': (s.stage === 2) && (s.rises >= 1),
+            'an hour strikes': s.hours.some(v => s.t - v.struck < 1),
+            'the hand': (s.stage === 2) && hand,
+            'last hours': (s.stage === 2) && (s.rises >= 1) && (s.hours.filter(v => v.hull > 0).length <= frost_hand.last),
+            'the clock stops': (s.stage === 2) && s.ends,
+            'a mirror': m?.n === 0,
+            'five of you': m?.n === 1,
+            'eleven of you': (m?.n === 2) && !z,
+            'long chain': s.chain?.n > 20,
+            'Frost Crystal': !!c,
+            'wreath': s.darts.some(v => v.hangs),
+            'its heart lies bare': !!c && !c.core.shut,
+            'its hands': c?.hands >= 1,
+            'an army': !!z,
+            'only you go on': !!z && z.told,
+            'time goes on': !!z && z.over,
+        };
+        for (const what of Object.keys(parts).filter(v => parts[v])) {
+            news(what);
+        }
+        for (const v of s.figures) {
+            if (distance(v, player) < 900) {
+                news(`figure ${v.kind}`);
+            }
+        }
+        const stop = !s.stands && !z && (s.would >= 3);
+        entry.choices += (stop && (clock - (B.frost_stop ?? -9) > 3)) ? 1 : 0;
+        B.frost_stop = stop ? clock : B.frost_stop;
+        const prize = s.stars.some(v => (v.up >= 1) && (distance(v, player) < 520) && (s.men.filter(vv => distance(vv, v) < frost_star.far).length > 2));
+        entry.choices += (prize && (clock - (B.frost_prize ?? -9) > 3)) ? 1 : 0;
+        B.frost_prize = prize ? clock : B.frost_prize;
+        return Math.min(8, Math.round(men/3)) + (lines ? 4 : 0) + Math.min(4, Math.round(darts/3)) + (hand ? 2 : 0);
+    }
     function steer(dx, dy) {
         keys.clear();
         const d = Math.hypot(dx, dy) || 1;
@@ -733,6 +786,10 @@ function page_bot(options)
         }
         if ((typeof ball_on === 'function') && ball_on()) {
             ball_fly_keys();
+            return;
+        }
+        if ((typeof frost_on === 'function') && frost_on()) {
+            frost_fly_keys();
             return;
         }
         // an anchored raider (a flagship's nest) is the duel's (below), not one to circle
@@ -953,6 +1010,21 @@ function page_bot(options)
         }
         keys.clear();
         for (const code of ball_pilot_keys()) {
+            keys.add(code);
+        }
+        kit_use(v => enemies.filter(vv => (vv.hp > 0) && (distance(vv, player) < v)).length);
+    }
+    // Cryosphere's stopped clock (src/js/arcade_frost.js), where the build has it, by the pilot an agent's autopilot
+    // has (src/js/agent/frost_pilot.js); a choice every 7 frames, as a hand makes them. It runs time back itself
+    function frost_fly_keys() {
+        const entry = world_entry();
+        Object.assign(entry, {broken: frost_run.total, best_stop: frost_run.best, cut_at_end: frost_run.frozen?.n || 0});
+        B.frost_frame = (B.frost_frame || 0) + 1;
+        if (B.frost_frame % 7) {
+            return;
+        }
+        keys.clear();
+        for (const code of frost_pilot_keys()) {
             keys.add(code);
         }
         kit_use(v => enemies.filter(vv => (vv.hp > 0) && (distance(vv, player) < v)).length);

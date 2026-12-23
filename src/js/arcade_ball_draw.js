@@ -104,7 +104,7 @@ function ball_floor_get()
         let points = [[v.x - 400, v.y - 400], [v.x + 400, v.y - 400], [v.x + 400, v.y + 400], [v.x - 400, v.y + 400]];
         for (const vv of sites) {
             if ((vv !== v) && (Math.abs(vv.r - v.r) < 3) && (Math.abs(vv.c - v.c) < 3)) {
-                points = ball_half(points, v, vv);
+                points = arcade_half(points, v, vv);
             }
         }
         slabs.push({points, x: v.x, y: v.y, tone: random(), turn: random()});
@@ -133,33 +133,6 @@ function ball_floor_get()
     }
     ball_floor = {canvas, seams};
     return ball_floor;
-}
-
-// The part of a shape that is nearer to a than to b
-function ball_half(points, a, b)
-{
-    const out = [];
-    const mx = (a.x + b.x)/2;
-    const my = (a.y + b.y)/2;
-    const nx = b.x - a.x;
-    const ny = b.y - a.y;
-    function side(p) {
-        return (p[0] - mx)*nx + (p[1] - my)*ny;
-    }
-    for (let i = 0; i < points.length; ++i) {
-        const p = points[i];
-        const q = points[(i + 1) % points.length];
-        const sp = side(p);
-        const sq = side(q);
-        if (sp <= 0) {
-            out.push(p);
-        }
-        if ((sp < 0) !== (sq < 0)) {
-            const k = sp/(sp - sq);
-            out.push([p[0] + (q[0] - p[0])*k, p[1] + (q[1] - p[1])*k]);
-        }
-    }
-    return out;
 }
 
 // A slab of glass: its own tone, and a sheen across it where the light lies

@@ -10,7 +10,8 @@ const data_dir = path.join(__dirname, '..', 'data', 'perf');
 // the Crescent and its train, which runs into eight wagons every three seconds; Verdant by the Beetle in its second
 // half, two swarms out, a fire lit in one every three seconds; Dustfall with its worm at its longest on your line,
 // seven for it to swallow every three seconds, and the Sawtooth; Obsidian by the Iron Stair, its guard round it, your
-// ball thrown into three blocks more every three seconds; Ion Reach with three pylons tied round you and a loop closed
+// ball thrown into three blocks more every three seconds; Cryosphere at its end over and over, its army standing round
+// you and a hundred of it breaking after three seconds; Ion Reach with three pylons tied round you and a loop closed
 // every two seconds; Nova Forge at its last gate, the fire at your heels); and a ring race in Haven and in Eclipse
 const scenes = [];
 for (const zoom of [1, 0.5]) {
@@ -598,6 +599,8 @@ function page_scene(scene)
     // Obsidian's wrecking ball (src/js/arcade_ball.js): the ship by the Iron Stair and its guard
     const ball = (scene.kind === 'arcade') && (typeof ball_on === 'function') && ball_on();
     let block_t = 3;
+    // Cryosphere's stopped clock (src/js/arcade_frost.js): the ship in the midst of the Frost Crystal's army
+    const frost = (scene.kind === 'arcade') && (typeof frost_on === 'function') && frost_on();
     window.__perf.drive = function () {
         t += 1/60;
         // a lane 3 km along: past its start, where Eclipse's planet by the depot costs as much as it does in Free
@@ -668,6 +671,9 @@ function page_scene(scene)
         }
         if (ball && ball_boss()) {
             ball_drive();
+        }
+        if (frost && frost_boss()) {
+            frost_drive();
         }
         pulse_t -= 1/60;
         emp_t -= 1/60;
@@ -782,6 +788,30 @@ function page_scene(scene)
             ball_let_go(s.ball);
         }
         block_t = 3;
+    }
+    // The Crystal's end, begun anew each time before it falls: its army rises and stands, you and your reflections go
+    // through it, and after three seconds a hundred of them break one after another, their splinters into the rest
+    function frost_drive() {
+        const s = frost_run;
+        const {frozen: z} = s;
+        if (!s.crystal || (s.crystal.up < 1)) {
+            return;
+        }
+        if (!z || (z.over && !s.cuts.length)) {
+            Object.assign(s, {men: [], frozen: null, mirror: null});
+            frost_end_begin();
+            player.x = frost_face.x + 260;
+            player.y = frost_face.y + 120;
+            return;
+        }
+        if (z.told && !z.over && (z.left < arcade_mode_pick(frost_end.lasts) - 3)) {
+            for (const v of s.men.filter(vv => !vv.cut).slice(0, Math.max(0, 100 - s.cuts.length))) {
+                v.cut = {a: v.a};
+                s.cuts.push(v);
+            }
+            z.n = s.cuts.length;
+            z.left = 0;
+        }
     }
     // A race taken and started at once: its contract here, you in your place, green given
     function race_begin() {

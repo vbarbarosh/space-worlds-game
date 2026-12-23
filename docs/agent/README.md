@@ -134,22 +134,22 @@ there is a decision to make.
 
 `ARCADE` is a run through the eight worlds, about five minutes each: six
 waves of raiders in each (three on a Scroll lane), the world's flagship in the
-last, and a break and the depot between worlds. Six Free worlds have no
-waves and are games of their own: Haven, Verdant, Dustfall, Ion Reach, Obsidian
-and Nova Forge (below).
+last, and a break and the depot between worlds. Seven Free worlds have no
+waves and are games of their own: Haven, Verdant, Dustfall, Ion Reach, Obsidian,
+Cryosphere and Nova Forge (below).
 A Free run begins where you say: `Where does the run begin?` (screen
-`arcade_break`) offers Haven, Verdant, Dustfall, Ion Reach, Obsidian and Nova
-Forge; press a world, then `Begin in <World>` (`Menu` goes back). A Scroll run begins in Haven. Every run
+`arcade_break`) offers Haven, Verdant, Dustfall, Ion Reach, Obsidian, Cryosphere
+and Nova Forge; press a world, then `Begin in <World>` (`Menu` goes back). A Scroll run begins in Haven. Every run
 ends in Eclipse; the worlds between come in an order you choose, and the
 raiders grow with the step of the run, not with the world. A
 wave ends when its raiders are down; in Free the first five bring theirs
 over 48 s each. Each flagship is a fight of its own,
-said when it arrives and in `status` (its `flagship` line): the Frost Crystal is
-hurt while it glows; the Eclipse Eye's dome opens only while you are at the hole's
-edge. On a Scroll lane nests shield the Thorn Beetle, the Sawtooth's blade turns
-your shots until it rams a rock, the Storm Wheel is hurt through the gaps of its
-turning shell, the Iron Stair at its one glowing weak point, and the Furnace's
-ring of fire closes in and burns outside.
+said when it arrives and in `status` (its `flagship` line): the Eclipse Eye's dome
+opens only while you are at the hole's edge. On a Scroll lane nests shield the
+Thorn Beetle, the Sawtooth's blade turns your shots until it rams a rock, the
+Storm Wheel is hurt through the gaps of its turning shell, the Iron Stair at its
+one glowing weak point, the Frost Crystal while it glows, and the Furnace's ring
+of fire closes in and burns outside.
 
 Haven's Free world has four stages, no waves and no depot. A long train runs
 round on rails, and no gun breaks its engine. Shoot a wagon and all behind it
@@ -237,6 +237,25 @@ many are broken (or stones felled) of how many, whether the ball is fast enough 
 break what it meets, whether it is tied, whirled, thrown or on its way back, how
 full the whirl's bar is, how many blocks stand, and what to do next. A death
 starts again at the stage it came in. `dock` does nothing there.
+
+Cryosphere's Free world has four stages, no waves and no depot, and time in it
+moves only while you steer. No gun of yours marks the Frost Sentinels. Fly into
+the midst of a figure of them and let go: time stands, and every one that is
+loaded fixes its line on the place where you are; a gold line ends in another of
+them, a pink one in nobody. Go on between two lines, and they fire, and the more
+that break one after the other, the more each one pays. Do not stand for long: the
+cold comes in after some seconds and bites. `Space` runs time back for a moment
+(half the pulse's bar): the icicles in the air fly home, and your hull is as it
+was. In turbo the world stands still, and whom you cross breaks as it goes on. The
+second stage is a great clock whose hours strike at you as its hand passes them
+(keep off the hand); in the third the ice is a mirror, and your reflections break
+the columns of ice you fly them into; the Frost Crystal is hurt by the icicles it
+hangs round you, when you stop beside its arms and go on. At its end time stands
+for all but you: cut through as many as you can. The autopilot flies all of it,
+and `status` says under `arcade.clock` the stage, how many are broken, how far the
+stage is done, whether time stands, how many are aiming and how many of their
+lines would hit their own, and what to do next. A death starts again at the stage
+it came in. `dock` does nothing there.
 
 In the arcade the autopilot flies for you: it keeps the nearest raider at gun range,
 sidesteps, collects pickups when the sky is clear, flies the flagship's

@@ -338,6 +338,7 @@
 
 .ui.hud .banner h2 {
     font-size: 26px;
+    text-wrap: balance;
 }
 
 .ui.hud .banner--world h2 {

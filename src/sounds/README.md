@@ -5,10 +5,11 @@ Haven makes of a wreck; how each sound plays, and how many takes it has, is in i
 `engine_1` and `thrust_1`, the engine's, `star_fire_1`, the roar of Nova Forge's bursting star, `wire_live_1`, the hum
 of Ion Reach's live wire, `train_run_1`, Haven's great train on its rails, `swarm_hum_1` and `swarm_fire_1`, the
 wings of Verdant's swarms and the fire that runs through them, `worm_slide_1`, `worm_saw_1` and `worm_tracks_1`,
-Dustfall's worm in the sand, the saw and the tracks it hunts, and `ball_swing_1`, `ball_tether_1`, `ball_engines_1` and
-`ball_iron_1`, Obsidian's ball, its tether, its riders and all its iron, are loops: a period of 4 s, 5 s long, so any
-4 s of it join their own start. `star_rise_1`, the seconds before a flash of that star, is played by
-`src/js/arcade_escape_sound.js` on the flash's own clock.
+Dustfall's worm in the sand, the saw and the tracks it hunts, `ball_swing_1`, `ball_tether_1`, `ball_engines_1` and
+`ball_iron_1`, Obsidian's ball, its tether, its riders and all its iron, and `frost_still_1`, `frost_cold_1`,
+`frost_hand_1` and `frost_last_1`, Cryosphere as time stands, its cold, the hand of its clock and its last moment, are
+loops: a period of 4 s, 5 s long, so any 4 s of it join their own start. `star_rise_1`, the seconds before a flash of
+that star, is played by `src/js/arcade_escape_sound.js` on the flash's own clock.
 
 `bin/build` packs them into the page (the `<!-- sounds sounds as sound_files -->` line of `src/index.html`), and
 `src/js/sound_track.js` plays them. `bin/play-check recordings` fails on a take with no file and on a file no take
@@ -49,6 +50,7 @@ page is `https://freesound.org/s/<number>/`.
 | 73257 | jakobhandersen | Ship groans in harbour.wav |
 | 78966 | RoofDog | Bike Flag.wav |
 | 82801 | payattention | snapping ruler vibration.aif |
+| 84614 | Langerium | Clock.wav |
 | 87376 | Heigh-hoo | freight09dec.wav |
 | 91558 | polymorpheva | rocky_mtns_train_horn.wav |
 | 94185 | Nbs Dark | Explosion.wav |
@@ -59,14 +61,18 @@ page is `https://freesound.org/s/<number>/`.
 | 114618 | jennycollen | sawtime.aif |
 | 115916 | issalcake | Glass Hits floor, breaks, shatters.wav |
 | 118198 | MegaPenguin13 | Bottle Smash.aif |
+| 125320 | adeluc4 | Clock Wind.wav |
 | 126043 | mhtaylor67 | Hand Brake |
 | 130411 | mmiron | ghe_4.wav |
 | 130416 | mmiron | tun.wav |
 | 131385 | musicmasta1 | CarStartSkidCrash.wav |
 | 132929 | CkSned | Explosion and Rubble/Debris |
 | 133123 | samuelburt | growl.swoop.11.aif |
+| 135445 | jwb4 | ice2.wav |
+| 135446 | jwb4 | ice1.wav |
 | 140036 | Oscar de Ávila | Depressurization of the brakes of a train.mp3 |
 | 143250 | Zabuhailo | rat gnawing a rusk.wav |
+| 144321 | fumiya112 | crash.mp3 |
 | 144873 | firefighterlintz | ZOOM0148~(3).WAV |
 | 144890 | Adam_N | Crack_of_branch.wav |
 | 146209 | Ferdinger | train_door_5.wav |
@@ -81,6 +87,7 @@ page is `https://freesound.org/s/<number>/`.
 | 162262 | qubodup | Firing 25mm from LAVS during training |
 | 162408 | qubodup | F-35C Liftoff and Fly-by |
 | 162455 | Kastenfrosch | Cannonball.mp3 |
+| 164328 | martinimeniscus | Bottle Smashes Hammer Hits Finale FF226.aif |
 | 164472 | Adam_N | Crack of branch 3.wav |
 | 164747 | rucisko | stonecrushing |
 | 165910 | Deganoth | Explosion 2.wav |
@@ -90,9 +97,22 @@ page is `https://freesound.org/s/<number>/`.
 | 172407 | EagleStealthTeam | Creaking Metal - With Metallic Reverb |
 | 173557 | gevaroy | 004.wav |
 | 173560 | gevaroy | 001.wav |
+| 173580 | gevaroy | 008.wav |
+| 173581 | gevaroy | 007.wav |
+| 173591 | gevaroy | 019.wav |
+| 173592 | gevaroy | 020.wav |
 | 173595 | gevaroy | 023.wav |
+| 173600 | gevaroy | 024.wav |
+| 173602 | gevaroy | 022.wav |
+| 173604 | gevaroy | 012.wav |
+| 173605 | gevaroy | 011.wav |
+| 173606 | gevaroy | 010.wav |
+| 173607 | gevaroy | 009.wav |
+| 173608 | gevaroy | 015.wav |
+| 173619 | gevaroy | 027-01.wav |
 | 177214 | ecfike | Ice Crack 8.wav |
 | 177888 | patrick_gillis | torch.wav |
+| 178079 | sgarrison2127 | knife cling |
 | 178632 | obhas | Thunder.at.Azaruja.1st.Aug2003.wav |
 | 181577 | kingsrow | Whoosh.wav |
 | 182429 | qubodup | Explosion |
@@ -102,8 +122,13 @@ page is `https://freesound.org/s/<number>/`.
 | 185825 | LloydEvans09 | Stones in a Gong |
 | 189223 | Starvolt | Fence Rattle 2 Rear.wav |
 | 189224 | Starvolt | Fence Rattle 2 Front.wav |
+| 194682 | kingsrow | BreakingVase04.wav |
+| 194683 | kingsrow | BreakingVase03.wav |
 | 194685 | kingsrow | BreakingVase01.wav |
+| 198402 | ani_music | ANI - Pint Glass - Hard |
+| 198403 | ani_music | ANI - Wine glass - Rubbing 1a |
 | 200338 | jsbarrett | Train crossing |
+| 204347 | junkfood2121 | Window Whoosh |
 | 208696 | peridactyloptrix | Glass smash under boot (+ footsteps) |
 | 209772 | Johnnyfarmer | Metal Boom |
 | 211436 | klangfabrik | Explosion002.wav |
@@ -112,6 +137,7 @@ page is `https://freesound.org/s/<number>/`.
 | 214456 | Quaker540 | HQ Flamethrower - Burning |
 | 215447 | laribum | ps_fast_flighby_01.wav |
 | 218418 | kokopetiyot | 16-140210_1935.wav |
+| 219046 | JarredGibb | Church Clock Strikes 10.wav |
 | 231245 | AugustSandberg | FN SCAR-H 7.62x51mm NATO Rifle |
 | 231270 | melc91 | (suddenly) flying pigeons in Istanbul.mp3 |
 | 233178 | JarredGibb | Pig - Multiple Squeals 1 (2 pigs) - 96kHz.wav |
@@ -123,6 +149,7 @@ page is `https://freesound.org/s/<number>/`.
 | 244238 | chewiesmissus | Glass Smash.wav |
 | 244394 | Werra | Bang/Explosion Metallic |
 | 244592 | Cornwallis89 | Concrete Walking |
+| 245204 | Mafon2 | Machette drawn from a sheath |
 | 245581 | waddlesplash | explosion and a grinding crash |
 | 248321 | mannhawks | concrete_block2.wav |
 | 249159 | MHockett | RatchetStrap_Tightening.wav |
@@ -147,9 +174,11 @@ page is `https://freesound.org/s/<number>/`.
 | 270383 | stratcat322 | lion_growls.wav |
 | 274962 | rsn267 | 350cc  bike firing.mp3 |
 | 276291 | Sandermotions | F16 takeoff 2.WAV |
+| 276939 | gladkiy | breaking_glass_mirror_Audio_Technica_MB2K.wav |
 | 276968 | hoffy1138 | My First Recorded Explosion.wav |
 | 280205 | memuse | flapping cloth.wav |
 | 315928 | benjaminharveydesign | large crash with cat.aiff |
+| 319531 | Vehicle | metal-knife-scrape-01.wav |
 | 320345 | syrvive | Dino Hiss Dragon Roar |
 | 321139 | jsbarrett | Breaking glass |
 | 321143 | rodincoil | Concrete and Glass breaking in dumpster |
@@ -183,10 +212,12 @@ page is `https://freesound.org/s/<number>/`.
 | 341198 | Yoyodaman234 | train door open 1a |
 | 341609 | PureAudioNinja | Electricity 1 |
 | 341612 | PureAudioNinja | Electricity 4 |
+| 341866 | edsward | ChurchBellKonstanz.wav |
 | 344142 | Brokenphono | Gunshot_002.wav |
 | 344151 | Brokenphono | Thump_004.wav |
 | 345312 | EpicWizard | Cottage Door Handles - Assorted Opening, Rattling and Closing |
 | 345731 | noahpardo | Deep Roar Burp.wav |
+| 347550 | Masgame | Swoosh sound 2 |
 | 347854 | cognito perceptu | thunder crack 2.wav |
 | 348076 | Stumber | Thunder.wav |
 | 348940 | Agaxly | Crackle #3.wav |
@@ -197,6 +228,8 @@ page is `https://freesound.org/s/<number>/`.
 | 349804 | kingsrow | Fireworks06.wav |
 | 349810 | kingsrow | Fireworks29.wav |
 | 349814 | kingsrow | BottleRocket11.wav |
+| 349905 | benjaminharveydesign | Slow Motion Glass Shatter |
+| 353233 | Sojan | Ship Bell Single Ring |
 | 354098 | Bini_trns | rip of a rotten bough slowly, close up, cracking, H6.wav |
 | 354103 | Bini_trns | few small branches snapping, close up, high frequency,H6.wav |
 | 354104 | Bini_trns | splitting an old tree trunk, close up, one single crack, H6.wav |
@@ -213,8 +246,12 @@ page is `https://freesound.org/s/<number>/`.
 | 371123 | SamsterBirdies | Blast1 |
 | 371290 | mlppeace | foghorn.mp3 |
 | 371564 | morganpurkis | Crunch.wav |
+| 375552 | Samulis | Gong (gong_scrape_3.wav) |
 | 376834 | 13GPanska_Bernard_David | 13GBernardD_benzin.wav |
 | 376838 | 13GPanska_Bernard_David | 13GBernardD_papir.wav |
+| 378285 | 13GPanska_Langerova_Lucie | destruction of bottle.wav |
+| 378289 | 13GPanska_Langerova_Lucie | destruction of light bulb.wav |
+| 379207 | 13F_Panska_Petruzelova_Anna | Walking in the snow |
 | 380209 | lunchmoney | Mitre Saw - Sound Devices 702 - Senn K6.WAV |
 | 380349 | fennelliott | Machine Gun.wav |
 | 380685 | simgo | S-Bahn Train passing close 1 |
@@ -227,7 +264,9 @@ page is `https://freesound.org/s/<number>/`.
 | 386218 | ldezem | Steel - Combination drop short |
 | 386379 | ldezem | Torch - Ignite flame on |
 | 386404 | ldezem | Tool-case - Big Tool-case close |
+| 387957 | giddster | Metal sound 9 (knife unsheathed) |
 | 388281 | deleted_user_6479820 | Single Swish |
+| 388310 | jmdh | Delft chimes 1 |
 | 388568 | totalcult | Train Air Brake 01.wav |
 | 389771 | buzbe20 | swishes.wav |
 | 390388 | deleted_user_6479820 | Soft Swishes |
@@ -237,6 +276,7 @@ page is `https://freesound.org/s/<number>/`.
 | 390710 | megashroom | Circular Saw 04 170501_1492.wav |
 | 391446 | saturdaysoundguy | Slotted Spoon whoosh.wav |
 | 391882 | Ephisus | Running with leather bag filled with rocks |
+| 391952 | ssierra1202 | swing |
 | 392055 | Alexbuk | METAL SFX & FOLEY, Long light Screeching metal scrapes on stone.wav |
 | 394099 | deleted_user_6479820 | Whip Crack Swish |
 | 394959 | parabolix | thunder boomer_raw.wav |
@@ -246,14 +286,17 @@ page is `https://freesound.org/s/<number>/`.
 | 396325 | SuperPhat | SemiAutoRifle1 |
 | 396326 | SuperPhat | SemiAutoRifle2 |
 | 396327 | SuperPhat | SemiAutoRifle3 |
+| 396536 | SinewaveLab | Glass Bowed 04.wav |
 | 399449 | celadon_noise | cemeterygate16.aif |
 | 399453 | celadon_noise | cemeterygate3.aif |
 | 400866 | eardeer | metallic thumps.wav |
+| 401619 | Roxis_Boy | Bottle Smash |
 | 401628 | studiomandragore | Explosion (Pas).wav |
 | 401630 | studiomandragore | Booms.wav |
 | 402194 | s-cheremisinov | Simple Swoosh_22.wav |
 | 405407 | joseph.larralde | gas_steam.wav |
 | 406197 | kyles | door metal big heavy close kinda slam thud echo offmic.wav |
+| 407013 | erothebest | Wind_Arctic_Storm_Breeze-001.wav |
 | 409742 | las98 | 23. Fuego.wav |
 | 410404 | AlexanderChe | Fire.000924_0418.wav |
 | 411481 | s-light | singing bowl - single strike 4 |
@@ -265,6 +308,7 @@ page is `https://freesound.org/s/<number>/`.
 | 417688 | SuperPhat | LightMachineGun1.wav |
 | 418274 | 29chaza | Fire_Wood_Crackle_Dry.WAV |
 | 418853 | Wizage | clean wet gulps.wav |
+| 418912 | ssalo | 22 Tehoste_lasinsoitto11.m4a |
 | 420102 | 14F_Panska_Dittrichova_Diana | 04_hammering_into_the_anvil.wav |
 | 421726 | FedeFrede | Bees swarming |
 | 422623 | Aurelon | Crack and Crunch |

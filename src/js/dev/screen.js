@@ -262,6 +262,8 @@ function dev_screen_open()
             Object.assign(swarm_run, dev_screen_long ? {total: 99999, fallen: 99, best: 9999} : {total: 1240, fallen: 7, best: 164});
             // Obsidian's (arcade_ball.js): how many were broken, the most in one blow, and with all the iron
             Object.assign(ball_run, dev_screen_long ? {total: 99999, best: 9999, storm: {n: 9999}} : {total: 604, best: 88, storm: {n: 83}});
+            // Cryosphere's (arcade_frost.js): how many broke, and the most at one stop
+            Object.assign(frost_run, dev_screen_long ? {total: 99999, best: 9999} : {total: 896, best: 69});
             // Dustfall's (arcade_worm.js): what the worm swallowed, and the most in one meal
             Object.assign(worm_run, dev_screen_long ? {total: 99999, best: 999, ride: {n: 9999}} : {total: 187, best: 21, ride: {n: 52}});
             // Nova Forge's (arcade_escape.js): some of its crews saved; &long=1 all, and the Furnace burnt at its gate

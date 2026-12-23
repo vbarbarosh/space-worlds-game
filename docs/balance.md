@@ -767,7 +767,7 @@ an ore rock cuts it by its damage (the arcade's rocks break and drop salvage,
 | | Arcade | Campaign |
 |---|---|---|
 | Elite | from the mode's first elite world, the leader of every second squadron from wave 2: hull ×3, size ×1.35, shield 40 + 25 × step, drops a repair kit or an EMP; a trick of its world (below) | the target of an `elite` stage: hull ×3.5 (at least 600), armour +12% (at most 72%), shield ×1.6 (at least 80), speed ×0.8; carries missiles in Haven |
-| Flagship | 1500 × (1 + 0.6 × step) hull × the design's factor of the step's world on the map's order (so any world's flagship at step 3 has Ion Reach's design) × its own duel's factor over its own design's, for its way to be won (so on the worlds' own order it is the duel's factor: Haven and Verdant 1, Dustfall 0.7, or 2.2 in Free, Ion Reach 2.6, Obsidian 3, or 2.2 in Free, Cryosphere 2.3, Nova Forge 1.5, Eclipse 4.5) (CHILL ×0.8, OVERLOAD ×1.25), × a card's factor; fights its world's duel (below); calls escorts and a last stand where its duel has it (66% and 33% for most); on OVERLOAD, overdrive at 15% | 10500 hull, 19000 in Eclipse; three times the world's shield |
+| Flagship | 1500 × (1 + 0.6 × step) hull × the design's factor of the step's world on the map's order (so any world's flagship at step 3 has Ion Reach's design) × its own duel's factor over its own design's, for its way to be won (so on the worlds' own order it is the duel's factor: Haven and Verdant 1, Dustfall 0.7, or 2.2 in Free, Ion Reach 2.6, Obsidian 3, or 2.2 in Free, Cryosphere 2.3, or 2.2 in Free, Nova Forge 1.5, Eclipse 4.5) (CHILL ×0.8, OVERLOAD ×1.25), × a card's factor; fights its world's duel (below); calls escorts and a last stand where its duel has it (66% and 33% for most); on OVERLOAD, overdrive at 15% | 10500 hull, 19000 in Eclipse; three times the world's shield |
 
 - Where: `arcade_elite_make`, `arcade_flagship_spawn`,
   `arcade_flagship_update` in `src/js/arcade.js`; `spawn_operation_enemy` in
@@ -824,7 +824,7 @@ an ore rock cuts it by its damage (the arcade's rocks break and drop salvage,
   | Dustfall, the Sawtooth | in Free only the worm can bite it, once its saw is stuck in the sand ([Dustfall's worm](#dustfalls-worm)); on a lane its blade lets half of a shot through; a charge that ends on a rock stuns it 4.5, 3.6, 3.2 s, hits ×2; the rock in its lane is lit while it winds up | in Free saw charge, flak, charge, then two charges in a row; on a lane saw charge, hatch missiles, charge, flak; then two charges in a row, more missiles; two lancers at half | 40%, in Free 50%, no last stand |
   | Ion Reach, the Storm Wheel | in Free it rolls over the web and only a loop of lightning opens it ([Ion Reach's web of pylons](#ion-reachs-web-of-pylons)); on a lane a shell of six plates with two gaps turns round its core at 0.32 rad/s and stops your shots; below half eight plates, two gaps, 0.45 rad/s, turning back every 6 s; lit lanes show the gaps | its spokes become arcs: lightning out to 700 m across each plate's side, 12 a hit and your pulse drained, safe in the gaps; no pods | 50%, no last stand |
   | Obsidian, the Iron Stair | in Free only the ball opens it, a step with each blow ([Obsidian's wrecking ball](#obsidians-wrecking-ball)); on a lane it stands still and turns its bow to you at 0.3 rad/s; armour stops your shots but at one weak point, each a quarter of its hull, opening in turn at its stern, a flank, the other flank, its bow; a broken one opens the hull 2 s | in Free three rail sights that track, a broadside, and a gravity well in its second half, 2 s between attacks; on a lane three rail sights, never five; they hold fire while you are more than 1.1 rad off its bow; 1.8 s between attacks | 50%, no last stand |
-  | Cryosphere, the Frost Crystal | ice lets 15% of a hit through; it glows (×1.5) after its spiral, while it gathers its nova and 3 s after it, and while it roars at half | no plates; its nova gathers 2.4 s (the campaign's 1.4) | 66%, 33% |
+  | Cryosphere, the Frost Crystal | in Free only what is shot at you there opens it, its six arms first, then its heart ([Cryosphere's stopped clock](#cryospheres-stopped-clock)); on a lane ice lets 15% of a hit through; it glows (×1.5) after its spiral, while it gathers its nova and 3 s after it, and while it roars at half | in Free wreaths of icicles that hang round it and aim as you stop, and the clock's hands once its arms are off; on a lane no plates; its nova gathers 2.4 s (the campaign's 1.4) | in Free none; on a lane 66%, 33% |
   | Nova Forge, the Furnace | in Free it holds the last gate ([Nova Forge's star](#nova-forges-star)); on a lane a ring of fire 1400 m round the fight closes to 620, 500, 440 m as it heats (75% of its hull lost and the time: 240 s, 150 s in its second half); outside it, 10 a hit and your guns heat 30 a second; it keeps inside | as the campaign's | 50%, 20% |
   | Eclipse, the Eclipse Eye | keeps to the black hole's edge at 1.3 radii, its jumps too; its dome opens only while you are 1 to 1.8 radii from the hole's centre, 15% of a hit through otherwise; a surge makes the hole pull ×1.35 for 4.5 s, the dome wide open | a surge in place of the singularity | 66%, 33% |
 
@@ -1078,10 +1078,10 @@ an ore rock cuts it by its damage (the arcade's rocks break and drop salvage,
   | Jammer | a gunner with twice the hull, 900–1300 m off; while it lives the minimap and the radar show only it | Verdant, Dustfall, Obsidian |
   | Heat surge | every 6 s a line of 8 vents, 1400 m long, across your way; each warns for 1.4 s, then bursts for 22 within 80 m | Nova Forge, Eclipse |
 
-  Haven, Verdant, Dustfall, Ion Reach, Obsidian and Nova Forge draw their events
-  on a Scroll lane only: in their Free worlds Haven's trains, Verdant's swarms,
-  Dustfall's worm, the storm striking Ion Reach's pylons, Obsidian's army and the
-  flashes of Nova Forge's star stand in their place.
+  All but Eclipse draw their events on a Scroll lane only: in their Free worlds
+  Haven's trains, Verdant's swarms, Dustfall's worm, the storm striking Ion
+  Reach's pylons, Obsidian's army, Cryosphere's clock and the flashes of Nova
+  Forge's star stand in their place.
   The ion storm (your shield at 0 for the wave, wherever you were) went on
   2026-10-15: there was no answer to it, and it undid Ion Reach's own storms.
 - A ship that explodes sends a front 900 m/s over 1.8 × its blast size; each
@@ -1651,6 +1651,110 @@ its largest blow. What the interest counts there is in
 Eclipse: those with the ball first won 7 of 7, those with it fifth 1 of 3, those
 with the waves 10 of 12.
 
+## Cryosphere's stopped clock
+
+Cryosphere's task in the arcade's Free kind (`src/js/arcade_frost.js`; none on a
+Scroll lane, none in the campaign) takes the place of the waves: a lake of ice with
+a clock's face under it, time that runs only while you steer, and figures of
+Sentinels who shoot at the place where you stop. No gun marks them; they are to hit
+each other. The world's arrival says it: TIME MOVES ONLY WHEN YOU DO · STEER: GET
+OUT OF THEIR LINES, AND LET THEM HIT EACH OTHER. Three values in a row are CHILL,
+NORMAL and OVERLOAD, four the stages: the heart, the great clock, the mirror, the
+Frost Crystal.
+
+| What | Value | Where |
+|---|---|---|
+| the ground | a lake of 4.8 × 3.2 km, the station in its north-west corner, the clock's face in its middle, 780 m in radius; no rocks; the same every run but for the columns of the third stage | `frost_ground`, `frost_face` |
+| your flight | a firm grip in place of the world's long drift (response 12, thrust 1,000), to be out of twelve lines in half a second | the task's `flight` |
+| time | runs while you steer: a key, a finger, the mouse held, a click until you are there; else it stands (at 1.5%), and who is loaded fixes his line on you; as you go on they all fire within 0.07 s | `frost_time`, `frost_stops`, `frost_goes` |
+| the cold | comes in after 6, 4.5, 3.5 s of standing, 1.6 times that until it has bitten once; 3 s later it bites, 4 every 0.6 s | `frost_cold` |
+| time run back (Space) | 0.75 s, for 50 of the pulse's bar: every icicle in the air flies home, and may hit on its way; your hull is what it was 3 s ago | `frost_back` |
+| the turbo | the world stands while it burns, 2.3 times as fast as elsewhere; whom you pass within 46 m costs 0.55 s more and breaks as time runs on, 0.055 s after the one before | `frost_cut` |
+| a Sentinel | loads for 1.6 to 2.6 s, 5% less a step of the run; loaded he waits for your stop for 3.4 to 6 s, then fires by himself; shoots from up to 1,000 m; from the third figure on, or from the first in a run's third world and later, one in three fires three at once, 15° apart | `frost_man`, `frost_fan` |
+| an icicle | 440 m/s; 11 a hit, of which a crowd's share lands ([Your ship](#your-ship), Crowds): 2.3, 3.5, 3.0 in the first world, 5.6, 8.7, 7.4 in the sixth; a line that passes one of them within 28 m meets him | `frost_dart` |
+| who breaks | throws four splinters on, the way he was hit, 165 m far | `frost_shard` |
+| an ice star | bursts into 16 splinters all round, 200 m far | `frost_star` |
+| flying into one | 7 of your hull, a star 9, past your shield; both break | `frost_man`, `frost_star` |
+| your guns' shots, and the raiders' | stop on a Sentinel, an hour and its stump, a column and the Crystal, and do them no harm; an ice star bursts | `frost_shots_stop` |
+| the figures | a ring of 12; a star of 18 with an ice star; two ranks of eight; a spiral of 16 with two; a flake of 30 with three; an eight | `frost_figures`, `frost_slots` |
+| the first stage | ring, star, spiral, flake; ring, star, ranks, spiral, flake; ring, star, ranks, flake, spiral, flake; from the run's third world on one of the first is left out and a star comes last, from its fifth on two, and a star and a flake; the next one rises with four left, or after 20 s | `frost_acts`, `frost_acts_more`, `frost_act_next` |
+| the clock's hours | twelve, 640 m from the middle, of 2, 3, 3 hits; as the hand passes, one fires 5, 5, 7 icicles at you, 15° apart: where the middle one meets an hour, the others do too | `frost_hour` |
+| its hand | 585 m long, 0.3, 0.36, 0.44 rad/s, 1.7 times that with four hours left; 12 of your hull, past your shield, and it sweeps you on | `frost_hand`, `damage_crashes` |
+| the mirror | one reflection of you, then five, then eleven; 13, 15, 17 columns of ice, then 11, 14, 17 more, then 18, 23, 30; it breaks once 5, 6, 7 columns are gone, and again at 17, 20, 24; a reflection that meets a column breaks it, and forms again in 0.35 s more | `frost_mirrors`, `frost_copy` |
+| a column | 210 to 740 m from the middle, two of them 144 m apart at the least; counts for two | `frost_column` |
+| the Frost Crystal | six arms of 3, 4, 5 hits each, then a heart of 16, 22, 28; only an icicle, a splinter or an ice star marks it | `frost_crystal` |
+| its wreath | 20, 26, 32 icicles fly out and hang round it 430 m off, aim at you as you stop, and go by themselves after 3.4 s; 4.4, 3.4, 2.6 s to the next | `frost_wreath` |
+| its hands | 2, 3, 3 of them, 620 m long, 0.42 rad/s, once its arms are off | `frost_crystal_hands` |
+| the end | its last hit calls an army of 174 and stops time for all but you, for 11, 9, 8 s: you fly at 2.05 times your speed, eleven reflections with you, and each of you cuts what it passes within 50 m; then all who were cut break, one after another in 3 s, and the Crystal last | `frost_end` |
+| a run's later steps | 30% more harm a step, 8% more salvage | `frost_later` |
+| the raiders your guns are for | at once 1, 2, 3, one more every third step; in all 2, 3, 2, 3; 3, 5, 4, 5; 5, 8, 6, 8 by the stage, one more a step; an icicle takes 70 of one's hull | `frost_raiders`, `frost_raiders_all` |
+| what it pays | the n-th that breaks after one stop 20 × n points and 0.145 × n ◆, from the fifteenth on as the fifteenth; it ends 0.9 s after its last; one of 14 and more leaves a repair kit, once in 24 s; at the end 60 points and 0.42 ◆ each | `frost_chain`, `frost_end` |
+| the world's end | 12 points for each broken | `frost_chain` |
+| its mark for the rank | the most at one stop, 60, five more a step | `frost_chain`, `frost_rank_mark` |
+
+What counts is where you stop. In the heart of a figure that is the same both ways
+each line goes through you and ends in the one across: gold. Beside it most end in
+nobody: pink. The dial round your ship has a stroke for each line that is ready,
+gold for each that would hit one of them if you stopped now. Ten at one stop pay
+8 ◆, twenty 28 and forty 72, so a full figure is worth the wait until all of it is
+loaded, and the wait is paid for in icicles from those who do not wait. The first
+stop of a newcomer pays too: twelve stand round the ship as the world begins, their
+icicles already in the air.
+
+Flown by scripted pilots faster than real time, as a run's first world in the
+first ship, later with the kit the bot's won run brought into its world of that
+step (`arcade_trial_kits`). The first steers anew every frame, the slow one three
+times a second; both fly to where the most lines are gold, let go for 0.22 s, go out
+where there is the most room between them, take the turbo when there is none, and run
+time back when they are hit hard. How many cleared the world, with the lives all of
+them lost, and the middle one's seconds:
+
+| The run's world | NORMAL | s | NORMAL, slow | s | OVERLOAD | OVERLOAD, slow | CHILL, slow |
+|---|---|---|---|---|---|---|---|
+| first | 6 of 6 | 175 | 6 of 6 | 216 | 6 of 6, 1 life | 6 of 6 | 3 of 3 |
+| second | 4 of 4 | 179 | 3 of 3 | 202 | 3 of 3 | 2 of 2 | 2 of 2 |
+| third, fourth | 8 of 8 | 182 | 6 of 6 | 203 | 6 of 6 | 4 of 4 | 2 of 2 |
+| fifth to seventh | 12 of 12 | 197 | 9 of 9 | 191 | 3 of 3 | 3 of 3 | 2 of 2 |
+
+The salvage grew from 970 in the first world to 1 850 in the seventh, 570 to 890 were
+broken a world, some 175 of them at the end, and time stood for 6 to 11 s of it, in
+26 to 32 stops. The longest chain was of 181: eleven reflections in the third stage
+that never let it end.
+
+A third pilot stands for a newcomer: it does what the card says and no more. It flies
+where the arrow points, stops where the card says so, looks for 0.8 s and goes out
+where there is the most room; it never takes the turbo or runs time back. It cleared
+CHILL 9 times of 9, in 172 s, and NORMAL 18 of 18, in 195 s, without losing a life,
+and OVERLOAD as a run's first world 4 times of 6, with 6 lives lost.
+
+A ship that nobody steers is not harmed for as long as it is left alone: time has not
+begun. One that is steered for a second and then left is dead after 40, 28, 24 s, of
+the cold.
+
+Then by `bin/playtest`'s bot, whole runs in Free: Cryosphere as the run's sixth
+world, with the waves it had (version 0.26.0; seven NORMAL runs, three OVERLOAD) and
+with its clock (three); and with the clock as its first (four NORMAL, three
+OVERLOAD).
+
+| | waves, sixth | the clock, sixth | the clock, first | waves, sixth, OVERLOAD | the clock, first, OVERLOAD |
+|---|---|---|---|---|---|
+| seconds in the world | 318 (300 to 361) | 182 (173 to 191) | 184 (162 to 226) | 290 (270 to 300) | 180 (168 to 190) |
+| lives lost in it | 0 | 0 | 0 | 0 | 0 |
+| hull lost | 55 | 210 | 190 | 14 | 348 |
+| raiders down | 542 | 37 | 17 | 529 | 28 |
+| salvage earned | 1637 | 1670 | 1006 | 1590 | 1135 |
+| things new to the run | 11 | 30 | 36 | 11 | 36 |
+| the longest stretch with none, s | 68 (59 to 89) | 25 (23 to 27) | 24 (15 to 40) | 59 (56 to 63) | 22 (21 to 22) |
+| tension's peaks in five minutes | 1.3 | 1.1 | 2.6 | 0.7 | 4.9 |
+| the longest lull, s | 40 | 11 | 11 | 18 | 11 |
+| seconds with nobody within 900 m | 21% | 16% | 14% | 20% | 16% |
+| interest | 57 | 68 | 74 | 58 | 79 |
+
+It broke 666 to 814 a world, 144 to 177 of them at the end, and 52 to 116 at its best
+stop. What the interest counts there is in [interest.md](interest.md#the-measures).
+Every life lost in these runs was lost at Eclipse: those with the clock first won 5 of
+7, those with it sixth 2 of 3, those with the waves 8 of 10.
+
 ## Nova Forge's star
 
 Nova Forge's task in the arcade's Free kind (`src/js/arcade_escape.js`; none
@@ -1895,7 +1999,7 @@ depot: `src/js/arcade_break.js`) the player takes one of three cards, then
 chooses the next world of two.
 
 - **The route** (`src/js/arcade_route.js`): Haven or, in Free, Verdant,
-  Dustfall, Ion Reach, Obsidian or Nova Forge first, as you choose when the run begins
+  Dustfall, Ion Reach, Obsidian, Cryosphere or Nova Forge first, as you choose when the run begins
   (`arcade_route_firsts`; Scroll begins in Haven), Eclipse last. A run not begun in Haven is
   offered it each time, until you take it. The offer is the lowest world left on the map's
   order and one more of those at most a step past the next one (its tier at
@@ -1909,10 +2013,11 @@ chooses the next world of two.
   12 in its place, both with two guns. So the first three worlds after Haven
   are Verdant, Dustfall and Ion Reach in an order of yours (VDI, VID, DVI,
   DIV), and Cryosphere and Nova Forge come after Obsidian in either order:
-  eight routes on Scroll. In Free the six worlds that are games of their own may
+  eight routes on Scroll. In Free the seven worlds that are games of their own may
   come at any step but the last (their tasks' `steps`: the star's fire is the
-  same danger to any kit, lightning, the swarm's own fire, the worm, the train and the
-  wrecking ball take what no gun does, and their raiders go by the step), so there are 2,160.
+  same danger to any kit; lightning, the swarm's own fire, the worm, the train, the
+  wrecking ball and the Sentinels' own icicles take what no gun does; and their raiders
+  go by the step), so there are 5,040.
 - **What goes by the step**, whichever world it is: the raiders' hull, armour
   and shield, their threat level (hull, speed, the shooters' bolts and
   reload, the flagship's pattern speed: `threat_wave`), their hits, the wave
@@ -2278,7 +2383,8 @@ Each arcade world has its own size, station and rock pattern
   Forge along its way out. Kept to each world's area and on a wide ring round
   Ion Reach's station, the rocks your guns mine paid a quarter less from Ion
   Reach on. In Free the worlds that are games of their own keep
-  those their ground leaves room for; Obsidian's plain has none.
+  those their ground leaves room for; Obsidian's plain and Cryosphere's lake
+  have none.
 - **The caches round the station**, as far out as on the old map (to 2.6 km),
   whether the station is in the middle, at an end or on a rim.
 - **Eclipse's hole 3.1 km from its station and 1 km from the map's edge**, as
@@ -2423,6 +2529,9 @@ weaker pilot is still open.
   300 each from the fifteenth on: 1 100 for ten, 3 900 for twenty, 9 900 for
   forty; with all the iron 60 each ([Obsidian's wrecking
   ball](#obsidians-wrecking-ball)).
+- Arcade Cryosphere: what one stop breaks scores the same, by its number; at the
+  end each one cut 60 and 60 again as it breaks, a second to spare 600
+  ([Cryosphere's stopped clock](#cryospheres-stopped-clock)).
 - Arcade: salvage left at the end scores 10 each.
 - Campaign: a claimed contract scores 10 × its reward
   (`expedition_base_guide_base_claim_contract` in `src/js/station.js`).
