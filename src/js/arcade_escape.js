@@ -434,7 +434,8 @@ function escape_lay_crews(random)
         }
         for (let i = 0; i < escape_pods_a_leg; ++i) {
             const at = {x: 0, y: 0};
-            for (let tries = 0; tries < 40; ++tries) {
+            // (a river can take three quarters of a pod's fifth, and rocks much of the rest)
+            for (let tries = 0; tries < 400; ++tries) {
                 at.x = from + 480 + (i + 0.15 + random()*0.7)*(to - from - 900)/escape_pods_a_leg;
                 at.y = world.h*lanes[i] + (random() - 0.5)*220;
                 if (escape_clear(at.x, at.y, 60) && ore_nodes.every(v => distance(v, at) > v.r + 60)) {
