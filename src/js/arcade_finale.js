@@ -155,7 +155,7 @@ function finale_build()
     letters.style.setProperty('--n', name.length + 8);
     document.getElementById('finale_stage').style.setProperty('--finale-accent', (world < 0) ? 'var(--cyan)' : worlds[world].accent);
     const next = finale.offers.map(v => worlds[v].name);
-    // a flagship that reached its gate (the Crescent's chase, boss_duels.js) is said to have got away; then what the
+    // a flagship left behind (the Furnace at the last gate, arcade_escape.js) is said to have got away; then what the
     // world's task came to (arcade_tasks: cleared), the line kept short for it: one line in a 640 px window still
     const task = ((world >= 0) && finale.run.task) || '';
     document.getElementById('finale_line').textContent = (world < 0) ? `All eight worlds, ${arcade.away.length ? `${arcade_worlds - arcade.away.length} of` : 'all'} eight flagships.` : `${arcade.flagship_escaped ? finale.run.left || 'The flagship got away' : 'Flagship down'}${task ? ` · ${task}` : ''} · next: ${(next.length > 1) ? `${next.join(' or ')}${task ? '' : ', your choice'}` : (finale.offers[0] === arcade_worlds - 1) ? `${next[0]}, the last` : next[0]}`;

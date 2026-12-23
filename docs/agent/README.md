@@ -147,8 +147,7 @@ over 48 s each. Each flagship is a fight of its own,
 said when it arrives and in `status` (its `flagship` line): on a Scroll lane
 nests shield the Thorn Beetle; the Sawtooth's blade turns your shots until it rams a
 rock; the Iron Stair is hurt at its one glowing weak point; the Frost Crystal
-while it glows; on a Scroll lane the Crescent runs for a gate and gets away
-with its bounty if it reaches it, the Storm Wheel is hurt through the gaps of
+while it glows; on a Scroll lane the Storm Wheel is hurt through the gaps of
 its turning shell, and the Furnace's ring of fire closes in and burns outside; the
 Eclipse Eye's
 dome opens only while you are at the hole's edge. In

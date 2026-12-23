@@ -251,8 +251,8 @@ before it lands, its own way of moving, a second half below 50%, and its
 own way to be won:
 
 - the Crescent (Haven) pulls the last train and opens to your guns when it
-  runs into its own wagons; on a Scroll lane it runs for a gate and gets away
-  if it reaches it;
+  runs into its own wagons; on a Scroll lane it fights as in the campaign,
+  circling you with its fans and strafing runs;
 - the Thorn Beetle (Verdant) is a hive that flies, and opens to your guns when
   its own swarm burns beside it; on a Scroll lane its own nests shield it;
 - the Sawtooth (Dustfall) stuns itself on a rock it charges into;
@@ -383,7 +383,7 @@ What a lane holds:
   one; each world's own gun (scatter, missiles, ion bolts or rail guns),
   and missiles among the passers;
 - the world's flagship where the lane ends, the screen standing still, the
-  world over once it is down: each world's flagship duel but Haven's chase,
+  world over once it is down: each world's flagship duel (Haven's has none),
   the flagship coming into view from ahead, the lane's raiders staying, its
   escorts guarding it;
 - each world's trick along its lane: cliffs, pylons, spires, storms,

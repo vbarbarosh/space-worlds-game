@@ -22,8 +22,8 @@
 // its own raiders. Layer 7 (2026-10-21): each world's own gun (Verdant's scatter, Dustfall's and Nova Forge's
 // missiles, Ion Reach's ion bolts, Obsidian's and Eclipse's rail guns), and every second passer a missile from the
 // run's second world (spawn_enemy), as in Free; the CHILL mode still leaves plasma raiders unarmed. Layer 8: each
-// world's flagship fights its duel (boss_duels.js) at the lane's end, its hull times what the duel asks, but Haven's
-// chase; it comes past the front edge, the screen flying up to it, the lane's raiders staying, and its escorts guard
+// world's flagship fights its duel (boss_duels.js; Haven's has none) at the lane's end, its hull times what the duel
+// asks; it comes past the front edge, the screen flying up to it, the lane's raiders staying, and its escorts guard
 // it (arcade_base_guards). Layer 9: each world's trick along its lane, as the Scroll of before had them: Dustfall's
 // cliffs, Ion Reach's pylons and charge fields, Obsidian's spires, Ion Reach's and Nova Forge's storms,
 // Eclipse's black hole beside the lane at three quarters of it (arcade_scroll_lanes). The cards (2026-10-21): a card

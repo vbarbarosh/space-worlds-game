@@ -89,9 +89,8 @@ In the arcade's Free kind it pulls the last train itself. No gun hurts it
 until it runs into its own wagons: then it stands open for six seconds, and
 your guns do their work. When it has no wagons left it couples new ones.
 
-On a Scroll lane the Crescent is a chase. When it is hurt it runs for a gate,
-and if it gets there, it escapes. Stay on its tail and finish it before it
-reaches the gate.
+On a Scroll lane it waits where the lane ends and fights as it does in the
+story, its escorts round it. Watch its wings.
 
 ## Before you go
 

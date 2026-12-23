@@ -538,14 +538,14 @@ function arcade_scroll_flagship(v)
 // A flagship's hull on a lane, by its world's duel, against what it has elsewhere: fought at the lane's end, the screen
 // standing and its guards round it, a fight goes otherwise than in Free. Eclipse's Eye keeps to a ring, with no hole to
 // swallow the raiders round it (at 0.7 the bot won 9 Standard runs of 18, at 0.45 13); Obsidian's Stair, its weak point
-// on a side the view's edges keep you from, took the bot 213-338 s (median 275); Haven's Crescent, without its chase on
-// a lane, fell in 2-19 s (median 10). The aim: Haven's as long as Verdant's (about 40 s), Obsidian's as Ion Reach's
-// (about 120 s)
-const arcade_scroll_flagship_hull = {edge: 0.45, siege: 0.4, chase: 3.5};
+// on a side the view's edges keep you from, took the bot 213-338 s (median 275); Haven's Crescent, with no duel of its
+// own, fell in 2-19 s (median 10). The aim: Haven's as long as Verdant's (about 40 s), Obsidian's as Ion Reach's
+// (about 120 s). Haven to Eclipse
+const arcade_scroll_flagship_hull = [3.5, 1, 1, 1, 0.4, 1, 1, 0.45];
 
 function arcade_scroll_flagship_k()
 {
-    return arcade_scroll_on() ? arcade_scroll_flagship_hull[boss_duels[campaign.world]?.kind] ?? 1 : 1;
+    return arcade_scroll_on() ? arcade_scroll_flagship_hull[campaign.world] : 1;
 }
 
 // A held formation (the author, 2026-10-21: "ships fly out in groups like these, line up in such figures, and you have to

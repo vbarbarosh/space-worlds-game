@@ -170,7 +170,7 @@ plays none. A larger ship's plays lower.
 | `boost` | your dash (Shift: a burst of turbo); a flagship charging; a rival's turbo in a race | 0.08 s | a jet's burner catching |
 | `pulse` | your pulse (Space) going off; an EMP charge; falling into a black hole's core | 0.08 s | a deep blast going outward |
 | `dash` | a stasis charge used (the name is old); a module taken out | 0.08 s | air drawn in and let go |
-| `portal` | your jump through a portal or gate; a flagship escaping (Haven's Crescent) or jumping | 0.6 s | the world drawn in and let go somewhere else |
+| `portal` | your jump through a portal or gate; a flagship jumping | 0.6 s | the world drawn in and let go somewhere else |
 | `mine` | an ore rock broken; drifting debris hit; a Dustfall cliff struck; a flagship's mine | 0.12 s | stone, ice and timber giving way |
 
 ### Rewards, the shop, the race

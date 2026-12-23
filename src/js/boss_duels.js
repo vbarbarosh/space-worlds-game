@@ -2,9 +2,8 @@
 // is). One entry a world in boss_duels, Haven to Eclipse: its kind, the line said as the fight begins, what it changes
 // in the world's design (the cycles, an attack, the second half), its hull factor (arcade_flagship_spawn) and the
 // moments it calls escorts (arcade_flagship_update):
-// - Haven, the chase: the Crescent runs for a gate; each third of its hull lost sputters its engine. At the gate it
-//   gets away: the wave goes on without it and its bounty is lost. In Free it rides the rails, its wagons round it
-//   (arcade_train.js: the duel `train`).
+// - Haven, none on a Scroll lane: the Crescent fights there as it does in the campaign. In Free it rides the rails, its
+//   wagons round it (arcade_train.js: the duel `train`).
 // - Verdant, the nests: nests round the Beetle hold a shield over it while they stand: no hit gets through it; at
 //   half its hull it sows new ones, and the shield rises again as they grow. In Free it is a hive that flies, and only
 //   its own swarm burnt beside it opens it (arcade_swarm.js: the duel `swarm`).
@@ -37,23 +36,10 @@ const boss_duel_nest_shield_k = 2.3;
 
 const boss_duels = [
     {
-        kind: 'chase',
-        line: 'IT RUNS FOR A GATE · STOP IT BEFORE IT GETS THERE',
+        // no kind: no duel of its own, only its hull and when it calls escorts
+        kind: null,
         hull: 1,
         escorts: [0.5, 0],
-        // the seconds it needs to reach its gate unhurt, by mode (CHILL, NORMAL, OVERLOAD)
-        run: [62, 46, 40],
-        // a runner fires less than a fighter: a longer gap, its fans in its first half, one ring after (its ring, close
-        // behind it, was the most of what hurt a chaser); with the gap of the campaign's Crescent and three fans
-        // first, the bot lost two of six runs in Haven (bin/playtest, NORMAL)
-        gap: 2,
-        cycles: [
-            ['fan', 'fan'],
-            ['fan_wide', 'crescent', 'fan'],
-        ],
-        attacks: {
-            crescent: {kind: 'ring', count: 18, gap: 1.2, weapon: 'plasma', speed: 125, rings: 2, every: 0.6, tell: 0.8, stall: 1.6},
-        },
     },
     {
         kind: 'nests',
@@ -181,10 +167,9 @@ function boss_duel_of(world)
 // The world's duel in the arcade, null elsewhere
 function boss_duel_design(world = campaign.world)
 {
-    // a Scroll run's too, at the lane's end where the screen stands (arcade_base.js, layer 8), but Haven's chase: its
-    // gate there would be a few hundred metres off, and it crawled to it over 46 s, a statue (the author, 2026-10-21)
+    // a Scroll run's too, at the lane's end where the screen stands (arcade_base.js, layer 8)
     const duel = arcade.active ? boss_duel_of(world) : null;
-    return (duel && (duel.kind === 'chase') && arcade_lane_kind()) ? null : duel;
+    return duel?.kind ? duel : null;
 }
 
 // A number by the mode: CHILL, NORMAL, OVERLOAD
@@ -378,11 +363,7 @@ function boss_duel_marker()
     if (!card) {
         return;
     }
-    // the Crescent's gate too, where it runs
     const live = boss_duel_live();
-    if (live.d.kind === 'chase') {
-        boss_duel_edge_marker(live.d.gate, 'ITS GATE', gold);
-    }
     // (a target with a mark of its own, or none, leaves this one to the flagship)
     if (card.marked || !card.target) {
         boss_duel_edge_marker(live.v, 'FLAGSHIP', pink);
@@ -516,63 +497,6 @@ function boss_duel_text(text, x, y, color, alpha = 0.9, size = 12)
 }
 
 const boss_duel_kinds = {
-    chase: {
-        start: function (v, s, d) {
-            d.gate = boss_duel_gate(v);
-            d.speed = distance(v, d.gate)/boss_duel_by_mode(d.def.run);
-            d.slow = 1;
-            d.cut = 0;
-        },
-        frame: function (v, s, d, dt) {
-            // no other gate takes it on its way
-            v.portal_cd = 1;
-            const cut = Math.floor((1 - v.hp/v.max_hp)*3);
-            if (cut > d.cut) {
-                d.cut = cut;
-                d.slow *= 0.8;
-                boss_expose(v, s, 2.5);
-                label(v.x, v.y - v.r*2.6, 'ENGINE HIT · IT SLOWS', boss_duel_open_color);
-                explode(v.x - Math.cos(v.angle)*v.r*0.8, v.y - Math.sin(v.angle)*v.r*0.8, 40, '#ffb27a');
-                sfx('kill', 0.6, v);
-            }
-            if (distance(v, d.gate) < d.gate.r + v.r*0.5) {
-                boss_duel_escape(v, s, d);
-            }
-        },
-        move: function (v, s, d, dt) {
-            // it slows to fire its ring and while its engine sputters, and looks back at you as it fires
-            const a = Math.atan2(d.gate.y - v.y, d.gate.x - v.x);
-            const k = (s.exposed > 0) ? 0.2 : (s.roar > 0) ? 0.3 : 1;
-            const step = Math.min(distance(v, d.gate), d.speed*d.slow*k*dt);
-            v.x += Math.cos(a)*step;
-            v.y += Math.sin(a)*step;
-            boss_face(v, s.attack ? boss_aim(v) : a, dt, 3);
-            return true;
-        },
-        draw: function (v, s, d) {
-            const g = d.gate;
-            const left = distance(v, g);
-            // its way to the gate, and the gate
-            boss_dash(v.x, v.y, g.x, g.y, pink, 0.35, 2/zoom);
-            ctx.globalAlpha = 0.5 + Math.sin(clock*6)*0.25;
-            ctx.strokeStyle = pink;
-            ctx.lineWidth = 4/zoom;
-            ctx.beginPath();
-            ctx.arc(g.x, g.y, g.r + 30 + Math.sin(clock*4)*6, 0, Math.PI*2);
-            ctx.stroke();
-            boss_swirl(g.x, g.y, g.r + 70, pink, 0.5, 1);
-            boss_duel_text('ITS ESCAPE GATE', g.x, g.y - g.r - 56, pink);
-            boss_duel_text(`GATE ${radar_distance_text(left)}`, v.x, v.y - v.r*2.2, pink, 0.85);
-        },
-        card: function (v, s, d) {
-            return {title: 'Stop it before it reaches the gate', line: 'Each third of its hull slows it', target: v, eta: `gate ${radar_distance_text(distance(v, d.gate))}`};
-        },
-        pilot: function (v, s, d) {
-            // on its tail, a little to the side, out of its way
-            const a = Math.atan2(d.gate.y - v.y, d.gate.x - v.x);
-            return boss_duel_toward(boss_duel_at(v, a + Math.PI - 0.5, 340), 40, distance(player, v) > 700);
-        },
-    },
     nests: {
         start: function (v, s, d) {
             d.nests = [];
@@ -1335,39 +1259,6 @@ boss_attack_kinds.surge = {
         boss_dash(v.x, v.y, d.hole.x, d.hole.y, boss_tell_color, 0.3 + f*0.4, 2/zoom);
     },
 };
-
-// The Crescent's gate: the arcade map's gate farthest from you that it can reach (1.8 to 4.2 km off), or a point
-// 3 km off, away from you, when none is
-function boss_duel_gate(v)
-{
-    let best = null;
-    for (const p of portals) {
-        const far = distance(p, v);
-        if ((far < 1800) || (far > 4200)) {
-            continue;
-        }
-        if (!best || (distance(p, player) > distance(best, player))) {
-            best = p;
-        }
-    }
-    if (best) {
-        return {x: best.x, y: best.y, r: best.r};
-    }
-    const a = Math.atan2(v.y - player.y, v.x - player.x);
-    return {x: clamp(v.x + Math.cos(a)*3000, 200, world.w - 200), y: clamp(v.y + Math.sin(a)*3000, 200, world.h - 200), r: 46};
-}
-
-// The Crescent at its gate: it jumps away, the wave goes on without it, and its bounty is lost
-function boss_duel_escape(v, s, d)
-{
-    explode(v.x, v.y, v.r, '#a8e4ff', 0, 'warp');
-    ring(d.gate.x, d.gate.y, pink, 260, 0.8);
-    v.hp = 0;
-    arcade.flagship_escaped = true;
-    set_hidden(el.bossbar, true);
-    show_toast(`${s.design.name} GOT AWAY`, 'IT REACHED ITS GATE · NO FLAGSHIP BOUNTY', 3.5, 'danger');
-    sfx('portal', 1, v);
-}
 
 // A nest round the Thorn Beetle: an anchored raider that does not fire, drawn as a nest (boss_duel_nest_draw), a
 // tenth of the Beetle's hull; `grow` the seconds before it holds the shield up

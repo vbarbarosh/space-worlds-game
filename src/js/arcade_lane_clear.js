@@ -51,8 +51,7 @@ function lane_clear_open(world, run)
     document.getElementById('lc_eyebrow').textContent = `Scroll${mode ? ` · ${mode}` : ''} · ${arcade_lives_text(arcade.lives)}`;
     document.getElementById('lc_name').textContent = worlds[world].name;
     document.getElementById('lc_stage').style.setProperty('--lc-accent', worlds[world].accent);
-    // Haven's Crescent may reach its gate (boss_duels.js)
-    document.getElementById('lc_line').textContent = arcade.flagship_escaped ? 'The flagship got away' : 'Flagship down';
+    document.getElementById('lc_line').textContent = 'Flagship down';
     // the next world, or the two the route offers, chosen in the break after a card (arcade_break.js)
     const next = arcade_route_offers().map(v => worlds[v].name);
     document.getElementById('lc_next').textContent = (next.length > 1) ? `Next: ${next.join(' or ')}, your choice` : next.length ? `Next: ${next[0]}` : '';
