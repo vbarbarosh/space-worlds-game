@@ -1063,6 +1063,32 @@ const cases = [
         },
     },
     {
+        name: 'arcade-slot',
+        about: 'an arcade run loaded from a slot says where its world begins again, and begins there: in each Free world at the leg, line or stage it was saved in, on a Scroll lane at its first wave; no news of the game before is left',
+        page: 'index',
+        run: async function ({page, t}) {
+            const out = [];
+            for (let world = 0; world < 8; ++world) {
+                for (const kind of ['free', 'scroll']) {
+                    const place = (kind === 'free') ? 2 : 1;
+                    await t(`difficulty = 'chill'; arcade_kind_pick('${kind}'); arcade_start(${world}, null, [${world}])`);
+                    await page.waitForTimeout(150);
+                    await t('arcade_depot_close(); arcade_wave_start(2); show_toast(\'WARNING OF THE GAME BEFORE\', \'\'); save_to_slot(0); load_from_slot(0)');
+                    await page.waitForTimeout(150);
+                    const v = await t(`({news: [hud_news.shown, ...hud_news.queue].filter(Boolean).map(v => ({title: v.title, sub: v.sub})), word: arcade_task()?.word || 'Wave', wave: arcade.wave, name: worlds[${world}].name})`);
+                    const said = v.news.find(vv => /^arcade run loaded/i.test(vv.title))?.sub;
+                    if (!said?.toLowerCase().endsWith(` · ${v.word.toLowerCase()} ${place}`) || (v.wave !== place)) {
+                        out.push(`${v.name}, ${kind}: saved in its second ${v.word.toLowerCase()} and loaded, it says "${said}" and begins at ${v.wave}, expected ${place} in both`);
+                    }
+                    if (v.news.some(vv => /game before/i.test(vv.title))) {
+                        out.push(`${v.name}, ${kind}: the news of the game before the load is still on the line`);
+                    }
+                }
+            }
+            return out;
+        },
+    },
+    {
         name: 'damaged-storage',
         about: 'one damaged slot leaves the other five; a damaged play log index and a save whose run id is not one leave the page working',
         page: 'index',

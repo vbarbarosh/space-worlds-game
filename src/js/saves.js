@@ -148,6 +148,7 @@ function load_kept()
     set_hidden(el.pause_overlay, true);
     saves_return = null;
     set_pause_icon(false);
+    toasts_clear();
     arcade_stop();
     campaign_resume();
     show_toast('GAME LOADED', `THE EARLIER CAMPAIGN · ${v.world.toUpperCase()}`, 2);
@@ -357,7 +358,8 @@ function save_to_slot(i)
     }
 }
 
-// The game in slot i, resumed as CONTINUE resumes the autosave, which it now also is
+// The game in slot i, resumed as CONTINUE resumes the autosave, which it now also is. What still waits on the news line
+// is of the game left behind, and goes with it.
 function load_from_slot(i)
 {
     const v = saves_read()[i];
@@ -372,9 +374,13 @@ function load_from_slot(i)
         set_hidden(el.pause_overlay, true);
         saves_return = null;
         set_pause_icon(false);
+        toasts_clear();
         arcade_stop();
         arcade_start(v.arcade.world, v.arcade);
-        show_toast('ARCADE RUN LOADED', `SLOT ${i + 1} · ${v.world.toUpperCase()} · WAVE 1`, 2);
+        // (a Free world begins again at the leg, line or stage its task keeps)
+        const task = arcade_task();
+        const place = task ? `${task.word} ${v.arcade.task?.stage || v.arcade.task?.leg || 1}` : 'Wave 1';
+        show_toast('ARCADE RUN LOADED', `SLOT ${i + 1} · ${v.world.toUpperCase()} · ${place.toUpperCase()}`, 2);
         return;
     }
     // the campaign the slot's takes the place of is kept, as a new campaign keeps it
@@ -389,6 +395,7 @@ function load_from_slot(i)
     set_hidden(el.pause_overlay, true);
     saves_return = null;
     set_pause_icon(false);
+    toasts_clear();
     arcade_stop();
     campaign_resume();
     show_toast('GAME LOADED', `SLOT ${i + 1} · ${v.world.toUpperCase()}${(kept === 'kept') ? ' · THE GAME BEFORE IS KEPT IN SAVED GAMES' : ''}`, (kept === 'kept') ? 3.5 : 2);
