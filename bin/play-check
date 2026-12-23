@@ -1147,6 +1147,36 @@ const cases = [
         },
     },
     {
+        name: 'pictures-lost',
+        about: 'a browser that loses its graphics memory gives every canvas back blank: in each Free world and on two lanes all of it is painted again, and nothing is drawn out of a canvas still blank; a scene held by the pause, the maps and the arsenal, which are not drawn each frame, are as they were',
+        page: 'dev',
+        query: 'world=haven&screen=pause',
+        run: async function ({page, open}) {
+            const out = [];
+            await page.addInitScript(page_canvases_watched);
+            const screens = [
+                ...['pause', 'map-local', 'map-plan', 'station-arsenal'].map(v => ({query: `world=haven&screen=${v}`, held: true})),
+                ...['haven', 'verdant', 'dustfall', 'ion-reach', 'obsidian', 'cryosphere', 'nova-forge', 'eclipse'].map(v => ({query: `world=${v}&screen=arcade`})),
+                ...['verdant', 'nova-forge'].map(v => ({query: `world=${v}&screen=arcade&kind=scroll`})),
+            ];
+            for (const {query, held} of screens) {
+                await open('dev', query);
+                await page.waitForTimeout(1500);
+                const v = await page.evaluate(page_canvases_lost, held);
+                if (v.count < 20) {
+                    out.push(`${query}: only ${v.count} canvases were there to lose`);
+                }
+                if (v.blank.length) {
+                    out.push(`${query}: after a loss drawn out of a blank canvas by ${v.blank.slice(0, 4).join('; ')}`);
+                }
+                if (v.other > (held ? 1 : 60)) {
+                    out.push(`${query}: ${v.other.toFixed(1)}% of the picture is another after a loss`);
+                }
+            }
+            return out;
+        },
+    },
+    {
         name: 'damaged-storage',
         about: 'one damaged slot leaves the other five; a damaged play log index and a save whose run id is not one leave the page working',
         page: 'index',
@@ -1659,6 +1689,80 @@ function page_storage_count()
     catch {
         return -1;
     }
+}
+
+// In the page, before its own script: every canvas it makes is known, and canvases_lose() does to all of them what a
+// browser does once it has lost its graphics memory: they are blank, their contexts as new, and they are told. What is
+// drawn after that out of one that nothing has painted since is kept in canvases_blank, by who draws it
+function page_canvases_watched()
+{
+    const made = [];
+    const make = Document.prototype.createElement;
+    const paints = CanvasRenderingContext2D.prototype;
+    window.canvases_blank = new Set();
+    Document.prototype.createElement = function (...args) {
+        const out = make.apply(this, args);
+        if (out instanceof HTMLCanvasElement) {
+            made.push(new WeakRef(out));
+        }
+        return out;
+    };
+    for (const name of ['fill', 'fillRect', 'stroke', 'putImageData']) {
+        const paint = paints[name];
+        paints[name] = function (...args) {
+            this.canvas.lost = false;
+            return paint.apply(this, args);
+        };
+    }
+    for (const name of ['drawImage', 'createPattern']) {
+        const paint = paints[name];
+        paints[name] = function (image, ...args) {
+            if (image.lost) {
+                window.canvases_blank.add(new Error().stack.split('\n').slice(2, 4).map(v => v.trim().split(' ')[1]).join(' for '));
+            }
+            else if (name === 'drawImage') {
+                this.canvas.lost = false;
+            }
+            return paint.call(this, image, ...args);
+        };
+    }
+    window.canvases_lose = function () {
+        const all = [...new Set([...document.querySelectorAll('canvas'), ...made.map(v => v.deref()).filter(Boolean)])];
+        for (const v of all) {
+            v.width = Number(v.width);
+            v.lost = true;
+        }
+        for (const v of all) {
+            v.dispatchEvent(new Event('contextrestored'));
+        }
+        return all.length;
+    };
+}
+
+// In the page: all its canvases lost, and the picture a second later beside the one before: how many there were, who
+// drew out of a blank one, and how much of the picture is another (%). `held`: a screen that stands still, compared by
+// its own canvas if it has one; a flight goes on meanwhile, so it is compared by its colours alone
+async function page_canvases_lost(held)
+{
+    const view = (held && document.querySelector('#local_navigation_canvas, .arsenal-art')) || document.getElementById('arena');
+    function look() {
+        const [w, h] = held ? [view.width, view.height] : [16, 9];
+        const small = new OffscreenCanvas(w, h);
+        const draw = small.getContext('2d');
+        draw.imageSmoothingQuality = 'high';
+        draw.drawImage(view, 0, 0, w, h);
+        return draw.getImageData(0, 0, w, h).data;
+    }
+    const before = look();
+    const count = window.canvases_lose();
+    await new Promise(v => setTimeout(v, 1000));
+    const after = look();
+    let other = 0;
+    for (let i = 0; i < before.length; i += 4) {
+        const off = Math.max(...[0, 1, 2, 3].map(v => Math.abs(before[i + v] - after[i + v])));
+        other += (off > 24) ? 400/before.length : 0;
+    }
+    return {count, other, blank: [...window.canvases_blank]};
 }
 
 // In the page: the gambles the break can draw, over many runs' dice and every break of a run: of a Free run, of one

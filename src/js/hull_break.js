@@ -12,6 +12,11 @@ const rock_piece_limit = 8;
 // A raster with `color` laid over its drawn pixels, `amount` of the way (a burnt hull, a dark far rock, a hull lit by
 // a blast): made once per raster, colour and amount, and dropped with the rest past 96
 const sprite_tints = new Map();
+pictures_keep(function () {
+    sprite_tints.clear();
+    // (a piece in flight holds its own two)
+    hull_pieces = [];
+});
 
 function sprite_tint(raster, color, amount)
 {
@@ -26,9 +31,7 @@ function sprite_tint(raster, color, amount)
     const key = `${color}:${amount}`;
     let out = by_key.get(key);
     if (!out) {
-        out = document.createElement('canvas');
-        out.width = raster.width;
-        out.height = raster.height;
+        out = picture_canvas(raster.width, raster.height);
         const draw = out.getContext('2d');
         draw.drawImage(raster, 0, 0);
         draw.globalCompositeOperation = 'source-atop';
@@ -207,9 +210,7 @@ function hull_piece_raster(raster)
 {
     let out = hull_piece_rasters.get(raster);
     if (!out) {
-        out = document.createElement('canvas');
-        out.width = Math.max(1, Math.round(raster.width/2));
-        out.height = Math.max(1, Math.round(raster.height/2));
+        out = picture_canvas(Math.max(1, Math.round(raster.width/2)), Math.max(1, Math.round(raster.height/2)));
         out.getContext('2d').drawImage(raster, 0, 0, out.width, out.height);
         hull_piece_rasters.set(raster, out);
     }

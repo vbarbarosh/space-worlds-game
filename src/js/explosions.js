@@ -593,9 +593,7 @@ function render_blast_screen()
         const height = Math.round(H/8);
         const key = `${width}:${height}`;
         if (hurt_edge_key !== key) {
-            hurt_edge = document.createElement('canvas');
-            hurt_edge.width = width;
-            hurt_edge.height = height;
+            hurt_edge = picture_canvas(width, height);
             const draw = hurt_edge.getContext('2d');
             const g = draw.createRadialGradient(width/2, height/2, Math.min(width, height)*0.32, width/2, height/2, Math.hypot(width, height)*0.55);
             g.addColorStop(0, 'rgba(255, 40, 50, 0)');
@@ -619,12 +617,15 @@ function explosion_ember_color(p)
 
 // A soft warm light, white at its heart, drawn once and scaled to every blast
 let explosion_light_canvas = null;
+pictures_keep(function () {
+    hurt_edge_key = '';
+    explosion_light_canvas = null;
+});
 
 function explosion_light_sprite()
 {
     if (!explosion_light_canvas) {
-        explosion_light_canvas = document.createElement('canvas');
-        explosion_light_canvas.width = explosion_light_canvas.height = 128;
+        explosion_light_canvas = picture_canvas(128, 128);
         const draw = explosion_light_canvas.getContext('2d');
         const g = draw.createRadialGradient(64, 64, 0, 64, 64, 64);
         g.addColorStop(0, 'rgba(255, 246, 225, 1)');

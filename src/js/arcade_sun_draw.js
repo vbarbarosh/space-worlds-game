@@ -6,7 +6,12 @@
 const sun_floor_paint = {shade: 0.4, piece: 480};
 let sun_floor = null;
 let sun_crown_art = null;
-const sun_arts = {};
+let sun_arts = {};
+pictures_keep(function () {
+    sun_floor = null;
+    sun_crown_art = null;
+    sun_arts = {};
+});
 const sun_colors = {ink: '#04040b', gold: '#ffd77a', warm: '#ffb84a', ember: '#ff7a2e', white: '#fff6dc', cold: '#cfd4ff', eyes: '#ff5baf', violet: '#b58cff', line: '#8f6cc4'};
 // What is high is seen from over the middle of the view, from so high up (m): its top lies further out than its foot
 const sun_camera = 1350;
@@ -24,9 +29,7 @@ function sun_floor_get()
     const [wide, high] = sun_ground.extent;
     const {shade} = sun_floor_paint;
     const random = visual_random_from_seed(7741);
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.ceil(wide*shade);
-    canvas.height = Math.ceil(high*shade);
+    const canvas = picture_canvas(Math.ceil(wide*shade), Math.ceil(high*shade));
     const draw = canvas.getContext('2d', {alpha: false});
     draw.scale(shade, shade);
     sun_floor_shade(draw, random, wide, high);

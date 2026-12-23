@@ -352,10 +352,8 @@ function render_arsenal(parent)
     const left = document.createElement('div');
     left.className = 'arsenal-ship';
     left.innerHTML = `<div class="arsenal-ship-head"><span class="eyebrow eyebrow--muted">${ship.name} · ${mounts.length} mount${(mounts.length > 1) ? 's' : ''}</span>${ui_badge(`Weapon rating ${guns_rating()}`)}</div>`;
-    const canvas = document.createElement('canvas');
+    const canvas = picture_canvas(760, 440);
     canvas.className = 'arsenal-art';
-    canvas.width = 760;
-    canvas.height = 440;
     left.append(canvas);
     const owned = guns_owned();
     for (let i = 0; i < mounts.length; ++i) {
@@ -503,6 +501,15 @@ function gun_icon_html(v, size)
 {
     const text = sprite_svgs.weapons?.[`turret-${v.id}`];
     return text ? `<img class="gun-icon" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(text)}" width="${size}" height="${size}" alt="">` : '';
+}
+
+// The same on the open screen once more, its canvas lost (js/pictures.js)
+function arsenal_repaint()
+{
+    const canvas = document.querySelector('.arsenal-art');
+    if (canvas) {
+        render_arsenal_ship(canvas);
+    }
 }
 
 // Your ship nose up, its guns on their mounts, each mount numbered as in the rows below

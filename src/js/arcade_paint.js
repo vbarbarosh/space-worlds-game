@@ -2,7 +2,7 @@
 
 // The soft lights by colour, painted once and kept: a gradient made for each of twenty lights a frame costs more than
 // all the rest
-const arcade_glows = {};
+let arcade_glows = {};
 
 // A soft round light of a colour, r its radius
 function arcade_glow(x, y, r, color, alpha)
@@ -47,6 +47,12 @@ function arcade_count_place(x, y, wide, high, lined)
 // While the zoom moves all of them would be made every frame, so those there are are stretched until it rests.
 const arcade_ground_px = 512;
 const arcade_ground = {art: null, scale: 0, squares: new Map(), spare: []};
+
+pictures_keep(function () {
+    arcade_glows = {};
+    arcade_ground.squares.clear();
+    arcade_ground.spare.length = 0;
+});
 
 function arcade_ground_draw(art, m, x, y, paint = null)
 {
@@ -159,16 +165,14 @@ function arcade_ground_clear()
 
 function arcade_ground_square()
 {
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = arcade_ground_px;
+    const canvas = picture_canvas(arcade_ground_px, arcade_ground_px);
     return {draw: canvas.getContext('2d', {alpha: false}), i: 0, j: 0};
 }
 
 // A square canvas `size` px wide, painted once by `paint`
 function arcade_canvas(size, paint)
 {
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = size;
+    const canvas = picture_canvas(size, size);
     paint(canvas.getContext('2d'));
     return canvas;
 }

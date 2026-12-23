@@ -14,6 +14,10 @@ const train_gate_size = 250;
 const train_gate_fade = 60;
 // painted once: a track's pieces, the dome and the engine's light
 const train_paint = {pieces: new WeakMap(), dome: null, beam: null};
+pictures_keep(function () {
+    train_paint.dome = null;
+    train_paint.beam = null;
+});
 
 // Under all that flies: the rails, the way the train comes, the gates and the switches
 function train_render_ground()

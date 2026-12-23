@@ -97,10 +97,8 @@ function mission_plan_side()
     out.className = 'plan-side';
     const chart = document.createElement('div');
     chart.className = 'panel plan-map';
-    const map = document.createElement('canvas');
+    const map = picture_canvas(960, 620);
     map.id = 'local_navigation_canvas';
-    map.width = 960;
-    map.height = 620;
     map.className = 'local-chart';
     map.setAttribute('aria-label', 'Local flight map. Click a station, world gate, beacon or mining field to set a waypoint.');
     map.addEventListener('click', function (event) {

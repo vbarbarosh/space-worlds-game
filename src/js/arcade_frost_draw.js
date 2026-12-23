@@ -7,6 +7,12 @@ const frost_ice_paint = {shade: 0.4, piece: 800, plate: 470};
 let frost_ice = null;
 let frost_edge = null;
 let frost_still = null;
+pictures_keep(function () {
+    frost_ice = null;
+    frost_edge = null;
+    frost_still = null;
+    frost_shadow.art = null;
+});
 const frost_colors = {
     ink: '#0b1a2a', white: '#f2fdff', pale: '#c9f4ff', blue: '#8be9ff', deep: '#0a2f42', line: '#ff5baf', gold: '#ffd45e', mine: '#ffe9a8',
 };
@@ -37,9 +43,7 @@ function frost_ice_get()
     const [wide, high] = frost_ground.extent;
     const {shade} = frost_ice_paint;
     const random = visual_random_from_seed(5518);
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.ceil(wide*shade);
-    canvas.height = Math.ceil(high*shade);
+    const canvas = picture_canvas(Math.ceil(wide*shade), Math.ceil(high*shade));
     const draw = canvas.getContext('2d', {alpha: false});
     draw.scale(shade, shade);
     frost_ice_shade(draw, random, wide, high);
@@ -1245,9 +1249,7 @@ function frost_still_get()
     const wide = ctx.canvas.width;
     const high = ctx.canvas.height;
     if (!frost_still || (frost_still.width !== wide) || (frost_still.height !== high)) {
-        frost_still = document.createElement('canvas');
-        frost_still.width = wide;
-        frost_still.height = high;
+        frost_still = picture_canvas(wide, high);
         const draw = frost_still.getContext('2d');
         draw.scale(wide/W, high/H);
         frost_edges_draw(draw, 1, frost_edges.still);
@@ -1279,9 +1281,7 @@ function frost_edge_get()
     if (frost_edge && (frost_edge.width === wide) && (frost_edge.height === high)) {
         return frost_edge;
     }
-    frost_edge = document.createElement('canvas');
-    frost_edge.width = wide;
-    frost_edge.height = high;
+    frost_edge = picture_canvas(wide, high);
     const draw = frost_edge.getContext('2d');
     const random = visual_random_from_seed(77);
     const g = draw.createRadialGradient(wide/2, high/2, Math.min(wide, high)*0.42, wide/2, high/2, Math.hypot(wide, high)*0.52);

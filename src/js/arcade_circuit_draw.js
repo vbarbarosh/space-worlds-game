@@ -6,6 +6,7 @@
 const circuit_flicker = 16;
 // The storm shield's bubble, painted once (arcade_canvas)
 const circuit_paint = {bubble: null};
+pictures_keep(() => (circuit_paint.bubble = null));
 
 // Under the ships: the loop as it would close, the pylons, the links and the wire
 function circuit_render_ground()

@@ -6,6 +6,8 @@ function visual_random_from_seed(seed)
     };
 }
 
+pictures_keep(() => (world_visual_cache = []));
+
 function ensure_world_visuals(id)
 {
     if (world_visual_cache[id]) {
@@ -68,9 +70,7 @@ function sky_create_layers(out, id)
 // A soft round glow on a 64 px canvas, white at the core; a star's has two faint spikes across it
 function sky_glow_sprite(color, spikes)
 {
-    const canvas = document.createElement('canvas');
-    canvas.width = 64;
-    canvas.height = 64;
+    const canvas = picture_canvas(64, 64);
     const draw = canvas.getContext('2d');
     const g = draw.createRadialGradient(32, 32, 0, 32, 32, 32);
     g.addColorStop(0, color_with_alpha(color, spikes ? 0.55 : 0.6));
@@ -97,9 +97,7 @@ function sky_glow_sprite(color, spikes)
 // streamers; drawn twice the planet's size, the disc covering its middle
 function create_eclipse_corona()
 {
-    const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 512;
+    const canvas = picture_canvas(512, 512);
     const draw = canvas.getContext('2d');
     const r = 112;
     const random = visual_random_from_seed(9091);
@@ -197,9 +195,7 @@ function nebula_bake_detail(draw, id, box)
 
 function create_world_planet(id)
 {
-    const canvas = document.createElement('canvas');
-    canvas.width = 640;
-    canvas.height = 640;
+    const canvas = picture_canvas(640, 640);
     const draw = canvas.getContext('2d');
     const r = 279;
     const x = 320;

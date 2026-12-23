@@ -11,6 +11,7 @@ function frame(timestamp)
     const time0 = performance.now();
     // a step of the canvas's pixel ratio, if the frames call for one, before anything is drawn (js/resolution.js)
     resolution_frame(time0);
+    pictures_frame(time0);
     const interval = timestamp - last_frame;
     const dt = Math.min(0.033, (interval/1000) || 0.016);
     last_frame = timestamp;

@@ -16,6 +16,15 @@ let ball_light = null;
 const ball_wrecks = [];
 let ball_dusts = [];
 let ball_dust_art = null;
+// its glass scrap as pictures, for where many are drawn at once
+const ball_scrap_art = [];
+pictures_keep(function () {
+    ball_floor = null;
+    ball_light = null;
+    ball_wrecks.length = 0;
+    ball_dust_art = null;
+    ball_scrap_art.length = 0;
+});
 // when the last picture was drawn, and the time since then (s), by which dust is thrown up
 const ball_frame = {at: 0, dt: 0};
 // its drawings (src/sprites/worlds/obsidian/): how wide each is drawn (m)
@@ -109,9 +118,7 @@ function ball_floor_get()
         }
         slabs.push({points, x: v.x, y: v.y, tone: random(), turn: random()});
     }
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.ceil(wide*shade);
-    canvas.height = Math.ceil(high*shade);
+    const canvas = picture_canvas(Math.ceil(wide*shade), Math.ceil(high*shade));
     const draw = canvas.getContext('2d', {alpha: false});
     draw.scale(shade, shade);
     draw.fillStyle = ball_colors.floor;
@@ -1282,9 +1289,7 @@ function ball_render_pieces()
     }
 }
 
-// The pieces as pictures, for where many are drawn at once
-const ball_scrap_art = [];
-
+// One of the pieces as a picture
 function ball_scrap_stamp(x, y, a, n, size)
 {
     let art = ball_scrap_art[n];

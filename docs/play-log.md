@@ -187,6 +187,7 @@ Every event has `t` and `type`.
 | `card used` | arcade: the second wind saved you: `world`, `card` |
 | `module` | arcade: a module level taken out of the ship or put in at the depot, free (`src/js/arcade_power.js`): `world`, `module`, `way` (`out`, `in`), `level` (installed now), `power` (used now) |
 | `route` | arcade: the next world chosen at the break: `from`, `to`, `offered` (the worlds offered, names) |
+| `graphics` | the browser lost its graphics memory and every picture was painted again (`src/js/pictures.js`): `world`, `state` (the screen it came in) |
 | `death` | `world`, `cause` (`kind` as `taken_by`; for a shot `raider`, `weapon`, `elite`; for a ram `raider`, `elite`), `first_in_world` (in this game), `in_world_s`, `salvage`, `ship`, `flagship_alive` (its hull left, 0 to 1, or null) |
 | `won` | the arcade's last world cleared: `world`, `salvage` |
 

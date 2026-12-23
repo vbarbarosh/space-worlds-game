@@ -10,6 +10,10 @@ const worm_sand_ramp = [[0, 52, 27, 34], [0.4, 112, 68, 44], [0.62, 158, 101, 60
 let worm_desert = null;
 let worm_puff_art = null;
 let worm_puffs = [];
+pictures_keep(function () {
+    worm_desert = null;
+    worm_puff_art = null;
+});
 // when the last picture was drawn, and the time since then (s), by which dust is thrown up
 const worm_frame = {at: 0, dt: 0};
 // The ridge over the worm where it is under the sand, a layer after the other: colour, how far off its middle (m, at its
@@ -76,9 +80,7 @@ function worm_desert_get()
         }
     });
     const [wide, high] = worm_ground.extent;
-    worm_desert = document.createElement('canvas');
-    worm_desert.width = (wide + edge*2)/m;
-    worm_desert.height = (high + edge*2)/m;
+    worm_desert = picture_canvas((wide + edge*2)/m, (high + edge*2)/m);
     const draw = worm_desert.getContext('2d', {alpha: false});
     for (const [art, k] of [[tile, 1], [shade, shade_m/m]]) {
         const pattern = draw.createPattern(art, 'repeat');

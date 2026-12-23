@@ -44,6 +44,7 @@ const race_variants = ['sprint', 'slalom', 'loop'];
 // took it, the only ones that may hold it; held: the seconds held;
 // crashes and rock_hull: your hits on rocks and drifting debris since green, and the shield and hull they took
 const race = {id: null, world: -1, course: null, phase: 'idle', clock: 0, count: 0, racers: [], leash: 0, after: 0, place: 0, prize: 0, banner: 0, nudge: 0, tags: 0, box: null, title: '', ground: null, placed: false, holders: [], held: 0, crashes: 0, rock_hull: 0};
+pictures_keep(() => (race.ground = null));
 // the nearest point of the course to a raider, worked out in place every frame (race_keep_off)
 const race_near = {x: 0, y: 0};
 
@@ -1939,7 +1940,7 @@ function race_minimap_ground(w, h, ox, oy, k)
     if (g && (g.w === w) && (g.h === h) && (time - g.at < 1) && (time >= g.at)) {
         return g.canvas;
     }
-    const canvas = (g && (g.w === w) && (g.h === h)) ? g.canvas : document.createElement('canvas');
+    const canvas = (g && (g.w === w) && (g.h === h)) ? g.canvas : picture_canvas(w*2, h*2);
     canvas.width = w*2;
     canvas.height = h*2;
     race.ground = {canvas, w, h, at: time};

@@ -1,5 +1,6 @@
 // The view uses pre-rendered material sprites.
 const surface_asset_cache = new Map();
+pictures_keep(() => surface_asset_cache.clear());
 function color_from_shade(hex, amount)
 {
     const n = parseInt(hex.slice(1), 16);
@@ -15,9 +16,7 @@ function surface_asset(key, size, paint)
     if (out) {
         return out;
     }
-    const layer = document.createElement('canvas');
-    layer.width = size;
-    layer.height = size;
+    const layer = picture_canvas(size, size);
     const draw = layer.getContext('2d');
     draw.translate(size/2, size/2);
     paint(draw);

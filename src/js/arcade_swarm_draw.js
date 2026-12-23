@@ -25,7 +25,11 @@ const swarm_blossom_opens = 0.1;
 
 let swarm_atlas = null;
 let swarm_warden_art = null;
-const swarm_soft = {};
+let swarm_soft = {};
+pictures_keep(function () {
+    swarm_atlas = null;
+    swarm_soft = {};
+});
 // the bursts as they fade: {x, y, vx, vy, at, seed}
 let swarm_bursts = [];
 
@@ -35,9 +39,7 @@ function swarm_atlas_get()
     if (swarm_atlas) {
         return swarm_atlas;
     }
-    swarm_atlas = document.createElement('canvas');
-    swarm_atlas.width = swarm_turns*swarm_cell_px;
-    swarm_atlas.height = swarm_row_colors.length*2*swarm_cell_px;
+    swarm_atlas = picture_canvas(swarm_turns*swarm_cell_px, swarm_row_colors.length*2*swarm_cell_px);
     const draw = swarm_atlas.getContext('2d');
     for (const [i, [body, wing]] of swarm_row_colors.entries()) {
         for (let k = 0; k < swarm_turns*2; ++k) {

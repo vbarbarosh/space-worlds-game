@@ -129,15 +129,15 @@ function sprite_raster(name, color, px, part = 'body')
             shape.setAttribute('fill', color);
         }
     }
-    const raster = {ready: false, canvas: document.createElement('canvas')};
-    raster.canvas.width = px;
-    raster.canvas.height = px;
+    const raster = {ready: false, canvas: picture_canvas(px, px)};
     raster_by_px.set(px, raster);
     const image = new Image();
     image.onload = function () {
         sprite_raster_paint(raster.canvas.getContext('2d'), image, px, v.turned);
         raster.ready = true;
         v.fills[part] = v.fills[part] || sprite_fill(image, v.turned);
+        // (a scene that is held is drawn once more, with it)
+        performance_render_dirty = true;
     };
     image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`;
     return null;
@@ -341,9 +341,7 @@ function sprite_still_copy(raster, size, angle, t)
     if (w*h > sprite_still_budget/2) {
         return null;
     }
-    const canvas = document.createElement('canvas');
-    canvas.width = w;
-    canvas.height = h;
+    const canvas = picture_canvas(w, h);
     const draw = canvas.getContext('2d');
     draw.setTransform(a, b, c, d, w/2, h/2);
     draw.drawImage(raster, -size/2, -size/2, size, size);
@@ -391,6 +389,15 @@ function sprite_still_evict()
 const sprite_ghost_pool = [];
 const sprite_ghost_pool_size = 24;
 const sprite_ghost_side_max = 512;
+
+pictures_keep(function () {
+    for (const v of sprite_cache.values()) {
+        v?.rasters.clear();
+    }
+    sprite_still_copies.clear();
+    sprite_still_pixels = 0;
+    sprite_ghost_pool.length = 0;
+});
 
 function sprite_draw_ghost(name, color, length, x, y, angle, alpha)
 {
@@ -451,7 +458,7 @@ function sprite_ghost_copy(raster, size, angle, t)
     }
     let out = oldest;
     if (sprite_ghost_pool.length < sprite_ghost_pool_size) {
-        out = {canvas: document.createElement('canvas')};
+        out = {canvas: picture_canvas(side, side)};
         sprite_ghost_pool.push(out);
     }
     if ((out.canvas.width !== side) || (out.canvas.height !== side)) {

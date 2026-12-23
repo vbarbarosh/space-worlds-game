@@ -15,6 +15,12 @@ let map_auto_layers = new Set(map_layer_names);
 let chart_version = 0;
 let chart_packed_at = 0;
 let minimap_ground = null;
+pictures_keep(function () {
+    minimap_ground = null;
+    if (chart_grid) {
+        chart_grid.mask = null;
+    }
+});
 
 // Whether a map shows a layer: by hand once a switch was used, else what your task needs
 function map_layer(name)
@@ -182,9 +188,19 @@ function charting_tick()
         }
     }
     map_auto_layers = new Set(map_layers_for_task());
-    if (chart_pending && (state === 'navigation') && (nav_tab === 'local')) {
+    if (chart_pending && (state === 'navigation')) {
+        chart_repaint();
+    }
+}
+
+// The map on the open screen (the local map's, the mission plan's) painted once more: its icons are in, or its canvas
+// was lost (js/pictures.js)
+function chart_repaint()
+{
+    const map = (state === 'navigation') && document.getElementById('local_navigation_canvas');
+    if (map) {
         chart_pending = false;
-        render_navigation();
+        render_local_map_canvas(map);
     }
 }
 
@@ -198,7 +214,7 @@ function chart_mask()
     if (g.mask && (g.mask_version === chart_version)) {
         return g.mask;
     }
-    g.mask = g.mask || document.createElement('canvas');
+    g.mask = g.mask || picture_canvas(g.cols, g.rows);
     g.mask.width = g.cols;
     g.mask.height = g.rows;
     const draw = g.mask.getContext('2d');
@@ -580,9 +596,7 @@ function render_minimap()
     const key = `${campaign.world}:${gw}:${gh}:${world.w}:${world.h}:${fog_ready}`;
     const stale = !minimap_ground || (minimap_ground.key !== key) || ((minimap_ground.version !== chart_version) && (time - minimap_ground.at > 1));
     if (stale) {
-        const canvas = document.createElement('canvas');
-        canvas.width = gw*2;
-        canvas.height = gh*2;
+        const canvas = picture_canvas(gw*2, gh*2);
         const draw = canvas.getContext('2d');
         draw.scale(2, 2);
         render_chart_ground(draw, {x: 0, y: 0, w: world.w, h: world.h}, sx, sy, gw, gh, 0);

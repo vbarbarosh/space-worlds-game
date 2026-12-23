@@ -32,6 +32,8 @@ const escape_front_colors = [
 // fords, the licks, a shadow, the heat's curves and colours; the canvases the fire and the flash are painted on; and the
 // front's line of this frame
 const escape_art = {noise: null, slag: null, crust: null, licks: [], shadow: null, heat: null, stir: null, colors: null, front_colors: null, fire: null, flash: null, edge: new Float32Array(720), top: 0, rows: 0};
+// (escape_art_make makes all of it anew)
+pictures_keep(() => (escape_art.noise = null));
 
 // A number 0 to 1 of its own for each whole n: the same every frame
 function escape_dice(n)
@@ -79,8 +81,7 @@ function escape_noise_make(cells, octaves, seed)
 // A tile painted from the noise, through `paint(level, i, data)` for each of its pixels (level 0 to 1)
 function escape_tile_make(noise, paint)
 {
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 256;
+    const canvas = picture_canvas(256, 256);
     const draw = canvas.getContext('2d');
     const image = draw.createImageData(256, 256);
     for (let i = 0; i < noise.length; ++i) {
@@ -126,7 +127,7 @@ function escape_art_make()
     escape_art.shadow = escape_shadow_make();
     escape_art.crust = escape_tile_make(escape_noise_make(6, 3, 1871), escape_crust_paint);
     for (const v of ['fire', 'flash']) {
-        const canvas = document.createElement('canvas');
+        const canvas = picture_canvas(1, 1);
         escape_art[v] = {canvas, draw: canvas.getContext('2d'), image: null, pixels: null};
     }
 }
@@ -155,9 +156,7 @@ function escape_colors_make(points)
 // One lick of flame lying to the east, 160 × 80: its root hot and wide, its tip red, bent by its own seed
 function escape_lick_make(seed)
 {
-    const canvas = document.createElement('canvas');
-    canvas.width = 160;
-    canvas.height = 80;
+    const canvas = picture_canvas(160, 80);
     const draw = canvas.getContext('2d');
     const random = visual_random_from_seed(seed);
     const [bend, turn, fork] = [4 + random()*5, random()*6.28, 0.35 + random()*0.3];
@@ -187,9 +186,7 @@ function escape_lick_make(seed)
 // little narrower at its end, its edges soft
 function escape_shadow_make()
 {
-    const canvas = document.createElement('canvas');
-    canvas.width = 256;
-    canvas.height = 64;
+    const canvas = picture_canvas(256, 64);
     const draw = canvas.getContext('2d');
     const g = draw.createLinearGradient(0, 0, 256, 0);
     g.addColorStop(0, 'rgba(5, 7, 18, 1)');

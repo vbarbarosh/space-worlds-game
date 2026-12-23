@@ -4,6 +4,7 @@
 // stamped, a few calls a frame.
 const hull_light_color = '#ffc27a';
 const shield_bubbles = new Map();
+pictures_keep(() => shield_bubbles.clear());
 
 // Over the ships (render, after your ship): the hulls the newest blasts light, and the shield bubbles
 function render_hull_light()
@@ -87,8 +88,7 @@ function shield_bubble(color)
 {
     let v = shield_bubbles.get(color);
     if (!v) {
-        v = document.createElement('canvas');
-        v.width = v.height = 128;
+        v = picture_canvas(128, 128);
         const draw = v.getContext('2d');
         const g = draw.createRadialGradient(64, 64, 0, 64, 64, 64);
         g.addColorStop(0, color_with_alpha(color, 0));

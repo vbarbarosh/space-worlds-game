@@ -466,3 +466,22 @@ its edges and says each thing once, in the least room and for the least time.
 - Where it lives: `src/js/hud.js`, `src/css/hud-ui.css`, the layout section of
   `src/css/ui-kit.css`; `bin/layout-check` holds the crowded screen (`crowded`:
   an arrival in a fight with a burst of news) to it.
+
+## A picture that is kept can be lost
+
+What is costly to draw is painted once, on a canvas of its own, and copied from
+there: the skies, the planets, each ship at its size, the grounds. A browser can
+lose all of these at once (the graphics driver starts anew, the computer wakes
+from its sleep, the browser's graphics process dies), and gives the canvases
+back blank.
+
+- A canvas that is kept is made by `picture_canvas`, and the script that keeps it
+  says in `pictures_keep` how to drop it. After a loss all of them are dropped, and
+  each is painted again as it is next drawn.
+- A picture is never the only place where something is kept: what lies on a ground
+  for good is in a list, and is painted into the new ground from there.
+- A screen that is not drawn each frame paints its canvas again as well
+  (`chart_repaint`, `arsenal_repaint`).
+- Where it lives: `src/js/pictures.js`. `bin/play-check pictures-lost` takes every
+  canvas away, in each world and on the screens that stand still, and names whoever
+  draws out of a blank one.

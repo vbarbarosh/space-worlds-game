@@ -22,9 +22,7 @@ function render_nebula_layer(id, sky)
         const pad = Math.max(360, Math.ceil(Math.max(world.w, world.h)*0.025));
         const ratio = 0.5;
         const box = nebula_box(sky, pad);
-        const layer = document.createElement('canvas');
-        layer.width = Math.ceil((box.right - box.left)*ratio);
-        layer.height = Math.ceil((box.bottom - box.top)*ratio);
+        const layer = picture_canvas(Math.ceil((box.right - box.left)*ratio), Math.ceil((box.bottom - box.top)*ratio));
         const draw = layer.getContext('2d');
         draw.scale(ratio, ratio);
         draw.translate(-box.left, -box.top);
@@ -82,6 +80,10 @@ function render_nebula_layer(id, sky)
 // costs the software canvas a third of a scaled one. The parallax moves it a fraction of a pixel a frame; it is drawn
 // again when it takes the window past the margin. u, v: the copy's corner from the layer's, in device pixels.
 let nebula_copy = null;
+pictures_keep(function () {
+    nebula_layers.clear();
+    nebula_copy = null;
+});
 
 function nebula_copy_for(layer, t, u, v)
 {
@@ -92,7 +94,7 @@ function nebula_copy_for(layer, t, u, v)
         return c;
     }
     const margin = 128;
-    const out = (c && (c.canvas.width === w + margin*2) && (c.canvas.height === h + margin*2)) ? c : {canvas: document.createElement('canvas')};
+    const out = (c && (c.canvas.width === w + margin*2) && (c.canvas.height === h + margin*2)) ? c : {canvas: picture_canvas(w + margin*2, h + margin*2)};
     out.canvas.width = w + margin*2;
     out.canvas.height = h + margin*2;
     out.layer = layer;
@@ -369,13 +371,13 @@ function hostile_shot_color(color)
 
 // A soft round glow in one colour, drawn once and stamped under every shot, flash and hit of that colour
 const shot_glows = new Map();
+pictures_keep(() => shot_glows.clear());
 
 function shot_glow(color)
 {
     let v = shot_glows.get(color);
     if (!v) {
-        v = document.createElement('canvas');
-        v.width = v.height = 64;
+        v = picture_canvas(64, 64);
         const draw = v.getContext('2d');
         const g = draw.createRadialGradient(32, 32, 0, 32, 32, 32);
         g.addColorStop(0, color_with_alpha(color, 0.85));
