@@ -60,7 +60,7 @@ function pack_form(squad)
     if ((arcade_level() === 0) && (arcade.wave < 2)) {
         return;
     }
-    const members = squad.filter(v => pack_types.includes(v.type) && !v.elite && !v.guard && !v.lurk && !v.anchor && !v.event_goal);
+    const members = squad.filter(v => pack_types.includes(v.type) && !v.elite && !v.guard && !v.lurk && !v.anchor);
     if (members.length < pack_least) {
         return;
     }

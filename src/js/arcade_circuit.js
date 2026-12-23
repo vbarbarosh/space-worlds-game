@@ -180,9 +180,6 @@ const circuit_colors = {wire: '#8d9cff', core: '#e8edff', near: '#6cf8ec', gold:
 arcade_tasks[circuit_world] = {
     wave_start: circuit_wave_start,
     update: circuit_update,
-    // the crowd comes by its own clock (circuit_crowd_update), not by the director's squadrons
-    source: circuit_no_squadron,
-    crest_due: circuit_no_crest,
     share: circuit_share,
     card: circuit_card,
     banner: circuit_banner,
@@ -203,8 +200,6 @@ arcade_tasks[circuit_world] = {
     resume: circuit_resume,
     // it can begin a run, as Nova Forge can (arcade_route_firsts)
     steps: [0, 6],
-    events: [],
-    one_way: true,
     duel: {
         kind: 'circuit',
         line: 'NO GUN OPENS IT · CLOSE A LOOP ROUND IT, THEN FIRE',
@@ -230,16 +225,6 @@ arcade_tasks[circuit_world] = {
     draw: {ground: circuit_render_ground, over: circuit_render_over, top: circuit_render_top, light: circuit_render_light, marks: circuit_render_marks, map: circuit_render_map},
     sound: circuit_sound_watch,
 };
-
-function circuit_no_squadron()
-{
-    return {size: 0};
-}
-
-function circuit_no_crest()
-{
-    return false;
-}
 
 function circuit_rules()
 {
@@ -358,7 +343,6 @@ function circuit_wave_start(n)
     s.cutter_left = 3;
     s.gold_left = 3;
     s.bolt = null;
-    spawn_left = 0;
     if (!through) {
         Object.assign(s, {t: 0, chain: [], strikes: [], snapped: null, struck: null, lesson: (n > 1) ? 9 : 0});
         Object.assign(player, {x: circuit_start.x, y: circuit_start.y, vx: 0, vy: 0, angle: 0});

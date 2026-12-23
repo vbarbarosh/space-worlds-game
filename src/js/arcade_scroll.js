@@ -1,18 +1,17 @@
 // The Arcade's second kind, Scroll (the menu's Arcade row: Free or Scroll, T turns it): the same run of eight worlds,
 // lives, depot and builds, flown on a screen that moves on by itself. Each world scrolls one way, forward (up the
-// screen), back (down it), left or right (arcade_scroll_lanes), along a straight lane 12 to 16 km long, the world
-// stretched along it (arcade_world_extent) with its rocks and caches spread along the way; your ship flies anywhere
-// inside the view, and the back edge pushes it on. The screen moves at one speed from the lane's start to its end
-// (the author, 2026-10-19: "the scroll speed should always be the same"). The raiders come from ahead, past the front
-// edge, and fire only from inside the view; once in, none leaves it (the back edge carries it on). Wave 1 comes over
-// the lane's first half, wave 2 over its second, each as the screen reaches it, the raiders of the one before still
-// fighting. What comes along a lane and how a world ends, its flagship before the lane's end, is arcade_base.js: Scroll
-// built up again from its base, a layer at a time. No portals on a lane (they would throw you out of the view). The
-// depot comes between worlds only. With no shelter to fly back to, the radiation lining refills along the way.
+// screen), back (down it), left or right (arcade_scroll_lanes), along a straight lane 16 to 19 km long (arcade_shapes),
+// the world stretched along it (arcade_world_extent) with its rocks and caches spread along the way; your ship flies
+// anywhere inside the view, and the back edge pushes it on. The screen moves at one speed from the lane's start to its
+// end. The raiders come from ahead, past the front edge, and fire only from inside the view; once in, none leaves it
+// (the back edge carries it on). Wave 1 comes over the lane's first half, wave 2 over its second, each as the screen
+// reaches it, the raiders of the one before still fighting. What comes along a lane and how a world ends, its flagship
+// at the lane's end, is arcade_base.js. No portals on a lane (they would throw you out of the view). The depot comes
+// between worlds only. With no shelter to fly back to, the radiation lining refills along the way.
 
 // The kinds as the menu names them, and the line under the cards
 const arcade_kinds = {
-    free: {name: 'Free', note: 'Fly anywhere in the world; raiders come from every side; the station is the depot.'},
+    free: {name: 'Free', note: 'Fly anywhere; every world is a game of its own; a depot between worlds.'},
     scroll: {name: 'Scroll', note: 'The screen moves on at one speed; raiders that chase you and raiders that pass; a depot between worlds.'},
 };
 // The ways a lane goes, as a heading on the screen
@@ -48,14 +47,12 @@ const arcade_scroll_pace = 72;
 // raider shots a minute and no hull lost)
 const arcade_scroll_busy = 0.5;
 const arcade_scroll_busy_crowd = 4;
-// A formation (arcade_scroll_formation): the share of a lane's squadrons that come as one, as a line sweeping across
-// the screen or as a V flying down the lane through it, and how fast each crosses the screen, m a second; its places
-// this many m apart
-const arcade_scroll_formations = 0.6;
+// A formation (arcade_scroll_formation), a line sweeping across the screen or a V flying down the lane through it: how
+// fast each crosses the screen, m a second; its places this many m apart
 const arcade_scroll_sweep = 170;
 const arcade_scroll_dive = 150;
 const arcade_scroll_rank = 85;
-// A wave of a lane's stretch is the wave of a world in Free times its stretch over this many m: the raiders and what
+// A wave of a lane's stretch is a wave's raiders (arcade_wave_size) times the stretch over this many m: they and what
 // they drop keep a run's income near Free's (over 2.15 km, a wave's raiders when the lanes were short, it was 2.5
 // times as much); at 2400 (30% more raiders) the bot lost 7 runs of 8, in the middle worlds too
 const arcade_scroll_wave_m = 3100;
@@ -72,11 +69,9 @@ const arcade_scroll_ahead = 1400;
 // A squadron waits while this many raiders are alive on a lane (in Free, 14): with no open space to spread them out
 // in, a wave comes as a stream, not all at once (the bot lost Obsidian's and Eclipse's first waves to 17 at once)
 const arcade_scroll_crowd = 12;
-// The view never empties (the author, 2026-10-19: "killing them is fun, but when there are none it is boring", "as if
-// I went out for a walk"): while fewer raiders than the floor (arcade_scroll_floor) are in play before the screen
-// reaches its stretch's end, the wave's next squadron comes at once, at most this many s after the last, whatever
-// the distance flown. The wave's raiders stay as many as they were: no reinforcements (the author: "the number of
-// enemies should be fixed", not "the faster you work, the more work you are given")
+// The view never empties, for an empty one is dull: while fewer raiders than the floor (arcade_scroll_floor) are in play
+// before the screen reaches its stretch's end, the wave's next squadron comes at once, at most this many s after the
+// last, whatever the distance flown; the wave's raiders never run out before that (arcade_base_update)
 const arcade_scroll_floor_base = 3;
 const arcade_scroll_floor_gap = 2;
 // A raider on a lane reloads this many times slower: every one of them is in the view, within reach of its gun, where
@@ -263,29 +258,13 @@ function arcade_scroll_refill_in()
     return (next > arcade_scroll.length) ? null : (next - arcade_scroll.s)/arcade_scroll.pace;
 }
 
-// Whether wave n may begin (arcade_update): off a lane always; on one, once the screen has come to where the wave
-// before it ended, so the flagship's wave waits for the lane's end
-function arcade_scroll_ready(n)
-{
-    return !arcade_scroll_on() || (arcade_scroll.s >= arcade_scroll_end(n - 1));
-}
-
 // The next wave of a lane comes as the screen reaches its stretch (arcade_update), whether the one before is down or
-// not: its raiders still fight on; or sooner, when the one before has sent all its own and the view runs short of
-// raiders (arcade_scroll_floor), so a quick pilot does not fly an empty stretch to it (the author's screenshot: "Wave
-// clear: the screen moves on to the next" over an empty screen). Not the flagship's: it waits for the lane's end; nor
-// in the run's last world, whose second wave is the run's strongest raiders and meets Eclipse's hole on the way:
-// brought on before it, the bot lost every run of 8 there. True when it came
+// not: its raiders still fight on, and they never run out before it (arcade_base_update). True when it came
 function arcade_scroll_waves()
 {
-    if (!arcade_scroll_on() || (arcade.wave >= arcade_waves)) {
+    if (!arcade_scroll_on() || (arcade.wave >= arcade_waves) || (arcade_scroll.s < arcade_scroll_end(arcade.wave))) {
         return false;
     }
-    const early = (spawn_left <= 0) && (arcade.wave + 1 < arcade_waves) && (arcade_level() < arcade_worlds - 1) && (enemies.filter(v => v.hp > 0).length < arcade_scroll_floor());
-    if ((arcade_scroll.s < arcade_scroll_end(arcade.wave)) && !early) {
-        return false;
-    }
-    arcade.pause = 0;
     arcade_wave_start(arcade.wave + 1);
     return true;
 }
@@ -312,8 +291,8 @@ function arcade_scroll_floor()
     return arcade_scroll_floor_base + (arcade.wave - 1);
 }
 
-// A lane's wave is short of raiders: fewer than its floor in play, and the screen not yet at its stretch's end (the
-// flagship's wave as in Free)
+// A lane's wave is short of raiders: fewer than its floor in play, and the screen not yet at its stretch's end; the
+// flagship's wave never is
 function arcade_scroll_short(alive)
 {
     if (!arcade_scroll_on() || (arcade.wave < 1) || (arcade.wave >= arcade_waves)) {
@@ -322,15 +301,12 @@ function arcade_scroll_short(alive)
     return (alive < arcade_scroll_floor()) && (arcade_scroll.s < arcade_scroll_end(arcade.wave));
 }
 
-// A squadron as a formation on a lane (arcade_squad_form), arcade_scroll_formations of the time; false when it comes
-// as it would anyway. A sweep: a line coming in at one side of the screen's front half and flying across it to the
-// other; a V: its point ahead, flying down the lane through the screen against its way. Each raider fires as it does
-// anywhere; the formation keeps its places, and a raider of it is gone once it has flown out of the view.
-function arcade_scroll_formation(type, size, elite, mix, always = false)
+// A squadron as a formation on a lane (arcade_base_squad). A sweep: a line coming in at one side of the screen's front
+// half and flying across it to the other; a V: its point ahead, flying down the lane through the screen against its way.
+// Each raider fires as it does anywhere; the formation keeps its places, and a raider of it is gone once it has flown
+// out of the view.
+function arcade_scroll_formation(type, size, elite)
 {
-    if (!always && (Math.random() >= arcade_scroll_formations)) {
-        return false;
-    }
     const view = arcade_scroll_view();
     const way = arcade_scroll.way;
     function place(along, across) {
@@ -340,11 +316,10 @@ function arcade_scroll_formation(type, size, elite, mix, always = false)
     const side = (Math.random() < 0.5) ? -1 : 1;
     const row = view.h*rand(0.15, 0.7);
     for (let i = 0; i < size; ++i) {
-        const kind = (mix && (i % 2 === 1)) ? mix : type;
         // the V's places: its point, then left and right of it, a rank back each
         const k = Math.ceil(i/2)*((i % 2) ? -1 : 1);
         const p = sweep ? place(row, side*(view.w + 60 + i*arcade_scroll_rank)) : place(view.h + 120 + Math.abs(k)*arcade_scroll_rank*0.8, k*arcade_scroll_rank);
-        const enemy = arcade_squad_warp(kind, p.x, p.y, i);
+        const enemy = arcade_squad_warp(type, p.x, p.y, i);
         // its own way over the screen's, in the world
         const rx = sweep ? -way.y*-side*arcade_scroll_sweep : -way.x*arcade_scroll_dive;
         const ry = sweep ? way.x*-side*arcade_scroll_sweep : -way.y*arcade_scroll_dive;
@@ -353,7 +328,6 @@ function arcade_scroll_formation(type, size, elite, mix, always = false)
             arcade_elite_make(enemy);
         }
     }
-    return true;
 }
 
 // A formation's raider on a lane (arcade_role_steer): flies the screen's way at its pace and its own across it, at
@@ -380,8 +354,8 @@ function arcade_scroll_squad_due()
     return spawn_left > (arcade.wave_total || 0)*(1 - progress) - 0.5;
 }
 
-// How many raiders a wave of a lane brings: the world's wave in Free (base) times its stretch over arcade_scroll_wave_m;
-// the flagship's wave as in Free
+// How many raiders a wave of a lane brings: the world's wave (base: arcade_wave_size) times its stretch over
+// arcade_scroll_wave_m; the flagship's wave, and any off a lane, as they are
 function arcade_scroll_wave_size(n, base)
 {
     if (!arcade_scroll_on() || (n >= arcade_waves)) {

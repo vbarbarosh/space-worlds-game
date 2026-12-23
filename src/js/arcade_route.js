@@ -87,14 +87,13 @@ function arcade_route_offers()
     return [lowest, other].sort((a, b) => world_tier(a) - world_tier(b));
 }
 
-// What a world asks of you, as the route card and the depot say it: in Free its task, or its waves; its raiders' gun,
-// its rules; the step it comes at is the next one unless given
+// What a world asks of you, as the route card and the depot say it: in Free its task (null on a lane), its raiders'
+// gun, its rules; the step it comes at is the next one unless given
 function arcade_route_card(world, step = arcade.active ? arcade.route.length : 0)
 {
-    const task = (!arcade_lane_kind() && arcade_tasks[world]) || null;
-    const waves = {title: 'Beat the waves', line: `${arcade_free_waves} waves of raiders round the depot, the flagship in the last.`};
+    const task = arcade_lane_kind() ? null : arcade_tasks[world];
     return {
-        task: arcade_lane_kind() ? null : task?.about || waves,
+        task: task ? task.about : null,
         gun: arcade_route_guns[task?.gun?.(step) || worlds[world].weapon] || '',
         rules: task?.rules?.(step) || world_rules[world].summary.split(' · '),
     };

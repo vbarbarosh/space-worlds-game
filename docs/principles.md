@@ -412,8 +412,8 @@ place to fall back to.
 - Not for a Wanted pilot: that world's station refuses docking and its guards
   attack on sight; the shelter is a neighbour's station, where the fine is
   paid ([goals.md](goals.md#reputation)).
-- The arcade has no shelter. Its depot raises a shield while raiders are near
-  and opens only once they are cleared (`src/js/depot_shield.js`).
+- The arcade has no shelter: its depot opens between two worlds, never within
+  one.
 - Where it lives: `station_shelter` in `src/js/worlds.js`; its uses in
   `src/js/navigation.js`, `src/js/expedition.js`, `src/js/mining.js`.
 

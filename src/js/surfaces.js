@@ -721,8 +721,8 @@ function render_world_station()
     if (!drawn) {
         ctx.drawImage(asset.layer, station.x - box/2, station.y - box/2, box, box);
     }
-    depot_shield_draw();
-    world_label(station.x, station.y + station_size/2 + 70, arcade.active ? 'DEPOT' : w.station.toUpperCase(), arcade.active ? (arcade_depot_closed() ? (arcade_depot_over() ? 'Closed' : 'Opens between worlds') : depot_shield_up() ? 'Shielded · clear the raiders' : 'R repairs and weapons') : 'Station · R dock', w.accent);
+    const [name, line] = arcade.active ? ['DEPOT', arcade_depot_over() ? 'Closed' : 'Opens between worlds'] : [w.station.toUpperCase(), 'Station · R dock'];
+    world_label(station.x, station.y + station_size/2 + 70, name, line, w.accent);
     ctx.restore();
 }
 

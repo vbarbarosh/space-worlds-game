@@ -339,7 +339,6 @@ part of the game has to call for most of these.
 | `life_lost`, `life_gained` | a life lost in the arcade, and one won back |
 | `wave_start` | the arcade's next wave begun |
 | `crest` | a wave's crest breaking (`src/js/arcade_pace.js`) |
-| `wave_clear` | a wave cleared, its breather begun |
 | `swarm_hatch`, `swarm_hum`, `swarm_screech`, `swarm_dive`, `swarm_step`, `swarm_wing` | Verdant's swarm in the arcade's Free kind (`src/js/arcade_swarm.js`, `src/js/arcade_swarm_sound.js`): a hive's husk creaking and bursting as it lets a swarm out; the swarm's wings, a loop from where it is, louder with how many are close, higher as they fly faster; its cry as it has seen you; its wings past your head as it strikes; the ring round you a step closer, higher with each; the great moth folding its wings |
 | `swarm_light`, `swarm_pop`, `swarm_note`, `swarm_fire`, `swarm_boom` | the same swarm's fires: your turbo's flame taking hold; each thornling's burst, dry and short; a note each few of them, up the scale; the fire's roar, a loop as loud as many burn; and a large one's end |
 | `swarm_bloom`, `swarm_hive`, `swarm_thorns`, `swarm_feed`, `swarm_sting` | what else is there: a ripe blossom going up; a hive burning down with what lives in it; its thorns, its hide drawn tight for 0.6 s and loosed; a swarm eating a blossom bare; a sting |

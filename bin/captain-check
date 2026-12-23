@@ -38,7 +38,6 @@ const answered_commands = [
     {args: ['news'], begin: 'NEWS'},
     {args: ['autopilot', 'off'], begin: 'Autopilot off.'},
     {args: ['autopilot', 'on'], begin: 'Autopilot on.'},
-    {args: ['dock'], begin: 'Only in the arcade.'},
     {args: ['wait', '1'], begin: 'WAIT ENDED after 1s'},
     {args: ['shot'], begin: path.join(copy_dir, 'data', 'agent', 'shots')},
 ];

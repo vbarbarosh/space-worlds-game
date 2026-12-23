@@ -1,12 +1,11 @@
-// The arcade's streak and grazes (the author, 2026-11-01: "make the slide mode more addictive", then "make the arcade
-// mode more addictive"). The combo of a kill made within 4 s of the last stops at ×8 out of the arcade; in an arcade run,
-// Free or Scroll, it keeps climbing as a streak: past ×8, one more × every streak_step kills, with no ceiling, so a long
-// streak is something to keep and a hit breaks it. Its time stands still between two waves (arcade.pause: Free's
-// breather after a crest is longer than the combo's 4 s), and in Ion Reach's circuit while a wire is tied. Every streak_marks kills a banner and a bonus; a streak of
-// streak_lost_shown or more lost says so. A raider's shot that just misses you, passing within streak_graze_band m of
-// what it would hit, is a graze: a few points times the combo, and the combo's 4 s held for at least streak_graze_hold,
-// so flying close to the fire keeps a streak alive. The world's longest streak and its grazes go to its cleared screen
-// (arcade_rank.js).
+// The arcade's streak and grazes. The combo of a kill made within 4 s of the last stops at ×8 out of the arcade; in an
+// arcade run, Free or Scroll, it keeps climbing as a streak: past ×8, one more × every streak_step kills, with no
+// ceiling, so a long streak is something to keep and a hit breaks it. Its time stands still while a world's task has
+// something on its way (arcade_tasks: held; in Ion Reach a wire tied). Every streak_marks kills a banner and a bonus; a
+// streak of streak_lost_shown or more lost says so. A raider's shot that just misses you, passing within
+// streak_graze_band m of what it would hit, is a graze: a few points times the combo, and the combo's 4 s held for at
+// least streak_graze_hold, so flying close to the fire keeps a streak alive. The world's longest streak and its grazes
+// go to its cleared screen (arcade_rank.js).
 
 // past ×8, one more × every this many kills of the streak
 const streak_step = 10;
@@ -72,11 +71,10 @@ function streak_world_start()
     streak.grazes = 0;
 }
 
-// Whether the combo's time stands still: between two waves of an arcade run, and while a world's task has something on its
-// way (arcade_tasks): a loop, a train
+// Whether the combo's time stands still: while a world's task has something on its way (arcade_tasks): a loop, a train
 function streak_held()
 {
-    return streak_on() && ((arcade.pause > 0) || !!arcade_task()?.held?.());
+    return streak_on() && !!arcade_task()?.held?.();
 }
 
 // Each raider shot that did not hit you this frame, in the arcade (update): one that came within streak_graze_band of

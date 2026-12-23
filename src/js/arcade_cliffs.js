@@ -20,6 +20,8 @@ const cliff_hull = 180;
 // The fall zone: from the cliff's middle out past its face for this far (m), as wide as the cliff at its foot and this
 // much wider each side at its far end
 const cliff_reach = 520;
+// no cliff this close to the depot (m from its edge)
+const cliff_keep = 360;
 const cliff_spread = 130;
 // the rumble between the crack giving way and the fall (s): long enough to see, too short for a raider to get out;
 // then the fall runs down its zone at this pace (m/s), from the foot to the far end in a third of a second
@@ -53,7 +55,7 @@ const cliff_aim_margin = 60;
 const cliff_colors = {dark: '#22100a', face: '#5a2f1c', top: '#8f4f2c', rim: '#e39a5c', crack: '#ffd16e', warn: '#ff8a3d', fall: '#ff5a3d'};
 
 // Dustfall's cliffs for its lane, the same every visit (their own seed): along it, either side in turn, each falling
-// across it, clear of the depot's shield, the portals and each other, its rubble's places on the map; the ore rocks under
+// across it, clear of the depot, the portals and each other, its rubble's places on the map; the ore rocks under
 // a cliff and down its fall go, and the drifting pieces in it
 function cliffs_generate()
 {
@@ -65,7 +67,7 @@ function cliffs_generate()
     const random = visual_random_from_seed(6151);
     const mode = arcade_mode();
     const hp = Math.round(cliff_hull*mode.hull*(1 + mode.growth*arcade_level()));
-    const keep = [{x: station.x, y: station.y, r: depot_shield_radius + 300}, ...[...portals, ...world_gates, ...beacons].map(v => ({x: v.x, y: v.y, r: (v.r || 0) + 250}))];
+    const keep = [{x: station.x, y: station.y, r: station_size/2 + cliff_keep}, ...[...portals, ...world_gates, ...beacons].map(v => ({x: v.x, y: v.y, r: (v.r || 0) + 250}))];
     // or the world's map file's (map_files.js)
     const edited = map_file_cliffs(hp);
     for (let i = 0; !edited && (i < cliff_count); ++i) {

@@ -193,8 +193,6 @@ const worm_colors = {sand: '#d9a066', dust: '#c98d57', line: '#ffcf7a', gold: '#
 arcade_tasks[worm_world] = {
     wave_start: worm_wave_start,
     update: worm_update,
-    source: worm_no_squadron,
-    crest_due: worm_no_crest,
     share: worm_share,
     card: worm_card,
     banner: worm_banner,
@@ -212,8 +210,6 @@ arcade_tasks[worm_world] = {
     wave_over: worm_wave_over,
     kept: worm_kept,
     resume: worm_resume,
-    events: [],
-    one_way: true,
     steer: worm_steer,
     plate: worm_plate,
     art: worm_art,
@@ -248,16 +244,6 @@ arcade_tasks[worm_world] = {
         down: ['THE WORM HAS SWALLOWED THE SAWTOOTH', 'THE DUNES ARE YOURS'],
     },
 };
-
-function worm_no_squadron()
-{
-    return {size: 0};
-}
-
-function worm_no_crest()
-{
-    return false;
-}
 
 function worm_rules()
 {
@@ -344,7 +330,6 @@ function worm_wave_start(n)
     const s = worm_run;
     const through = (n > 1) && (s.stage === n - 1);
     s.stage = n;
-    spawn_left = 0;
     if (!through) {
         Object.assign(s, {t: 0, herd: [], line: [], meal: null, meals: [], worm: worm_new(worm_start.x + 900, worm_start.y + 500, Math.PI)});
         Object.assign(player, {x: worm_start.x, y: worm_start.y, vx: 0, vy: 0, angle: 0, swallowed: 0});

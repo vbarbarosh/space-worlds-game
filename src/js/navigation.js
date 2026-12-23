@@ -501,7 +501,7 @@ function finish(won)
 // The gate's name and status, `y` below its centre
 function world_gate_label(world_gate, y)
 {
-    // the arcade moves on by clearing waves, not through gates
+    // the arcade moves on from the depot, not through gates
     if (arcade.active) {
         return;
     }

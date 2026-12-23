@@ -177,8 +177,6 @@ const ball_ends = 4.2;
 arcade_tasks[ball_world] = {
     wave_start: ball_wave_start,
     update: ball_update,
-    source: ball_no_squadron,
-    crest_due: ball_no_crest,
     share: ball_share,
     card: ball_card,
     banner: ball_banner,
@@ -196,8 +194,6 @@ arcade_tasks[ball_world] = {
     wave_over: ball_wave_over,
     kept: ball_kept,
     resume: ball_resume,
-    events: [],
-    one_way: true,
     ram: ball_ram,
     draws_in: ball_draws_in,
     held: ball_held,
@@ -228,16 +224,6 @@ arcade_tasks[ball_world] = {
         down: ['THE IRON STAIR IS SCRAP', 'AND ALL THE REST WITH IT'],
     },
 };
-
-function ball_no_squadron()
-{
-    return {size: 0};
-}
-
-function ball_no_crest()
-{
-    return false;
-}
 
 function ball_rules()
 {
@@ -322,7 +308,6 @@ function ball_wave_start(n)
     const s = ball_run;
     const through = (n > 1) && (s.stage === n - 1);
     s.stage = n;
-    spawn_left = 0;
     if (!through) {
         Object.assign(s, {t: 0, blocks: [], flying: [], blow: null, blows: [], alarm: (n > 1) ? 0.001 : 0});
         Object.assign(player, {x: ball_start.x + ((n > 1) ? 260 : 0), y: ball_start.y, vx: 0, vy: 0, angle: 0});

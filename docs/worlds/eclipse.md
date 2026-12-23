@@ -23,7 +23,7 @@ railguns.
 
 - ![The planet Eclipse, a world in shadow](eclipse/planet-eclipse.svg) **The planet.** A dark world under a burning ring.
 - ![Last Light Citadel, the station](eclipse/station.svg) **Last Light Citadel.** A citadel of the void, the last light out here.
-- ![A black hole](eclipse/black-hole.svg) **Black holes.** They bend every shot, sling a ship that passes close and swallow the raiders you lead into them.
+- ![A black hole](eclipse/black-hole.svg) **Black holes.** They bend every shot and swallow the raiders you lead into them; on a Scroll lane they sling a ship that passes close, too.
 - ![A rock](eclipse/asteroid-1.svg) **Rocks.** Dark glass.
 - ![A rich rock](eclipse/asteroid-rich-1.svg) **Rich rocks.** Veined with the world's resource.
 - ![A void monument](eclipse/scenery-1.svg) **Void monuments.** Broken shapes drifting far behind.
@@ -32,9 +32,9 @@ railguns.
 
 ![A black hole in the dark](eclipse/black-hole.jpg)
 
-**The black hole.** Its pull bends your shots and the raiders' alike.
-Skim its edge to be flung onwards, or lead the raiders close enough that
-it takes them. Never touch the core.
+**The black hole.** Its pull bends your shots and the raiders' alike. Lead
+the raiders close enough and it takes them; on a Scroll lane, skim its edge
+to be flung onwards. Never touch the core.
 
 ![Last Light Citadel close up](eclipse/station.jpg)
 

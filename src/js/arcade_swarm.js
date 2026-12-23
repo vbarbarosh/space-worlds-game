@@ -198,9 +198,6 @@ const swarm_colors = {green: '#a4ff6a', violet: '#d79bff', gold: '#ffd45e', hot:
 arcade_tasks[swarm_world] = {
     wave_start: swarm_wave_start,
     update: swarm_update,
-    // the raiders come by their own clock (swarm_raiders_update), not by the director's squadrons
-    source: swarm_no_squadron,
-    crest_due: swarm_no_crest,
     share: swarm_share,
     card: swarm_card,
     banner: swarm_banner,
@@ -221,8 +218,6 @@ arcade_tasks[swarm_world] = {
     fit: swarm_fit,
     kept: swarm_kept,
     resume: swarm_resume,
-    events: [],
-    one_way: true,
     // its raiders of another kind, the wardens (arcade_tasks)
     steer: swarm_steer,
     plate: swarm_plate,
@@ -254,16 +249,6 @@ arcade_tasks[swarm_world] = {
         down: ['THE THORN BEETLE IS DOWN', 'THE VALLEY IS YOURS'],
     },
 };
-
-function swarm_no_squadron()
-{
-    return {size: 0};
-}
-
-function swarm_no_crest()
-{
-    return false;
-}
 
 function swarm_rules()
 {
@@ -342,7 +327,6 @@ function swarm_wave_start(n)
     const s = swarm_run;
     const through = (n > 1) && (s.stage === n - 1);
     s.stage = n;
-    spawn_left = 0;
     if (!through) {
         Object.assign(s, {t: 0, fires: []});
         Object.assign(player, {x: swarm_start.x, y: swarm_start.y, vx: 0, vy: 0, angle: 0});

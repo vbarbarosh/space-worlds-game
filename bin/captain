@@ -22,7 +22,6 @@ const window_file = path.join(agent_dir, 'window.json');
 // may become one: whoever shares the folder can play the game through the socket, and do nothing else with the browser.
 const relay_commands = {
     autopilot: {on: v => typeof v === 'boolean'},
-    dock: {},
     key: {code: v => (typeof v === 'string') && /^([A-Za-z][A-Za-z0-9]{0,19}|[ -~])$/.test(v), seconds: v => Number.isFinite(v) && (v >= 0) && (v <= 600)},
     news: {since: v => Number.isSafeInteger(v) && (v >= 0)},
     press: {target: v => (typeof v === 'string') && (v.length > 0) && (v.length <= 200)},
@@ -47,7 +46,6 @@ const usage = `usage: bin/captain <command>
     wait [s]           let the game run up to s seconds (default 60); it returns as soon as something needs you:
                        docked, a card to pick, a contract complete, low hull, nothing to fly to, death
     autopilot on|off   standing orders (on by default): fly stage after stage, dock, jump; in the arcade, dodge and fight
-    dock               in the arcade: fly to the station and open the depot once no raider is close
     news               what the game announced since you last asked
     shot               save a screenshot and print its path
 
@@ -87,12 +85,6 @@ async function main()
         break;
     case 'wait':
         await window_run(() => captain_wait(Number(args[0]) || 60));
-        break;
-    case 'dock':
-        await window_run(async function () {
-            const ordered = await window_ask({command: 'dock'});
-            console.log(ordered ? 'Flying to the station; the depot opens once its shield falls (no raider near the station). Use wait.' : 'Only in the arcade.');
-        });
         break;
     case 'autopilot':
         await window_run(async function () {
@@ -488,8 +480,6 @@ async function relay_run(game, message)
     switch (message.command) {
     case 'autopilot':
         return page.evaluate(v => window.captain.autopilot(v), message.on);
-    case 'dock':
-        return page.evaluate(() => window.captain.dock());
     case 'key':
         return relay_act(game, () => relay_key(page, message.code, message.seconds));
     case 'news':

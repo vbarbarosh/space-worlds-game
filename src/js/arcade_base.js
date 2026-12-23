@@ -68,7 +68,7 @@ function arcade_base_squad(size)
         arcade_base_guards(boss, size, elite);
     }
     else if (Math.random() < arcade_base_passers) {
-        arcade_scroll_formation('shooter', size, elite, null, true);
+        arcade_scroll_formation('shooter', size, elite);
     }
     // now and then a held formation, from the run's second world on (arcade_scroll.js)
     else if ((arcade_level() >= 1) && (Math.random() < arcade_scroll_holds)) {

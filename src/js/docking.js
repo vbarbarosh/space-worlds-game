@@ -13,7 +13,7 @@ function docking_berths()
     return [0, Math.PI/2, Math.PI, Math.PI*1.5].map(v => ({x: station.x + Math.cos(v)*docking_berth_depth, y: station.y + Math.sin(v)*docking_berth_depth, a: v}));
 }
 
-// R near the station: the approach to the nearest berth; done runs once the ship is in (the station, or the depot)
+// R near the station: the approach to the nearest berth; done runs once the ship is in
 function docking_start(done)
 {
     if (docking) {

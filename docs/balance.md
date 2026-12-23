@@ -6,11 +6,11 @@ read from the code; a change to the code changes this file too.
 
 Two modes share one combat core and differ in tuning:
 
-- **Arcade** (`src/js/arcade.js`): one run through the eight worlds, about
-  five minutes each (the author, 2026-10-21: "five minutes a level is a good
-  time"): in Free six waves, the first five each a 36 s build-up, a crest
-  and a 6 s breather ([The arcade's pace](#the-arcades-pace)), the flagship
-  in the last; on a Scroll lane three, along a lane of 16 to 19 km. Its numbers are
+- **Arcade** (`src/js/arcade.js`): one run through the eight worlds. In Free
+  each is a game of its own in four or five stages, two and a half to six
+  minutes with its flagship (a section each, from
+  [Haven's great train](#havens-great-train) on); on a Scroll lane each is
+  three waves along 16 to 19 km, four to six minutes. Its numbers are
   tuned for a dense run; three difficulty rows in `arcade_modes` change them. The worlds
   come in an order of the player's (a route, a card at each break: see
   [The arcade's route and cards](#the-arcades-route-and-cards)), so its
@@ -663,9 +663,9 @@ clear Obsidian's siege on any of three seeds.
 
 Salvage (◆) is the one currency.
 
-- **Kills:** a raider drops an artifact 76% of the time (in the arcade ×0.25
-  in Free, ×0.75 on a Scroll lane: `arcade_kill_drop_k`, so a world of five
-  minutes pays near what one of one and a half did), worth
+- **Kills:** a raider drops an artifact 76% of the time (in the arcade ×0.175
+  in Free, where a world's own game pays most, ×0.75 on a Scroll lane:
+  `arcade_kill_drop_k`), worth
   2 + wave / 4 (rounded down; in the arcade the step's wave, 1 + 2 × step,
   `threat_wave`): 2 in Haven and Verdant, 3 in Dustfall and Ion
   Reach, 4 in Obsidian and Cryosphere, 5 in Nova Forge and Eclipse. Shards drop
@@ -684,20 +684,24 @@ Salvage (◆) is the one currency.
   `src/js/resources.js`: 15% for most, 30% shooters, 50% tanks, always a
   flagship), and cargo sells at stations.
 
-An arcade world at NORMAL, as a rough sum from these formulas (before
-[The arcade's pace](#the-arcades-pace), 2026-10-31): Haven sends
-26 + 34 + 42 + 42 + 42 raiders over its five timed waves (twice a wave's,
-`arcade_free_wave_k`, spread over 48 s each), 21 with its flagship and 3 + 4
-escorts, so about 214 kills × 76% × 0.25 × 2, about 81, plus 120 from the
-flagship and the 80 bonus: near 280 salvage before rocks and the Relic
-processor. Under the director a world brings about 1.3 times the kills (the
-bot, NORMAL: Haven 264 to 293 against 214), each dropping at 0.175, and the
-salvage at the next depot came out near the same (1 250 to 1 680 against
-1 100 to 1 580). The bot (`bin/playtest`, seeds 1-3, 2026-10-21): a run's median
-world 4.8 to 6.0 min on every difficulty (1.3 to 2.3 with three waves), 1 380 to 1 490 salvage a
-world on NORMAL (1 050 to 1 200 before); NORMAL and CHILL won every run, no
-death; OVERLOAD won 1 of 3, the other two lost three lives in Haven (it drops
-no repairs, and the first ship does not last five minutes of it).
+What a world paid the bot on NORMAL, its bonus aside (`bin/playtest`,
+2026-12-23: three runs in Free, each through the worlds in an order of its own,
+and one on Scroll). In Free most of it comes from the world's own game, and more
+of it the later in the run the world is flown:
+
+| World | Its game, in Free | Picked up, in Free | Picked up, on a lane |
+|---|---|---|---|
+| Haven | crashes: 225 as the 1st world, 1 258 and 1 302 as the 3rd | 359 to 585 | 730 |
+| Verdant | fires: 614 as the 1st, 678 as the 2nd, 1 672 as the 7th | 352 to 834 | 688 |
+| Dustfall | the worm's meals: 1 381 as the 3rd, 1 655 and 2 134 as the 4th | 212 to 308 | 1 133 |
+| Ion Reach | loops: 740 as the 4th, 712 as the 6th, 817 as the 7th | 416 to 656 | 1 087 |
+| Obsidian | the ball's blows: 802 and 945 as the 2nd, 968 as the 5th | 120 to 136 | 1 213 |
+| Cryosphere | the clock's stops: 1 229 as the 5th, 1 152 and 1 240 as the 6th | 144 to 160 | 986 |
+| Nova Forge | the crews: 210 as the 1st, 450 as the 5th, 570 as the 7th | 186 to 506 | 1 413 |
+| Eclipse | what the light burns: 2 594 to 2 734 as the 8th | 120 to 130 | 683, and 144 for raiders its hole took |
+
+The Free runs took 24 to 28 minutes and ended with 3 700 to 5 200 unspent, the
+one on Scroll 41 minutes with 1 495.
 
 ## Salvage out
 
@@ -871,7 +875,7 @@ an ore rock cuts it by its damage (the arcade's rocks break and drop salvage,
 | raiders grow a world past the one your guns first stood at tier 5 (Free; not in the run's last world) | +12%, at most +30% | +12%, at most +30% | +12%, at most +30% |
 | flagship overdrive | no | no | yes |
 | marksmen (a factor on the world's share) | ×0.5 | ×1 | ×1.3 |
-| a crowd's hit in a Free wave (the director's: [The arcade's pace](#the-arcades-pace)) | ×0.7 | ×0.7 | ×0.5 |
+| a crowd's hit in a Free world (on top of [Your ship](#your-ship)'s, Crowds: `arcade_hit_share`) | ×0.7 | ×0.7 | ×0.5 |
 
 - NORMAL's shots came down from ×1.6 and its blasts from ×0.8 on 2026-10-20 (the author: "at Standard it is like
   hardcore, no fun"; 3 of their 5 deaths that night were to Dustfall's missiles): the bot then won 8 Free runs of 8
@@ -880,8 +884,8 @@ an ore rock cuts it by its damage (the arcade's rocks break and drop salvage,
   is `sync_mode_note`.
 - **Lives:** a run has 3 on every row (`arcade_lives` in
   `src/js/arcade.js`). A death costs one; with lives left its screen offers
-  to retry the world from its first wave, as the run stood when that world
-  began but with the lives the run has now (`arcade_retry`); the depot opens
+  to retry the world (in Free from the stage it was at, on a lane from its
+  start), as the run stood when it began but with the lives the run has now (`arcade_retry`); the depot opens
   first, with that world's salvage and kit, and its button (Retry <world>)
   starts it, so another kit can be tried (the author, 2026-10-19); the HUD
   blinks the one lost for 2.4 s (`arcade_life_flash`). The last ends the
@@ -936,13 +940,16 @@ an ore rock cuts it by its damage (the arcade's rocks break and drop salvage,
   beam instead of the cannon (one run each) the careful player now dies
   three times in Eclipse, where both got through before. Why: problem 1 of
   [playtest-2026-10-05.md](playtest-2026-10-05.md).
-- A wave holds 10 + step + 4 per wave past the first + the mode's extra
-  raiders (`arcade_wave_size`): on NORMAL 13 in Haven's first wave, 24 in
-  Eclipse's second. With the world goals gone (2026-10-18) waves 1 and 2
+- A wave holds 10 + step + 4 per wave past the first, up to the third, + the
+  mode's extra raiders (`arcade_wave_size`): on NORMAL 13 in Haven's first wave,
+  24 in Eclipse's second. A Scroll lane's waves are that times their stretch of
+  the lane ([The arcade's Scroll kind](#the-arcades-scroll-kind)); in Free only
+  Nova Forge's legs go by it, the other worlds have raiders of their own. With
+  the world goals gone (2026-10-18) waves 1 and 2
   are full again, and 2 a step made Eclipse's second wave 31: the bot won
   3 runs of 12 (27 deaths in Eclipse); with 1 a step it wins 8 of 12, as
   before, every death in Eclipse. A squadron is
-  3 + min(3, step / 2) + (wave − 1) + the mode's extra, and the next
+  3 + min(3, step / 2) + min(2, wave − 1) + the mode's extra, and the next
   comes after max(2.6, 5.5 − 0.3 × step) seconds × the mode's gap,
   but not while more than 14 raiders are alive (`arcade_squads_update`).
 - Wave 1 is chasers (70%) and shooters; later waves follow the world's mix.
@@ -1067,21 +1074,18 @@ an ore rock cuts it by its damage (the arcade's rocks break and drop salvage,
   OVERLOAD was lost before on seeds 1 and 2 (three deaths in Eclipse); seed
   2 still reaches Eclipse and dies there, seed 1 now dies three times in
   Dustfall, after three deaths in Haven and Verdant.
-- Wave 2 of each world draws an **event** from the world's pool
-  (`arcade_event_pools` in `src/js/arcade_events.js`), with a toast and a
-  mark on the map; it ends with the wave:
+- A Scroll lane's second half (its wave 2) draws an **event** from the world's
+  pool (`arcade_event_pools` in `src/js/arcade_events.js`), with a toast and a
+  mark on the map, in every world but the run's last; it ends with the wave. A
+  Free world has none: what happens there is its own game's.
 
   | Event | What it does | Worlds |
   |---|---|---|
-  | Convoy | an unarmed freighter (a tank's hull ×4) on a 2 km run past you, about 30 s; 6 artifacts of 8 + 2 × step if caught | Haven, Verdant, Dustfall, Ion Reach, Cryosphere |
+  | Convoy | an unarmed freighter (a tank's hull ×4) across the screen's front half at 60 m/s, gone once it is out of the view; 6 artifacts of 8 + 2 × step if caught | Haven, Verdant, Dustfall, Ion Reach, Cryosphere |
   | Fleeing ace | an elite, 30% faster, jumps away after 20 s; 4 artifacts of 10 + 2 × step if caught | Haven, Ion Reach, Obsidian, Cryosphere, Nova Forge, Eclipse |
-  | Jammer | a gunner with twice the hull, 900–1300 m off; while it lives the minimap and the radar show only it | Verdant, Dustfall, Obsidian |
-  | Heat surge | every 6 s a line of 8 vents, 1400 m long, across your way; each warns for 1.4 s, then bursts for 22 within 80 m | Nova Forge, Eclipse |
+  | Jammer | a gunner with twice the hull, from past the lane's front edge; while it lives the minimap and the radar show only it | Verdant, Dustfall, Obsidian |
+  | Heat surge | every 6 s a line of 8 vents, 1400 m long, across the lane 260 m ahead of you; each warns for 1.4 s, then bursts for 22 within 80 m | Nova Forge, Eclipse |
 
-  They are drawn on a Scroll lane only: in the Free worlds Haven's trains,
-  Verdant's swarms, Dustfall's worm, the storm striking Ion Reach's pylons,
-  Obsidian's army, Cryosphere's clock, the flashes of Nova Forge's star and
-  Eclipse's search lamps stand in their place.
   The ion storm (your shield at 0 for the wave, wherever you were) went on
   2026-10-15: there was no answer to it, and it undid Ion Reach's own storms.
 - A ship that explodes sends a front 900 m/s over 1.8 × its blast size; each
@@ -2015,27 +2019,32 @@ runs of three were won, with one death there and none elsewhere.
 
 ## The arcade's pace
 
-A Free world's first five waves are each a build-up, a crest and a
-breather (the author, 2026-10-30: "those five minutes must be engaging";
-`src/js/arcade_pace.js`), with a headline from the third
-(`src/js/arcade_news.js`) and a prize or a comeback to play for
-(`src/js/arcade_stakes.js`). Why, and how the bot measures it:
-[interest.md](interest.md).
+Where raiders come in squadrons in a Free world, a director calls them
+(`src/js/arcade_pace.js`): over the first three legs of
+[Nova Forge's star](#nova-forges-star), each a build-up and, at its door, a
+crest. The other Free worlds have a pace of their own (their sections above), and
+a Scroll lane goes by the distance flown. Why a build-up and a peak, and how the
+bot measures them: [interest.md](interest.md).
 
 | What | Value | Where |
 |---|---|---|
-| the build-up | 36 s, its clock in the card | `pace_build` |
-| raiders the director wants in play | 1.5 at the build-up's start to 4 at its end; ×0.6 in a rail world (Obsidian, Eclipse); ×0.6 on OVERLOAD | `pace_press`, `pace_rail_k`, `arcade_modes`' press |
+| the build-up | grows for 36 s, then holds until you are at the door | `pace_build` |
+| raiders the director wants in play | 1.5 at its start, 4 once it has grown; ×0.6 on OVERLOAD | `pace_press`, `arcade_modes`' press |
 | between two of its squadrons | 1.6 s at least, 14 s at most | `pace_gap_least`, `pace_gap_most` |
-| the crest | 15%, 17%, 20%, 23%, 26% of the wave's raiders (waves 1 to 5), at most 1.5 full squadrons, ×0.6 in a rail world; an elite leads the first | `pace_crest_shares`, `pace_crest_most` |
-| stragglers after the crest | none within 900 m for 5 s: the rest warp in 650 m round you | `pace_straggle` |
-| the breather | 6 s | `pace_rest` |
-| a crowd's hit in a Free wave | ×0.7 (CHILL, NORMAL), ×0.5 (OVERLOAD) | `arcade_modes`' crowd |
-| a kill's salvage in Free | 0.175 of combat.js's share (0.25 before: the director's waves bring more raiders) | `arcade_free_drop_k` |
-| headlines | wave 3 a lieutenant (an elite of the newest raider kind open, its hull ×2, 6 pieces of 8 + 2 a world past Haven), wave 4 a swarm (8 drones + 1 a world past Haven, on a ring of 520 m), wave 5 two hunters (elite interceptors); 10 s into the wave; on a lane at 30%, 55% and 80% of it, past its half none in the run's last world | `news_waves`, `news_lane` |
-| prize events | wave 3 an ace, wave 5 a freighter, besides the world's own in waves 2 and 4; a lane's ace at 25% of it, none in the run's last world | `stakes_prize_waves`, `stakes_lane_at` |
+| the crest | 15%, 17%, 20% of two waves' raiders (legs 1 to 3), at most 1.5 full squadrons; from the mode's first elite world on an elite leads the first | `pace_crest_shares`, `pace_crest_waves`, `pace_crest_most` |
+
+What a Scroll lane shows that is new on its way (`src/js/arcade_news.js`), and what
+there is to play for, there and in every Free world (`src/js/arcade_stakes.js`):
+
+| What | Value | Where |
+|---|---|---|
+| a lane's headlines | at 30% of its length a lieutenant (an elite of the newest raider kind open, its hull ×2, 6 pieces of 8 + 2 a world past Haven), at 55% a swarm (8 drones + 1 a world past Haven, on a ring of 520 m), at 80% two hunters (elite interceptors); in the run's last world only the first | `news_lane` |
+| a lane's prize | an ace at 25% of its length, besides the event of its second half; none in the run's last world | `stakes_lane_at` |
 | the last stand | under 35% hull your shots hit ×1.5; a kill drops a repair kit, one in 20 s at most | `stakes_low`, `stakes_last_stand`, `stakes_kit_gap` |
 
+They came on 2026-10-31. A Free world was six waves then, the first five each a
+build-up, a crest and a rest of 6 s, with the headlines and the prizes in waves 3
+to 5, until each became a game of its own.
 What the bot measured, before (2026-10-30) and after, a run's mean
 interest (0 to 100) and the runs won:
 
@@ -2046,14 +2055,7 @@ interest (0 to 100) and the runs won:
 | CHILL, Free, 2 runs | 33, 2 won, no death | 52, 2 won, no death |
 | OVERLOAD, Free, 6 runs | 51, 3 won, 10 deaths | 66, 5 won, 8 deaths |
 
-In Free the share of seconds with no raider within 900 m fell from 42% to
-23%, tension's peaks rose from 1.3 to 2.5 in five minutes, the longest
-stretch with nothing new from 111 s to 65 s, and the prizes on offer from
-1.3 to 3.2. Every Scroll death but one, before and after, came at full hull
-in Eclipse's flagship duel at the lane's end: the bot's pilot falls into the
-black hole there.
-
-How it got here, the bot's runs on NORMAL:
+What was tried with a director over those six waves, the bot's runs on NORMAL:
 
 - waves as they were with a director only for idle stretches (3 s with no
   raider near, the next squadron at once): 45, but still 40% of seconds
@@ -2079,12 +2081,12 @@ seeds before:
 
 | In an arcade run | Value | Why |
 |---|---|---|
-| The combo past ×8 | one more × every 10 kills of the streak, no ceiling; its time stands still between two waves | before, the bot held ×8 only 3% to 30% of a world's seconds on a lane (in Free 1% to 25%, 9% the median) and nothing grew past it; its longest streak a world now 22 on a lane, 21 in Free (medians), 67 at most |
+| The combo past ×8 | one more × every 10 kills of the streak, no ceiling; its time stands still while something of the world's own is on its way (a train to loose wagons, a fire, a meal, a loop: `streak_held`) | before, the bot held ×8 only 3% to 30% of a world's seconds on a lane (in Free 1% to 25%, 9% the median) and nothing grew past it; its longest streak a world now 22 on a lane, 21 in Free (medians), 67 at most |
 | A streak's mark | every 25 kills: a banner and 60 points a kill of the streak (25: 1 500) | |
 | A streak lost | said from 10 kills on | the loss is what makes it worth keeping |
 | A graze | a shot passing within 26 m of what it would hit: 10 × the combo, the combo's time held at 2 s at least; its sparks on the effects' own random | the bot grazes about 12 a world on a lane, 26 in Free (medians); worlds whose raiders fire missiles or beams give few |
 | The rank's marks | a streak of 30, at most 25% of the hull lost, and on a lane at most 10% of the raiders let through, in Free the flagship down in 30 s | S all three, C none; the bot's streak reaches 30 in 17% of its Free worlds; its Free flagships fall in 19 s (the median, 10 to 97) |
-| Your best run as a rival | its score at ten points of each world, step by step of the run: each tenth of a lane, each wave in Free | kept by the run that sets a best of its kind; a best from before has no notes until it is beaten |
+| Your best run as a rival | its score at ten points of each world, step by step of the run: each tenth of a lane, each stage in Free | kept by the run that sets a best of its kind; a best from before has no notes until it is beaten |
 | Eclipse's hole on its lane | 300 m of pull, not 560 | the duel is fought 1 to 1.8 times that from its middle, and the held view shows 360 m to each side: at 560 the bot crossed the horizon at full hull 13 times in 8 runs, 3 runs lost; at 300, 8 of 8 won twice, the duel 44 to 51 s, the world 258 to 264 s (it took up to 733 with the deaths) |
 
 Interest, the bot's mean: Scroll 57.8 before, 59.8 after (Eclipse 24 to 48
@@ -2401,8 +2403,8 @@ takes the bot 3–11 s in Haven, 40–80 s in Nova Forge, 70–150 s at Eclipse,
 ### Layer 9: each world's trick on its lane (2026-10-21)
 
 Dustfall's cliffs, Ion Reach's pylons and charge fields, Obsidian's spires,
-the storms of Ion Reach and Nova Forge and Eclipse's black hole beside its lane
-(three quarters along) are back on the lanes, placed as the Scroll of before
+the storms of Ion Reach and Nova Forge and Eclipse's black hole (beside its lane,
+three quarters along, then; at its end now) are back on the lanes, placed as the Scroll of before
 placed them. The bot, seeds 1–6: Standard won 4 of 6 (deaths 1, 0, 3, 0, 2, 3),
 the deaths at Eclipse but one; Chill 3 of 3 with no deaths. Eclipse's damage is
 its bulwarks' (1310–1434 hull a run, as without the hole, 1497): the next thing

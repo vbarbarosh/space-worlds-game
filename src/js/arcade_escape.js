@@ -242,8 +242,6 @@ arcade_tasks[escape_world] = {
     fit: escape_fit,
     kept: escape_kept,
     resume: escape_resume,
-    events: [],
-    one_way: true,
     duel: {
         kind: 'gate',
         line: 'IT HOLDS THE LAST GATE · DESTROY IT, OR LIGHT THE RELAYS AND LEAVE IT TO THE FIRE',

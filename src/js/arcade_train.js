@@ -193,9 +193,6 @@ const train_colors = {rail: '#ffcf7a', core: '#fff1cf', tie: '#a4672a', mark: '#
 arcade_tasks[train_world] = {
     wave_start: train_wave_start,
     update: train_update,
-    // the fighters come by their own clock (train_fighters_update), not by the director's squadrons
-    source: train_no_squadron,
-    crest_due: train_no_crest,
     share: train_share,
     card: train_card,
     banner: train_banner,
@@ -214,8 +211,6 @@ arcade_tasks[train_world] = {
     fit: train_fit,
     kept: train_kept,
     resume: train_resume,
-    events: [],
-    one_way: true,
     // its raiders of another kind, the wagons and the tugs (arcade_tasks)
     steer: train_steer,
     target: train_target,
@@ -253,16 +248,6 @@ arcade_tasks[train_world] = {
         down: ['THE CRESCENT IS DOWN', 'THE LINE IS YOURS'],
     },
 };
-
-function train_no_squadron()
-{
-    return {size: 0};
-}
-
-function train_no_crest()
-{
-    return false;
-}
 
 function train_rules()
 {
@@ -333,7 +318,6 @@ function train_wave_start(n)
     const s = train_run;
     const through = (n > 1) && (s.stage === n - 1);
     s.stage = n;
-    spawn_left = 0;
     if (!through) {
         Object.assign(s, {t: 0, crashes: []});
         Object.assign(player, {x: train_starts[n].x, y: train_starts[n].y, vx: 0, vy: 0, angle: 0});

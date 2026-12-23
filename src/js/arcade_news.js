@@ -1,13 +1,10 @@
-// The arcade's headlines (the author, 2026-10-30, on a world's five minutes: "engaging"): something new in every Free
-// wave from the third, where a world had shown all it had by its second (docs/interest.md: Raph Koster, play is
-// learning a pattern, and a learned one bores). Each of waves 3 to 5 brings a headline some seconds in, and a Scroll
-// lane the same three along its way: a lieutenant, an ace of the newest raider kind open, whose fall pays salvage; a
-// swarm of drones that ring you and dart in, which a pulse breaks; two hunters, elite interceptors that burst at you.
+// A Scroll lane's headlines: something new three times along its way, where a lane had shown all it had by its second
+// wave (docs/interest.md: Raph Koster, play is learning a pattern, and a learned one bores): a lieutenant, an ace of
+// the newest raider kind open, whose fall pays salvage; a swarm of drones that ring you and dart in, which a pulse
+// breaks; two hunters, elite interceptors that burst at you. A Free world has what is new in its task (arcade_tasks).
 
-// the headline each wave brings, and how many s into it; on a lane, where along it (a share of its length): none past
-// its half in the run's last world, whose second half and flagship are the run's hardest already (as its event)
-const news_waves = {3: 'lieutenant', 4: 'swarm', 5: 'hunters'};
-const news_delay = 10;
+// where along the lane each comes (a share of its length): none past its half in the run's last world, whose second half
+// and flagship are the run's hardest already (as its event)
 const news_lane = [[0.3, 'lieutenant'], [0.55, 'swarm'], [0.8, 'hunters']];
 const news_titles = {
     lieutenant: ['LIEUTENANT', 'AN ACE OF THEIRS · ITS FALL PAYS SALVAGE'],
@@ -21,25 +18,16 @@ const news_lieutenant_loot = [6, 8];
 const news_swarm = 8;
 const news_swarm_ring = 520;
 
-// Each frame of a wave: its headline once it is due; on a lane, the next one the screen has come to
+// Each frame of a lane: its next headline once the screen has come to it
 function news_update()
 {
-    if (arcade_scroll_on()) {
-        const next = news_lane[arcade.news_wave];
-        const last = arcade_level() >= arcade_worlds - 1;
-        if (next && (arcade_scroll.s >= arcade_scroll.length*next[0]) && !(last && (next[0] > 0.5))) {
-            arcade.news_wave++;
-            news_headline(next[1]);
-        }
+    const next = arcade_scroll_on() ? news_lane[arcade.news_next] : null;
+    const last = arcade_level() >= arcade_worlds - 1;
+    if (!next || (arcade_scroll.s < arcade_scroll.length*next[0]) || (last && (next[0] > 0.5))) {
         return;
     }
-    // a task with an empty list of events has no headlines either (arcade_tasks)
-    const kind = (arcade_task()?.events?.length === 0) ? null : news_waves[arcade.wave];
-    if (!kind || (arcade.news_wave === arcade.wave) || (arcade.wave_clock < news_delay)) {
-        return;
-    }
-    arcade.news_wave = arcade.wave;
-    news_headline(kind);
+    arcade.news_next++;
+    news_headline(next[1]);
 }
 
 // A headline: said, and its raiders come
@@ -48,7 +36,7 @@ function news_headline(kind)
     show_toast(news_titles[kind][0], news_titles[kind][1], 4, 'danger');
     if (kind === 'lieutenant') {
         const open = raider_kinds_open().filter(v => v !== 'drone');
-        const at = arcade_event_spot(650);
+        const at = arcade_event_spot();
         const enemy = open.length ? raider_kind_spawn(open[open.length - 1], at.x, at.y) : spawn_enemy('shooter');
         enemy.x = clamp(at.x, 60, world.w - 60);
         enemy.y = clamp(at.y, 60, world.h - 60);
@@ -67,7 +55,7 @@ function news_headline(kind)
     }
     else {
         for (const side of [-1, 1]) {
-            const at = arcade_event_spot(700);
+            const at = arcade_event_spot();
             const enemy = raider_kind_spawn('interceptor', at.x + side*80, at.y);
             arcade_elite_make(enemy);
             enemy.plate = 'Hunter';

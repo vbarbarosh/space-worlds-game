@@ -161,8 +161,7 @@ pulls the last train: running into its own wagons hurts it and opens it to your
 guns for 6.5 s. The autopilot flies all of it, and `status` says under
 `arcade.train` the stage, how many wagons are wrecked and got away, how many the
 trains still pull and how many stand loose, how soon a train runs into them, and
-what to do next. A death starts again at the stage it came in. `dock` does
-nothing there.
+what to do next. A death starts again at the stage it came in.
 
 Verdant's Free world has four stages, no waves and no depot. Hives breed swarms
 of a hundred thornlings and more, which strike at you as one body, and one
@@ -177,7 +176,7 @@ is a hive that flies: burnt beside it, its own swarm opens it to your guns for
 5 s. The autopilot flies all of it, and `status` says under `arcade.swarm` the
 stage, how many hives stand and are burnt, how many thornlings fly, how many of
 them glow, what share of its hive a fire would take now, and what to do next. A
-death starts again at the stage it came in. `dock` does nothing there.
+death starts again at the stage it came in.
 
 Nova Forge's Free world has no waves and no depot: the star has burst, its
 fire comes from the west and kills in two seconds, and the way out is 20 km
@@ -187,8 +186,7 @@ fly at a pod to take it. Molten rivers burn but at their fords; when a flash
 is told, get behind a rock within 4 s; behind the last gate it is turbo and
 five openings. The autopilot flies all of it, crews first, and `status` says
 under `arcade.star` which leg it is on, the crews aboard and how far behind
-the fire is. A death starts again at the last door passed. `dock` does
-nothing there: the fire takes the depot as you arrive.
+the fire is. A death starts again at the last door passed.
 
 Dustfall's Free world has four stages, no waves and no depot. A great worm hunts
 your engine: it follows the line you fly while the engine burns and swallows all
@@ -215,7 +213,6 @@ opens to your guns for 6 s when a loop closes round it. The autopilot flies
 all of it, and `status` says under `arcade.wire` the stage, how many it has
 caught, the pylons tied, how far the wire is stretched and how many are inside
 the loop if you closed it now. A death starts again at the stage it came in.
-`dock` does nothing there.
 
 Obsidian's Free world has four stages, no waves and no depot. The Iron Dominion
 marches in blocks that no gun of yours marks, and a wrecking ball hangs on your
@@ -234,7 +231,7 @@ autopilot flies all of it, and `status` says under `arcade.ball` the stage, how
 many are broken (or stones felled) of how many, whether the ball is fast enough to
 break what it meets, whether it is tied, whirled, thrown or on its way back, how
 full the whirl's bar is, how many blocks stand, and what to do next. A death
-starts again at the stage it came in. `dock` does nothing there.
+starts again at the stage it came in.
 
 Cryosphere's Free world has four stages, no waves and no depot, and time in it
 moves only while you steer. No gun of yours marks the Frost Sentinels. Fly into
@@ -253,7 +250,7 @@ for all but you: cut through as many as you can. The autopilot flies all of it,
 and `status` says under `arcade.clock` the stage, how many are broken, how far the
 stage is done, whether time stands, how many are aiming and how many of their
 lines would hit their own, and what to do next. A death starts again at the stage
-it came in. `dock` does nothing there.
+it came in.
 
 Eclipse's Free world, always the last, has four stages, no waves and no depot. The sun
 is broken, it is dark, and the dark is full of shades that light burns. You carry a
@@ -271,7 +268,7 @@ pieces: fetch the six back, and with the last you are the sun. The autopilot fli
 of it, and `status` says under `arcade.sun` the stage, how many pieces you have, how
 many are burnt, how many are near and how many a flare would light, whether it is
 ready, whether a lamp or the Eye has you in sight, and what to do next. A death starts
-again at the stage it came in. `dock` does nothing there.
+again at the stage it came in.
 
 In the arcade the autopilot flies for you: it keeps the nearest raider at gun range,
 sidesteps, collects pickups when the sky is clear, flies the flagship's
@@ -308,14 +305,11 @@ Your part:
   many first. `Reactor tuning` (Ships) adds a unit of power to every ship, a
   few times a run. A build of one kind can carry a run: the guns, a tank
   (armour, shield, drones, nanites) or an evasive pulse ship (evasion,
-  Slipstream, the pulse and its reactor); each row says what it does here. Mid-world,
-  `bin/captain dock` sends the pilot to the station; the depot opens as soon
-  as its shield is down (no raider near the station), and `Launch` returns to the fight.
+  Slipstream, the pulse and its reactor); each row says what it does here.
 - **A Scroll run** (the `Scroll` kind on the menu) is the same run on a screen
   that moves on by itself, up, down, left or right by the world: the ship stays
   in the view, the raiders come from ahead, and the flagship waits where the
-  lane ends. The depot opens between worlds only: mid-world, `dock` does
-  nothing, and the pilot waits in the view's back half when the sky is clear.
+  lane ends. The pilot waits in the view's back half when the sky is clear.
 - **The pulse and the supplies**, when you judge it right: `key Space` when
   energy is full and raiders crowd you, `key KeyE` to wipe enemy fire,
   `key KeyQ` to repair, `key KeyF` to slow everything, `key KeyV` to throw a

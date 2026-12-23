@@ -174,7 +174,7 @@ function raider_kind_room(kind)
 // on its own.
 function raider_squad_after(squad, pack = true)
 {
-    const free = squad.filter(v => !v.elite && !v.guard && !v.lurk && !v.anchor && !v.event_goal && (v.type !== 'tank'));
+    const free = squad.filter(v => !v.elite && !v.guard && !v.lurk && !v.anchor && (v.type !== 'tank'));
     const open = raider_kinds_open();
     const share = raider_job_share[arcade_level()]*((difficulty === 'chill') ? raider_job_chill : 1);
     let count = 0;

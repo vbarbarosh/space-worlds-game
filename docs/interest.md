@@ -140,8 +140,9 @@ it worked.
 
 ## Measured
 
-The arcade before and after its pace, headlines and stakes (2026-10-31;
-the numbers and the steps between: [balance.md](balance.md#the-arcades-pace)):
+The arcade before and after its pace, headlines and stakes (2026-10-31, when a
+Free world was six waves; the numbers and the steps between:
+[balance.md](balance.md#the-arcades-pace)):
 
 | NORMAL, Free | before | after |
 |---|---|---|
@@ -175,8 +176,8 @@ waves (2026-12-22; four NORMAL runs each, by the new count; its other numbers:
 | tension's peaks in five minutes | 1.0 | 2.3 | 2.8 |
 | interest of the whole run | 54 | 54 | 59 |
 
-One world of eight hardly moves the whole run's mean. The other seven keep
-their six waves: their mean was 55, and is 53 and 58 now, no more than one run
+One world of eight hardly moved the whole run's mean. The other seven still had
+their six waves: their mean was 55, and 53 and 58 after it, no more than one run
 differs from the next. A first world scores high in any case, since nearly all
 in it is new: Haven, where the first two columns' runs begin, has 68 and 67.
 

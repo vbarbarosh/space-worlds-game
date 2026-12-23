@@ -19,7 +19,7 @@ Every thing you act on has a range, taken from the code:
 
 | Thing | Acts when | Range from its centre |
 |---|---|---|
-| Station | R docks (the arcade's depot) | 750 m (`station_reach`; hull 500 m) |
+| Station | R docks (campaign) | 750 m (`station_reach`; hull 500 m) |
 | World gate | R jumps | 155 m (`gate_reach`) |
 | Portal | your hull touches its ring | 71 m (ring 46 m + the widest hull, 25 m) |
 | Survey beacon | it scans a ship | 120 m |
@@ -28,10 +28,10 @@ Every thing you act on has a range, taken from the code:
   have one meaning; a gate in the docking range left R guessing. So the
   station and a gate stand 1055 m apart at least, a gate and a portal 376 m,
   two portals 292 m. *Checked.*
-- **R picks in a fixed order** where ranges would meet: the arcade only
-  docks; the campaign docks if the station is in reach, else jumps through
-  the first gate in reach (list order, not the nearest), else sets a course
-  to the station (`interact`, `src/js/navigation.js`). The rule above keeps
+- **R picks in a fixed order** where ranges would meet: the campaign docks if
+  the station is in reach, else jumps through the first gate in reach (list
+  order, not the nearest), else sets a course to the station (`interact`,
+  `src/js/navigation.js`); in the arcade it only says when the depot opens. The rule above keeps
   that order from ever mattering.
 
 ## The station

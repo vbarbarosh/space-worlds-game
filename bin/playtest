@@ -437,8 +437,8 @@ function page_bot(options)
     };
     // a wave event: news, and a convoy or an ace a prize to go for or leave (interest_of's choices)
     const base_event_start = arcade_event_start;
-    arcade_event_start = function () {
-        base_event_start();
+    arcade_event_start = function (...args) {
+        base_event_start(...args);
         if (arcade.event) {
             news(`event ${arcade.event.kind}`);
             world_entry().choices += ['convoy', 'ace'].includes(arcade.event.kind) ? 1 : 0;
@@ -1278,7 +1278,7 @@ function page_bot(options)
             world_entry().time += 1/60;
             interest_sample();
             // waves 1 and 2 as they are flown: how many raiders are in play, and the seconds with under 3 (quiet)
-            if ((arcade.wave >= 1) && (arcade.wave < arcade_wave_count()) && (arcade.pause <= 0)) {
+            if ((arcade.wave >= 1) && (arcade.wave < arcade_wave_count())) {
                 const n = enemies.filter(v => (v.hp > 0) && !v.anchor).length;
                 world_entry().wave_time += 1/60;
                 world_entry().crowd += n/60;

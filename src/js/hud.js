@@ -54,7 +54,7 @@ function toggle_mission_details()
 // A message on the news line under the readouts: a dot in its kind's colour (goal, income, danger, info), the title,
 // the line, and an amount at the end (an ◆ amount in the line moves there). One at a time: the rest wait, danger first.
 // The same title again joins the one shown or waiting (×2, the amounts added); a newer info of the same subject (its
-// first word: DEPOT SHIELDED, DEPOT OPEN) takes the place of an older one.
+// first word: STREAK 40, STREAK 50) takes the place of an older one.
 function show_toast(title, sub, duration = 2.5, kind = null)
 {
     const amount = /◆\s*([\d\s]+)\s*$/.exec(sub || '');
@@ -267,10 +267,9 @@ function sync_hud_kit()
     }
 }
 
-// The arcade's card: the raiders left with the way to the nearest, the wave beside it (and how many are near, in a
-// fight); folded, the world, the wave's name and the depot [R]. No EMP and Repair: the quick bar has them (Q, E); no
-// run bar: the wave is on the card already. A world's task says its own title, and the way to what it asks for
-// (arcade_tasks).
+// The arcade's card: what a Free world's task asks for (arcade_card_free), or a Scroll lane's (arcade_card_lane), with
+// the way to it. No EMP and Repair: the quick bar has them (Q, E); no run bar: the stage is on the card already; no
+// button: the depot opens between worlds only.
 function sync_arcade_card()
 {
     const id = campaign.world;
@@ -278,57 +277,83 @@ function sync_arcade_card()
     const step = arcade_level();
     const pips = Math.ceil(((step + 1)/arcade_worlds)*5);
     hud_html(document.getElementById('mc_where'), `${ui_world_badge(id)}<span class="small">Arcade · world ${step + 1}/${arcade_worlds}</span><span class="threat" title="Threat ${step + 1} of ${arcade_worlds}">${[0, 1, 2, 3, 4].map(v => `<b class="${(v < pips) ? 'on' : ''}"></b>`).join('')}</span>`);
-    const wave = Math.max(1, arcade.wave);
-    const left = spawn_left + enemies.filter(v => v.hp > 0).length;
-    // a Free wave says the seconds its build-up has to go (arcade_pace.js), then the raiders left; a world whose task
-    // ends the build-up (Haven's trains) has no clock to say
-    const clock = (arcade_wave_timed() && !arcade_task()?.crest_due && (arcade.wave_clock < pace_build)) ? Math.ceil(pace_build - arcade.wave_clock) : 0;
     const threat = hud_threat();
-    const flagship = enemies.some(v => (v.hp > 0) && (v.type === 'boss'));
-    const at_depot = (distance(player, station) < station_reach) && !depot_shield_up();
-    // a Scroll lane does not stop at the depot: it opens between worlds (arcade_scroll.js); it has no waves to clear: a
-    // world is flown to its lane's end (arcade_base.js)
-    const lane = arcade_scroll_on();
+    const {kind, title, target, eta} = arcade_task() ? arcade_card_free(threat) : arcade_card_lane(threat);
     const kind_el = document.getElementById('mc_kind');
-    const word = arcade_wave_word();
-    hud_text(kind_el, lane ? (flagship ? 'Scroll · flagship' : 'Scroll · chasers and passers') : (arcade.pause > 0) ? `${word} ${wave} of ${arcade_wave_count()} · clear` : `${word} ${wave} of ${arcade_wave_count()} · ${ui_sentence(arcade_wave_name(wave))}`);
+    hud_text(kind_el, kind);
     kind_el.classList.toggle('eyebrow--red', !!threat);
     kind_el.classList.toggle('eyebrow--gold', !threat);
-    // a flagship's duel says how it is won (boss_duels.js), a world's task what it asks for
-    const duel = flagship ? boss_duel_card() : null;
-    // (a task with a duel of its own says both)
-    const task = (flagship && !arcade_task()?.duel) ? null : (arcade_task()?.card?.() || null);
-    hud_text(document.getElementById('mc_title'), lane ? (flagship ? (duel ? duel.title : `Destroy the flagship of ${worlds[id].name}`) : 'Fly on to the end of the lane') : task ? task.title : (arcade.pause > 0)
-        ? 'Wave clear: repair at the depot or wait for the next'
-        : duel ? duel.title : flagship ? `Destroy the flagship of ${worlds[id].name}` : clock ? `Fight on: ${clock} s of the wave left` : `Destroy ${left} raider${(left === 1) ? '' : 's'}`);
-    const nearest = task?.still ? null : task?.target || threat || duel?.target || enemies.filter(v => v.hp > 0).sort((a, b) => distance(a, player) - distance(b, player))[0];
+    hud_text(document.getElementById('mc_title'), title);
     const dist = document.getElementById('mc_dist');
-    set_hidden(dist, !nearest);
+    set_hidden(dist, !target);
     // red while the arrow points at the raiders close by, not at what a world's task asks for
-    dist.classList.toggle('is-danger', !!threat && (nearest === threat));
-    if (nearest) {
-        const [value, unit] = hud_distance(distance(player, nearest));
+    dist.classList.toggle('is-danger', !!threat && (target === threat));
+    if (target) {
+        const [value, unit] = hud_distance(distance(player, target));
         hud_html(document.getElementById('mc_distance'), `${value}<small>${unit}</small>`);
-        // folded, the wave is said here (its name, or how many are near in a fight); unfolded, the card's kind says it;
-        // on a Scroll lane, how far the screen has yet to go to the lane's end, where the flagship comes (arcade_scroll.js)
-        const eta = lane ? (flagship ? (duel ? duel.eta : 'the lane\'s end') : `${hud_distance(arcade_scroll.length - arcade_scroll.s).join(' ')} to the flagship`) : task?.target ? task.eta : threat ? `${hud_near_count()} near` : duel ? duel.eta : hud_card_open ? (clock ? `${clock} s left` : `${left} left`) : ui_sentence(arcade_wave_name(wave));
-        hud_text(document.getElementById('mc_eta'), (hud_card_open || lane) ? eta : `${word} ${wave}/${arcade_wave_count()} · ${eta}`);
-        const a = Math.atan2(nearest.y - player.y, nearest.x - player.x);
+        hud_text(document.getElementById('mc_eta'), eta);
+        const a = Math.atan2(target.y - player.y, target.x - player.x);
         document.getElementById('mc_arrow').style.transform = `rotate(${a + Math.PI/4}rad)`;
     }
-    const key = threat ? 'fight' : arcade_depot_closed() ? 'closed' : at_depot ? 'depot' : 'calm';
-    if (key !== hud_card_key) {
-        hud_card_key = key;
-        const acts = document.getElementById('mc_acts');
-        acts.replaceChildren();
-        if (key === 'depot') {
-            acts.append(ui_button({label: 'Depot', key: 'R', kind: 'primary', title: 'Depot (R)', on: interact}));
-        }
-        else if (key === 'calm') {
-            acts.append(ui_button({label: 'Fly to the depot', key: 'R', title: 'Fly to the depot (R)', on: interact}));
-        }
+    if (hud_card_key !== 'arcade') {
+        hud_card_key = 'arcade';
+        document.getElementById('mc_acts').replaceChildren();
     }
     hud_html(document.getElementById('mc_tracks'), '');
+}
+
+// A Free world's card: its task's title and the way to what that asks for (arcade_tasks), else to the raiders; folded,
+// its stage's number before how much is done. While the jump there lasts, what the world will ask.
+function arcade_card_free(threat)
+{
+    const task = arcade_task();
+    const begun = arcade.world === campaign.world;
+    const stage = begun ? Math.max(1, arcade.wave) : 1;
+    const name = ui_sentence(task.names[stage]);
+    const card = (begun && task.card()) || {title: task.about.title};
+    // a flagship's duel says how it is won (boss_duels.js), where the task's own card names no place to go
+    const duel = boss_duel_card();
+    const target = card.still ? null : card.target || threat || duel?.target || hud_raider_nearest();
+    const eta = card.target ? card.eta : threat ? `${hud_near_count()} near` : duel ? duel.eta : hud_card_open ? `${hud_raider_count()} left` : name;
+    return {
+        kind: `${task.word} ${stage} of ${task.waves} · ${name}`,
+        title: card.title,
+        target,
+        eta: hud_card_open ? eta : `${task.word} ${stage}/${task.waves} · ${eta}`,
+    };
+}
+
+// A Scroll lane's card: it has no waves to clear, a world is flown to its lane's end, where the flagship comes
+// (arcade_base.js): how far the screen has yet to go there, and the way to the raiders
+function arcade_card_lane(threat)
+{
+    const duel = boss_duel_card();
+    const target = threat || duel?.target || hud_raider_nearest();
+    if (enemies.some(v => (v.hp > 0) && (v.type === 'boss'))) {
+        return {
+            kind: 'Scroll · flagship',
+            title: duel ? duel.title : `Destroy the flagship of ${worlds[campaign.world].name}`,
+            target,
+            eta: duel ? duel.eta : 'the lane\'s end',
+        };
+    }
+    return {
+        kind: 'Scroll · chasers and passers',
+        title: 'Fly on to the end of the lane',
+        target,
+        eta: `${hud_distance(arcade_scroll.length - arcade_scroll.s).join(' ')} to the flagship`,
+    };
+}
+
+// The raiders alive, and the nearest of them, however far
+function hud_raider_count()
+{
+    return enemies.filter(v => v.hp > 0).length;
+}
+
+function hud_raider_nearest()
+{
+    return enemies.filter(v => v.hp > 0).sort((a, b) => distance(a, player) - distance(b, player))[0];
 }
 
 // The raiders within 1200 m of you

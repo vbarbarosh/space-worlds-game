@@ -177,8 +177,6 @@ arcade_tasks[frost_world] = {
     pace: frost_pace,
     // (a firmer grip than the campaign's long drift: you have to be out of twelve lines in half a second)
     flight: Object.assign({}, world_cryosphere.rules, {speed: 1.1, response: 12, thrust: 1000}),
-    source: frost_no_squadron,
-    crest_due: frost_no_crest,
     share: frost_share,
     card: frost_card,
     banner: frost_banner,
@@ -196,8 +194,6 @@ arcade_tasks[frost_world] = {
     wave_over: frost_wave_over,
     kept: frost_kept,
     resume: frost_resume,
-    events: [],
-    one_way: true,
     holds: frost_holds,
     fit: frost_fit,
     target: frost_target,
@@ -224,16 +220,6 @@ arcade_tasks[frost_world] = {
         down: ['THE FROST CRYSTAL IS IN PIECES', 'AND TIME GOES ON'],
     },
 };
-
-function frost_no_squadron()
-{
-    return {size: 0};
-}
-
-function frost_no_crest()
-{
-    return false;
-}
 
 function frost_rules()
 {
@@ -309,7 +295,6 @@ function frost_wave_start(n)
     const s = frost_run;
     const through = (n > 1) && (s.stage === n - 1);
     s.stage = n;
-    spawn_left = 0;
     if (!through) {
         frost_clear();
         const [dx, dy] = frost_starts[n];

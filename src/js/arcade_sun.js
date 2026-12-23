@@ -103,8 +103,6 @@ arcade_tasks[sun_world] = {
     update: sun_update,
     // (a firm grip, no hole that pulls at you, and nothing that drains the pulse)
     flight: Object.assign({}, world_eclipse.rules, {speed: 1.1, response: 12, thrust: 1000, drag: 1, gravity: 1, energy: 0}),
-    source: sun_no_squadron,
-    crest_due: sun_no_crest,
     share: sun_share,
     card: sun_card,
     banner: sun_banner,
@@ -122,8 +120,6 @@ arcade_tasks[sun_world] = {
     wave_over: sun_wave_over,
     kept: sun_kept,
     resume: sun_resume,
-    events: [],
-    one_way: true,
     steer: sun_steer,
     fit: sun_fit,
     target: sun_target,
@@ -153,16 +149,6 @@ arcade_tasks[sun_world] = {
         down: ['THE EYE IS OUT', 'AND THE SUN COMES BACK'],
     },
 };
-
-function sun_no_squadron()
-{
-    return {size: 0};
-}
-
-function sun_no_crest()
-{
-    return false;
-}
 
 function sun_rules()
 {
@@ -322,7 +308,6 @@ function sun_wave_start(n)
     const s = sun_run;
     const through = (n > 1) && (s.stage === n - 1);
     s.stage = n;
-    spawn_left = 0;
     if (!through) {
         sun_clear();
         const [dx, dy] = sun_starts[n];

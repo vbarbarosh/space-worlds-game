@@ -265,7 +265,6 @@ function base_spawn_enemy(type)
         job: null,
         unarmed: false,
         event_kind: null,
-        event_goal: null,
         // a raider of a kind the world's task has: what the task keeps of it (arcade_tasks), as a wagon of Haven's train
         // (arcade_train.js)
         task: null,

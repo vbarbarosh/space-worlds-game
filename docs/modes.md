@@ -394,11 +394,12 @@ own way to be won:
 
 ### The worlds' tricks
 
-Three worlds change the fight, in the arcade and the campaign alike:
+Three worlds change the fight, in the campaign and on a Scroll lane:
 
-- **Eclipse**, the gravity world: its black hole bends every shot, slings a
-  ship that passes close, and swallows the raiders you lead into it. In the arcade's
-  Free kind there is none, and what counts is light (above).
+- **Eclipse**, the gravity world: its black hole bends every shot, on its lane
+  twice as far as in the campaign, and swallows the raiders you lead into it; on its
+  lane it also slings a ship that passes close. In the arcade's Free kind there is
+  none, and what counts is light (above).
 - **Ion Reach**, the lightning world: an arc pylon strikes a ship that comes
   inside its ring once a gold ring has closed on it (1.1 s to get clear; 18
   damage, the shield first), and violet charge fields, most of them beside a
@@ -459,12 +460,13 @@ Three reasons for one more go, in both kinds (`src/js/arcade_streak.js`,
 
 - **a streak**: the combo keeps climbing past ×8, one more every 10 kills in
   a row, with no ceiling; a hit, or 4 s with no kill, breaks it, and its
-  time stands still between two waves; a mark every 25 kills with a bonus;
+  time stands still while something of the world's own is on its way (a train to
+  loose wagons, a fire, a meal, a loop); a mark every 25 kills with a bonus;
   the HUD's Combo box counts it, a bar under it the time left;
 - **grazes**: a raider's shot that just misses you scores and keeps the
   streak's time;
 - **your best run as a rival**: the HUD's Best box says how far ahead of
-  your best run of the kind you are at the same point of the run (each wave
+  your best run of the kind you are at the same point of the run (each stage
   in Free, each tenth of the lane on Scroll), and a banner says when you
   pass its score;
 - **a rank** for each world on its cleared screen, S to C, by three marks:
@@ -513,9 +515,9 @@ What a lane holds:
   the flagship coming into view from ahead, the lane's raiders staying, its
   escorts guarding it;
 - each world's trick along its lane: cliffs, pylons, spires, storms,
-  Eclipse's black hole beside it;
-- a wave-2 event with the lane's second half, placed for a lane, in the
-  run's last world.
+  Eclipse's black hole at its end;
+- an event with the lane's second half (a freighter, a fleeing ace, a jammer or
+  lines of vents), in every world but the run's last;
 - three headlines along the lane, at 30%, 55% and 80% of its length (in the run's
   last world only the first): a **lieutenant**, an ace of the newest raider kind whose
   fall pays salvage; a **swarm** of drones that ring you and dart in, which a pulse

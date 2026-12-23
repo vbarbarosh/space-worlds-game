@@ -305,8 +305,8 @@ let radiation_briefed_world = null;
 // lining, and a race is not a test of one)
 function radiation_rate()
 {
-    // nor in a world whose task has no depot to shelter at: the danger there is another (arcade_tasks: one_way)
-    if (race_mode.active || arcade_task()?.one_way) {
+    // nor in a Free run's worlds, which have no depot to shelter at: the danger there is another (arcade_tasks)
+    if (race_mode.active || arcade_task()) {
         return 0;
     }
     const c = expedition_conditions[campaign.world];

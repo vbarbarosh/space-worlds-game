@@ -39,10 +39,10 @@ const dev_screen_options = [
 ];
 const dev_screen = new URLSearchParams(location.search).get('screen');
 // &wave=n with &screen=arcade (dev_screen_arcade_wave), read before the scenario writes the URL over; &wave=flagship
-// is the wave the world's flagship comes in (Free's sixth, a Scroll lane's third, Nova Forge's fourth), and a world of
-// fewer waves takes a number past its last as that
+// is the wave the world's flagship comes in (a Scroll lane's third; a Free world's last stage, but Nova Forge's fourth
+// of five), and a number past the world's last is that one
 const dev_screen_wave_given = new URLSearchParams(location.search).get('wave');
-const dev_screen_wave = (dev_screen_wave_given === 'flagship') ? arcade_free_waves : clamp(Math.round(Number(dev_screen_wave_given) || 1), 1, arcade_free_waves);
+const dev_screen_wave = (dev_screen_wave_given === 'flagship') ? Infinity : Math.max(1, Math.round(Number(dev_screen_wave_given) || 1));
 // the wave the panel's Screens tab opens an arcade screen at
 let dev_screen_wave_picked = dev_screen_wave;
 // read at load: starting the scene rewrites the URL
@@ -73,10 +73,10 @@ const dev_screen_station = new URLSearchParams(location.search).get('station');
 const dev_screen_swap = new URLSearchParams(location.search).get('swap');
 // The crowded screen's burst: the news of a busy arrival, danger among it, the same title twice, a long line
 const dev_screen_news = [
-    ['DEPOT SHIELDED', 'RAIDERS NEAR THE STATION · CLEAR THEM AND IT OPENS', 'info'],
+    ['PUSH WAVE', 'THROW THEM INTO EACH OTHER · EVERY CRASH AND BLAST GOES ON THE CHAIN', 'info'],
     ['MARKSMEN', 'A DASHED LINE IS WHERE THEY AIM · TURN OFF IT', 'danger'],
     ['MISSILES', 'A DASH IS NO SHIELD FROM THE BLAST · OUTTURN THEM', 'danger'],
-    ['SALVAGE ◆', 'SPEND IT AT THE STATION · FLY IN AND PRESS R', 'info'],
+    ['SALVAGE ◆', 'SPEND IT AT THE DEPOT · AFTER THIS WORLD', 'info'],
     ['ACE DOWN', 'Its salvage is yours · ◆ 120', 'income'],
     ['SURVEY ROBOT LOST', 'SCAN SET BACK A THIRD · ANOTHER LAUNCHES IN 5 s', 'danger'],
     ['SURVEY ROBOT LOST', 'SCAN SET BACK A THIRD · ANOTHER LAUNCHES IN 5 s', 'danger'],
@@ -120,7 +120,7 @@ function dev_wave_options()
 {
     const lane = dev_scenario.kind !== 'free';
     const task = lane ? null : arcade_tasks[dev_scenario.world];
-    const count = lane ? arcade_waves : task?.waves || arcade_free_waves;
+    const count = task ? task.waves : arcade_waves;
     const flagship = task?.flagship || count;
     const out = [];
     for (let i = 1; i <= count; ++i) {

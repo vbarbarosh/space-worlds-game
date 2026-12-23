@@ -296,7 +296,6 @@ const sfx_by_kind = {
     life_lost: sfx_life_lost,
     wave_start: sfx_wave_start,
     crest: sfx_crest,
-    wave_clear: sfx_wave_clear,
     graze: sfx_graze,
     turbo_ready: sfx_turbo_ready,
     streak_lost: sfx_streak_lost,

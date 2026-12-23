@@ -16,11 +16,11 @@ ships. "Modes" is arcade, campaign or both.
   starts and ends there.
 - In the campaign the space round it is a shelter (see
   [principles.md](principles.md)); docking repairs and saves. In the arcade it
-  is the depot (R), shielded while raiders are near.
+  is the depot, which opens between two worlds and never within one.
 - Not solid: ships fly over its drawing. Cannot be damaged.
 - Both modes, every world. Where: `station`, `station_size`,
   `station_shelter` in `src/js/worlds.js`; `dock_station` in
-  `src/js/station.js`; `src/js/docking.js`; `src/js/depot_shield.js`.
+  `src/js/station.js`; `src/js/docking.js`.
 
 ### World gates
 

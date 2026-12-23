@@ -1,5 +1,5 @@
 // The moments that had no sound of their own: a button, docking, the shield breaking and closing, a low hull, a life
-// lost or won back, a wave coming, cresting and cleared, the guns locked by heat, the combo climbing, a graze, a
+// lost or won back, a wave coming and cresting, the guns locked by heat, the combo climbing, a graze, a
 // streak broken, an arcade event, radiation, the pulse charged, the turbo ready, a run begun, a world cleared. Each is
 // told by what changed since the last look (sound_moments_watch, on the music's clock, 16 times a second), so no part
 // of the game has to call for them.
@@ -11,7 +11,6 @@ const sound_moments = {
     lives: null,
     wave: null,
     crest: false,
-    rest: false,
     grazes: 0,
     streak: 0,
     turbo: true,
@@ -58,17 +57,12 @@ function sound_moments_watch()
         sfx('wave_start');
     }
     m.wave = wave;
-    // a wave's crest breaking (arcade_pace.js), and the breather after a wave is cleared
+    // a wave's crest breaking (arcade_pace.js)
     const crest = arcade.active && !!arcade.pace && arcade.pace.crest;
     if (crest && !m.crest) {
         sfx('crest');
     }
     m.crest = crest;
-    const rest = arcade.active && (arcade.pause > 0);
-    if (rest && !m.rest) {
-        sfx('wave_clear');
-    }
-    m.rest = rest;
     const event = arcade.event ? arcade.event.kind : null;
     if (event && (event !== m.event)) {
         sfx(({convoy: 'event_convoy', ace: 'event_ace', jammer: 'event_jammer'})[event] || 'event_danger');
