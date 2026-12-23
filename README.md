@@ -198,7 +198,7 @@ panel folded; with `&screen=arcade`, `&wave=2` starts the world at that wave
 (e.g. `dev.html?world=dustfall&screen=arcade&wave=2`), `&kind=scroll` makes it a Scroll run, on the world's lane, and
 `&raiders=sniper,bulwark` brings a pack of three chasers and one raider of each kind named (interceptor,
 carrier, bulwark, sniper, minelayer) 640 m ahead.
-`&card_hud=1` puts cards in force over the gauges.
+`&card_hud=1` puts cards in force over the gauges (`&card_hud=one_life,wager` those).
 With Ion Reach (`world=ion-reach`, flight, or arcade with `&kind=scroll`), `&pylon=calm|charge|strike|field` puts your
 ship by an arc pylon at that moment (`&speed=0.1` to watch it, `&god=0` for the strike to land).
 With Obsidian (`world=obsidian`, flight, or arcade with `&kind=scroll`), `&spire=near|pull|cover|bend` puts your ship by a magnetic spire:
@@ -260,7 +260,8 @@ best run), Free or Scroll. `&screen=arcade-world-cleared&long=1` (Free or Scroll
 numbers.
 `&screen=arcade-depot` opens the depot before the next world (`&modules=damage:3,armor:2` owned and installed in that
 order while the reactor's power lasts, `&ship=gunship` the ship flown, `&swap=scout` a ship taken there, its smaller
-reactor taking out the newest levels, `&long=1` its header at its widest).
+reactor taking out the newest levels, `&taken=one_life,no_repairs` the gambles taken for the world ahead, `&long=1`
+its header at its widest).
 `&screen=arcade-pick` opens the break after the world at its three cards,
 `arcade-route` at the next world of two (`&cards=wager,overclock,prototype`
 draws those, `&cards=long` the longest texts, `&salvage=n`, `&route=0,2,1` a

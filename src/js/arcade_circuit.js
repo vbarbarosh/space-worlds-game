@@ -1309,7 +1309,7 @@ function circuit_wheel_struck(v, gold)
 {
     const s = boss_states.get(v);
     circuit_run.striking = true;
-    damage_enemy(v, v.max_hp*circuit_wheel_share*(gold ? 2 : 1)/Math.max(0.1, 1 - (v.armor || 0)));
+    damage_enemy(v, arcade_flagship_whole(v)*circuit_wheel_share*(gold ? 2 : 1)/Math.max(0.1, 1 - (v.armor || 0)));
     circuit_run.striking = false;
     if (s && (v.hp > 0)) {
         boss_expose(v, s, circuit_wheel_open);

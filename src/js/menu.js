@@ -299,10 +299,12 @@ function menu_sprite_url(text)
     return text ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(text)}` : '';
 }
 
-// The best arcade score, under Arcade and in its scene
+// The best arcade score of the kind picked, under Arcade and in its scene; and what that kind counts there
 function menu_best_sync()
 {
-    el.best_intro.textContent = `Waves of raiders · best ${ui_number(best)}`;
+    const lane = arcade_lane_kind();
+    el.best_intro.textContent = `${lane ? 'Eight lanes of raiders' : 'Eight worlds, eight games'} · best ${ui_number(best)}`;
+    document.getElementById('menu_awave_label').textContent = lane ? 'Wave' : 'Stage';
     document.getElementById('menu_best').textContent = `Best ${ui_number(best)}`;
 }
 
@@ -522,7 +524,8 @@ function menu_arcade_move(dt)
     document.getElementById('menu_awave').textContent = a.wave;
 }
 
-// A tracer hits: a spark; a kill: the combo, a pop-up, a blast, a shake, and every 14 kills a new wave
+// A tracer hits: a spark; a kill: the combo, a pop-up, a blast, a shake, and every 14 kills a new wave, or in Free a
+// stage
 function menu_arcade_hit(f, s)
 {
     const a = menu_arcade;
@@ -544,7 +547,8 @@ function menu_arcade_hit(f, s)
     if (a.kills % 14 === 0) {
         a.wave += 1;
         const banner = document.getElementById('menu_wave_banner');
-        banner.querySelector('b').textContent = `WAVE ${a.wave}`;
+        banner.querySelector('b').textContent = `${arcade_lane_kind() ? 'WAVE' : 'STAGE'} ${a.wave}`;
+        banner.querySelector('small').textContent = arcade_lane_kind() ? 'incoming' : 'begins';
         banner.animate([{opacity: 0, transform: 'scale(1.4)'}, {opacity: 1, transform: 'scale(1)', offset: 0.2}, {opacity: 1, offset: 0.75}, {opacity: 0, transform: 'scale(0.95)'}], {duration: 1500});
     }
 }

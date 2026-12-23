@@ -20,10 +20,11 @@ function stakes_update()
     arcade_event_start('ace');
 }
 
-// A kill while the hull is low drops a repair kit, one in stakes_kit_gap s at most
+// A kill while the hull is low drops a repair kit, one in stakes_kit_gap s at most; none where a card has no kits
+// (arcade_cards.js)
 function stakes_kill(enemy)
 {
-    if ((player.hp >= hull_max()*stakes_low) || (run_time - (arcade.stakes_kit_at ?? -1e9) < stakes_kit_gap)) {
+    if (!arcade_card_k.kits || (player.hp >= hull_max()*stakes_low) || (run_time - (arcade.stakes_kit_at ?? -1e9) < stakes_kit_gap)) {
         return;
     }
     arcade.stakes_kit_at = run_time;
@@ -39,7 +40,7 @@ function stakes_damage_k()
     }
     if (arcade.stakes_said !== campaign.world) {
         arcade.stakes_said = campaign.world;
-        show_toast('LAST STAND', 'LOW HULL · YOUR GUNS HIT HARDER · A KILL DROPS A REPAIR KIT', 3, 'danger');
+        show_toast('LAST STAND', `LOW HULL · YOUR GUNS HIT HARDER${arcade_card_k.kits ? ' · A KILL DROPS A REPAIR KIT' : ''}`, 3, 'danger');
     }
     return stakes_last_stand;
 }

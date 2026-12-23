@@ -1743,8 +1743,9 @@ function frost_boss()
 function frost_crystal_begin(v)
 {
     const s = frost_run;
-    const each = arcade_mode_pick(frost_crystal.each);
-    const core = arcade_mode_pick(frost_crystal.core);
+    // (a card may give it more: arcade_cards.js, Flagship wager)
+    const each = Math.round(arcade_mode_pick(frost_crystal.each)*arcade_card_k.flagship);
+    const core = Math.round(arcade_mode_pick(frost_crystal.core)*arcade_card_k.flagship);
     Object.assign(s, {hours: [], columns: [], mirror: null});
     s.crystal = {
         boss: v, a: 0, up: 0, t: 0, wreath: 2.6, guard: 1, hands: 0, turn: 0, kit: true,

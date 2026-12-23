@@ -223,7 +223,7 @@ function sun_eye_begin(v)
         boss: v, x: v.x, y: v.y, r: sun_eye.r, points: sun_round(v.x, v.y, sun_eye.r, 16), solid: true,
         t: 0, up: 0, a: Math.PI/2, light: null, turns: 1, stays: 0, rail: 0, fired: -9, shot: null,
         // the eclipse has come; s in it; how many hits it takes in all; how much its lid is shut (0 to 1)
-        out: false, since: 0, hits: arcade_mode_pick(sun_eye_hits), shut: 1, come: sun_storm.waits, lit: 0, hurt: -9,
+        out: false, since: 0, hits: arcade_mode_pick(sun_eye_hits)*arcade_card_k.flagship, shut: 1, come: sun_storm.waits, lit: 0, hurt: -9,
     };
     const count = arcade_mode_pick(sun_storm.count);
     for (let i = 0; i < count; ++i) {
@@ -435,7 +435,7 @@ function sun_eclipse_update(e, boss, dt)
         return;
     }
     e.hurt = s.t;
-    sun_eye_harm(boss, boss.max_hp*sun_eye_hits.eclipse/sun_as_sun.burns*dt);
+    sun_eye_harm(boss, arcade_flagship_whole(boss)*sun_eye_hits.eclipse/sun_as_sun.burns*dt);
     if (boss.hp <= boss.max_hp*0.05) {
         sun_dawn_begin(e, boss);
     }

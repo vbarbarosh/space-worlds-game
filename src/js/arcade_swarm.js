@@ -1788,7 +1788,7 @@ function swarm_boss_struck(v, s, d)
 {
     const {share: [least, more, most], open} = swarm_beetle;
     swarm_run.striking = true;
-    damage_enemy(v, v.max_hp*Math.min(most, least + d.burnt*more)/Math.max(0.1, 1 - (v.armor || 0)));
+    damage_enemy(v, arcade_flagship_whole(v)*Math.min(most, least + d.burnt*more)/Math.max(0.1, 1 - (v.armor || 0)));
     swarm_run.striking = false;
     d.burnt = 0;
     d.most = 0;

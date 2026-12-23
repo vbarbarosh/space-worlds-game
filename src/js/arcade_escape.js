@@ -1206,7 +1206,7 @@ function escape_burn_update(dt)
             escape_furnace_burns(v);
             continue;
         }
-        damage_enemy(v, v.max_hp*(boss ? escape_burn_boss : escape_burn_raider)*dt + (boss ? 0 : (v.shield || 0)));
+        damage_enemy(v, boss ? arcade_flagship_whole(v)*escape_burn_boss*dt : v.max_hp*escape_burn_raider*dt + (v.shield || 0));
         if (v.hp <= 0) {
             s.burnt++;
             label(v.x + 40, v.y - 26, 'BURNT', escape_colors.fire);

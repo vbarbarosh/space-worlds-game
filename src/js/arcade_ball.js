@@ -2367,8 +2367,8 @@ function ball_stair_wall(v, s)
     d.vy -= ny*into*1.5;
     if (!d.met && (into < -300) && ball_stair_steps(v)) {
         d.met = true;
-        ball_stair_step_off(v, s, Math.atan2(ny, nx));
-        show_toast('INTO ITS OWN KEEP', 'ONE MORE STEP OFF', 1.8, 'income');
+        const off = ball_stair_step_off(v, s, Math.atan2(ny, nx));
+        show_toast('INTO ITS OWN KEEP', off ? 'ONE MORE STEP OFF' : 'ITS NEXT STEP CRACKS', 1.8, 'income');
     }
 }
 
@@ -2385,7 +2385,7 @@ function ball_stair_blow(v, a)
     if (!s?.duel) {
         return;
     }
-    ball_stair_step_off(v, s, a);
+    const off = ball_stair_step_off(v, s, a);
     s.attack = null;
     s.gap = Math.max(s.gap, 2);
     Object.assign(s.duel, {vx: Math.cos(a)*ball_stair.sent, vy: Math.sin(a)*ball_stair.sent, flies: ball_stair.flies, met: false});
@@ -2393,15 +2393,17 @@ function ball_stair_blow(v, a)
     explode(v.x, v.y, 150, '#ffb46a', 0, 'hushed', 10, 0.2);
     const left = ball_stair_steps(v);
     if (left) {
-        show_toast('A STEP OFF', `${left} LEFT`, 1.8, 'income');
+        show_toast(off ? 'A STEP OFF' : 'A STEP CRACKS', `${left} LEFT`, 1.8, 'income');
     }
 }
 
+// Whether one came off: under a Flagship wager a blow takes less than a whole step (arcade_flagship_whole)
 function ball_stair_step_off(v, s, a)
 {
     const run = ball_run;
+    const before = ball_stair_steps(v);
     run.striking = true;
-    damage_enemy(v, Math.min(v.max_hp*ball_stair.step/Math.max(0.1, 1 - (v.armor || 0)), Math.max(1, v.hp - v.max_hp*0.05)));
+    damage_enemy(v, Math.min(arcade_flagship_whole(v)*ball_stair.step/Math.max(0.1, 1 - (v.armor || 0)), Math.max(1, v.hp - v.max_hp*0.05)));
     run.striking = false;
     boss_expose(v, s, ball_stair.open);
     shake = Math.max(shake, 17);
@@ -2412,6 +2414,7 @@ function ball_stair_step_off(v, s, a)
     }
     burst(v.x, v.y, '#ffd27a', 34, 560);
     sfx('ball_plate', 1, ball_heard(v), undefined, 0.8);
+    return ball_stair_steps(v) < before;
 }
 
 // The guard closes round it: four rows out of the keep, each to its side
@@ -2463,8 +2466,8 @@ function ball_stair_flies(v, s, dt)
         ball_stone_push(m, d.vx, d.vy);
         if (!d.met && ball_stair_steps(v)) {
             d.met = true;
-            ball_stair_step_off(v, s, Math.atan2(d.vy, d.vx));
-            show_toast('INTO THE STONES', 'ONE MORE STEP OFF', 1.8, 'income');
+            const off = ball_stair_step_off(v, s, Math.atan2(d.vy, d.vx));
+            show_toast('INTO THE STONES', off ? 'ONE MORE STEP OFF' : 'ITS NEXT STEP CRACKS', 1.8, 'income');
         }
         d.vx *= 0.8;
         d.vy *= 0.8;

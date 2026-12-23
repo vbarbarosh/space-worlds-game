@@ -252,9 +252,19 @@ function module_needs_gun(option)
     return !!option.needs && !ensure_career().weapons.includes(option.needs);
 }
 
+// (a card may have a world without repairs: arcade_cards.js)
 function drop_pickup(x, y, type, value = 0)
 {
+    if (!arcade_card_k.kits && pickup_mends(type)) {
+        return;
+    }
     pickups.push({x: clamp(x, 25, world.w - 25), y: clamp(y, 25, world.h - 25), type, value, life: (type === 'artifact') ? 36 : 28, phase: rand(0, 6.28)});
+}
+
+// A pickup that mends the hull: at once, or from the hold
+function pickup_mends(type)
+{
+    return (type === 'health') || (type === 'medkit');
 }
 
 function collect_pickup(v, quiet = false)

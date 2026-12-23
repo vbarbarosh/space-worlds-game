@@ -2134,18 +2134,26 @@ chooses the next world of two.
   arc, its events, its flagship's attacks and its elites' trick.
 - **The cards** (`arcade_card_pool` in `src/js/arcade_cards.js`): one of each
   kind a break, by the run's dice; a kind with none left gives its place to
-  another. A gamble lasts the next world and pays its prize when that world
+  another. Free and Scroll each draw gambles of their own, but for the
+  wager: a lane is waves of raiders, so its gambles are on them; in Free every
+  world is another game and most of its raiders care for no gun, so there a
+  gamble is on what all eight have (your hull, the kits, the lives, the time).
+  A gamble lasts the next world and pays its prize when that world
   is cleared (in Eclipse, where the run ends, 25 000 score instead); a
   trade-off lasts the rest of the run and is taken once; a boon is given at
   once, or lasts the run. What is in force shows as chips over the gauges.
 
   | Card | Kind | What it does |
   |---|---|---|
-  | Bounty contract | gamble | ×1.5 raiders a wave; prize +15% damage |
-  | Flagship wager | gamble | flagship hull ×1.6; prize a module level the depot does not sell yet |
-  | Armoured raiders | gamble | raider hull ×1.4; prize every gun a tier past the depot's |
-  | Elite hunt | gamble | an elite leads every squadron from wave 2; prize +20% hull |
-  | Hot zone | gamble | raiders reload ×0.77 (30% faster); prize your guns 15% faster |
+  | Flagship wager | gamble | flagship hull ×1.6, and a world's own blow on it takes as much less of it, so 60% more of them; prize a module level the depot does not sell yet |
+  | Thin skin | gamble, Free | hits on you ×1.4; prize +20% hull |
+  | No repairs | gamble, Free | no repair kits on the map and none dropped, those you bring work; prize every gun a tier past the depot's |
+  | One life | gamble, Free | a death in that world ends the run (not offered on the last life); prize +15% hull and +15% damage |
+  | Full tilt | gamble, Free | the game's time ×1.15, yours too; prize your guns 15% faster |
+  | Bounty contract | gamble, Scroll | ×1.5 raiders: a lane's waves, squadrons, crowd and floor; prize +15% damage |
+  | Armoured raiders | gamble, Scroll | raider hull ×1.4; prize every gun a tier past the depot's |
+  | Elite hunt | gamble, Scroll | an elite leads every squadron from wave 2; prize +20% hull |
+  | Hot zone | gamble, Scroll | raiders reload ×0.77 (30% faster); prize your guns 15% faster |
   | Afterburners | trade-off | speed +20%, hull −15% |
   | Glass cannon | trade-off | damage +30%, damage taken +25% |
   | Heavy plating | trade-off | hull +35%, speed −12% |
@@ -2167,6 +2175,13 @@ chooses the next world of two.
   early or late ended there more often than not (above), and before the
   flagship's hull went by the step, Ion Reach flown third had a flagship of
   26 730 and ended three runs of eight.
+- **Free's own gambles, measured** (NORMAL, six runs with each always taken
+  against six with no card, the run's first world left out): under Thin skin a
+  world took 424 of hull and shield, against 298; a Flagship wager made the
+  flagship last 67 s, against 45; under No repairs the hull stood below half
+  for 7.4 s a world, against 0.4; under Full tilt the bot, which needs no time
+  to react, lost no more than without it. All 36 runs were won, with one or two
+  deaths in each six.
 
 ## The arcade's Scroll kind
 
@@ -2465,6 +2480,12 @@ hull is built against your kit; the card's factor on it), Flagship wager (the
 flagship's), Elite hunt (an elite leads every squadron). A gamble won pays when
 its world ends, the last world's in score. The bot, 18 Standard seeds: 15 won
 (13 before); Chill 3 of 3 with no deaths.
+
+The Bounty contract did nothing on a lane until 2026-12-23: a lane fills its
+waves up again for ever, so a larger wave changed nothing. Its factor is now on
+the squadrons, the crowd and its floor: 175 raiders a minute against 120, each
+taken out as it comes. Three Standard runs with it always taken had three deaths
+and one loss; the same three with no card, none.
 
 ### Wave-2 events on Scroll (2026-10-21)
 

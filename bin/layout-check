@@ -184,9 +184,11 @@ const screens = [
     // after a purchase, Need, the ship's preview fit the room kept for them): with little salvage (Need on most), and
     // with the header at its widest (long), where an "after 12 310" wider than its room once widened the wallet and
     // wrapped the title a line (the author's depot after Ion Reach, 2026-10-19)
+    // taken: two gambles for the world ahead, which a life back and a repair kit then say in longer lines
     {value: 'arcade-depot', label: 'arcade-depot', world: 'dustfall', phone: true, hover: true},
     {value: 'arcade-depot', label: 'arcade-depot-full', world: 'ion-reach', query: '&ship=gunship&modules=damage:3,armor:2,shield:2,spread:1,rate:1,drone:2,magnet:3', phone: true, hover: true},
     {value: 'arcade-depot', label: 'arcade-depot-long', world: 'ion-reach', query: '&ship=gunship&long=1', phone: true, hover: true},
+    {value: 'arcade-depot', label: 'arcade-depot-taken', world: 'ion-reach', query: '&ship=gunship&taken=one_life,no_repairs', phone: true, hover: true},
     {value: 'arcade-depot', label: 'arcade-depot-swap', world: 'ion-reach', query: '&ship=gunship&modules=damage:3,armor:2,shield:2,spread:1,rate:1,drone:2,magnet:3&swap=scout', phone: true},
     // where a run begins (src/js/arcade_break.js): each of its seven worlds chosen
     {value: 'arcade-first', label: 'arcade-first', world: 'haven', phone: true},
@@ -203,11 +205,13 @@ const screens = [
     {value: 'arcade-pick', label: 'arcade-pick', world: 'dustfall', phone: true},
     {value: 'arcade-pick', label: 'arcade-pick-long', world: 'dustfall', query: '&cards=long&salvage=50', phone: true},
     {value: 'arcade-pick', label: 'arcade-pick-won', world: 'dustfall', query: '&won=1&cards=wager,overclock,prototype', phone: true},
+    {value: 'arcade-pick', label: 'arcade-pick-free', world: 'dustfall', query: '&cards=one_life,capacitors,second_wind', phone: true},
     {value: 'arcade-route', label: 'arcade-route', query: '&route=0,2,1,3,4', phone: true},
     {value: 'arcade-route', label: 'arcade-route-one', query: '&route=0,1,2,3', phone: true},
     {value: 'arcade-route', label: 'arcade-route-last', world: 'nova-forge', phone: true},
     {value: 'arcade', label: 'hud-arcade-cards', world: 'ion-reach', query: '&card_hud=1', phone: true},
     {value: 'arcade', label: 'hud-arcade-cards-all', world: 'ion-reach', query: '&card_hud=all', phone: true},
+    {value: 'arcade', label: 'hud-arcade-one-life', world: 'dustfall', query: '&card_hud=one_life,glass_cannon', phone: true},
     // one life left, the two lost a dim outline, the one just lost blinking
     {value: 'arcade', label: 'hud-arcade-lives', world: 'ion-reach', query: '&lives=1', phone: true},
     // a death: Retry the world first, the longest world's name and the run's longest numbers

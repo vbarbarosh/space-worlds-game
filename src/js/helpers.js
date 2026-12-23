@@ -69,7 +69,6 @@ try {
 }
 catch {
 }
-menu_best_sync();
 function rand(a, b)
 {
     return a + Math.random()*(b - a);

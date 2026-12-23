@@ -1859,7 +1859,7 @@ function train_boss_struck(train, n)
     const s = boss_states.get(v);
     const [least, more, most] = train_boss_share;
     train_run.striking = true;
-    damage_enemy(v, v.max_hp*Math.min(most, least + n*more)/Math.max(0.1, 1 - (v.armor || 0)));
+    damage_enemy(v, arcade_flagship_whole(v)*Math.min(most, least + n*more)/Math.max(0.1, 1 - (v.armor || 0)));
     train_run.striking = false;
     if (s && (v.hp > 0)) {
         boss_expose(v, s, train_boss_open);

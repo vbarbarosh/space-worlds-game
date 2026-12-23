@@ -1213,7 +1213,7 @@ function worm_breath_update(dt)
                 continue;
             }
             if (list === enemies) {
-                damage_enemy(v, v.max_hp*dt*((v.type === 'boss') ? 0.03 : 2.4), true);
+                damage_enemy(v, ((v.type === 'boss') ? arcade_flagship_whole(v)*0.03 : v.max_hp*2.4)*dt, true);
                 continue;
             }
             v.heat += dt*2.6/worm_prey[v.kind].bites;
@@ -1824,13 +1824,13 @@ function worm_saw_held(w, dt)
     if (w.left > 0) {
         return;
     }
-    const share = Math.min(worm_saw.most, worm_saw.bite + w.rings*worm_saw.each);
-    const last = v.hp <= v.max_hp*share*1.08;
+    const bite = arcade_flagship_whole(v)*Math.min(worm_saw.most, worm_saw.bite + w.rings*worm_saw.each);
+    const last = v.hp <= bite*1.08;
     w.held = null;
     s.duel.bites = (s.duel.bites || 0) + 1;
     w.jaws = 0;
     worm_run.biting = true;
-    damage_enemy(v, last ? v.max_hp*9 : v.max_hp*share/Math.max(0.1, 1 - (v.armor || 0)));
+    damage_enemy(v, last ? v.max_hp*9 : bite/Math.max(0.1, 1 - (v.armor || 0)));
     worm_run.biting = false;
     if (last) {
         w.gulps.push({at: 0, big: true});
@@ -1842,7 +1842,7 @@ function worm_saw_held(w, dt)
     s.gap = Math.max(s.gap, 2.4);
     const a = w.a + rand(-0.4, 0.4);
     Object.assign(s.duel, {fx: Math.cos(a)*620, fy: Math.sin(a)*620, flies: 0.8});
-    show_toast('A BITE OUT OF IT', `${Math.round(share*100)}% · THE LONGER THE WORM, THE DEEPER IT BITES`, 3, 'income');
+    show_toast('A BITE OUT OF IT', `${Math.round(bite/v.max_hp*100)}% · THE LONGER THE WORM, THE DEEPER IT BITES`, 3, 'income');
     worm_line_catch(w);
     worm_mode(w, 'hunt');
 }

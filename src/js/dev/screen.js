@@ -542,8 +542,8 @@ function dev_screen_modules_set()
     }
 }
 
-// The arcade's depot after a world cleared, its card skipped and the first next world taken, flying the &ship= with
-// the modules of &modules=, and &swap= a ship taken there
+// The arcade's depot after a world cleared, its card skipped (or &taken=one_life,no_repairs those taken for the world
+// ahead) and the first next world taken, flying the &ship= with the modules of &modules=, and &swap= a ship taken there
 function dev_screen_depot_open()
 {
     dev_arcade_start();
@@ -564,6 +564,8 @@ function dev_screen_depot_open()
     dev_screen_modules_set();
     dev_world_cleared_leave();
     player.hp = hull_max()*0.32;
+    const taken = dev_break_params.get('taken') || '';
+    arcade.cards.push(...taken.split(',').filter(Boolean).map(v => ({id: v, step: arcade_level() + 1})));
     arcade_break.step = 'route';
     arcade_break.chosen = 0;
     arcade_break_go();

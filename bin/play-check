@@ -1089,6 +1089,64 @@ const cases = [
         },
     },
     {
+        name: 'free-gambles',
+        about: 'the break\'s gambles are real in the kind of run they are drawn in: Free and Scroll each draw their own, One life not on the last one, and a gun tier only while a world cleared does not bring the top one anyway; in each of Free\'s eight worlds Thin skin makes a hit 40% heavier, No repairs leaves no repair kit on the map and none dropped, Full tilt runs the time 15% faster, One life ends the run at a death, and under a Flagship wager the world\'s own blow takes of its flagship what leaves 60% more of them to strike',
+        page: 'index',
+        run: async function ({page, t}) {
+            const out = [];
+            const drawn = await t(`(${page_gambles_drawn})()`);
+            const expected = {free: 'full_tilt no_repairs one_life thin_skin wager', last_life: 'full_tilt no_repairs thin_skin wager', scroll: 'armoured bounty elite_hunt hot_zone wager'};
+            for (const [key, value] of Object.entries(expected)) {
+                if (drawn[key] !== value) {
+                    out.push(`gambles drawn, ${key}: ${drawn[key]}, expected ${value}`);
+                }
+            }
+            for (let world = 0; world < 8; ++world) {
+                const v = await t(`(${page_gambles_world})(${world})`);
+                const wanted = {hit: 1.4, pace: 1.15, blow: 1/1.6};
+                for (const [key, value] of Object.entries(wanted)) {
+                    const got = v.with[key]/v.without[key];
+                    // (the Crystal's hits are whole ones)
+                    if (!(Math.abs(got/value - 1) < 0.05)) {
+                        out.push(`${v.name}: with its card the ${key} is ${v.with[key]}, without ${v.without[key]}: ${got.toFixed(3)} times, expected ${value.toFixed(3)}`);
+                    }
+                }
+                if (v.with.kits || !v.without.kits) {
+                    out.push(`${v.name}: ${v.with.kits} repair kits with the No repairs card, ${v.without.kits} without, expected none and some`);
+                }
+                if ((v.with.lives !== 0) || !v.with.said.includes('One life was the wager') || !v.with.over || (v.without.lives !== 2) || v.without.over) {
+                    out.push(`${v.name}: a death leaves ${v.with.lives} lives under One life (${v.with.said.slice(0, 60)}) and ${v.without.lives} without it, expected 0 and the run over, and 2`);
+                }
+                if ((v.with.lit !== 1) || (v.without.lit !== 3)) {
+                    out.push(`${v.name}: ${v.with.lit} ships lit for lives under One life, ${v.without.lit} without it, expected 1 and 3`);
+                }
+                await t('menu_open()');
+                await page.waitForTimeout(60);
+            }
+            const tiers = await t(`(${page_gambles_tiers})()`);
+            if (tiers.join(' ') !== 'true true false false') {
+                out.push(`a gun tier is offered as a prize with the guns at T3 and T4 before a world that opens no more, at T4 before the one that opens T5, and at T5: ${tiers.join(', ')}; expected yes, yes, no, no`);
+            }
+            return out;
+        },
+    },
+    {
+        name: 'lane-gambles',
+        about: 'on a Scroll lane the Bounty contract brings half as many raiders again: over the same stretch of a lane, each raider taken out as it comes',
+        page: 'index',
+        run: async function ({t}) {
+            const out = [];
+            for (const world of [1, 5]) {
+                const v = await t(`(${page_lane_raiders})(${world})`);
+                const share = v.with/v.without;
+                if (!((share > 1.3) && (share < 1.7))) {
+                    out.push(`${v.name}'s lane: ${v.with} raiders in four runs of a minute with the contract, ${v.without} without: ${share.toFixed(2)} times, expected about 1.5`);
+                }
+            }
+            return out;
+        },
+    },
+    {
         name: 'damaged-storage',
         about: 'one damaged slot leaves the other five; a damaged play log index and a save whose run id is not one leave the page working',
         page: 'index',
@@ -1601,6 +1659,176 @@ function page_storage_count()
     catch {
         return -1;
     }
+}
+
+// In the page: the gambles the break can draw, over many runs' dice and every break of a run: of a Free run, of one
+// with its last life, and of a Scroll run
+function page_gambles_drawn()
+{
+    function drawn(kind, lives) {
+        arcade_kind_pick(kind);
+        arcade_start(0, null, [0]);
+        arcade.lives = lives;
+        const ids = new Set();
+        for (let seed = 1; seed <= 60; ++seed) {
+            for (let step = 0; step < 7; ++step) {
+                arcade.seed = seed;
+                arcade.route = Array.from({length: step + 1}, (_, i) => i);
+                // every module as far as the depot sells it by then: the wager's prize is a level past that
+                for (const key of arcade_card_modules) {
+                    arcade.owned[key] = module_open_cap(upgrade_options.find(v => v.key === key));
+                }
+                for (const v of arcade_cards_draw()) {
+                    ids.add(v.id);
+                }
+            }
+        }
+        return [...ids].filter(v => arcade_card_def(v).kind === 'gamble').sort().join(' ');
+    }
+    const out = {free: drawn('free', 3), last_life: drawn('free', 1), scroll: drawn('scroll', 3)};
+    arcade_kind_pick('free');
+    return out;
+}
+
+// In the page: whether a gun tier can be a gamble's prize, by the guns' tier now and the step of the run
+function page_gambles_tiers()
+{
+    arcade_kind_pick('free');
+    arcade_start(0, null, [0]);
+    const fleet = ensure_career();
+    const top = gun_tier_opens[4];
+    return [[3, 1], [4, 1], [4, top - 2], [5, 2]].map(function ([tier, step]) {
+        arcade.route = Array.from({length: step + 1}, (_, i) => i);
+        for (const id of fleet.weapons) {
+            fleet.weapon_levels[id] = tier;
+        }
+        return arcade_card_tier_left();
+    });
+}
+
+// In the page: how many raiders a Scroll lane brings in four minutes, a minute a run, with the Bounty contract in force
+// and without it; each is gone as soon as it has come
+function page_lane_raiders(world)
+{
+    function count(card) {
+        let out = 0;
+        for (let run = 0; run < 4; ++run) {
+            difficulty = 'normal';
+            arcade_kind_pick('scroll');
+            arcade_start(world, null, [0, world].slice(world ? 0 : 1));
+            arcade.cards = card ? [{id: 'bounty', step: arcade_level()}] : [];
+            arcade_depot_close();
+            for (let i = 0; i < 60*60; ++i) {
+                player.hp = hull_max();
+                player.invincible = 1;
+                hostile = [];
+                update(1/60);
+                out += enemies.filter(v => v.type !== 'boss').length;
+                enemies = enemies.filter(v => v.type === 'boss');
+            }
+        }
+        return out;
+    }
+    const out = {name: worlds[world].name, with: count(true), without: count(false)};
+    arcade_kind_pick('free');
+    return out;
+}
+
+// In the page: one Free world with none of the gambles in force and with each: what a hit of 10 takes, how fast the
+// time runs, how many repair kits lie on the map and drop, what a death leaves of three lives and says, how many of
+// them are lit in the HUD, and the share of its flagship's hull that the world's own blow takes
+function page_gambles_world(world)
+{
+    // each world's own blow on its flagship v, with the state s of its duel
+    const blows = [
+        function () {
+            train_boss_struck(train_run.trains.find(v => v.boss), 5);
+        },
+        function (v, s) {
+            s.duel.burnt = 9;
+            swarm_boss_struck(v, s, s.duel);
+        },
+        function (v) {
+            Object.assign(worm_run.worm, {held: v, left: 0, rings: 12});
+            worm_saw_held(worm_run.worm, 0.001);
+        },
+        function (v) {
+            circuit_wheel_struck(v, false);
+        },
+        function (v) {
+            ball_stair_blow(v, 0);
+        },
+        function () {
+            Object.assign(frost_run.crystal, {up: 1});
+            frost_crystal_hit(frost_run.crystal.arms[0], 0);
+        },
+        // (the Furnace has no blow of its own: your guns bring it down)
+        function (v) {
+            damage_enemy(v, 100);
+        },
+        function () {
+            sun_run.eye.up = 1;
+            sun_eye_singed(sun_run.eye);
+        },
+    ];
+    function begin(id) {
+        difficulty = 'normal';
+        arcade_kind_pick('free');
+        arcade_start(world, null, [world]);
+        arcade.cards = id ? [{id, step: arcade_level()}] : [];
+        arcade_depot_close();
+        update(1/60);
+    }
+    function hit(id) {
+        begin(id);
+        Object.assign(player, {shield: 0, invincible: 0, dash_grace: 0, hp: hull_max()});
+        damage_player(10, false, 'probe');
+        return hull_max() - player.hp;
+    }
+    function pace(id) {
+        begin(id);
+        arcade.slowmo = 0;
+        for (let i = 0; i < 90; ++i) {
+            arcade_time_step(1/60);
+        }
+        return arcade_time_step(1/60)*60;
+    }
+    function kits(id) {
+        begin(id);
+        drop_pickup(player.x + 90, player.y, 'medkit');
+        drop_pickup(player.x + 90, player.y, 'health');
+        return pickups.filter(v => ['health', 'medkit'].includes(v.type)).length;
+    }
+    function death(id) {
+        begin(id);
+        arcade_update_hud();
+        const lit = document.querySelectorAll('#lives .life:not(.is-lost)').length;
+        finish(false);
+        return {lit, lives: arcade.lives, said: el.result_description.textContent, over: document.getElementById('retry_sector').classList.contains('hidden')};
+    }
+    function blow(id) {
+        begin(id);
+        arcade_wave_start(arcade_flagship_wave());
+        let boss = null;
+        for (let i = 0; (i < 60*40) && !boss_states.get(boss)?.duel; ++i) {
+            hostile = [];
+            player.hp = hull_max();
+            player.invincible = 1;
+            update(1/60);
+            boss = enemies.find(v => (v.type === 'boss') && (v.hp > 0));
+        }
+        if (!boss) {
+            return NaN;
+        }
+        const before = boss.hp;
+        blows[world](boss, boss_states.get(boss));
+        return (before - boss.hp)/boss.max_hp;
+    }
+    const out = {name: worlds[world].name};
+    for (const [key, on] of [['with', true], ['without', false]]) {
+        out[key] = {hit: hit(on && 'thin_skin'), pace: pace(on && 'full_tilt'), kits: kits(on && 'no_repairs'), blow: blow(on && 'wager'), ...death(on && 'one_life')};
+    }
+    return out;
 }
 
 async function case_run(browser, hooked, v)

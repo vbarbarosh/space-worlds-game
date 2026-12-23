@@ -7,9 +7,11 @@
 //
 // A card's effect is a set of factors (arcade_card_k): damage (your shots), rate (your guns' interval), taken (hits on
 // you), hull and shield (their maximum), speed (cruising), raiders (a wave's count), raider_hull, raider_fire (their
-// reload), flagship (its hull) and elites (every squadron from wave 2 led by one). Outside a run they are all 1.
+// reload), flagship (its hull, and so what a world's own blows take of it: arcade_flagship_whole), pace (the game's
+// time), kits (0: no repair kits), and two that are on or off: elites (every squadron from wave 2 led by one) and
+// one_life (a death ends the run). Outside a run they are all 1, and those two off.
 
-const arcade_card_k_none = {damage: 1, rate: 1, taken: 1, hull: 1, shield: 1, speed: 1, raiders: 1, raider_hull: 1, raider_fire: 1, flagship: 1, elites: 0};
+const arcade_card_k_none = {damage: 1, rate: 1, taken: 1, hull: 1, shield: 1, speed: 1, raiders: 1, raider_hull: 1, raider_fire: 1, flagship: 1, pace: 1, kits: 1, elites: 0, one_life: 0};
 let arcade_card_k = {...arcade_card_k_none};
 // the modules a card may give a level of: the fight's, as the depot shelves them
 const arcade_card_modules = ['spread', 'damage', 'rate', 'armor', 'shield', 'drone', 'nanites', 'pulse', 'reactor', 'cooling', 'evasive', 'dash', 'speed'];
@@ -18,14 +20,20 @@ const arcade_card_wind = 0.3;
 // a gamble taken for the last world, where no prize for the rest of the run is worth anything, pays this score instead
 const arcade_card_last_prize = 25000;
 // The pool. kind: gamble, trade or boon; lasts: world (the next one), run, or now (done at once); k: its factors while
-// it lasts; a gamble's prize, given when its world is cleared: factors for the rest of the run (prize_k), a module level
-// (prize_module) or a gun tier (prize_tier); once: taken once a run; needs: when it can be drawn; price: salvage
+// it lasts; a gamble's prize, given when its world is cleared: factors for the rest of the run (prize_k), a module
+// level (prize_module) or a gun tier (prize_tier); once: taken once a run; needs: when it can be drawn; price: salvage;
+// only: the arcade's kind it is drawn in (free, scroll). A lane is waves of raiders, so its gambles are on them; in
+// Free every world is another game and most of its raiders care for no gun, so there a gamble is on what all eight have
 const arcade_card_pool = [
-    {id: 'bounty', kind: 'gamble', title: 'Bounty contract', glyph: '✦', lasts: 'world', k: {raiders: 1.5}, risk: 'Half as many raiders again in every wave.', prize_k: {damage: 1.15}, prize: '+15% damage for the rest of the run.'},
+    {id: 'bounty', only: 'scroll', kind: 'gamble', title: 'Bounty contract', glyph: '✦', lasts: 'world', k: {raiders: 1.5}, risk: 'Half as many raiders again in every wave.', prize_k: {damage: 1.15}, prize: '+15% damage for the rest of the run.'},
+    {id: 'thin_skin', only: 'free', kind: 'gamble', title: 'Thin skin', glyph: '◈', lasts: 'world', k: {taken: 1.4}, risk: 'Every hit on you does 40% more.', prize_k: {hull: 1.2}, prize: '+20% hull for the rest of the run.'},
     {id: 'wager', kind: 'gamble', title: 'Flagship wager', glyph: '♛', lasts: 'world', k: {flagship: 1.6}, risk: 'Its flagship comes with 60% more hull.', prize_module: 'locked', prize: v => `${arcade_card_module_text(v)}, before the depot sells it.`, needs: () => arcade_card_module_pick('locked', () => 0) !== null},
-    {id: 'armoured', kind: 'gamble', title: 'Armoured raiders', glyph: '⬢', lasts: 'world', k: {raider_hull: 1.4}, risk: 'Raiders come with 40% more hull.', prize_tier: true, prize: 'Every gun a tier past the depot’s, from now on.', needs: () => weapon_level() < 5},
-    {id: 'elite_hunt', kind: 'gamble', title: 'Elite hunt', glyph: '☗', lasts: 'world', k: {elites: 1}, risk: 'An elite leads every squadron from wave 2.', prize_k: {hull: 1.2}, prize: '+20% hull for the rest of the run.'},
-    {id: 'hot_zone', kind: 'gamble', title: 'Hot zone', glyph: '✹', lasts: 'world', k: {raider_fire: 0.77}, risk: 'Raiders fire 30% faster.', prize_k: {rate: 0.87}, prize: 'Your guns fire 15% faster for the rest of the run.'},
+    {id: 'armoured', only: 'scroll', kind: 'gamble', title: 'Armoured raiders', glyph: '⬢', lasts: 'world', k: {raider_hull: 1.4}, risk: 'Raiders come with 40% more hull.', prize_tier: true, prize: 'Every gun a tier past the depot’s, from now on.', needs: () => arcade_card_tier_left()},
+    {id: 'elite_hunt', only: 'scroll', kind: 'gamble', title: 'Elite hunt', glyph: '☗', lasts: 'world', k: {elites: 1}, risk: 'An elite leads every squadron from wave 2.', prize_k: {hull: 1.2}, prize: '+20% hull for the rest of the run.'},
+    {id: 'hot_zone', only: 'scroll', kind: 'gamble', title: 'Hot zone', glyph: '✹', lasts: 'world', k: {raider_fire: 0.77}, risk: 'Raiders fire 30% faster.', prize_k: {rate: 0.87}, prize: 'Your guns fire 15% faster for the rest of the run.'},
+    {id: 'no_repairs', only: 'free', kind: 'gamble', title: 'No repairs', glyph: '⊘', lasts: 'world', k: {kits: 0}, risk: 'There is no repair kit in it: bring your own.', prize_tier: true, prize: 'Every gun a tier past the depot’s, from now on.', needs: () => arcade_card_tier_left()},
+    {id: 'one_life', only: 'free', kind: 'gamble', title: 'One life', glyph: '①', lasts: 'world', k: {one_life: 1}, risk: 'A death in it ends the run, whatever lives you have.', prize_k: {hull: 1.15, damage: 1.15}, prize: '+15% hull and +15% damage for the rest of the run.', needs: () => arcade.lives > 1},
+    {id: 'full_tilt', only: 'free', kind: 'gamble', title: 'Full tilt', glyph: '»', lasts: 'world', k: {pace: 1.15}, risk: 'The whole world runs 15% faster, and you with it.', prize_k: {rate: 0.87}, prize: 'Your guns fire 15% faster for the rest of the run.'},
     {id: 'afterburners', kind: 'trade', title: 'Afterburners', glyph: '➤', lasts: 'run', once: true, k: {speed: 1.2, hull: 0.85}},
     {id: 'glass_cannon', kind: 'trade', title: 'Glass cannon', glyph: '◇', lasts: 'run', once: true, k: {damage: 1.3, taken: 1.25}},
     {id: 'plating', kind: 'trade', title: 'Heavy plating', glyph: '▣', lasts: 'run', once: true, k: {hull: 1.35, speed: 0.88}},
@@ -40,12 +48,17 @@ const arcade_card_pool = [
 ];
 // how each kind is named on its card
 const arcade_card_kinds = {gamble: 'Gamble', trade: 'Trade-off', boon: 'Boon'};
+// the effects that are on or off: how the HUD names each, and what its tooltip adds
+const arcade_card_flags = {
+    elites: ['Elite leaders', 'elite_hunt', 'an elite leads every squadron from wave 2'],
+    one_life: ['One life', 'one_life', 'a death in this world ends the run'],
+};
 // the factors as the cards and the HUD name them: a word, and whether more is better for you
 const arcade_card_words = {
     damage: ['damage', 'Damage', true], rate: ['fire rate', 'Fire rate', true], taken: ['damage taken', 'Hurt', false],
     hull: ['hull', 'Hull', true], shield: ['shield', 'Shield', true], speed: ['speed', 'Speed', true],
     raiders: ['raiders', 'Raiders', false], raider_hull: ['raider hull', 'Raider hull', false], raider_fire: ['raider fire rate', 'Raider fire', false],
-    flagship: ['flagship hull', 'Flagship hull', false],
+    flagship: ['flagship hull', 'Flagship hull', false], pace: ['world speed', 'World speed', false],
 };
 
 // The run's cards as it starts: a save's, else none
@@ -80,7 +93,7 @@ function arcade_cards_sync(adjust = true)
         }
         for (const f of factors) {
             for (const [key, value] of Object.entries(f)) {
-                k[key] = (key === 'elites') ? Math.max(k[key], value) : k[key]*value;
+                k[key] = (key in arcade_card_flags) ? Math.max(k[key], value) : k[key]*value;
             }
         }
     }
@@ -99,8 +112,9 @@ function arcade_card_def(id)
 }
 
 // Three cards for the break after this world: a gamble, a trade-off and a boon, each of those that can be drawn now
-// (once a run, its needs met), by the run's dice for this step, so a save loaded draws the same three. A kind with
-// none left (the five trade-offs are once a run, and a run has seven breaks) gives its place to a card of another
+// (its kind of run, once a run, its needs met), by the run's dice for this step, so a save loaded draws the same three.
+// A kind with none left (the five trade-offs are once a run, and a run has seven breaks) gives its place to a card of
+// another
 function arcade_cards_draw()
 {
     const step = arcade_level() + 1;
@@ -109,7 +123,7 @@ function arcade_cards_draw()
     const taken = arcade.cards.map(v => v.id);
     const drawn = [];
     function drawable(def) {
-        return !(def.once && taken.includes(def.id)) && !drawn.includes(def.id) && (!def.needs || def.needs());
+        return (!def.only || (def.only === arcade_scroll.kind)) && !(def.once && taken.includes(def.id)) && !drawn.includes(def.id) && (!def.needs || def.needs());
     }
     for (const kind of ['gamble', 'trade', 'boon']) {
         const own = arcade_card_pool.filter(v => (v.kind === kind) && drawable(v));
@@ -238,10 +252,22 @@ function arcade_cards_tier_up()
     }
 }
 
-// The tiers the cards add past the depot's: one a black-market tier or an armoured raiders' prize
+// The tiers the cards add past the depot's: one a black-market tier or a gamble's prize
 function arcade_cards_tiers()
 {
-    return arcade.cards.filter(v => (v.id === 'black_market') || ((v.id === 'armoured') && v.won)).length;
+    return arcade.cards.filter(v => (v.id === 'black_market') || (v.won && arcade_card_def(v.id).prize_tier)).length;
+}
+
+// Whether a gun tier won in the next world is one more than its clear gives anyway (arcade_guns_grow): tiers end at 5
+function arcade_card_tier_left()
+{
+    return (weapon_level() < 5) && (Math.min(weapon_level() + 1, gun_tier_open(arcade_level() + 2) + arcade_cards_tiers()) < 5);
+}
+
+// Whether a card is taken for the world the depot is open before: the next one, or the one a death retries
+function arcade_card_ahead(id)
+{
+    return arcade.cards.some(v => (v.id === id) && (v.step === arcade_level() + (arcade.between_worlds ? 1 : 0)) && !v.won);
 }
 
 // The world cleared: the gamble taken for it is won, and its prize given; what it was, for the break to say
@@ -273,11 +299,17 @@ function arcade_cards_world_cleared()
     return out;
 }
 
-// A new world: the second wind is there again, and the factors are this step's
+// A new world: the second wind is there again, the factors are this step's, and where a card has no repair kits those
+// of the map's caches are energy cells
 function arcade_cards_world_start()
 {
     arcade.wind_used = false;
     arcade_cards_sync();
+    for (const v of arcade_card_k.kits ? [] : pickups) {
+        if (pickup_mends(v.type)) {
+            v.type = 'energy';
+        }
+    }
 }
 
 // A hit that would destroy you, with the second wind taken and not yet used in this world: 30% hull instead, a moment
@@ -335,8 +367,13 @@ function arcade_cards_chips()
         const world = by.some(v => (arcade_card_def(v.id).lasts === 'world') && !v.won);
         out.push({text: `${name} ${(share > 0) ? '+' : '−'}${Math.abs(share)}%`, tone: ((share > 0) === more) ? 'up' : 'down', world, title: by.map(v => arcade_card_def(v.id).title).join(', ')});
     }
-    if (arcade_card_k.elites) {
-        out.push({text: 'Elite leaders', tone: 'down', world: true, title: `${arcade_card_def('elite_hunt').title}: an elite leads every squadron from wave 2`});
+    for (const [key, [text, id, line]] of Object.entries(arcade_card_flags)) {
+        if (arcade_card_k[key]) {
+            out.push({text, tone: 'down', world: true, title: `${arcade_card_def(id).title}: ${line}`});
+        }
+    }
+    if (!arcade_card_k.kits) {
+        out.push({text: 'No repair kits', tone: 'down', world: true, title: `${arcade_card_def('no_repairs').title}: there is no repair kit in this world but those you brought`});
     }
     if (arcade.cards.some(v => v.id === 'second_wind')) {
         out.push({text: arcade.wind_used ? 'Second wind used' : 'Second wind', tone: arcade.wind_used ? 'off' : 'up', world: false, title: `Second wind${arcade.wind_used ? ', used in this world' : ''}: once each world, a hit that would destroy you leaves you 30% hull`});

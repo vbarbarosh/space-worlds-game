@@ -298,15 +298,22 @@ function arcade_snapshot()
     };
 }
 
-// One line under the menu's difficulty switch on what the mode does: one line in the row, so the row with its kind
-// cards above still leaves Load, Settings and Controls in a 1280x720 window
+// One line under the menu's difficulty switch on what the mode does in the kind picked: one line in the row, so the row
+// with its kind cards above still leaves Load, Settings and Controls in a 1280x720 window
 function sync_mode_note()
 {
-    document.getElementById('mode_note').textContent = {
-        chill: 'Slower, weaker raiders; hits hurt a third less.',
-        normal: 'Every raider fires; bigger squadrons, elites from Haven on.',
-        overload: 'Tougher raiders that grow with your gun; no repairs; overdrive.',
-    }[difficulty] || '';
+    const notes = arcade_lane_kind()
+        ? {
+            chill: 'Slower, weaker raiders; hits hurt a third less.',
+            normal: 'Every raider fires; bigger squadrons, elites from Haven on.',
+            overload: 'Tougher raiders that grow with your gun; no repairs; overdrive.',
+        }
+        : {
+            chill: 'Fewer raiders and slower ones; hits hurt a third less.',
+            normal: 'The worlds at full strength; raiders drop few repairs.',
+            overload: 'More raiders, faster, with harder hits; they drop no repairs.',
+        };
+    document.getElementById('mode_note').textContent = notes[difficulty] || '';
 }
 
 function arcade_mode()
@@ -357,10 +364,11 @@ function arcade_reload(enemy)
     return arcade.active ? (arcade_reloads[enemy.weapon] || 1)*arcade_card_k.raider_fire*(arcade_scroll_on() ? arcade_scroll_reload : 1)*arcade_base_reload() : 1;
 }
 
-// Whether a repair may drop: always outside the arcade; in it, as often as the mode allows.
+// Whether a repair may drop: always outside the arcade; in it, as often as the mode allows, and never where a card has
+// none (arcade_cards.js: No repairs).
 function repair_drop_allowed()
 {
-    return !arcade.active || (Math.random() < arcade_mode().repairs);
+    return !arcade.active || (!!arcade_card_k.kits && (Math.random() < arcade_mode().repairs));
 }
 
 // A raider's hull by the mode and the run's step (the flagship has its own scale), and a card's factor; on OVERLOAD it
@@ -673,10 +681,10 @@ function arcade_squads_update(dt)
     arcade.squad_timer = pace ? pace_gap_most : Math.max(2.6, 5.5 - arcade_level()*0.3)*arcade_mode().gap;
 }
 
-// A full squadron by the run's step, the wave and the mode
+// A full squadron by the run's step, the wave and the mode, and a card's factor on the raiders
 function arcade_squad_full()
 {
-    return 3 + Math.min(3, Math.floor(arcade_level()/2)) + Math.min(2, arcade.wave - 1) + arcade_mode().squad;
+    return Math.round((3 + Math.min(3, Math.floor(arcade_level()/2)) + Math.min(2, arcade.wave - 1) + arcade_mode().squad)*arcade_card_k.raiders);
 }
 
 // A squadron: as it comes (arcade_squad_form), then some of its line raiders swapped for raiders with jobs, and the
@@ -1029,6 +1037,13 @@ function arcade_flagship_spawn()
     set_hidden(el.bossbar, false);
 }
 
+// A flagship's hull as it is without a card's factor. What a world's own blow takes of its flagship is a share of this,
+// so under a Flagship wager it takes as many more of them
+function arcade_flagship_whole(v)
+{
+    return v.max_hp/arcade_card_k.flagship;
+}
+
 // A world cleared pays a fixed bonus, the weapon grows a tier, a gamble taken for it is won, and its cleared screen
 // opens; its button opens the break (a card, the next world: arcade_break.js), then the depot before the jump. A
 // Scroll world ends its own way (arcade_base_world_end)
@@ -1228,7 +1243,7 @@ function arcade_depot_items()
     // 2026-11-01: 7 900 ◆ left over); each costs more than the last
     const life_price = arcade_life_price();
     out.push({
-        kind: 'supply', id: 'life', section: 'repairs', title: 'A life back', line: 'One more try if you fall: a death retries the world.', tags: 'life lives extra жизнь',
+        kind: 'supply', id: 'life', section: 'repairs', title: 'A life back', line: arcade_card_ahead('one_life') ? 'For the worlds after the next: that one is flown on one life.' : 'One more try if you fall: a death retries the world.', tags: 'life lives extra жизнь',
         icon: ship_parts_url('pickups/pickup-life'), chips: [['LIVES', `${arcade.lives} / ${arcade_lives}`, (arcade.lives < arcade_lives) ? 'up' : '']],
         price: life_price, done: (arcade.lives >= arcade_lives) ? 'Full' : '',
         buy: function () {
@@ -1238,7 +1253,7 @@ function arcade_depot_items()
         },
     });
     const kept = [
-        ['medkit', 'Q', '+40 hull when you press Q.', 'repair heal ремонт аптечка'],
+        ['medkit', 'Q', `+40 hull when you press Q.${arcade_card_ahead('no_repairs') ? ' The next world has none of its own.' : ''}`, 'repair heal ремонт аптечка'],
         ['emp', 'E', 'Clears enemy shots and blasts raiders nearby.', 'emp bullets clear'],
         ['stasis', 'F', 'Slows enemies and their shots for 8\u00a0s.', 'slow time stasis замедление'],
     ];
@@ -1641,7 +1656,9 @@ function arcade_finish(won)
         arcade_finale_open({score, best: previous, raiders: kills, time: run_time, salvage, kept});
         return;
     }
-    arcade.lives = Math.max(0, arcade.lives - 1);
+    // (under the One life gamble it was the only one: arcade_cards.js)
+    const wagered = !!arcade_card_k.one_life && (arcade.lives > 1);
+    arcade.lives = wagered ? 0 : Math.max(0, arcade.lives - 1);
     const over = arcade.lives <= 0;
     const retry = document.getElementById('retry_sector');
     const restart = document.getElementById('restart_button');
@@ -1666,7 +1683,7 @@ function arcade_finish(won)
     el.result_eyebrow.textContent = over ? 'ARCADE · RUN OVER' : 'ARCADE · SIGNAL LOST';
     el.result_title.textContent = over ? 'Run over.' : `${left[0].toUpperCase()}${left.slice(1)} left.`;
     el.result_description.textContent = over
-        ? `No lives left. ${reached}${salvage_line}`
+        ? `${wagered ? 'One life was the wager.' : 'No lives left.'} ${reached}${salvage_line}`
         : `${reached} ${again} Or start a new run.${(arcade.lives === 1) ? ' One more death ends the run.' : ''}${salvage_line}`;
     document.getElementById('result_score_label').textContent = over ? 'Final score' : 'Score';
     el.result_score.textContent = ui_number(score);
@@ -1710,11 +1727,12 @@ function arcade_best_note(total, previous)
     return (total === previous) ? 'equals your best' : `${ui_number(previous - total)} to beat it`;
 }
 
-// A flagship's death plays at 30% speed for a moment; elsewhere the clock runs as it is.
+// A flagship's death plays at 30% speed for a moment; elsewhere the clock runs as it is, or as a card has it
+// (arcade_cards.js: Full tilt).
 function arcade_time_step(dt)
 {
     // (a world's task may set its time's pace: arcade_tasks)
-    const paced = dt*(arcade_task()?.pace?.(dt) ?? 1);
+    const paced = dt*(arcade_task()?.pace?.(dt) ?? 1)*arcade_card_k.pace;
     if (arcade.slowmo <= 0) {
         return paced;
     }
@@ -1743,22 +1761,26 @@ function arcade_update_hud()
 }
 
 // The run's lives at the top of the HUD: a ship for each, the lost ones dim, the one just lost blinking a moment after a
-// retry; written only when they change
+// retry; under the One life gamble (arcade_cards.js) one is lit, for in this world there is no other. Written only when
+// they change
 let arcade_lives_shown = '';
 
 function arcade_lives_hud()
 {
     const flash = arcade.life_flash > 0;
-    const key = `${arcade.lives}:${flash}`;
+    const count = arcade_card_k.one_life ? Math.min(1, arcade.lives) : arcade.lives;
+    const key = `${arcade.lives}:${count}:${flash}`;
     if (key === arcade_lives_shown) {
         return;
     }
     arcade_lives_shown = key;
     const lives = document.getElementById('lives');
     lives.innerHTML = Array.from({length: arcade_lives}, function (_, i) {
-        const kind = (i < arcade.lives) ? '' : (flash && (i === arcade.lives)) ? ' is-lost is-going' : ' is-lost';
+        const kind = (i < count) ? '' : (flash && (i === arcade.lives)) ? ' is-lost is-going' : ' is-lost';
         return `<svg class="life${kind}" viewBox="0 0 10 12" aria-hidden="true"><path d="M5 0.6 9.4 11.4 5 8.7 0.6 11.4z"/></svg>`;
     }).join('');
-    lives.setAttribute('aria-label', `${arcade_lives_text(arcade.lives)} left`);
-    document.getElementById('lives_box').title = `${arcade_lives_text(arcade.lives)} left: a death retries the world, the last ends the run`;
+    lives.setAttribute('aria-label', `${arcade_lives_text(count)} left`);
+    document.getElementById('lives_box').title = (count < arcade.lives)
+        ? `One life in this world: a death ends the run. Clear it, and you have ${arcade_lives_text(arcade.lives)} again`
+        : `${arcade_lives_text(arcade.lives)} left: a death retries the world, the last ends the run`;
 }

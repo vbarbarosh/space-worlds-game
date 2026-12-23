@@ -276,10 +276,11 @@ function arcade_scroll_busy_k()
     return ((step > 0) && (step < arcade_worlds - 1)) ? 1 + arcade_scroll_busy : 1;
 }
 
-// How many raiders may be alive on a lane before a squadron waits (arcade_squads_update)
+// How many raiders may be alive on a lane before a squadron waits (arcade_squads_update), a card's factor on it: a lane
+// fills its waves up again for ever, so it is the squadrons, the crowd and its floor that a card makes larger
 function arcade_scroll_crowd_now()
 {
-    return arcade_scroll_crowd + Math.round(arcade_scroll_busy_crowd*(arcade_scroll_busy_k() - 1)/arcade_scroll_busy);
+    return Math.round((arcade_scroll_crowd + Math.round(arcade_scroll_busy_crowd*(arcade_scroll_busy_k() - 1)/arcade_scroll_busy))*arcade_card_k.raiders);
 }
 
 // How many raiders a lane keeps in play: 3 in the first wave, 4 in the second, in every world: the later worlds' own
@@ -288,7 +289,7 @@ function arcade_scroll_crowd_now()
 // on average where it had 2)
 function arcade_scroll_floor()
 {
-    return arcade_scroll_floor_base + (arcade.wave - 1);
+    return Math.round((arcade_scroll_floor_base + (arcade.wave - 1))*arcade_card_k.raiders);
 }
 
 // A lane's wave is short of raiders: fewer than its floor in play, and the screen not yet at its stretch's end; the
