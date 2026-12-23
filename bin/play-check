@@ -258,7 +258,7 @@ const cases = [
             // the recordings and what plays them name each other: a take with no file is a silent shot, a file with no
             // take is weight for nothing
             const takes = await t(`(function () {
-                const named = ['engine_1', 'thrust_1', 'star_fire_1', 'star_rise_1', 'wire_live_1', 'train_run_1'];
+                const named = ['engine_1', 'thrust_1', 'star_fire_1', 'star_rise_1', 'wire_live_1', 'train_run_1', 'swarm_hum_1', 'swarm_fire_1'];
                 for (const [kind, effect] of Object.entries(sfx_by_kind)) {
                     const names = effect.worlds ? worlds.map((_, i) => kind + '_' + world_slug(i)) : [kind];
                     for (let i = 1; i <= effect.takes; ++i) {
@@ -327,90 +327,6 @@ const cases = [
         },
     },
     {
-        name: 'verdant-nests',
-        about: 'Verdant\'s Free world: a nest burnt brings its wave\'s crest, the fifth the flagship; a load starts the five again',
-        page: 'dev',
-        query: 'world=verdant&screen=arcade',
-        run: async function ({page, t}) {
-            const out = [];
-            if (await t('typeof brood_nests') !== 'object') {
-                out.push('Verdant\'s Free world has no brood nests');
-                return out;
-            }
-            // the nests as they stand, the wave, its crest and the card; your hull kept full, so no death cuts the case
-            function now() {
-                return t(`player.hp = hull_max(); ({
-                    wave: arcade.wave,
-                    crest: !!arcade.pace?.crest,
-                    pause: arcade.pause > 0,
-                    burnt: brood_nests_burnt(),
-                    whole: brood_nests.filter(v => v.rock && (v.rock.hp === v.rock.max_hp) && (v.rock.max_hp > 1)).length,
-                    rocks: ore_nodes.filter(v => (v.type === 'brood_nest') && (v.hp > 0)).length,
-                    at: brood_nests.map(v => \`\${v.x},\${v.y}\`).join(' '),
-                    flagship: enemies.some(v => (v.type === 'boss') && (v.hp > 0)),
-                    card: document.getElementById('mc_title').textContent,
-                })`);
-            }
-            // a nest burnt as a shot burns it (damage_ore), then the burst's front and its brood
-            async function burn(i) {
-                const brood = await t(`(function () {
-                    const nest = brood_nests[${i}];
-                    damage_ore(nest.rock, nest.rock.hp + 1);
-                    return nest;
-                })()`);
-                await page.waitForTimeout(1000);
-                return {...await now(), near: await t(`enemies.filter(v => (v.hp > 0) && (distance(v, ${JSON.stringify({x: brood.x, y: brood.y})}) < ${brood.r + 320})).length`)};
-            }
-            const start = await now();
-            if ((start.wave !== 1) || (start.whole !== 5) || (start.rocks !== 5) || !start.card.startsWith('Burn the nests: 5')) {
-                out.push(`the world's start: wave ${start.wave}, ${start.whole} of 5 nests whole, ${start.rocks} nest rocks on the map, card "${start.card}"`);
-            }
-            const first = await burn(2);
-            if ((first.wave !== 1) || !first.crest || (first.burnt !== 1) || (first.rocks !== 4) || (first.near < 2) || !first.card.startsWith('Destroy its brood')) {
-                out.push(`a nest burnt: wave ${first.wave}, crest ${first.crest ? 'come' : 'not come'}, ${first.burnt} burnt, ${first.rocks} nest rocks left, ${first.near} raiders round it, card "${first.card}"`);
-            }
-            // the next one burnt while the brood is out: its wave at once, and that wave's crest
-            const second = await burn(0);
-            if ((second.wave !== 2) || !second.crest || (second.burnt !== 2) || (second.near < 2)) {
-                out.push(`a second nest burnt in the first's crest: wave ${second.wave}, crest ${second.crest ? 'come' : 'not come'}, ${second.burnt} burnt, ${second.near} raiders round it`);
-            }
-            // saved with two burnt, a third burnt, then the slot loaded: the world again from its first wave, its five
-            // nests standing whole where they stood, none left over from before the load
-            await t('save_to_slot(0)');
-            await burn(4);
-            await t('load_from_slot(0)');
-            await page.waitForTimeout(800);
-            const loaded = await now();
-            if ((loaded.wave !== 1) || loaded.crest || (loaded.whole !== 5) || (loaded.rocks !== 5) || (loaded.at !== start.at) || !loaded.card.startsWith('Burn the nests: 5')) {
-                out.push(`after a load: wave ${loaded.wave}, crest ${loaded.crest ? 'on' : 'off'}, ${loaded.whole} of 5 nests whole, ${loaded.rocks} nest rocks on the map, ${(loaded.at === start.at) ? 'in their places' : `at ${loaded.at}, not ${start.at}`}, card "${loaded.card}"`);
-            }
-            // the five in another order; the fifth's brood down, the breather says the flagship comes, then it does
-            for (const i of [3, 1, 0, 4]) {
-                await burn(i);
-            }
-            const fifth = await burn(2);
-            if ((fifth.wave !== 5) || !fifth.crest || (fifth.burnt !== 5) || (fifth.rocks !== 0)) {
-                out.push(`the fifth nest burnt: wave ${fifth.wave}, crest ${fifth.crest ? 'come' : 'not come'}, ${fifth.burnt} burnt, ${fifth.rocks} nest rocks left`);
-            }
-            for (let i = 0; (i < 10) && await t('enemies.some(v => v.hp > 0)'); ++i) {
-                await t('for (const v of enemies) { if (v.hp > 0) { damage_enemy(v, 1e9); } }');
-                await page.waitForTimeout(150);
-            }
-            await page.waitForTimeout(300);
-            const rest = await now();
-            if (!rest.pause || (rest.card !== 'Every nest burnt: the flagship is coming')) {
-                out.push(`the fifth's brood down: ${rest.pause ? 'a breather' : 'no breather'}, card "${rest.card}"`);
-            }
-            await t('arcade.pause = Math.min(arcade.pause, 0.2)');
-            await page.waitForTimeout(600);
-            const last = await now();
-            if ((last.wave !== 6) || !last.flagship) {
-                out.push(`after the breather: wave ${last.wave}, ${last.flagship ? 'the flagship out' : 'no flagship'}`);
-            }
-            return out;
-        },
-    },
-    {
         name: 'first-world',
         about: 'a Free run asks where it begins: Haven chosen the first time, then the newest world not begun in yet; Escape goes back to the menu, New run asks again, a Scroll run asks nothing',
         page: 'index',
@@ -430,7 +346,7 @@ const cases = [
                 }
             }
             await t('menu_start(\'arcade\')');
-            await expect('Arcade from the menu, for the first time', 'asks Haven, Ion Reach, Nova Forge: Haven');
+            await expect('Arcade from the menu, for the first time', 'asks Haven, Verdant, Ion Reach, Nova Forge: Haven');
             await page.keyboard.press('Escape');
             await expect('Escape in the choice', 'menu');
             await t('menu_start(\'arcade\')');
@@ -438,11 +354,15 @@ const cases = [
             await page.keyboard.press('Enter');
             await expect('Enter in it', 'flies Haven, world 1, wave 1 of 4');
             await t('document.getElementById(\'restart_button\').click()');
-            await expect('New run from a flight begun in Haven', 'asks Haven, Ion Reach, Nova Forge: Ion Reach');
+            await expect('New run from a flight begun in Haven', 'asks Haven, Verdant, Ion Reach, Nova Forge: Verdant');
+            await page.keyboard.press('Enter');
+            await expect('Enter in it', 'flies Verdant, world 1, wave 1 of 4');
+            await t('document.getElementById(\'restart_button\').click()');
+            await expect('New run from a flight begun in Verdant', 'asks Haven, Verdant, Ion Reach, Nova Forge: Ion Reach');
             await page.keyboard.press('Enter');
             await expect('Enter in it', 'flies Ion Reach, world 1, wave 1 of 5');
             await t('document.getElementById(\'restart_button\').click()');
-            await expect('New run from a flight begun in Ion Reach', 'asks Haven, Ion Reach, Nova Forge: Nova Forge');
+            await expect('New run from a flight begun in Ion Reach', 'asks Haven, Verdant, Ion Reach, Nova Forge: Nova Forge');
             await page.keyboard.press('Enter');
             await expect('Enter in it', 'flies Nova Forge, world 1, wave 1 of 5');
             await t('menu_open(); arcade_kind_pick(\'scroll\'); menu_start(\'arcade\')');
@@ -1057,6 +977,106 @@ const cases = [
             await page.waitForFunction(() => window.__t('state') === 'finale', null, {timeout: 15000});
             const line = await t('document.getElementById(\'finale_line\').textContent');
             if (!/^Flagship down · \d+ wagons wrecked, \d+ at once \+/.test(line)) {
+                out.push(`the world cleared: "${line}"`);
+            }
+            return out;
+        },
+    },
+    {
+        name: 'swarm',
+        about: 'Verdant\'s Free world: one thornling lights the next within 40 m and none farther off; no gun does, the turbo\'s flame and the pulse close by do; they sting, not while the turbo burns; a hive loses as many bursts as were over it, what is left of its swarm goes home and the next comes, a hive of none withers, a burnt one lights all round it; a load and a retry begin at the stage; nothing burns in a warden\'s mist; the great moth rises as the last hive is gone, does not burn while it is wet, only in part with its wings open and whole as it folds them; no gun and no blast opens the Beetle, only enough of its own swarm burnt beside it, and not as its shell; flown only where the card says, a hive burns',
+        page: 'dev',
+        query: 'world=verdant&screen=arcade&god=0',
+        run: async function ({page, t}) {
+            const out = [];
+            function now() {
+                return t('({state, stage: swarm_run.stage, wave: arcade.wave, hives: swarm_run.hives.length, awake: swarm_run.hives.filter(v => v.awake).length, burnt: swarm_run.burnt, total: swarm_run.total, fallen: swarm_run.fallen, best: swarm_run.best, lives: arcade.lives})');
+            }
+            // one of the page's functions below, with the flight they share
+            function play(v) {
+                return t(`${page_swarm_fly}; ${page_swarm_lay}; (${v})()`);
+            }
+            const start = await now();
+            if ((start.stage !== 1) || (start.wave !== 1) || start.total || (start.hives !== 2) || (start.awake !== 1) || (await t('arcade_wave_count()') !== 4)) {
+                out.push(`the world's start: ${JSON.stringify(start)}`);
+            }
+            const fire = await play(page_swarm_fire);
+            if (fire.guns || fire.shots || fire.hull || (fire.thin !== 1)) {
+                out.push(`you beside the swarm for 2 s with your guns alone: ${fire.guns} burnt, ${fire.shots} shots at it, the hive ${fire.hull} bursts down; one lit in a swarm 44 m apart: ${fire.thin} burnt, not 1`);
+            }
+            if ((fire.pulse !== fire.close) || !fire.close || fire.cruise || (fire.turbo < fire.along) || (fire.turbo > fire.along + 6)) {
+                out.push(`the pulse lights ${fire.pulse} of the ${fire.close} within 150 m; flown through at cruise ${fire.cruise} burn, on turbo ${fire.turbo} of the ${fire.along} along your way`);
+            }
+            if ((fire.thick.n !== fire.thick.of) || (fire.thick.points !== Math.round(fire.thick.of*(fire.thick.of - 1)*0.09)) || (fire.thick.pay !== Math.round(fire.thick.of**2/700*1.1))) {
+                out.push(`one lit in a swarm 39 m apart: ${JSON.stringify(fire.thick)}`);
+            }
+            if ((fire.sting !== 7) || fire.safe) {
+                out.push(`five thornlings at your hull: ${fire.sting} of 100 lost, not 7; on turbo ${fire.safe}`);
+            }
+            const hive = await play(page_swarm_hive);
+            if ((hive.part.took !== hive.part.over) || (hive.part.left !== 3) || !hive.part.home) {
+                out.push(`${hive.part.over} of a swarm burnt over the hive: ${hive.part.took} bursts taken, ${hive.part.left} swarms left in it once ${hive.part.home ? 'the rest was home' : 'the rest had not come home'}`);
+            }
+            if ((hive.whole.gone !== 'burnt') || (hive.whole.fallen !== 1) || (hive.whole.loot !== 6) || !hive.whole.beside || !hive.whole.next) {
+                out.push(`a whole swarm burnt over it: ${JSON.stringify(hive.whole)}, expected the hive burnt, six pieces, those 300 m off lit by its blast and the next hive awake`);
+            }
+            if ((hive.withered !== 'withered') || (hive.fallen !== 1)) {
+                out.push(`a hive with no swarm left: ${hive.withered}, ${hive.fallen} burnt`);
+            }
+            const second = await now();
+            if ((second.stage !== 2) || (second.wave !== 2) || (second.hives !== 3) || second.burnt) {
+                out.push(`the first stage's hives gone: ${JSON.stringify(second)}`);
+            }
+            // a swarm burnt on the second stage, saved there, then the slot loaded: the stage again from its start, and
+            // nothing counted of what it was before
+            await play(page_swarm_burn);
+            const more = await now();
+            await t('save_to_slot(0)');
+            await t('load_from_slot(0)');
+            await page.waitForTimeout(800);
+            const loaded = await now();
+            if ((more.total < second.total + 60) || (loaded.state !== 'playing') || (loaded.stage !== 2) || (loaded.wave !== 2) || (loaded.total !== second.total) || (loaded.fallen !== 1)) {
+                out.push(`stage 2 begun with ${second.total} burnt, a swarm burnt (${more.total}), saved and loaded: ${JSON.stringify(loaded)}`);
+            }
+            await t('player.invincible = 0; player.shield = 0; damage_player(1e6)');
+            await page.waitForFunction(() => window.__t('state') === 'dead', null, {timeout: 8000});
+            await t('arcade_retry()');
+            await page.waitForTimeout(500);
+            await t('document.getElementById(\'arcade_depot_launch\')?.click()');
+            await page.waitForTimeout(800);
+            const again = await now();
+            if ((again.state !== 'playing') || (again.stage !== 2) || (again.total !== second.total) || (again.lives !== loaded.lives - 1)) {
+                out.push(`a death on stage 2 with ${loaded.lives} lives, then a retry: ${JSON.stringify(again)}`);
+            }
+            const mist = await play(page_swarm_mist);
+            if ((mist.burnt !== mist.before) || !mist.before || (mist.after !== mist.left)) {
+                out.push(`a line lit from its end with a warden in its middle: ${mist.burnt} burnt of the ${mist.before} before the mist; the warden down, ${mist.after} of the ${mist.left} left`);
+            }
+            const moth = await play(page_swarm_moth);
+            if (moth.early || (moth.rises < 2.5) || (moth.rises > 2.8) || moth.wet || (moth.darts !== 2)) {
+                out.push(`the great moth: ${moth.early} of it before the last hive was gone, up ${moth.rises} s after it; ${moth.wet} lit while it was wet, which it was for ${moth.darts} darts`);
+            }
+            if (!moth.open.n || moth.open.gold || (moth.open.n > moth.open.of*0.5) || !moth.open.over) {
+                out.push(`one of the moth's lit with its wings open: ${JSON.stringify(moth.open)}, expected less than half burnt, no gold before it and the stage not over`);
+            }
+            if ((moth.folded.n < moth.folded.gold) || (moth.folded.gold < moth.folded.of*0.55) || moth.folded.left || (moth.folded.loot !== 8) || !moth.folded.over) {
+                out.push(`one of the moth's lit as it folds its wings: ${JSON.stringify(moth.folded)}, expected all that glowed in one fire, the rest burnt out, eight pieces and the stage over`);
+            }
+            const arrow = await play(page_swarm_arrow);
+            if (!arrow.fallen) {
+                out.push(`flown only where the card says, no hive burnt in ${arrow.seconds} s: ${arrow.said.join(' / ')}`);
+            }
+            const boss = await play(page_swarm_beetle);
+            if ((boss.guns !== 1) || boss.shell || (boss.few !== 1)) {
+                out.push(`the Beetle: ${boss.guns} of its hull after the guns, ${boss.shell} of its shell lit, ${boss.few} of its hull after a fifth of its swarm burnt beside it`);
+            }
+            const left = 1 - 0.08 - 0.0011*boss.fire.n;
+            if (!(Math.abs(boss.fire.hull - left) < 0.002) || !(boss.fire.open > 4) || !(boss.open < boss.fire.hull) || (boss.fires > 6) || (boss.kits !== 1)) {
+                out.push(`its swarm burnt beside it: ${JSON.stringify(boss.fire)}, not ${left.toFixed(3)} of its hull; ${boss.open} after two seconds of the guns as it stands open; down after ${boss.fires} fires, ${boss.kits} repair kits`);
+            }
+            await page.waitForFunction(() => window.__t('state') === 'finale', null, {timeout: 15000});
+            const line = await t('document.getElementById(\'finale_line\').textContent');
+            if (!/^Flagship down · \d+ hives? and [\d\s]+ thornlings burnt, \d+ at once \+/.test(line)) {
                 out.push(`the world cleared: "${line}"`);
             }
             return out;
@@ -2093,6 +2113,338 @@ function page_train_crescent()
         out.kits = Math.max(out.kits, pickups.filter(v => v.type === 'medkit').length - kits);
     }
     page_train_fly(2);
+    return out;
+}
+
+// Verdant's swarm flown on for so many seconds, or until `until` says so: no raider but its wardens comes, you are unhurt
+// and kept where `at` gives, far off without it
+function page_swarm_fly(seconds, until = null, at = null)
+{
+    for (let t = 0; (t < seconds) && !until?.(); t += 1/60) {
+        swarm_run.raiders = 0;
+        enemies = enemies.filter(v => v.task || (v.type === 'boss'));
+        hostile = [];
+        Object.assign(player, at ? at() : {x: 350, y: 2750}, {vx: 0, vy: 0, push_vx: 0, push_vy: 0, hp: hull_max()});
+        update(1/60);
+    }
+}
+
+// These thornlings laid by hand in rows of `wide`, each so many m from the next, from x, y on, and held there
+function page_swarm_lay(bugs, x, y, apart, wide)
+{
+    for (const [i, v] of bugs.entries()) {
+        Object.assign(v.brood, {still: 99, dewy: 0, mode: 'hold', quiet: 0});
+        Object.assign(v, {x: x + (i % wide)*apart, y: y + Math.floor(i/wide)*apart, vx: 0, vy: 0, wait: 0});
+    }
+    swarm_sort();
+}
+
+// The first hive's swarm: you beside it with your guns alone; one lit as they are 44 m apart, the pulse among them, flown
+// along at cruise and on turbo; those left 39 m apart and one lit; five of the next one at your hull, then on turbo
+function page_swarm_fire()
+{
+    const s = swarm_run;
+    const [hive] = s.hives;
+    const out = {};
+    // (no rock and no wreck near for the guns to mine)
+    ore_nodes = [];
+    drifting_debris = [];
+    page_swarm_fly(9, () => hive.brood && (s.bugs.length === hive.n));
+    const x = 700;
+    const y = 300;
+    // how many burn from here on, `act` done first
+    function burnt(act, seconds = 1, at = null) {
+        const from = s.burnt;
+        act();
+        page_swarm_fly(seconds, null, at);
+        return s.burnt - from;
+    }
+    page_swarm_lay(s.bugs, x, y, 39, 40);
+    out.guns = burnt(() => 0, 2, () => ({x: x + 300, y: y + 160}));
+    out.shots = bullets.length;
+    out.hull = hive.max - hive.hull;
+    page_swarm_lay(s.bugs, x, y, 44, 40);
+    out.thin = burnt(() => swarm_spark(x, y, 5));
+    page_swarm_lay(s.bugs, x, y, 44, 40);
+    const near = {x: x + 600, y: y + 22};
+    out.close = s.bugs.filter(v => distance(v, near) < 150).length;
+    out.pulse = burnt(() => pulse_fire(near.x, near.y), 1, () => near);
+    page_swarm_lay(s.bugs, x, y, 44, 40);
+    // between its two rows for a second
+    let along = 0;
+    function fly_by() {
+        along = 0;
+        page_swarm_fly(1, null, function () {
+            along += 8;
+            return {x: x + along, y: y + 22};
+        });
+    }
+    out.cruise = burnt(fly_by);
+    keys.add('ShiftLeft');
+    out.turbo = burnt(function () {
+        fly_by();
+        keys.clear();
+    });
+    out.along = Math.floor(along/44)*2;
+    page_swarm_lay(s.bugs, x, y, 39, 40);
+    const of = s.bugs.length;
+    swarm_spark(x, y, 5);
+    page_swarm_fly(9, () => s.fires.every(v => v.over < Infinity));
+    const {n, points, pay} = s.fires[s.fires.length - 1];
+    out.thick = {of, n, points, pay};
+    page_swarm_fly(9, () => s.bugs.length === hive.n);
+    // (the ship's own place, and none but these five near it)
+    page_swarm_lay(s.bugs, x, y, 44, 40);
+    function stung() {
+        page_swarm_lay(s.bugs.slice(0, 5), player.x, player.y, 2, 5);
+        Object.assign(hive.brood, {still: 0, mode: 'roam'});
+        Object.assign(player, {invincible: 0, hp: hull_max()});
+        s.sting_left = 0;
+        swarm_sting_update(1/60);
+        return Math.round((hull_max() - player.hp)*10)/10;
+    }
+    out.sting = stung();
+    dash(true);
+    out.safe = stung();
+    stop_turbo();
+    player.hp = hull_max();
+    return out;
+}
+
+// A hive: forty of its swarm burnt over it, the rest far off, and on until the next swarm comes out; that burnt over it
+// whole, some of it 300 m off (its pieces told from a blossom's by their value); then the stage's other hive with no swarm left in it, and on to the next stage
+function page_swarm_hive()
+{
+    const s = swarm_run;
+    const [hive, other] = s.hives;
+    const {brood} = hive;
+    const out = {};
+    Object.assign(hive, {hull: hive.max, left: 4});
+    page_swarm_lay(s.bugs.slice(0, 40), hive.x - 60, hive.y - 45, 20, 7);
+    page_swarm_lay(s.bugs.slice(40), 700, 300, 44, 40);
+    swarm_spark(hive.x, hive.y, 20);
+    page_swarm_fly(3, () => s.fires.length && s.fires.every(v => v.over < Infinity));
+    out.part = {over: 40, took: hive.max - hive.hull};
+    // (let go of the ones laid far off: they flee, then rush home)
+    brood.still = 0;
+    page_swarm_fly(20, () => hive.brood !== brood);
+    out.part.home = !hive.brood || (hive.brood !== brood);
+    page_swarm_fly(9, () => hive.brood && (hive.brood !== brood) && (s.bugs.length === hive.n));
+    out.part.left = hive.left;
+    pickups = [];
+    page_swarm_lay(s.bugs.slice(0, 72), hive.x - 70, hive.y - 70, 18, 9);
+    // the last ones past the fire's way, in the light of the hive's blast
+    page_swarm_lay(s.bugs.slice(72), hive.x + 300, hive.y, 44, 1);
+    const far = s.bugs.slice(72).filter(v => distance(v, hive) < 320);
+    swarm_spark(hive.x, hive.y, 20);
+    page_swarm_fly(4, () => !s.bugs.length);
+    out.whole = {gone: hive.gone, fallen: s.fallen, loot: pickups.filter(v => (v.type === 'artifact') && (v.value === 4 + arcade_level())).length, beside: (far.length > 0) && far.every(v => v.gone)};
+    page_swarm_fly(3, () => other.awake);
+    out.whole.next = other.awake;
+    page_swarm_fly(9, () => other.brood);
+    Object.assign(other, {left: 0});
+    page_swarm_fly(9, () => s.bugs.length === other.n);
+    page_swarm_lay(s.bugs, 700, 300, 39, 40);
+    swarm_spark(700, 300, 5);
+    page_swarm_fly(9, () => other.gone);
+    Object.assign(out, {withered: other.gone, fallen: s.fallen});
+    page_swarm_fly(9, () => s.stage === 2);
+    return out;
+}
+
+// The first swarm that is out in Verdant's stage, burnt whole
+function page_swarm_burn()
+{
+    const s = swarm_run;
+    const [hive] = s.hives;
+    page_swarm_fly(9, () => hive.brood && s.bugs.filter(v => v.brood === hive.brood).every(v => !(v.wait > 0)));
+    page_swarm_lay(s.bugs.filter(v => v.brood === hive.brood), 700, 300, 39, 40);
+    swarm_spark(700, 300, 5);
+    page_swarm_fly(4);
+}
+
+// Verdant's third stage: a swarm in a line with its warden in the middle, lit from its end; then the warden down
+function page_swarm_mist()
+{
+    enemies = [];
+    arcade_wave_start(3);
+    const s = swarm_run;
+    const [hive] = s.hives;
+    page_swarm_fly(9, () => hive.brood && (s.bugs.filter(v => v.brood === hive.brood).length === hive.n) && enemies.length);
+    const mine = s.bugs.filter(v => v.brood === hive.brood);
+    page_swarm_lay(mine, 700, 300, 39, 40);
+    const [warden] = enemies;
+    const rows = Math.ceil(mine.length/40);
+    // (it would fly to its swarm's middle)
+    function held() {
+        Object.assign(warden, {x: 700 + 20*39, y: 300 + (rows - 1)*19, vx: 0, vy: 0, hp: warden.max_hp});
+        return {x: 350, y: 2750};
+    }
+    page_swarm_fly(0.1, null, held);
+    const before = mine.filter(v => (v.x < warden.x) && (distance(v, warden) >= swarm_warden.mist)).length;
+    const from = s.burnt;
+    swarm_spark(700, 300, 5);
+    page_swarm_fly(4, null, held);
+    const out = {before, burnt: s.burnt - from};
+    warden.hp = 0;
+    page_swarm_fly(0.1);
+    const [first] = mine.filter(v => !v.gone);
+    out.left = mine.filter(v => !v.gone).length;
+    const then = s.burnt;
+    swarm_spark(first.x, first.y, 5);
+    page_swarm_fly(4);
+    out.after = s.burnt - then;
+    return out;
+}
+
+// The great moth, once the third stage's hives are gone: when it rises, one lit while it is wet, one with its wings open,
+// and in a second flight one as it folds them; you far off, and near it as it darts
+function page_swarm_moth()
+{
+    const s = swarm_run;
+    const out = {};
+    function far() {
+        return {x: 700, y: 2500};
+    }
+    // (away from what it leaves)
+    function away() {
+        return {x: 4300, y: 400};
+    }
+    // the moth out of the last hive's ashes, flown until its wings are dry
+    function rise() {
+        enemies = [];
+        arcade_wave_start(3);
+        page_swarm_fly(3, null, far);
+        out.early = s.moth.b ? s.moth.b.n : 0;
+        for (const v of s.hives) {
+            Object.assign(v, {gone: 'burnt', gone_at: s.t, brood: null});
+        }
+        Object.assign(s, {broods: [], bugs: []});
+        enemies = [];
+        const from = s.t;
+        page_swarm_fly(5, () => s.moth.b, far);
+        out.rises = Number((s.t - from).toFixed(2));
+        page_swarm_fly(2, null, far);
+        out.wet = swarm_spark(s.moth.b.x, s.moth.b.y, 400);
+        page_swarm_fly(20, () => !s.moth.b.dewy, far);
+        out.darts = s.moth.b.folds;
+    }
+    // one of it lit once it is as `until` says: how many burn of how many, and how it stands after that
+    function lit(until) {
+        const {b} = s.moth;
+        page_swarm_fly(9, until, far);
+        const {n: of} = b;
+        // the farthest out of those that glow, or of all
+        const [group] = s.groups.filter(v => v.gold);
+        const tip = (group?.all || s.bugs).reduce((v, vv) => (distance(vv, b) > distance(v, b)) ? vv : v);
+        pickups = [];
+        swarm_spark(tip.x, tip.y, 5);
+        page_swarm_fly(0.1, null, away);
+        page_swarm_fly(4, () => s.fires.every(v => v.over < Infinity), away);
+        const {n} = s.fires[s.fires.length - 1];
+        // (once the stage is over what it leaves comes to you: counted before that)
+        page_swarm_fly(3, () => !b.n, away);
+        page_swarm_fly(0.1, null, away);
+        const loot = pickups.filter(v => v.value === 4 + arcade_level()).length;
+        page_swarm_fly(0.4, null, away);
+        return {of, gold: group?.n || 0, n, left: b.n, loot, over: s.over > 0};
+    }
+    rise();
+    out.open = lit(() => s.moth.b.open > 0.95);
+    // (what is said of the stage: not over)
+    out.open.over = !out.open.over;
+    rise();
+    out.folded = lit(() => s.moth.b.gold > 0.9);
+    return out;
+}
+
+// Verdant's first stage by a newcomer who does what the card says and nothing else, hurt by nothing: flies where its arrow
+// points, stops as it is close, and turbos as it says so: whether a hive burns within two and a half minutes
+function page_swarm_arrow()
+{
+    enemies = [];
+    arcade_wave_start(1);
+    const s = swarm_run;
+    const {fallen} = s;
+    const said = new Set();
+    let seconds = 0;
+    while ((seconds < 150) && (s.fallen === fallen)) {
+        const {title, target} = swarm_card();
+        said.add(title);
+        keys.clear();
+        const now = title.startsWith('Turbo');
+        const far = target ? distance(target, player) : 0;
+        const stop = now ? 30 : /^(Lead|Let)/.test(title) ? 90 : 330;
+        if ((far > stop) && (Math.abs(target.x - player.x) > far*0.38)) {
+            keys.add((target.x > player.x) ? 'KeyD' : 'KeyA');
+        }
+        if ((far > stop) && (Math.abs(target.y - player.y) > far*0.38)) {
+            keys.add((target.y > player.y) ? 'KeyS' : 'KeyW');
+        }
+        if (now && (far < 520)) {
+            keys.add('ShiftLeft');
+        }
+        player.hp = hull_max();
+        update(1/60);
+        seconds += 1/60;
+    }
+    keys.clear();
+    return {fallen: s.fallen > fallen, seconds: Math.round(seconds), said: [...said]};
+}
+
+// The Thorn Beetle: the share of its hull left after a blow while it is shut, how many of its shell a spark lights, its
+// hull after a fifth of its swarm burnt beside it and after all of it, and after two seconds of the ship's guns as it
+// stands open; then fire after fire until it is down, and the repair kits it lets go
+function page_swarm_beetle()
+{
+    enemies = [];
+    arcade_wave_start(4);
+    const s = swarm_run;
+    page_swarm_fly(20, () => boss_states.get(swarm_boss())?.duel && s.broods.length);
+    const boss = swarm_boss();
+    function share() {
+        return Math.round(Math.max(0, boss.hp)/boss.max_hp*1000)/1000;
+    }
+    // a swarm of its own that is out of its shell; the Beetle keeps to its place meanwhile
+    function hunting() {
+        page_swarm_fly(30, () => (boss.hp <= 0) || s.broods.some(v => (v.mode !== 'shell') && !v.burning && s.bugs.every(vv => (vv.brood !== v) || !(vv.wait > 0))));
+        const b = s.broods.find(v => v.mode !== 'shell');
+        return s.bugs.filter(v => v.brood === b);
+    }
+    // so many of it burnt beside the Beetle, the rest far off
+    function burn(mine, n) {
+        page_swarm_lay(mine.slice(0, n), boss.x - 90, boss.y - 90, 18, 11);
+        page_swarm_lay(mine.slice(n), 700, 300, 44, 40);
+        swarm_spark(mine[0].x, mine[0].y, 5);
+        page_swarm_fly(4, () => s.fires.length && s.fires.every(v => v.over < Infinity) && !boss_states.get(boss)?.duel.burnt);
+    }
+    const out = {};
+    damage_enemy(boss, 1e5);
+    out.guns = share();
+    page_swarm_fly(9, () => s.bugs.length && s.bugs.every(v => !(v.wait > 0)));
+    out.shell = swarm_spark(boss.x, boss.y, 260);
+    let mine = hunting();
+    burn(mine, Math.floor(mine.length*0.2));
+    out.few = share();
+    mine = mine.filter(v => !v.gone);
+    burn(mine, mine.length);
+    out.fire = {n: mine.length, hull: share(), open: Math.round((boss_states.get(boss)?.exposed || 0)*10)/10};
+    const {hp} = boss;
+    page_swarm_fly(2, null, () => ({x: boss.x + 260, y: boss.y - 120}));
+    out.open = share();
+    bullets = [];
+    boss.hp = hp;
+    out.fires = 1;
+    const kits = pickups.filter(v => v.type === 'medkit').length;
+    out.kits = 0;
+    while ((boss.hp > 0) && (out.fires < 9)) {
+        mine = hunting();
+        burn(mine, mine.length);
+        out.fires++;
+        page_swarm_fly(0.1);
+        out.kits = Math.max(out.kits, pickups.filter(v => v.type === 'medkit').length - kits);
+    }
+    page_swarm_fly(3);
     return out;
 }
 

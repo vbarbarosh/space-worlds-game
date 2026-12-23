@@ -820,7 +820,7 @@ an ore rock cuts it by its damage (the arcade's rocks break and drop salvage,
   | World | The duel | Its fight changes | Escorts |
   |---|---|---|---|
   | Haven, the Crescent | in Free it is the engine of a train, and only a crash into its own wagons opens it ([Haven's great train](#havens-great-train)); on a lane it runs for the portal farthest from you 1.8 to 4.2 km off, there in 62, 46, 40 s unhurt (CHILL, NORMAL, OVERLOAD); each third of its hull lost slows it ×0.8 and opens it 2.5 s; at the gate it gets away: the wave goes on, no flagship bounty, the cleared screen says so | 2 s between attacks (the campaign's 1.1); two fans, then a wide fan, its ring and a fan; no strafe | 50%, no last stand |
-  | Verdant, the Thorn Beetle | 2, 3, 3 nests 600 m round it, unarmed, a tenth of its hull each; while one stands grown, a shield round the Beetle stops every hit; at half its hull 1, 2, 2 more sprout, and the shield rises again 2.5 s later | as the campaign's | 50%, no last stand |
+  | Verdant, the Thorn Beetle | in Free it is a hive that flies, and only a fire of its own swarm beside it opens it ([Verdant's swarm](#verdants-swarm)); on a lane 2, 3, 3 nests 600 m round it, unarmed, a tenth of its hull each; while one stands grown, a shield round the Beetle stops every hit; at half its hull 1, 2, 2 more sprout, and the shield rises again 2.5 s later | as the campaign's | 50%, no last stand |
   | Dustfall, the Sawtooth | its blade lets half of a shot through; a charge that ends on a rock stuns it 4.5, 3.6, 3.2 s, hits ×2; the rock in its lane is lit while it winds up | saw charge, hatch missiles, charge, flak; then two charges in a row, more missiles; two lancers at half | 40%, no last stand |
   | Ion Reach, the Storm Wheel | in Free it rolls over the web and only a loop of lightning opens it ([Ion Reach's web of pylons](#ion-reachs-web-of-pylons)); on a lane a shell of six plates with two gaps turns round its core at 0.32 rad/s and stops your shots; below half eight plates, two gaps, 0.45 rad/s, turning back every 6 s; lit lanes show the gaps | its spokes become arcs: lightning out to 700 m across each plate's side, 12 a hit and your pulse drained, safe in the gaps; no pods | 50%, no last stand |
   | Obsidian, the Iron Stair | stands still and turns its bow to you at 0.3 rad/s; armour stops your shots but at one weak point, each a quarter of its hull, opening in turn at its stern, a flank, the other flank, its bow; a broken one opens the hull 2 s | three rail sights, never five; they hold fire while you are more than 1.1 rad off its bow; 1.8 s between attacks | 50%, no last stand |
@@ -1078,9 +1078,10 @@ an ore rock cuts it by its damage (the arcade's rocks break and drop salvage,
   | Jammer | a gunner with twice the hull, 900–1300 m off; while it lives the minimap and the radar show only it | Verdant, Dustfall, Obsidian |
   | Heat surge | every 6 s a line of 8 vents, 1400 m long, across your way; each warns for 1.4 s, then bursts for 22 within 80 m | Nova Forge, Eclipse |
 
-  Haven, Ion Reach and Nova Forge draw their events on a Scroll lane only: in
-  their Free worlds Haven's trains, the storm striking Ion Reach's pylons and
-  the flashes of Nova Forge's star stand in their place.
+  Haven, Verdant, Ion Reach and Nova Forge draw their events on a Scroll lane
+  only: in their Free worlds Haven's trains, Verdant's swarms, the storm
+  striking Ion Reach's pylons and the flashes of Nova Forge's star stand in
+  their place.
   The ion storm (your shield at 0 for the wave, wherever you were) went on
   2026-10-15: there was no answer to it, and it undid Ion Reach's own storms.
 - A ship that explodes sends a front 900 m/s over 1.8 × its blast size; each
@@ -1390,82 +1391,96 @@ crash, and 0.2 a world got away. What the interest counts there is in
 [interest.md](interest.md#the-measures). On OVERLOAD, begun in Haven, two runs of
 three were won, with two deaths there and two in Eclipse.
 
-## Verdant's nests
+## Verdant's swarm
 
-Verdant's task in the arcade's Free kind, the first world with one
-(`src/js/arcade_nests.js`; none on a Scroll lane, none in the campaign):
-burn the Thorn Swarm's five brood nests, each a wave's crest, then the
-flagship. The world's arrival says it: Burn the nests · 5 nests of the
-Thorn Swarm · then its flagship.
+Verdant's task in the arcade's Free kind (`src/js/arcade_swarm.js`; none on a
+Scroll lane, none in the campaign) takes the place of the waves: a swarm of a
+hundred and more flies as one body, one lights the next, and only the fire of
+its own swarm burns a hive. The world's arrival says it: LIGHT UP THE SWARM ·
+TURBO THROUGH IT WHEN IT GLOWS GOLD · LIGHT IT OVER ITS HIVE. Three values in a
+row are CHILL, NORMAL and OVERLOAD, four the stages: the first hive, two at
+once, the mist, the Thorn Beetle.
 
 | What | Value | Where |
 |---|---|---|
-| nests | 5, one a wave before the flagship's, 62 to 76 m in radius, the same every visit (their own seed) | `brood_nest_count`, `brood_nest_size` |
-| where | one in each fifth of the valley from 30% to 94% of its length, either bank in turn; 2 km from the station, 1.2 km apart, 600 m inside the edge, 500 m past every range, 150 m clear of rocks ([placement.md](placement.md#round-them)) | `brood_nest_out`, `brood_nest_apart`, `brood_nest_edge`, `brood_nest_ring`, `brood_nest_room` |
-| hull | 16 s of the whole kit's fire as the world begins (every mount, every bolt of a volley) × the mode's raider hull (1, 1.5, 1.8) × a card's raider hull; by the kit, not the run's step | `brood_nest_burn`, `brood_nest_hull_now` |
-| a wave's share to hatch | 1.75 × the wave's raiders; the rest stays in the nest if it burns sooner | `brood_nest_share` |
-| hatching | a build-up's squadrons come out of the nest hurt in the last 6 s, else the nearest, one squadron in 4 s at most, in 1.5 s once no raider is within 900 m of you; a nest over 2.4 km away 2 raiders in 8 s | `brood_nest_hold`, `brood_nest_hatch_gap`, `brood_nest_hatch_gap_clear`, `brood_nest_far`, `brood_nest_trickle` |
-| hunters | no nest hurt for 45 s of a build-up: 2 elite interceptors out of the nearest nest, then a pack every 25 s, one more each time up to 5; they drop nothing | `brood_nest_away`, `brood_nest_away_gap`, `brood_nest_hunters` |
-| the burst | a blast of 110 m (its front to 198 m), 60 to a raider at its middle, 30 × the mode's blast to you; 400 × the combo in score, 4 pieces of a rock's salvage | `brood_nest_blast`, `brood_nest_points`, `brood_nest_salvage` |
-| the brood | the wave's crest (the crest's share as in any wave), 0.45 s after the burst, scattered 60 to 260 m round the nest's rim, an elite leading as in any crest | `brood_nest_brood_delay`, `brood_nest_scatter` |
-| a wave cut short | a nest hurt in the breather or in the last one's crest starts its wave at once; a freighter or an ace still out jumps away | `brood_nests_update`, `arcade_event_cut` |
+| the ground | a board of 4.6 × 3 km, the station at its west end, 7 blossoms round the middle and the hives 410 to 900 m from it, laid by the run's dice | `swarm_ground`, `swarm_board`, `swarm_blossom`, `swarm_hive_out`, `swarm_hives_lay` |
+| the hives | a cloud of 80 thornlings and, after 32 s, snakes of 110; a cloud of 80, rings of 130 after 5 s, snakes of 110 after 26 s; snakes of 100 and rings of 130 after 20 s, a mist warden in each; or sooner, as the last one awake burns | `swarm_stages` |
+| a swarm's size | 8% more a step of the run, × 0.8, 1, 1.15 | `swarm_more`, `swarm_count` |
+| what lights a thornling | the turbo's flame, 48 m to either side of your way and 30 m of where you were in the last 0.45 s; the pulse, within 150 m; a hive's blast within 320 m, a ripe blossom's within 210 m; a raider that blows up beside it. No gun, no missile | `swarm_flame_reach`, `swarm_flame_time`, `swarm_flame_behind`, `swarm_pulse_reach`, `swarm_hive`, `swarm_blossom` |
+| the fire | lit, it bursts after 0.09 to 0.23 s, half that once 45 have, and lights every other within 40 m | `swarm_burn`, `swarm_burn_half`, `swarm_reach` |
+| the glow | a group that a spark would take whole, of 55% of its swarm and at least 24 | `swarm_gold_from` |
+| how they fly | a cloud keeps to its hive, gathers beside you for 1.9, 1.5, 1.25 s and strikes at 470 m/s; a snake at 285 m/s, a wave in its way; a ring stands round you at 440 m and closes in five steps, 1.1, 0.85, 0.65 s at each; 15% slower on CHILL, 12% faster on OVERLOAD (a Scout cruises at 285) | `swarm_speeds`, `swarm_gather_time`, `swarm_ring`, `swarm_paces` |
+| a sting | 3.5% of your hull and 0.7% more for each that touches you, 13% at the most, once in 0.85 s; past your shield; none while the turbo burns | `swarm_sting`, `damage_crashes` |
+| a hive | burns with the thornlings that burst within 165 m of it: ¾ of one swarm, half of a snake; five swarms in it, the next 2.6 s after the last, wet for its first 2 s; it withers with the fifth | `swarm_hive`, `swarm_ways` |
+| its thorns | a fan of four within 620 m, shown 0.6 s before, every 7, 5, 3.8 s; each 2.2 of a raider's shot, 1.5 in a run's first world | `swarm_thorns` |
+| a hive burnt | a blast of 340 m, 90 to a raider at its middle, 12 to you × the mode's blast; 900 points, six pieces of 4 ◆ and one more a step | `swarm_hive` |
+| what a fire leaves | of a swarm, when less than 60% of it: it flies home bunched up, and the hive swallows it in 1.8 s | `swarm_home` |
+| a mist warden | 2.6 s of the whole kit's fire; nothing burns within 165 m of it | `swarm_warden` |
+| the raiders | at once 1, 2, 2, 1; 2, 2, 3, 1; 3, 4, 5, 2; in all 4, 5, 5, 3; 6, 7, 8, 4; 9, 10, 12, 7; one more of each a step; in a run's first world 0.6 of them | `swarm_raiders`, `swarm_raiders_all`, `swarm_raiders_first` |
+| the great moth | 210 thornlings (8% more a step), 2.6 s after the third stage's last hive; a beat of its wings 3.7, 3.2, 2.7 s, folded for 47% of it; folded, it stays 0.45 s and darts at 1.6 times your distance a second, 320 to 720 m/s; wet until it has darted twice; under 30% of it burns out; 1200 points, eight pieces of 4 ◆ and one more a step | `swarm_moth` |
+| the Thorn Beetle | 2.6 of a flagship's hull; its swarm 130, in its second half two of 105; 3.2 s as its shell, where none burns, then 15 s of hunting; once a quarter of it has burst within 160 m of the Beetle that takes 8% of its hull and 0.11% more for each, 30% at the most, and opens it to your guns for 5 s; at 62 m/s it crawls after you | the task's `duel`, `swarm_beetle` |
+| flying into it | 16% of your hull, 35 at the most (any other flagship's ram: 35) | `swarm_ram` |
+| what it pays | a fire of n n × (n − 1) × 0.09 points and n × n / 700 ◆, a tenth more a step: 14 ◆ for a hundred, 57 for two hundred | `swarm_points`, `swarm_pay` |
+| the world's end | 2 points a thornling burnt | `swarm_points_end` |
+| its mark for the rank | the most in one fire, 110, eight more a step | `swarm_rank_mark` |
 
-Measured (`bin/playtest`'s bot, NORMAL, Free, Verdant its second world;
-before the nests and with them in alternating batches of four seeds, the
-bot not being repeatable; Verdant's means):
+Two swarms in one fire pay twice what two fires do, so there is a reason to wait
+for the second. How large a swarm is matters less than how it flies: at 33 m of
+spread in a cloud's middle a fire goes out after a few, at 11 m it runs through
+all of it (`swarm_wide`), and a group glows by what a spark would really take,
+counted twelve times a second.
 
-| | before | hull 12 s | 16 s | 18 s |
-|---|---|---|---|---|
-| runs | 32 | 8 | 16 | 16 |
-| runs won | 29 | 6 | 14 | 14 |
-| minutes in Verdant | 5.1 (4.5 to 6.1) | 3.8 (3.1 to 4.1) | 4.7 (4.2 to 5.3) | 4.8 (4.0 to 5.5) |
-| deaths in Verdant | 0 | 0 | 0 | 0 |
-| hull lost (hull and shield) | 74 (425) | 109 (283) | 145 (343) | 130 (331) |
-| interest | 63 | 66 | 61 | 59 |
-| peaks in 5 minutes | 2.3 | 2.8 | 1.9 | 1.6 |
-| seconds with no raider within 900 m | 26% | 36% | 36% | 40% |
-| longest gap with nothing new | 57 s | 40 s | 55 s | 54 s |
-| choices in 5 minutes | 2.9 | 4.0 | 3.2 | 3.2 |
+Flown by scripted pilots faster than real time, as a run's first world in the
+first ship, later with the kit the bot's won run brought into its world of that
+step (`arcade_trial_kits`). The first steers anew every frame, the slow one three
+times a second; both wait by a hive until the swarm over it glows, then turbo
+through. How many cleared the world, with the lives all of them lost, and the
+middle one's seconds:
 
-At 12 s a world was over in under four minutes. 16 s gives back most of
-it; 18 s adds 5 s a world and costs interest, so the hull stays at 16. The
-seconds with nobody near rose by a third.
+| The run's world | NORMAL | s | NORMAL, slow | s | OVERLOAD | OVERLOAD, slow | CHILL, slow |
+|---|---|---|---|---|---|---|---|
+| first | 6 of 6 | 278 | 6 of 6 | 262 | 5 of 6, 7 lives | 2 of 6, 9 lives | 3 of 3 |
+| second | 4 of 4 | 213 | 3 of 3 | 233 | 3 of 3 | 2 of 2 | 2 of 2 |
+| third, fourth | 8 of 8 | 230 | 6 of 6 | 280 | 6 of 6 | 4 of 4 | 2 of 2 |
+| fifth to seventh | 12 of 12 | 206 | 9 of 9 | 248 | 3 of 3 | 2 of 2 | 2 of 2 |
 
-Where they fell (the bot's trace, each second placed in the task, 24 runs
-of the hull at 16 s): 47% at a nest whose wave still had raiders to hatch,
-two thirds of them with no raider alive anywhere until the next hatch, 4 s
-after the last; 8% at a nest whose share was out; 25% in the breather,
-most of it (19% of all) flying on to the next nest; 8% flying to the next
-nest in a build-up, 3% to the first; 2% in a brood, 7% in the flagship's
-wave.
+The salvage grew from 1 050 in the first world to 3 280 in the seventh, and the
+largest fire was of 364. A ship that nobody flies is dead after a minute.
 
-So a nest hatches again 1.5 s after the last once nobody is within 900 m
-of you, and its share is 1.75 × the wave's raiders, not 1.25. Measured as
-above, the landed nests against each change, in alternating batches:
+A third pilot stands for a newcomer: it flies only where the card's arrow
+points, dodges nothing and uses no pulse. It cleared CHILL 9 times of 9 and
+NORMAL 18 of 18, with three lives lost as the run's first world and one as its
+fourth.
 
-| | nests as landed | quicker hatches | and a share of 1.75 (kept) | quicker hatches, a trickle once the share is out |
-|---|---|---|---|---|
-| runs | 24 | 12 | 22 | 12 |
-| runs won | 22 | 12 | 20 | 12 |
-| deaths in the run (mean) | 0.50 | 0.58 | 0.73 | 0.58 |
-| minutes in Verdant | 4.74 (3.9 to 6.1) | 4.43 (4.1 to 5.0) | 4.90 (4.2 to 6.1) | 4.96 (4.3 to 5.7) |
-| deaths in Verdant | 0 | 0 | 0 | 0 |
-| raiders killed there | 468 | 486 | 621 | 584 |
-| hull lost (hull and shield) | 114 (333) | 105 (305) | 124 (391) | 140 (349) |
-| interest | 60 | 64 | 62 | 61 |
-| peaks in 5 minutes | 2.0 | 2.2 | 2.1 | 1.6 |
-| seconds with no raider within 900 m | 38% | 33% | 25% | 23% |
-| longest gap with nothing new | 53 s | 48 s | 61 s | 61 s |
+With the full crowd of raiders and the Beetle's ram at 35 of the first ship's 100
+hull, the first world was too hard: that newcomer cleared NORMAL 3 times of 6 with
+nine lives lost, and nobody OVERLOAD in twelve flights. Fewer raiders there,
+softer thorns and a ram that is a share of the hull cut what the three take in a
+flight by a third, from 253 hull to 169.
 
-Quicker hatches alone ran the share out: 29% of the seconds at a nest came
-with nothing left to hatch, and the world got shorter. With the share at
-1.75 the bot kills a third more raiders and loses more hull and shield,
-wins as often and never dies in Verdant; the breather is now the emptiest
-part (36% of the empty seconds). A trickle once the share is out (2
-raiders a hatch) made the world as long but its interest lower. Every
-death of these runs came after Verdant: 12 in 24 runs as landed, all in
-Eclipse; 16 in 22 with the share at 1.75, 15 in Eclipse and 1 in Nova
-Forge; the landed nests' 32 runs of the round before had 0.75 a run.
+Then by `bin/playtest`'s bot, whole NORMAL runs in Free, four each: Verdant as the
+run's second world (begun in Haven) and as its third (begun in Ion Reach), with
+the five brood nests it had over its waves (version 0.23.0) and with its swarm;
+and as its first.
+
+| | nests, second | the swarm, second | nests, third | the swarm, third | the swarm, first |
+|---|---|---|---|---|---|
+| seconds in the world | 291 (279 to 314) | 225 (200 to 241) | 360 (328 to 385) | 233 (198 to 267) | 258 (245 to 274) |
+| deaths | 0 | 0 | 0 | 0 | 0 |
+| raiders down | 632 | 52 | 676 | 57 | 27 |
+| salvage earned | 1015 | 1246 | 1172 | 1538 | 1062 |
+| things new to the run | 17 | 24 | 15 | 22 | 26 |
+| the longest stretch with none, s | 62 (53 to 77) | 48 (43 to 52) | 84 (65 to 100) | 52 (42 to 73) | 53 (50 to 57) |
+| tension's peaks in five minutes | 1.3 | 5.0 | 3.7 | 5.9 | 6.7 |
+| the longest lull, s | 26 | 6 | 30 | 8 | 6 |
+| seconds with nobody within 900 m | 23% | 21% | 22% | 17% | 17% |
+| interest | 60 | 72 | 60 | 74 | 74 |
+
+It burnt 2 900 thornlings a world, 230 to 300 in its largest fire, and all seven
+hives in eleven worlds of twelve. What the interest counts there is in
+[interest.md](interest.md#the-measures). On OVERLOAD it never died in Verdant as
+the second world, and once in each of three runs as the first; two runs of three
+were won either way, as with the nests.
 
 ## Dustfall's juggernauts
 
@@ -1481,7 +1496,7 @@ GUNS BARELY MARK IT · LEAD IT UNDER A CLIFF AND SHOOT THE CRACK.
 | juggernauts | 5, one a wave before the flagship's; the world's six cliffs stand for them, one to spare | `juggernaut_count`, `cliff_count` |
 | arrival | 900 m from you, on the map, off the depot, clear of the rocks and of the cliffs' zones ([placement.md](placement.md#round-them)) | `juggernaut_come`, `juggernaut_spawn_spot` |
 | speed | 100, 120 and 135 m/s on CHILL, NORMAL and OVERLOAD (your cruise is 285), turning 1.5 rad/s; left behind, more: up to 2.1 times that from 700 m to 1.1 km from you | `juggernaut_speeds`, `juggernaut_turn`, `juggernaut_far`, `juggernaut_rush` |
-| hull | 16 s of the whole kit's fire as its wave begins × the mode's raider hull (1, 1.5, 1.8) × a card's raider hull: 16, 24 and 29 s; by the kit, as a brood nest's; no armour and no shield | `juggernaut_burn`, `juggernaut_hull_now` |
+| hull | 16 s of the whole kit's fire as its wave begins × the mode's raider hull (1, 1.5, 1.8) × a card's raider hull: 16, 24 and 29 s; by the kit, not by the run's step; no armour and no shield | `juggernaut_burn`, `juggernaut_hull_now` |
 | a cliff's hull while the task runs | 1.5 s of the kit's fire on every mode, set as the world's first wave begins (by the run's step it was 351 at NORMAL's third: 2.3 s of two cannons, 4.7 s of the first gun) | `juggernaut_cliff_burn` |
 | the guns and a crack while the task runs | only with the wave's juggernaut in the zone and still there once the crack and the 0.6 s rumble are through, by its speed and heading, or stunned there; never during its charge; or where you point; and you out of the zone, as ever | `juggernaut_cliff_due`, `cliff_target` |
 | the charge | with you 240 to 700 m off and within 0.3 rad of its bow, once in 7, 6 and 5 s: it stops 0.9 s, its lane drawn, turning with you until the last 0.3 s; then 540 m/s down the lane, 160 m past where you stood, 900 m at most; in the open it then stands 0.8 s | `juggernaut_charge_range`, `juggernaut_aim`, `juggernaut_charge_gap`, `juggernaut_sign`, `juggernaut_sign_lock`, `juggernaut_charge_speed`, `juggernaut_charge_over`, `juggernaut_charge_most`, `juggernaut_recover` |
@@ -1547,9 +1562,9 @@ and no regroup of the escort, 43% of a world's seconds had no raider within
 minutes with all five buried, but the bot that never used a cliff took 87 to
 140 s a juggernaut's wave and 10.4 minutes a world. A juggernaut is to be
 ground down in about a wave's build-up and a half (54 s) at the most: at 16
-s of fire (24 on NORMAL) one is out 51 s, the longest 69, so the hull is a
-brood nest's, not several times it, and the plating reads by its sparks, its
-word and a bar that barely moves beside a raider's. Led to a cliff, a
+s of fire (24 on NORMAL) one is out 51 s, the longest 69, so the hull stays at
+16 s, not several times it, and the plating reads by its sparks, its word and a
+bar that barely moves beside a raider's. Led to a cliff, a
 juggernaut is out 28 s, 23 s less than the guns' way takes. Of the 80
 juggernauts of the 16 NORMAL runs the bot buried 79; the other was ground
 down with a cliff unspent (two cliffs left in that run), and the longest
@@ -1800,9 +1815,9 @@ At each break between two worlds (after the cleared screen, before the
 depot: `src/js/arcade_break.js`) the player takes one of three cards, then
 chooses the next world of two.
 
-- **The route** (`src/js/arcade_route.js`): Haven or, in Free, Ion Reach or
-  Nova Forge first, as you choose when the run begins (`arcade_route_firsts`;
-  Scroll begins in Haven), Eclipse last. A run not begun in Haven has it as its
+- **The route** (`src/js/arcade_route.js`): Haven or, in Free, Verdant, Ion
+  Reach or Nova Forge first, as you choose when the run begins
+  (`arcade_route_firsts`; Scroll begins in Haven), Eclipse last. A run not begun in Haven has it as its
   second or third world. The offer is the lowest world left on the map's
   order and one more of those at most a step past the next one (its tier at
   most the next step + 1; `arcade_route_steps`), drawn by the run's dice
@@ -1815,10 +1830,10 @@ chooses the next world of two.
   12 in its place, both with two guns. So the first three worlds after Haven
   are Verdant, Dustfall and Ion Reach in an order of yours (VDI, VID, DVI,
   DIV), and Cryosphere and Nova Forge come after Obsidian in either order:
-  eight routes on Scroll. In Free Ion Reach and Nova Forge may be offered at
-  any break but the one before Obsidian (their tasks' `steps`: the star's fire
-  is the same danger to any kit, lightning burns what no gun does, and their
-  raiders go by the step), so there are 96.
+  eight routes on Scroll. In Free Verdant, Ion Reach and Nova Forge may come at
+  any step but Obsidian's (their tasks' `steps`: the star's fire is the same
+  danger to any kit, lightning and the swarm's own fire burn what no gun does,
+  and their raiders go by the step), so there are 120.
 - **What goes by the step**, whichever world it is: the raiders' hull, armour
   and shield, their threat level (hull, speed, the shooters' bolts and
   reload, the flagship's pattern speed: `threat_wave`), their hits, the wave

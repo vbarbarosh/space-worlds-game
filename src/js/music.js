@@ -292,8 +292,6 @@ const sfx_by_kind = {
     turbo_ready: sfx_turbo_ready,
     streak_lost: sfx_streak_lost,
     life_gained: sfx_life_gained,
-    nest_hatch: sfx_nest_hatch,
-    nest_burst: sfx_nest_burst,
     cargo_loose: sfx_cargo_loose,
     juggernaut_charge: sfx_juggernaut_charge,
     juggernaut_stun: sfx_juggernaut_stun,
@@ -339,6 +337,21 @@ const sfx_by_kind = {
     train_note: sfx_train_note,
     train_tug: sfx_train_tug,
     train_switch: sfx_train_switch,
+    // Verdant's swarm (arcade_swarm.js)
+    swarm_hatch: sfx_swarm_hatch,
+    swarm_screech: sfx_swarm_screech,
+    swarm_dive: sfx_swarm_dive,
+    swarm_step: sfx_swarm_step,
+    swarm_light: sfx_swarm_light,
+    swarm_pop: sfx_swarm_pop,
+    swarm_note: sfx_swarm_note,
+    swarm_boom: sfx_swarm_boom,
+    swarm_bloom: sfx_swarm_bloom,
+    swarm_sting: sfx_swarm_sting,
+    swarm_hive: sfx_swarm_hive,
+    swarm_thorns: sfx_swarm_thorns,
+    swarm_feed: sfx_swarm_feed,
+    swarm_wing: sfx_swarm_wing,
 };
 // The sound that plays for `kind`: a gun with none of its own fires with the raiders'
 function sfx_kind(kind)

@@ -296,13 +296,6 @@ function update(dt, frame_dt = dt)
         target = arcade_task().target(target);
         near = target ? distance(target, player) : Infinity;
     }
-    // Verdant's brood nests (arcade): a nest is a target as a raider is, the nearer of the two by its rim, or the one
-    // you point at (arcade_nests.js)
-    const nest = arcade.active && brood_nest_target(near);
-    if (nest) {
-        target = nest;
-        near = Math.max(0, distance(nest, player) - nest.r);
-    }
     // With no raider close, the turret shoots debris drifting at the ship before it hits.
     if (near > 600) {
         for (const piece of drifting_debris) {
@@ -314,14 +307,14 @@ function update(dt, frame_dt = dt)
             }
         }
     }
-    // With no raider close the guns mine: any rock in the arcade that breaks (a nest is brood_nest_target's, a great
-    // slag rock never does); in the campaign the rock you point at, or any while you follow a mining stage (mining.js)
+    // With no raider close the guns mine: any rock in the arcade that breaks (a great slag rock never does); in
+    // the campaign the rock you point at, or any while you follow a mining stage (mining.js)
     const pointed = arcade.active ? null : ore_pointed();
     if ((near > 600) && (arcade.active || pointed || mining_aim())) {
         for (let i = 0; i < ore_nodes.length; ++i) {
             const v = ore_nodes[i];
             const d = distance(v, player);
-            if ((v.hp > 0) && (d < 650) && (d < near) && (v.type !== 'brood_nest') && (v.type !== 'slag') && (!pointed || (v === pointed)) && ((v.type !== 'cliff') || cliff_idle_target(v)) && (!lane || in_view(v, 0))) {
+            if ((v.hp > 0) && (d < 650) && (d < near) && (v.type !== 'slag') && (!pointed || (v === pointed)) && ((v.type !== 'cliff') || cliff_idle_target(v)) && (!lane || in_view(v, 0))) {
                 near = d;
                 target = v;
             }
@@ -605,8 +598,8 @@ function update(dt, frame_dt = dt)
                     (segment_distance(v, {x: px, y: py}, b) < v.r + b.r)
                 ) {
                     // the arcade's rock takes the hit; the campaign's is cut by it, in sparks (deposits.js); a miner's
-                    // drills break rock faster, not a nest
-                    damage_ore(v, b.damage*((v.type === 'brood_nest') ? 1 : (current_ship().mining || 1)));
+                    // drills break rock faster
+                    damage_ore(v, b.damage*(current_ship().mining || 1));
                     if (!arcade.active) {
                         explode(b.x, b.y, 8, ore_color(v), 0, 'spark');
                     }

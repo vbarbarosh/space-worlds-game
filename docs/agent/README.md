@@ -134,17 +134,18 @@ there is a decision to make.
 
 `ARCADE` is a run through the eight worlds, about five minutes each: six
 waves of raiders in each (three on a Scroll lane), the world's flagship in the
-last, and a break and the depot between worlds. Three Free worlds have no
-waves and are games of their own: Haven, Ion Reach and Nova Forge (below).
+last, and a break and the depot between worlds. Four Free worlds have no
+waves and are games of their own: Haven, Verdant, Ion Reach and Nova Forge
+(below).
 A Free run begins where you say: `Where does the run begin?` (screen
-`arcade_break`) offers Haven, Ion Reach and Nova Forge; press a world, then
+`arcade_break`) offers Haven, Verdant, Ion Reach and Nova Forge; press a world, then
 `Begin in <World>` (`Menu` goes back). A Scroll run begins in Haven. Every run
 ends in Eclipse; the worlds between come in an order you choose, and the
 raiders grow with the step of the run, not with the world. A
 wave ends when its raiders are down; in Free the first five bring theirs
 over 48 s each. Each flagship is a fight of its own,
-said when it arrives and in `status` (its `flagship` line): nests
-shield the Thorn Beetle; the Sawtooth's blade turns your shots until it rams a
+said when it arrives and in `status` (its `flagship` line): on a Scroll lane
+nests shield the Thorn Beetle; the Sawtooth's blade turns your shots until it rams a
 rock; the Iron Stair is hurt at its one glowing weak point; the Frost Crystal
 while it glows; on a Scroll lane the Crescent runs for a gate and gets away
 with its bounty if it reaches it, the Storm Wheel is hurt through the gaps of
@@ -171,6 +172,21 @@ guns for 6.5 s. The autopilot flies all of it, and `status` says under
 trains still pull and how many stand loose, how soon a train runs into them, and
 what to do next. A death starts again at the stage it came in. `dock` does
 nothing there.
+
+Verdant's Free world has four stages, no waves and no depot. Hives breed swarms
+of a hundred thornlings and more, which strike at you as one body, and one
+lights the next: the flame of your turbo lights those you fly through, and the
+fire runs on through all that hang close together, which glow gold. No gun lights
+them or hurts a hive; only a swarm that burns over its hive burns that too. So
+stay by a hive, let its swarm close in on you there, and dash through it on turbo
+as it glows. They sting, but not while the turbo burns. In the third stage shoot
+the mist wardens first, for nothing burns in their mist; then the great moth
+rises, which hangs together only as it folds its wings to dart. The Thorn Beetle
+is a hive that flies: burnt beside it, its own swarm opens it to your guns for
+5 s. The autopilot flies all of it, and `status` says under `arcade.swarm` the
+stage, how many hives stand and are burnt, how many thornlings fly, how many of
+them glow, what share of its hive a fire would take now, and what to do next. A
+death starts again at the stage it came in. `dock` does nothing there.
 
 Nova Forge's Free world has no waves and no depot: the star has burst, its
 fire comes from the west and kills in two seconds, and the way out is 20 km

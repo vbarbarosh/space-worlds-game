@@ -1591,7 +1591,7 @@ function boss_hull_draw(v, s)
         ctx.font = `bold ${Math.round(12/zoom)}px ui-monospace,monospace`;
         ctx.textAlign = 'center';
         ctx.fillStyle = boss_open_color;
-        ctx.fillText(`EXPOSED · ${s.exposed.toFixed(1)} S`, v.x, v.y - v.r*1.6);
+        ctx.fillText(`EXPOSED · ${s.exposed.toFixed(1)} S`, v.x, v.y - v.r*(boss_duel_kinds[s.duel?.kind]?.above || 1.6));
     }
 }
 

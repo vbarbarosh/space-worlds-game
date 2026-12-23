@@ -3,9 +3,11 @@
 // in the world's design (the cycles, an attack, the second half), its hull factor (arcade_flagship_spawn) and the
 // moments it calls escorts (arcade_flagship_update):
 // - Haven, the chase: the Crescent runs for a gate; each third of its hull lost sputters its engine. At the gate it
-//   gets away: the wave goes on without it and its bounty is lost.
+//   gets away: the wave goes on without it and its bounty is lost. In Free it rides the rails, its wagons round it
+//   (arcade_train.js: the duel `train`).
 // - Verdant, the nests: nests round the Beetle hold a shield over it while they stand: no hit gets through it; at
-//   half its hull it sows new ones, and the shield rises again as they grow.
+//   half its hull it sows new ones, and the shield rises again as they grow. In Free it is a hive that flies, and only
+//   its own swarm burnt beside it opens it (arcade_swarm.js: the duel `swarm`).
 // - Dustfall, the joust: the Sawtooth's blade turns most of a shot; a charge that ends on a rock stuns it, hull open.
 // - Ion Reach, the shell: a shell with two gaps turns round the Wheel's core and stops your shots; lit lanes show the
 //   gaps, and its arcs light up all round it but in the gaps. In Free it rolls over the web of pylons instead, and only

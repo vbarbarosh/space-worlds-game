@@ -11,11 +11,12 @@ const modes = [
     // an arcade Scroll run's long world, stretched along its lane (src/js/arcade_shapes.js), its tricks along it
     {value: '&screen=arcade&kind=scroll', label: 'scroll'},
 ];
-// the worlds whose Free run is laid by dice, by their place in the order: Haven's rails (src/js/arcade_train.js), Ion
-// Reach's pylons (src/js/arcade_circuit.js) and Nova Forge's way out (src/js/arcade_escape.js), each with what looks it
-// over in the page, and over how many runs
+// the worlds whose Free run is laid by dice, by their place in the order: Haven's rails (src/js/arcade_train.js),
+// Verdant's hives (src/js/arcade_swarm.js), Ion Reach's pylons (src/js/arcade_circuit.js) and Nova Forge's way out
+// (src/js/arcade_escape.js), each with what looks it over in the page, and over how many runs
 const dice_worlds = {
     0: {check: 'dev_train_lines', runs: 40, what: 'sets of rails'},
+    1: {check: 'dev_swarm_boards', runs: 40, what: 'boards of hives'},
     3: {check: 'dev_circuit_webs', runs: 40, what: 'webs of pylons'},
     6: {check: 'dev_star_ways', runs: 40, what: 'ways out'},
 };
@@ -38,10 +39,11 @@ const usage = `usage: bin/map-check
     sharper than round 110 m and hold their trains, over ${dice_worlds[0].runs} runs (window.dev_train_lines, src/js/dev/train.js);
     Obsidian's magnetic spires (js/obsidian_spires.js) are there, their field keeps out of the same, 300 m from
     another's, their solid body a ship's width clear of every rock, and no race ring or leg crosses a field; arcade
-    Verdant's five brood nests (js/arcade_nests.js) are there, 2 km from the station, 600 m inside the map's edge,
-    500 m beyond every range, out of the pulls and the storms, 150 m clear of every rock and 1.2 km apart; arcade
-    Nova Forge's way out (js/arcade_escape.js), laid by dice each run, keeps the rocks off its doors' openings, relays
-    and crews and its crews out of the slag, over ${dice_worlds[6].runs} runs (window.dev_star_ways, src/js/dev/star.js). A world
+    Verdant's hives and blossoms (js/arcade_swarm.js), laid by dice each run, are all there in each stage, 300 m from the
+    map's edge and the station and 160 m clear of every rock, the hives 450 m apart and 260 m from where you are set
+    down, over ${dice_worlds[1].runs} runs (window.dev_swarm_boards, src/js/dev/swarm.js); arcade Nova Forge's way out
+    (js/arcade_escape.js), laid by dice each run, keeps the rocks off its doors' openings, relays and crews and its crews
+    out of the slag, over ${dice_worlds[6].runs} runs (window.dev_star_ways, src/js/dev/star.js). A world
     with a map file of src/maps/ is checked on the map the file makes, as the game flies it; the rules themselves are
     src/js/dev/map_rules.js, which the map editor of build/dev.html runs too.
     Exits 1 on any failure.`;
@@ -84,10 +86,9 @@ async function main()
                 const title = `${mode.label} ${world + 1} ${map.world_name}`;
                 const pylons = map.pylons.length ? `, ${map.pylons.length} arc pylons, ${map.charge_fields.length} charge fields` : '';
                 const spires = map.spires.length ? `, ${map.spires.length} magnetic spires` : '';
-                const nests = map.nests.length ? `, ${map.nests.length} brood nests` : '';
                 // a map file packed into the page is what the game flies (src/maps/)
                 const file = map.map_file ? `, map file ${map.map_file}` : '';
-                console.log(`${found.length ? 'FAIL' : 'ok  '} ${title.padEnd(22)} ${map.gates.length} gates, ${map.portals.length} portals${map.arcade ? '' : `, ${map.races.filter(Boolean).length} race courses`}${pylons}${spires}${nests}${dice ? `, ${dice.runs} ${dice.what}` : ''}${file}${found.length ? `\n     ${found.join('\n     ')}` : ''}`);
+                console.log(`${found.length ? 'FAIL' : 'ok  '} ${title.padEnd(22)} ${map.gates.length} gates, ${map.portals.length} portals${map.arcade ? '' : `, ${map.races.filter(Boolean).length} race courses`}${pylons}${spires}${dice ? `, ${dice.runs} ${dice.what}` : ''}${file}${found.length ? `\n     ${found.join('\n     ')}` : ''}`);
                 failures.push(...found.map(v => `${title}: ${v}`));
             }
         }

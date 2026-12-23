@@ -9,7 +9,7 @@ const arcade_break = {step: 'pick', cards: [], offers: [], chosen: -1, won: [], 
 // the world the last run began in, kept in this browser
 const arcade_first_key = 'pulse_drift_arcade_first';
 // the worlds a run can begin in, the last one made anew first: one you have not begun in yet is the one lit
-const arcade_firsts_newest = [0, 3, 6];
+const arcade_firsts_newest = [1, 0, 3, 6];
 // a key this soon after the break opens is the cleared screen's
 const arcade_break_grace = 0.25;
 
@@ -259,12 +259,14 @@ function arcade_break_cards_html()
 }
 
 // The route's map, then a card for each world offered: its planet, name, the step, its task, its raiders' gun, its
-// rules
+// rules. Before a run there is no route to show and more to choose from: the cards alone, each what its world asks of
+// you (arcade-break.css, is-first)
 function arcade_break_route_html()
 {
     const offers = arcade_break.offers;
     const chosen = (arcade_break.chosen >= 0) ? offers[arcade_break.chosen] : -1;
-    const route = (arcade_break.step === 'first') ? [] : arcade.route;
+    const first = arcade_break.step === 'first';
+    const route = first ? [] : arcade.route;
     const step = route.length + 1;
     const worlds_html = offers.map(function (world, i) {
         const card = arcade_route_card(world);
@@ -272,7 +274,6 @@ function arcade_break_route_html()
         const last = world === arcade_worlds - 1;
         return `<button type="button" class="route-card${on ? ' is-chosen' : ''}" data-choice="${i}" aria-pressed="${on}" style="--world:var(--w-${world_slug(world)})"><span class="rc-head"><span class="key">${i + 1}</span><span class="rc-step">World ${step} of ${arcade_worlds}${last ? ' · the last' : ''}</span></span><span class="rc-world"><img src="${arcade_route_planet(world)}" alt=""><b>${ui_escape(worlds[world].name)}</b></span>${card.task ? `<span class="rc-task"><b>${ui_escape(card.task.title)}</b><span>${ui_escape(card.task.line)}</span></span>` : ''}<dl class="rc-lines"><div><dt>Raiders</dt><dd>${ui_escape(card.gun)}</dd></div></dl><span class="rc-rules">${card.rules.map(v => ui_badge(ui_escape(ui_sentence(v)))).join('')}</span></button>`;
     });
-    // three worlds to begin in need the room of the map on a narrow screen (arcade-break.css)
-    const three = offers.length > 2;
-    return `<div class="route-map${three ? ' is-first' : ''}">${arcade_route_map_html(route, offers, chosen)}</div><div class="route-cards${(offers.length === 1) ? ' is-one' : three ? ' is-three' : ''}">${worlds_html.join('')}</div>`;
+    const map = first ? '' : `<div class="route-map">${arcade_route_map_html(route, offers, chosen)}</div>`;
+    return `${map}<div class="route-cards${first ? ' is-first' : (offers.length === 1) ? ' is-one' : ''}">${worlds_html.join('')}</div>`;
 }

@@ -49,7 +49,6 @@ function base_render_navigation_objects()
     }
     render_hull_breaks(true);
     render_cliffs();
-    brood_nests_render();
     render_ore_scanner();
     for (const portal of portals) {
         if (!in_view(portal, 120)) {
@@ -203,7 +202,6 @@ function base_render_screen_controls()
     render_radar();
     boss_duel_marker();
     render_arcade_jammer_marker();
-    brood_nests_render_marks();
     juggernauts_render_marks();
     arcade_task_draw('marks');
 }

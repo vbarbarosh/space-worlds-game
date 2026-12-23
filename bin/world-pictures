@@ -11,19 +11,24 @@ const page_file = path.join(__dirname, '..', 'build', 'dev.html');
 const sprites_dir = path.join(__dirname, '..', 'src', 'sprites', 'worlds');
 const worlds = ['haven', 'verdant', 'dustfall', 'ion-reach', 'obsidian', 'cryosphere', 'nova-forge', 'eclipse'];
 // The world's own sprites shown on its page: the planet, the station, rocks, scenery, gates, and what only some worlds
-// have (Haven's satellites and its great train, Ion Reach's arc pylon and the pylon of its live wire, Obsidian's spire,
-// Eclipse's black hole, Nova Forge's way out)
+// have (Haven's satellites and its great train, Verdant's hives, blossoms and wardens, Ion Reach's arc pylon and the pylon
+// of its live wire, Obsidian's spire, Eclipse's black hole, Nova Forge's way out)
 const sprites = ['planet-{world}', 'station', 'asteroid-1', 'asteroid-rich-1', 'scenery-1', 'scenery-2', 'scenery-3',
     'debris-wreck-1', 'beacon', 'jump-gate', 'world-gate', 'satellite-1', 'pylon', 'spire'];
-const sprites_by_world = {'haven': ['train-engine', 'train-cargo', 'train-gun', 'train-tug'], 'ion-reach': ['coil'], 'nova-forge': ['door', 'relay', 'crew-pod'], 'eclipse': ['black-hole']};
+const sprites_by_world = {'haven': ['train-engine', 'train-cargo', 'train-gun', 'train-tug'], 'verdant': ['swarm-hive', 'swarm-hive-burnt', 'swarm-blossom', 'swarm-warden'], 'ion-reach': ['coil'], 'nova-forge': ['door', 'relay', 'crew-pod'], 'eclipse': ['black-hole']};
 // Each world's special thing in the arcade, the shot of it centred on the first one (the game's list of them): Dustfall's
-// cliffs, Obsidian's magnetic spires, Eclipse's black hole; Haven's is its train running into its own wagons and Ion
-// Reach's a loop about to close round its raiders, moments of the dev page, and Nova Forge's its star's fire at a door,
-// the ship and the fire set in their places (page_star), each taken so long after it opens (ms). Ion Reach has a second
-// one, an arc pylon as the campaign and its Scroll lane have them
+// cliffs, Obsidian's magnetic spires, Eclipse's black hole; Haven's is its train running into its own wagons, Verdant's a
+// fire half way through a swarm and Ion Reach's a loop about to close round its raiders, moments of the dev page, and Nova
+// Forge's its star's fire at a door, the ship and the fire set in their places (page_star), each taken so long after it
+// opens (ms), and opened again while `again` holds (the dice put a blossom in the fire's way: its flash would hide that).
+// Verdant has a second one, its great moth, and Ion Reach an arc pylon as the campaign and its Scroll lane have them
 const features = {
     // (a tenth of its speed, so that the fire is not over by the time it is taken)
     'haven': [{query: '&step=1&train=crash&speed=0.1', wait: 5500, list: '[train_run.crashes[0] || player]', zoom: 1.15}],
+    'verdant': [
+        {query: '&swarm=fire&speed=0.1', wait: 300, again: 'swarm_run.blossoms.some(v => v.ripe < 1)', list: '[swarm_run.hives[0]]', zoom: 1.6},
+        {name: 'great-moth', query: '&wave=3&swarm=moth&speed=0.1', wait: 300, list: '[swarm_run.moth.b]', zoom: 1.05},
+    ],
     'dustfall': [{list: 'cliffs.map(v => v.rock)', zoom: 1.4}],
     'ion-reach': [
         {query: '&wave=3&circuit=loop', wait: 600, list: '[{x: (circuit_run.chain[0].x + circuit_run.chain[2].x)/2 + 80, y: (circuit_run.chain[0].y + circuit_run.chain[2].y)/2}]', zoom: 0.95},
@@ -47,8 +52,9 @@ const usage = `usage: bin/world-pictures [world...]
     Takes the pictures of each world's page of the docs (docs/worlds/<world>/) from build/dev.html, as the game draws
     them, with no HUD: the world in an arcade fight (world.jpg), its station (station.jpg), each kind of raider it
     sends and an elite, frozen in open space (raider-<kind>.jpg), its flagship in its wave (flagship.jpg), and its
-    special thing when it has one (feature.jpg; Ion Reach's arc pylon besides, arc-pylon.jpg); and copies the world's
-    sprites there (src/sprites/worlds/). Run it after bin/build, when a world's look changes. Exits 1 on any failure.
+    special thing when it has one (feature.jpg; Verdant's great moth and Ion Reach's arc pylon besides,
+    great-moth.jpg and arc-pylon.jpg); and copies the world's sprites there (src/sprites/worlds/). Run it after
+    bin/build, when a world's look changes. Exits 1 on any failure.
 
     worlds: ${worlds.join(', ')}`;
 
@@ -133,8 +139,11 @@ async function world_shots(page, hooked, world, out_dir)
     await run(page_view, {zoom: 0.5});
     await jpeg('world');
     // its special thing
-    for (const {name, query, star, wait, list, zoom} of features[world] || []) {
+    for (const {name, query, star, wait, again, list, zoom} of features[world] || []) {
         if (query) {
+            await open(query);
+        }
+        for (let i = 0; again && (i < 12) && await page.evaluate(v => window.__t(v), again); ++i) {
             await open(query);
         }
         if (star) {
@@ -223,10 +232,11 @@ function page_go()
 function page_raiders(options)
 {
     dev_enemies_clear();
+    Object.assign(swarm_run, {broods: [], bugs: []});
     const kinds = ['chaser', 'tank', 'shooter', 'splitter', 'lancer'].filter((v, i) => worlds[campaign.world].mix[i] > 0);
     const job = Object.keys(raider_kinds).find(v => raider_kinds[v].world === campaign.world);
     // the station counts at its full size, with its shelter round it
-    const things = [{x: station.x, y: station.y, r: station_size*1.5}, ...ore_nodes, ...scenery, ...black_holes, ...world_zones, ...pylons, ...circuit_run.pylons, ...train_run.tracks.flatMap(v => v.x.map((x, i) => ({x, y: v.y[i], r: 60}))), ...spires, ...world_gates, ...portals, ...drifting_debris];
+    const things = [{x: station.x, y: station.y, r: station_size*1.5}, ...ore_nodes, ...scenery, ...black_holes, ...world_zones, ...pylons, ...circuit_run.pylons, ...swarm_run.hives, ...swarm_run.blossoms, ...train_run.tracks.flatMap(v => v.x.map((x, i) => ({x, y: v.y[i], r: 60}))), ...spires, ...world_gates, ...portals, ...drifting_debris];
     let best = null;
     for (let i = 0; i < 400; ++i) {
         const p = {x: rand(world.w*0.1, world.w*0.9), y: rand(world.h*0.1, world.h*0.9)};

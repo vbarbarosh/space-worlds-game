@@ -17,25 +17,38 @@ const screens = [
     {value: 'arcade', label: 'hud-arcade-scroll-edge', world: 'eclipse', query: '&kind=scroll&wave=flagship', phone: true},
     {value: 'arcade', label: 'hud-arcade-scroll-rival', query: '&kind=scroll&rival=behind', phone: true},
     {value: 'arcade', label: 'hud-arcade-scroll-rival-ahead', world: 'cryosphere', query: '&kind=scroll&rival=ahead', phone: true},
-    // the flagships' duels' cards and markers (src/js/boss_duels.js), each at its flagship's wave
-    {value: 'arcade', label: 'hud-arcade-chase', world: 'haven', query: '&wave=flagship', phone: true},
-    {value: 'arcade', label: 'hud-arcade-nests', world: 'verdant', query: '&wave=flagship', phone: true},
+    // the flagships' duels' cards and markers (src/js/boss_duels.js), each at its flagship's wave; on a Scroll lane those
+    // of the worlds that have another in Free, with their tasks below
+    {value: 'arcade', label: 'hud-arcade-nests', world: 'verdant', query: '&kind=scroll&wave=flagship', phone: true},
+    {value: 'arcade', label: 'hud-arcade-shell', world: 'ion-reach', query: '&kind=scroll&wave=flagship', phone: true},
+    {value: 'arcade', label: 'hud-arcade-arena', world: 'nova-forge', query: '&kind=scroll&wave=flagship', phone: true},
     {value: 'arcade', label: 'hud-arcade-joust', world: 'dustfall', query: '&wave=flagship', phone: true},
     {value: 'arcade', label: 'hud-arcade-weak-points', world: 'obsidian', query: '&wave=flagship', phone: true},
     {value: 'arcade', label: 'hud-arcade-glow', world: 'cryosphere', query: '&wave=flagship', phone: true},
     {value: 'arcade', label: 'hud-arcade-edge', world: 'eclipse', query: '&wave=flagship', phone: true},
-    // Verdant's task (src/js/arcade_nests.js): its arrival's title and its card, all five nests left, then one
-    {value: 'arcade', label: 'hud-arcade-brood-nests', world: 'verdant', phone: true},
-    {value: 'arcade', label: 'hud-arcade-brood-nests-last', world: 'verdant', query: '&wave=5', phone: true},
+    // Verdant's task (src/js/arcade_swarm.js): its arrival's title and its card; a swarm all gold over its hive, the ring
+    // and the card's count of it; the fire half way through and its count; the hive going up; a warden in its mist; three
+    // hives' marks and news; the great moth with its wings open, and as it folds them; the Beetle in its shell; and open
+    {value: 'arcade', label: 'hud-arcade-swarm', world: 'verdant', phone: true},
+    {value: 'arcade', label: 'hud-arcade-swarm-gold', world: 'verdant', query: '&swarm=gold', phone: true},
+    {value: 'arcade', label: 'hud-arcade-swarm-fire', world: 'verdant', query: '&swarm=fire', phone: true},
+    {value: 'arcade', label: 'hud-arcade-swarm-hive', world: 'verdant', query: '&swarm=hive', phone: true},
+    {value: 'arcade', label: 'hud-arcade-swarm-warden', world: 'verdant', query: '&wave=3&swarm=warden', phone: true},
+    {value: 'arcade', label: 'hud-arcade-swarm-three', world: 'verdant', query: '&wave=2', phone: true},
+    {value: 'arcade', label: 'hud-arcade-swarm-moth', world: 'verdant', query: '&wave=3&swarm=moth', phone: true},
+    {value: 'arcade', label: 'hud-arcade-swarm-folded', world: 'verdant', query: '&wave=3&swarm=folded', phone: true},
+    {value: 'arcade', label: 'hud-arcade-swarm-beetle', world: 'verdant', query: '&wave=flagship', phone: true},
+    {value: 'arcade', label: 'hud-arcade-swarm-open', world: 'verdant', query: '&wave=flagship&swarm=open', phone: true},
     // Haven's task (src/js/arcade_train.js): its arrival's title and its card are hud-arcade's; here wagons cut loose; a
     // tug that has hold of one; the crash and its count; a dome, two trains and the card's arrow; the two rings' news and
-    // the card at their switch; two trains nose to nose; and the Crescent open in its wreck
+    // the card at their switch; two trains nose to nose; the Crescent as it comes; and open in its wreck
     {value: 'arcade', label: 'hud-arcade-train-cut', world: 'haven', query: '&step=1&train=cut', phone: true},
     {value: 'arcade', label: 'hud-arcade-train-tug', world: 'haven', query: '&step=1&train=tug', phone: true},
     {value: 'arcade', label: 'hud-arcade-train-crash', world: 'haven', query: '&step=1&train=crash', phone: true},
     {value: 'arcade', label: 'hud-arcade-train-dome', world: 'haven', query: '&step=1&wave=2&train=dome', phone: true},
     {value: 'arcade', label: 'hud-arcade-train-rings', world: 'haven', query: '&step=1&wave=3', phone: true},
     {value: 'arcade', label: 'hud-arcade-train-head', world: 'haven', query: '&step=1&wave=3&train=head', phone: true},
+    {value: 'arcade', label: 'hud-arcade-train-crescent', world: 'haven', query: '&step=1&wave=flagship', phone: true},
     {value: 'arcade', label: 'hud-arcade-train-open', world: 'haven', query: '&step=1&wave=flagship&train=open', phone: true},
     // Dustfall's task (src/js/arcade_juggernauts.js): its arrival's title and its card with the first juggernaut
     // out, then its fifth, the card's count at its longest
@@ -97,10 +110,13 @@ const screens = [
     {value: 'arcade-depot', label: 'arcade-depot-full', world: 'ion-reach', query: '&ship=gunship&modules=damage:3,armor:2,shield:2,spread:1,rate:1,drone:2,magnet:3', phone: true, hover: true},
     {value: 'arcade-depot', label: 'arcade-depot-long', world: 'ion-reach', query: '&ship=gunship&long=1', phone: true, hover: true},
     {value: 'arcade-depot', label: 'arcade-depot-swap', world: 'ion-reach', query: '&ship=gunship&modules=damage:3,armor:2,shield:2,spread:1,rate:1,drone:2,magnet:3&swap=scout', phone: true},
-    // where a run begins (src/js/arcade_break.js): each of its three worlds chosen
+    // where a run begins (src/js/arcade_break.js): each of its four worlds chosen; and seven to choose from, as many as
+    // there can be, the one with the longest name chosen
     {value: 'arcade-first', label: 'arcade-first', world: 'haven', phone: true},
+    {value: 'arcade-first', label: 'arcade-first-verdant', world: 'verdant', phone: true},
     {value: 'arcade-first', label: 'arcade-first-ion-reach', world: 'ion-reach', phone: true},
     {value: 'arcade-first', label: 'arcade-first-nova-forge', world: 'nova-forge', phone: true},
+    {value: 'arcade-first', label: 'arcade-first-seven', world: 'cryosphere', query: '&firsts=7', phone: true},
     // the break between worlds (src/js/arcade_break.js): three cards; the longest texts with a price out of reach; a
     // gamble won in the world just cleared; the next world of two on the route's map, after a route of its own; one
     // way on (Obsidian, at its own step); the last break, Eclipse alone; the cards in force over the HUD's gauges, and

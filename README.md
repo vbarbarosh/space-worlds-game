@@ -32,17 +32,18 @@ Three modes ([docs/modes.md](docs/modes.md) has each in detail):
 - **Arcade**: one run through the eight worlds, about five minutes each:
   six waves of raiders, each building to a crest and a breather, something
   new from the third, the world's flagship in the last, each flagship a
-  fight of its own. Three worlds are games of their own, and a run begins in
+  fight of its own. Four worlds are games of their own, and a run begins in
   the one you choose. In Haven a great train runs on rails of light: shoot a
   wagon, all behind it comes loose, and the train comes round and wrecks
-  itself on its own wagons. In Ion Reach the raiders' shields stop your guns:
-  you fly from pylon to pylon with a live wire behind you, and all that is
-  inside the loop you close burns at once. In Nova Forge the star has burst,
-  and you outrun its fire through four doors, picking up the crews left
-  behind. A world may set a task of its own over its waves: in Verdant the
-  raiders hatch from five nests, and each nest burnt is a wave's crest; in
-  Dustfall each wave is a plated juggernaut that guns barely mark, to lead
-  under a cliff and bury.
+  itself on its own wagons. In Verdant a swarm of a hundred and more flies as
+  one body, full of pollen: let it close in on you over its hive, light it with
+  your turbo, and one lights the next. In Ion Reach the raiders' shields stop
+  your guns: you fly from pylon to pylon with a live wire behind you, and all
+  that is inside the loop you close burns at once. In Nova Forge the star has
+  burst, and you outrun its fire through four doors, picking up the crews left
+  behind. A world may set a task of its own over its waves: in Dustfall each
+  wave is a plated juggernaut that guns barely mark, to lead under a cliff and
+  bury.
   Salvage buys weapons, ships and modules at the depot between worlds, as
   many as the ship's reactor can power. Three lives, a score and a best; no
   stations or contracts. Two kinds: **Free**, the world open around you,
@@ -99,9 +100,10 @@ Three modes ([docs/modes.md](docs/modes.md) has each in detail):
     bin/perf         frame times, garbage and drawing costs over 58 scenes
                      (every world calm and in a fight, zoom 100% and 50%,
                      the arcade in seven worlds, Haven beside the Crescent
-                     as it runs into its wagons, Ion Reach with a loop
+                     as it runs into its wagons, Verdant with a fire in one
+                     of the Beetle's two swarms, Ion Reach with a loop
                      closed on the Storm Wheel, Nova Forge at its last
-                     gate with the fire close behind, Verdant's nests,
+                     gate with the fire close behind,
                      Scroll lanes in Dustfall, Obsidian, Nova Forge and
                      Eclipse, a ring race and drifting debris close by in
                      Haven and Eclipse), at any window size, pixel ratio
@@ -113,7 +115,8 @@ Three modes ([docs/modes.md](docs/modes.md) has each in detail):
                      play and how many are in play, flying
                      a build of modules (--build=mixed, guns, tank or
                      evasion), Free or Scroll runs (--kind=scroll), begun in
-                     Haven, Ion Reach or Nova Forge (--first=ion-reach),
+                     Haven, Verdant, Ion Reach or Nova Forge
+                     (--first=ion-reach),
                      or idle, no key pressed (--idle, in
                      data/playtest/<mode>-idle/); and each world's
                      interest, 0 to 100: how the fight builds and lets
@@ -143,9 +146,9 @@ Three modes ([docs/modes.md](docs/modes.md) has each in detail):
                      docs/placement.md: no two things R acts on within reach
                      of each other, gates and portals where the rules put
                      them, race courses clear of all of it, Ion Reach's
-                     pylons and charge fields, Obsidian's spires and arcade
-                     Verdant's brood nests out of every range, and arcade
-                     Haven's rails, Ion Reach's web of pylons and Nova
+                     pylons and charge fields and Obsidian's spires out of
+                     every range, and arcade Haven's rails, Verdant's hives
+                     and blossoms, Ion Reach's web of pylons and Nova
                      Forge's way out clear over 40 throws of their dice;
                      exit 1 on a failure
     bin/play-check   the game's rules played through its own functions, in
@@ -187,8 +190,11 @@ With Ion Reach (`world=ion-reach`, flight, or arcade with `&kind=scroll`), `&pyl
 ship by an arc pylon at that moment (`&speed=0.1` to watch it, `&god=0` for the strike to land).
 With Obsidian (`world=obsidian`, the same scenes), `&spire=near|pull|cover|bend` puts your ship by a magnetic spire:
 outside its field, inside it drawn in, behind it with three shooters held beyond it, or firing past it at a tank.
-In Verdant's Free world (`world=verdant&screen=arcade`) a wave past the first finds as many brood nests burnt as the
-waves before it, so `&wave=5` leaves the last nest standing.
+In Verdant's Free world (`world=verdant&screen=arcade`) the waves are the stages of its swarm: `&wave=2` two hives at
+once, `3` the mist and the great moth, `4` the Thorn Beetle; `&swarm=gold` has a swarm bunched up over its hive, all of
+it to burn, `&swarm=fire` the fire half way through it, `&swarm=hive` the hive going up with it, `&swarm=snake` the fire
+in a snake, `&swarm=warden` one in its mist (wave 3), `&swarm=moth` the great moth with its wings open and `folded` as it
+folds them (wave 3), `&swarm=shell` the Beetle in its shell and `open` with its hull bare (`&wave=flagship`).
 In Haven's Free world (`world=haven&screen=arcade`) the waves are the lines of its train: `&wave=2` the crossing, `3` the
 two rings, `4` the Crescent; `&train=cut` has wagons cut loose and the train on its way to them, `&train=tug` a tug that
 has hold of one, `&train=crash` the crash, `&train=dome` you under a dome (wave 2), `&train=head` two trains about to

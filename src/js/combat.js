@@ -449,10 +449,10 @@ function base_damage_enemy(enemy, damage)
     }
 }
 
-// What a ship crashes into: a raider's ram, a rock, debris, a cliff's falling rock. A crash goes past the shield, straight
-// to the hull; shots, missiles, blasts and the rest hit the shield first (the author, 2026-10-19: "if I crash into
-// something, the shield won't help")
-const damage_crashes = new Set(['ram', 'rock', 'debris', 'rockfall']);
+// What touches the ship itself: what it crashes into (a raider's ram, a rock, debris, a cliff's falling rock) and what
+// stings it (arcade_swarm.js). A touch goes past the shield, straight to the hull; shots, missiles, blasts and the rest
+// hit the shield first
+const damage_crashes = new Set(['ram', 'rock', 'debris', 'rockfall', 'swarm']);
 
 // blast: a missile's wave or a ship's explosion, which a dash's grace (dash_grace, the arcade's) does not cover; cause
 // and by, what hit you and the shot or raider that did, go to the play log (play_log_hurt)

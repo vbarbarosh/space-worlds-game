@@ -9,9 +9,9 @@ A thing in space is either solid or background, and you can tell which at a
 glance.
 
 - **Solid:** asteroids and ore rocks, Dustfall's cliffs and their rubble (arcade),
-  Verdant's brood nests (arcade), Nova Forge's doors, bulkheads and slag rocks
-  (arcade), Obsidian's magnetic spires, drifting debris
-  and wrecks, the convoy's freighter, every hull (yours and the raiders').
+  Nova Forge's doors, bulkheads and slag rocks (arcade), Obsidian's magnetic
+  spires, drifting debris and wrecks, the convoy's freighter, every hull (yours
+  and the raiders').
   Shots stop on them, and ships collide with them: a hit pushes the ship off,
   and above cruising speed it costs hull.
 - **Background:** scenery rocks, wrecks and satellites drawn dim (8%) behind the
@@ -25,10 +25,13 @@ glance.
 - A cliff is a rock of `ore_nodes` (type `cliff`), drawn in full colour with a
   dark outline and a cast shadow, larger than any rock, so it can never pass for
   the dim scenery; its fall zone is drawn on the ground, not as a body.
-- A brood nest is a rock of `ore_nodes` too (type `brood_nest`), drawn the
-  same way, in full colour with a dark outline and a cast shadow. Burnt, it
-  leaves a husk drawn flat and dim with no outline, as the background is:
-  nothing stops on it (`src/js/arcade_nests.js`).
+- The hives and blossoms of Verdant's swarm (arcade) grow on the ground, and
+  nothing stops on them: you wait over a hive for its swarm. They are drawn in
+  full colour under every ship, with a light of their own (a hive's sacs, a ripe
+  blossom's pollen) and no cast shadow, so they do not read as bodies. A
+  thornling is no raider and no body either: shots pass it by, and one that
+  touches you stings. The mist wardens are raiders, solid as any
+  (`src/js/arcade_swarm.js`).
 - The engine and the wagons of Haven's great train (arcade) are raiders, solid
   as any raider and drawn in full colour with a dark outline. They run on their
   rails: a shove does not move them, a portal does not take them, stasis slows
@@ -92,7 +95,7 @@ glance.
   cracks them, and a rock broken blows up, hurting and shoving what is
   round it. A field at rest does not go up from one rock; rocks your push
   wave moved are loose for 4 s and break at twice the damage, so a herd goes
-  up in a chain. A cliff and a brood nest never move (`src/js/rocks.js`).
+  up in a chain. A cliff never moves (`src/js/rocks.js`).
 - Where it lives: `src/js/bodies.js` (what is solid, the separation),
   `resolve_solid_ore` in `src/js/flight.js` (your ship against rocks),
   `block_hostile_ore` (enemy shots on rocks), `src/js/evasion.js` (the
@@ -110,7 +113,7 @@ shows a health bar (its armour or energy, and how much is left as it is hit).
 - Your ship's shield has its own blue gauge beside the hull's, and its ring
   round the ship. Shots, missiles, blasts and an arc pylon's strike hit the
   shield first and the hull only once it is gone; a crash (a raider's ram, a rock, debris, a
-  cliff's falling rock) goes past it, straight to the hull
+  cliff's falling rock) and the stings of Verdant's swarm go past it, straight to the hull
   (`damage_crashes` in `src/js/combat.js`). It mends once 5 s pass with no
   hit, and the gauge glows while it does (`shield_mending` in
   `src/js/helpers.js`). Every ship has one, the Wisp Scout's the smallest
@@ -158,11 +161,13 @@ shows a health bar (its armour or energy, and how much is left as it is hit).
     cliff's hull is by your kit, and the guns aim at a crack only when the
     fall would catch the wave's juggernaut, or where you point
     (`src/js/arcade_juggernauts.js`).
-  - **Verdant's brood nests** (arcade Free): solid; your shots, missiles and
-    pulse and every blast burn one, and raiders' shots stop on it and do it
-    no harm. A bar over it once hit, and its glowing sacs go out one by one
-    as it burns. Burnt, it bursts and leaves a husk
-    (`src/js/arcade_nests.js`).
+  - **Verdant's swarm** (arcade Free): no gun and no missile harms a thornling
+    or a hive, and none is aimed at them. Fire does: the turbo's flame, the
+    pulse close by, a blast. A thornling that would burn with most of its swarm
+    glows gold. A hive has a ring in place of a bar: what is left of it, and in
+    gold what a fire would take now; a sac goes dark with each swarm it has
+    bred. Burnt, it bursts and leaves a husk. The Beetle's hull is shut to guns
+    and blasts until its own swarm burns beside it (`src/js/arcade_swarm.js`).
   - **Haven's great train** (arcade Free): every wagon has a hull and a bar over
     it once hit, a plated one three times the hull; the wagon your guns are on
     has its name and how many hang behind it on its plate. No gun, blast or

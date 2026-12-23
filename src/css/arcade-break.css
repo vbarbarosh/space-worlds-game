@@ -509,12 +509,6 @@
     justify-content: center;
 }
 
-/* three to choose from, where a run begins */
-.ui .route-cards.is-three {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-}
-
 .ui .route-card {
     display: flex;
     flex-direction: column;
@@ -527,11 +521,6 @@
     text-align: left;
     cursor: pointer;
     transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
-}
-
-.ui .is-three .route-card {
-    gap: 10px;
-    padding: 14px 18px 16px;
 }
 
 .ui .route-card:hover {
@@ -632,6 +621,116 @@
 .ui .rc-rules .badge {
     max-width: 100%;
     white-space: normal;
+}
+
+/* where a run begins: the worlds a run can begin in, one under another and all in sight, each with its planet, name and
+   what it is; the one chosen says what it asks of you. With room they stand four in a row, each saying it */
+.ui .route-cards.is-first {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+}
+
+.ui .is-first .rc-head,
+.ui .is-first .rc-lines,
+.ui .is-first .rc-rules,
+.ui .is-first .route-card:not(.is-chosen) .rc-task span {
+    display: none;
+}
+
+.ui .is-first .route-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: center;
+    gap: 2px 14px;
+    padding: 9px 14px;
+}
+
+.ui .is-first .rc-world {
+    display: contents;
+}
+
+.ui .is-first .rc-world img {
+    grid-row: 1 / span 2;
+    align-self: center;
+    width: 44px;
+    height: 44px;
+}
+
+.ui .is-first .rc-world b {
+    font-size: 20px;
+}
+
+.ui .is-first .rc-task b {
+    font-size: var(--fs-md);
+}
+
+@container screen (min-width: 640px) and (max-height: 560px) {
+    .ui .route-cards.is-first {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@container screen (min-width: 821px) and (min-height: 561px) {
+    .ui .route-cards.is-first {
+        grid-template-columns: repeat(auto-fit, minmax(228px, 1fr));
+        gap: 14px;
+    }
+
+    .ui .is-first .route-card {
+        display: flex;
+        justify-content: flex-start;
+        gap: 14px;
+        padding: 16px 18px 20px;
+    }
+
+    .ui .is-first .rc-head {
+        display: flex;
+    }
+
+    .ui .is-first .rc-step {
+        display: none;
+    }
+
+    .ui .is-first .route-card:not(.is-chosen) .rc-task span {
+        display: inline;
+    }
+
+    .ui .is-first .rc-world {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .ui .is-first .rc-world img {
+        align-self: center;
+        width: 104px;
+        height: 104px;
+        margin-top: -22px;
+    }
+
+    .ui .is-first .rc-world b {
+        font-size: 26px;
+    }
+
+    .ui .is-first .rc-task b {
+        font-size: var(--fs-lg);
+    }
+
+    /* in two rows the planet stands beside its name */
+    .ui .is-first:has(> :nth-child(5)) .rc-world {
+        flex-direction: row;
+        align-items: center;
+    }
+
+    .ui .is-first:has(> :nth-child(5)) .rc-world img {
+        width: 52px;
+        height: 52px;
+        margin-top: 0;
+    }
+
+    .ui .is-first:has(> :nth-child(5)) .rc-world b {
+        font-size: 21px;
+    }
 }
 
 /* the cards in force over the gauges: a chip a factor, this world's gamble first and marked; one line, which a swipe
@@ -742,17 +841,8 @@
     }
 
     .ui .pick-cards,
-    .ui .route-cards,
-    .ui .route-cards.is-three {
+    .ui .route-cards {
         grid-template-columns: minmax(0, 1fr);
-    }
-
-    /* three one under another, all in sight: what each asks of you is enough to choose by */
-    .ui .route-map.is-first,
-    .ui .is-three .rc-head,
-    .ui .is-three .rc-lines,
-    .ui .is-three .rc-rules {
-        display: none;
     }
 
     .ui .pick-card {
@@ -872,6 +962,9 @@
 
     .ui .brk-foot .btn {
         width: auto;
+    }
+
+    .ui .brk-foot .btn:last-child {
         margin-left: auto;
     }
 }

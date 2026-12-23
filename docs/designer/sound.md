@@ -340,7 +340,9 @@ part of the game has to call for most of these.
 | `wave_start` | the arcade's next wave begun |
 | `crest` | a wave's crest breaking (`src/js/arcade_pace.js`) |
 | `wave_clear` | a wave cleared, its breather begun |
-| `nest_hatch`, `nest_burst` | Verdant's nests in the arcade (`src/js/arcade_nests.js`): a raider hatching from one, and a nest burnt; the nests' hunters come with `event_danger` |
+| `swarm_hatch`, `swarm_hum`, `swarm_screech`, `swarm_dive`, `swarm_step`, `swarm_wing` | Verdant's swarm in the arcade's Free kind (`src/js/arcade_swarm.js`, `src/js/arcade_swarm_sound.js`): a hive's husk creaking and bursting as it lets a swarm out; the swarm's wings, a loop from where it is, louder with how many are close, higher as they fly faster; its cry as it has seen you; its wings past your head as it strikes; the ring round you a step closer, higher with each; the great moth folding its wings |
+| `swarm_light`, `swarm_pop`, `swarm_note`, `swarm_fire`, `swarm_boom` | the same swarm's fires: your turbo's flame taking hold; each thornling's burst, dry and short; a note each few of them, up the scale; the fire's roar, a loop as loud as many burn; and a large one's end |
+| `swarm_bloom`, `swarm_hive`, `swarm_thorns`, `swarm_feed`, `swarm_sting` | what else is there: a ripe blossom going up; a hive burning down with what lives in it; its thorns, its hide drawn tight for 0.6 s and loosed; a swarm eating a blossom bare; a sting |
 | `train_rails`, `train_horn`, `train_gate`, `train_run` | Haven's great train in the arcade's Free kind (`src/js/arcade_train.js`, `src/js/arcade_train_sound.js`): the rails laid as a stage begins; its horn before it comes out of its gate, and on its last lap; the gate as it comes and goes; the train as it runs, a loop louder and faster with how near and how fast it is |
 | `train_couple`, `train_cut`, `train_brakes`, `train_bell` | the same train's wagons: a coupling knocking home, as what is left closes up; a wagon broken and the string behind it let go; the string's brakes as it rolls to a stop; a bell as a train comes to it, faster the nearer it is |
 | `train_crash`, `train_blow`, `train_note`, `cargo_loose` | a crash: the engine striking the first wagon; each wagon that goes up, and a note with it, one step up the scale from the last; a wagon that goes up by itself, its cargo bursting open |
@@ -573,8 +575,15 @@ over the root.
   are marksmen. Elites sow two spore mines. Events: convoy, jammer.
 - **Flagship, the Thorn Beetle:** drifts with the current; spine spirals,
   drifting spore mines (`mine`), a thorn ring; its brood hatches in its second
-  phase (`portal`). In the arcade, nests hold a green shield over it that no
-  hit gets through, and it sows new ones at half hull.
+  phase (`portal`). On an arcade Scroll lane nests hold a green shield over it
+  that no hit gets through, and it sows new ones at half hull. In Free it is a
+  hive that flies, and its own swarm burnt beside it opens it (`swarm_boom`).
+- **In the arcade's Free kind** you hear the swarm before you see it: a hum that
+  comes from where it is and climbs as it comes. It cries out, falls silent for
+  a breath and is past your head. The fire is an instrument: dry pops by the
+  hundred, and over them a wooden bar that climbs the scale (`swarm_note`), so a
+  large fire ends high, then in one deep blast. The great moth folds its wings
+  with a stroke you feel: that is the moment to go.
 - **Music:** D minor (Dorian), breathing: a marimba, in the tune and in a
   figure between its notes, over a reed pad that swells in and out, a plucked
   double bass, a log drum and a shaker.

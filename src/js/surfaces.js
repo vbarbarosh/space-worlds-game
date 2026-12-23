@@ -512,11 +512,10 @@ function ore_art(v)
     return world_art(v.resource ? `asteroid-rich-${(variant % 3) + 1}` : `asteroid-${(variant % 4) + 1}`);
 }
 
-// A rock broken (base_damage_ore): its drawing in pieces (rock_break). A cliff falls and a brood nest bursts their own
-// way.
+// A rock broken (base_damage_ore): its drawing in pieces (rock_break). A cliff falls its own way.
 function ore_pieces(v)
 {
-    const art = ((v.type === 'cliff') || (v.type === 'brood_nest')) ? null : ore_art(v);
+    const art = (v.type === 'cliff') ? null : ore_art(v);
     if (art) {
         rock_break(art, v.resource ? ore_color(v) : null, v.r*2.5, v);
     }
@@ -524,8 +523,8 @@ function ore_pieces(v)
 
 function render_world_ore(v)
 {
-    // a cliff has its own drawing (render_cliffs), and so has a brood nest (brood_nests_render)
-    if ((v.type === 'cliff') || (v.type === 'brood_nest') || !in_view(v, v.r + 8)) {
+    // a cliff has its own drawing (render_cliffs)
+    if ((v.type === 'cliff') || !in_view(v, v.r + 8)) {
         return;
     }
     const variant = Math.abs(Math.floor(v.angle*11)) % 7;

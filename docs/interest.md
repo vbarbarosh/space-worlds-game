@@ -68,6 +68,15 @@ two trains at once and a switch thrown, each once a run. A choice is each string
 cut loose, for where to cut is one, and each switch that can still be thrown in
 time.
 
+Verdant's Free world has a swarm in place of raiders (`swarm_sample`). Fourteen
+thornlings within 500 m count as a raider close by, eight at most, and a swarm
+about to strike at you as three more. New are each shape it flies in (a cloud, a
+stream, a snake, a ring, the jaws, the shell, the moth), a hive and its thorns, a
+swarm that glows, a fire, a hive burnt, a blossom gone up, the mist, two swarms at
+once and the Beetle open, each once a run. A choice is each swarm that begins to
+glow, to light it now or lead it on to its hive first, and each second hive that
+wakes.
+
 **The score**, 0 to 100, is the mean of seven parts, each 0 to 1 against
 its aim: peaks, spread, climax, dead, news, choices and close calls.
 `bin/playtest` prints it per world under the run's table, with the run's
@@ -153,3 +162,19 @@ Haven's Free world as the chase of a great train in place of its haulers
 
 Tension peaks less often than with the haulers' waves: the train builds up for
 twenty seconds to one crash, where a wave threw squadron after squadron.
+
+Verdant's Free world as a living swarm in place of its brood nests (2026-12-23;
+four NORMAL runs each; its other numbers:
+[balance.md](balance.md#verdants-swarm)):
+
+| Verdant | nests, second | the swarm, second | nests, third | the swarm, third | the swarm, first |
+|---|---|---|---|---|---|
+| interest | 60 | 72 | 60 | 74 | 74 |
+| things new to the run | 17 | 24 | 15 | 22 | 26 |
+| the longest stretch with nothing new | 62 s | 48 s | 84 s | 52 s | 53 s |
+| tension's peaks in five minutes | 1.3 | 5.0 | 3.7 | 5.9 | 6.7 |
+| the longest lull | 26 s | 6 s | 30 s | 8 s | 6 s |
+| interest of the whole run | 59 | 62 | 59 | 61 | 62 |
+
+Before the great moth rose at the end of its third stage the same world had 58 as
+the second and 62 as the third, with 84 and 86 s in which nothing new came.

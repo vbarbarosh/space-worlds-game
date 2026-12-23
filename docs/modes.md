@@ -7,14 +7,14 @@ player sees it is in [worlds/](worlds/README.md).
 ## Arcade
 
 One run through the eight worlds, about five minutes each: six waves, the
-world's flagship in the last (Haven's, Ion Reach's and Nova Forge's Free
-worlds are other games, three to five minutes long: below). No stations or contracts: a
-score, a combo and a best score (salvage left at the end scores 10 points
-each).
+world's flagship in the last (Haven's, Verdant's, Ion Reach's and Nova Forge's
+Free worlds are other games, three to five minutes long: below). No stations or
+contracts: a score, a combo and a best score (salvage left at the end scores 10
+points each).
 
-A Free run asks first where it begins: in Haven after its great train, in Ion
-Reach among its pylons, or in Nova Forge ahead of its bursting star. As the
-question opens the newest of them you have not begun in yet is chosen, then the
+A Free run asks first where it begins: in Haven after its great train, in
+Verdant under its living swarm, in Ion Reach among its pylons, or in Nova Forge
+ahead of its bursting star. As the question opens the newest of them you have not begun in yet is chosen, then the
 one you began in the longest ago. The run goes on from there through the worlds
 left and ends in Eclipse in any case (`src/js/arcade_break.js`).
 
@@ -46,7 +46,7 @@ stand**), and a kill drops a repair kit, one in 20 s at most.
 
 Each world is to get a task of its own for its waves, one world at a time;
 a world with none flies the waves above. A Scroll lane has no task. In
-Verdant and Dustfall the task is flown over the waves; Haven's, Ion Reach's
+Dustfall the task is flown over the waves; Haven's, Verdant's, Ion Reach's
 and Nova Forge's take their place.
 
 Haven's is **chase the great train**: no waves, no depot. One long train runs
@@ -92,19 +92,47 @@ what to do next, and its arrow alone is enough to learn the world by. The map
 shows the rails, the trains and what stands loose, the plate at a wagon says how
 many hang behind it, and the cleared screen pays for every wagon wrecked.
 
-Verdant's is **burn the nests**. Five brood nests of the Thorn Swarm stand down the valley, the
-same every visit, and the world's raiders hatch from them: through a
-build-up, out of the nest you are burning, else the nearest, the next
-brood soon after the last is down; a nest far off sends only a few. A nest
-is solid, as a rock is, and only your fire hurts
-it. Its hull gone, it bursts, a blast that hurts and shoves what is round
-it, and its last brood comes out round it: that is the wave's crest. The
-brood down, the breather, then the next wave. The nests go in any order,
-and one hurt in the breather starts its wave at once. The fifth burnt, the
-Thorn Beetle comes. A pilot who keeps away from the nests for 45 s is sent
-hunters. The card says how many nests are left and the way to the nearest,
-the map marks them, and an arrow at the screen's edge points to the nearest
-while none is in view.
+Verdant's is **light up the swarm**: no waves, no depot. The Thorn Swarm flies
+as itself, a hundred thornlings and more as one body, full of pollen, and one
+rule carries the world: one lights the next. The flame of your turbo lights
+those you fly through; each bursts a moment later and lights all within 40 m of
+it. So in a swarm that flies thin a fire dies out after a few, and in one that
+has bunched up it runs through all of it. What a spark would take glows gold,
+with its number on it. No gun lights them and none aims at them. The pulse does,
+close by, and so does whatever blows up among them: a ripe blossom, a hive, a
+raider.
+
+Hives breed the swarms. No gun hurts a hive: only the thornlings that burst over
+it do. A ring round it shows what is left of it, and in gold what a fire would
+take now. So you wait by it, its swarm comes at you there, and the longer you
+let it close in, the more of the hive goes with it; but they sting, through your
+shield, though not while your turbo burns. What a fire leaves of a swarm rushes
+home, bunched up: a second chance. A burnt hive lights all round it. One fire
+that takes two swarms pays about twice what two do (points and salvage grow with
+the square of its thornlings).
+
+Four stages, their hives laid anew each run, and each with a way of hunting of
+its own:
+
+- **the first hive**: a cloud, which gathers beside you and strikes in a stream;
+  then a hive that breeds snakes, which hunt you and burn from end to end;
+- **two at once**: a cloud and a ring, which stands round you and closes in step
+  by step; then a snake;
+- **the mist**: a warden flies in the middle of each swarm, and nothing burns in
+  its mist, so your guns take it first. Out of the last hive's ashes rises the
+  great moth, 210 thornlings in one figure. It comes wet, and darts at you twice
+  before it can burn. With its wings open only a part of it does. As it folds
+  them to dart, all of it hangs together and glows;
+- **the Thorn Beetle**: the flagship is a hive that flies. Its swarm is its
+  shell at first, where none of it burns, then goes out to hunt you in the ways
+  you have met, two at once in its second half. No gun opens it. A fire of its
+  own swarm beside it does: it takes 8% of its hull and more, and leaves it open
+  to your guns for 5 s.
+
+A death costs a life and starts again at the stage it came in. The card says
+what to do next, and its arrow alone is enough to learn the world by. The map
+shows the hives and every thornling, and the cleared screen pays for each one
+burnt.
 
 Dustfall's is **bury the juggernauts**. As each of the five waves begins, a
 Dune Marauder juggernaut comes in, plated all round, and comes for you,
@@ -225,8 +253,8 @@ own way to be won:
 - the Crescent (Haven) pulls the last train and opens to your guns when it
   runs into its own wagons; on a Scroll lane it runs for a gate and gets away
   if it reaches it;
-- its own nests shield the Thorn Beetle (Verdant), apart from the brood
-  nests of its world's task;
+- the Thorn Beetle (Verdant) is a hive that flies, and opens to your guns when
+  its own swarm burns beside it; on a Scroll lane its own nests shield it;
 - the Sawtooth (Dustfall) stuns itself on a rock it charges into;
 - the Storm Wheel (Ion Reach) opens to your guns when a loop of lightning
   closes round it; on a Scroll lane it is hurt through the gaps of its turning
@@ -255,11 +283,10 @@ Three worlds change the fight, in the arcade and the campaign alike:
   spire is solid and nothing breaks it.
 
 Each arcade world has a shape of its own: its size (up to Dustfall's 7.6 ×
-6.6 km) and proportions (Verdant 9.6 × 4.4 km long, Obsidian 5.6 × 8 km
-tall, Nova Forge a corridor of 21.6 × 3.6 km, Haven and Ion Reach boards of
-4.6 × 3 and 4.6 × 2.8 km), its station in the middle, at an end or
-on a rim, and its rock fields strewn, in a band, a ring, a belt, columns or
-outcrops.
+6.6 km) and proportions (Obsidian 5.6 × 8 km tall, Cryosphere 8.8 × 5.4 km
+wide, Nova Forge a corridor of 21.6 × 3.6 km, Haven, Verdant and Ion Reach
+boards of 4.6 × 3 km or a little less), its station in the middle, at an end or
+on a rim, and its rock fields strewn, in a ring, a belt, columns or outcrops.
 
 ### The depot and the reactor
 
@@ -294,8 +321,8 @@ one and retries its world from the first wave, as you began it, the depot
 opening first so you can try another kit; the last ends the run, its score
 against your best. A save keeps the score, salvage, gear and lives, and
 loading it starts its world again from the first wave. In Nova Forge's Free
-world both begin at the last door passed, in Haven's and Ion Reach's at the
-stage you were in. A flagship that got away stays dim in the cleared screens'
+world both begin at the last door passed, in Haven's, Verdant's and Ion
+Reach's at the stage you were in. A flagship that got away stays dim in the cleared screens'
 row to the run's end.
 
 ### Streak, rival and rank
@@ -319,7 +346,7 @@ Three reasons for one more go, in both kinds (`src/js/arcade_streak.js`,
   of the raiders let through at most, in Free the flagship down in 30 s (in
   Nova Forge twelve crews saved instead, in Ion Reach a whole crowd in one
   loop, 15 on NORMAL as the run's first world, in Haven twelve wagons in one
-  crash, more with each step);
+  crash, in Verdant 110 thornlings in one fire, more with each step);
   the best of each world kept for each kind. The run's last world ends in
   the run's finale, with no rank.
 

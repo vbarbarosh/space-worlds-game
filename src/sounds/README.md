@@ -3,8 +3,9 @@
 A file is one take of one sound: `shot_3.mp3` is the third take of `shot`, `wreck_haven_2.mp3` the second of what
 Haven makes of a wreck; how each sound plays, and how many takes it has, is in its file of `src/js/sfx/`.
 `engine_1` and `thrust_1`, the engine's, `star_fire_1`, the roar of Nova Forge's bursting star, `wire_live_1`, the hum
-of Ion Reach's live wire, and `train_run_1`, Haven's great train on its rails, are loops: a period of 4 s, 5 s long, so
-any 4 s of it join their own start. `star_rise_1`, the seconds before a flash of that star, is played by
+of Ion Reach's live wire, `train_run_1`, Haven's great train on its rails, and `swarm_hum_1` and `swarm_fire_1`, the
+wings of Verdant's swarms and the fire that runs through them, are loops: a period of 4 s, 5 s long, so any 4 s of it
+join their own start. `star_rise_1`, the seconds before a flash of that star, is played by
 `src/js/arcade_escape_sound.js` on the flash's own clock.
 
 `bin/build` packs them into the page (the `<!-- sounds sounds as sound_files -->` line of `src/index.html`), and
@@ -28,6 +29,7 @@ page is `https://freesound.org/s/<number>/`.
 | Freesound | By | Its title |
 |---|---|---|
 | 2689 | Pingel | th_loud.wav |
+| 33943 | scarbelly25 | flamewind.wav |
 | 38245 | nednednerb | thunder2.wav |
 | 45198 | stomachache | brokenfridge.WAV |
 | 67464 | qubodup | explosion_7.flac |
@@ -37,20 +39,28 @@ page is `https://freesound.org/s/<number>/`.
 | 67580 | qubodup | m242_chain_gun_slow_burst_2.flac |
 | 67581 | qubodup | m242_chain_gun_slow_burst_3.flac |
 | 73257 | jakobhandersen | Ship groans in harbour.wav |
+| 78966 | RoofDog | Bike Flag.wav |
 | 87376 | Heigh-hoo | freight09dec.wav |
 | 91558 | polymorpheva | rocky_mtns_train_horn.wav |
 | 94185 | Nbs Dark | Explosion.wav |
+| 94891 | Faceonmars | beehive1.mp3 |
 | 97605 | cognito perceptu | gravel drive.wav |
 | 126043 | mhtaylor67 | Hand Brake |
 | 131385 | musicmasta1 | CarStartSkidCrash.wav |
+| 133123 | samuelburt | growl.swoop.11.aif |
 | 140036 | Oscar de Ávila | Depressurization of the brakes of a train.mp3 |
+| 143250 | Zabuhailo | rat gnawing a rusk.wav |
+| 144890 | Adam_N | Crack_of_branch.wav |
 | 146209 | Ferdinger | train_door_5.wav |
+| 146328 | Kamyarbb | Birds flap.mp3 |
 | 148972 | Adam_N | Squelch_4.wav |
 | 153362 | Lau7 | 020_emergency_gate_closing.wav |
+| 154637 | crcavol | Velociraptor_Growls.aif |
 | 155460 | hiddenpersuader | low gong bash |
 | 162260 | qubodup | Railgun - Extremely LOUD Cannon |
 | 162408 | qubodup | F-35C Liftoff and Fly-by |
 | 162455 | Kastenfrosch | Cannonball.mp3 |
+| 164472 | Adam_N | Crack of branch 3.wav |
 | 164747 | rucisko | stonecrushing |
 | 165910 | Deganoth | Explosion 2.wav |
 | 165911 | Deganoth | Explosion 1.wav |
@@ -60,8 +70,10 @@ page is `https://freesound.org/s/<number>/`.
 | 173595 | gevaroy | 023.wav |
 | 177888 | patrick_gillis | torch.wav |
 | 178632 | obhas | Thunder.at.Azaruja.1st.Aug2003.wav |
+| 181577 | kingsrow | Whoosh.wav |
 | 182429 | qubodup | Explosion |
 | 182431 | qubodup | Explosive 1 v2 [DOD 130303].flac |
+| 183450 | corkscr3w | Wood Crack 5 |
 | 184418 | qubodup | Shotgun Shots.flac |
 | 200338 | jsbarrett | Train crossing |
 | 209772 | Johnnyfarmer | Metal Boom |
@@ -69,6 +81,8 @@ page is `https://freesound.org/s/<number>/`.
 | 214232 | kd_jack | Cell door 4.aiff |
 | 214456 | Quaker540 | HQ Flamethrower - Burning |
 | 215447 | laribum | ps_fast_flighby_01.wav |
+| 231270 | melc91 | (suddenly) flying pigeons in Istanbul.mp3 |
+| 233178 | JarredGibb | Pig - Multiple Squeals 1 (2 pigs) - 96kHz.wav |
 | 237974 | Zovex | Large Rocket Engine |
 | 242013 | Samulis | Thunder Powerful (mono) |
 | 244238 | chewiesmissus | Glass Smash.wav |
@@ -87,14 +101,22 @@ page is `https://freesound.org/s/<number>/`.
 | 268556 | cydon | Explosion_002.mp3 |
 | 276291 | Sandermotions | F16 takeoff 2.WAV |
 | 276968 | hoffy1138 | My First Recorded Explosion.wav |
+| 280205 | memuse | flapping cloth.wav |
 | 321143 | rodincoil | Concrete and Glass breaking in dumpster |
 | 322862 | zehmx | Cabinet door |
+| 326743 | cylon8472 | Beast Roar from raw to finish.wav |
 | 328816 | SAMAMM101 | blood and guts 2.wav |
 | 329744 | humanoide7000 | Ice break |
 | 330816 | Sandermotions | Hercules C130.WAV |
+| 330963 | Adam_N | Bird Flap B 04.wav |
+| 330964 | Adam_N | Bird Flap B 03.wav |
+| 330967 | Adam_N | Bird Flap B 05.wav |
 | 332668 | Reitanna | big thud2.wav |
+| 332724 | sethlind | Howler Monkeys - short clip.wav |
 | 334683 | Yoyodaman234 | Metal Shed Door Close 1 |
 | 336005 | Rudmer_Rotteveel | Sharp Explosion 2 (of 5) |
+| 336008 | Rudmer_Rotteveel | Whistle and Explosion Single_Firework |
+| 336011 | Rudmer_Rotteveel | Sharp Explosion 4 (of 5) |
 | 336627 | Anthousai | shell crunch - wide 10.wav |
 | 340466 | rollingmill | TRAIN_004.wav |
 | 340493 | mickyman5000 | Steel_On_Steel_Impacts_Many.wav |
@@ -117,8 +139,11 @@ page is `https://freesound.org/s/<number>/`.
 | 349786 | kingsrow | BottleRocket03.wav |
 | 349789 | kingsrow | BottleRocket08.wav |
 | 349794 | kingsrow | BottleRocket09.wav |
+| 349804 | kingsrow | Fireworks06.wav |
+| 349810 | kingsrow | Fireworks29.wav |
 | 349814 | kingsrow | BottleRocket11.wav |
 | 354098 | Bini_trns | rip of a rotten bough slowly, close up, cracking, H6.wav |
+| 354103 | Bini_trns | few small branches snapping, close up, high frequency,H6.wav |
 | 354104 | Bini_trns | splitting an old tree trunk, close up, one single crack, H6.wav |
 | 361030 | gprosser | splat2.ogg |
 | 361772 | kingsrow | 2016-10-06 Thunder Crack.wav |
@@ -128,6 +153,8 @@ page is `https://freesound.org/s/<number>/`.
 | 367622 | FxKid2 | Explosion with Debris.wav |
 | 371123 | SamsterBirdies | Blast1 |
 | 371564 | morganpurkis | Crunch.wav |
+| 376834 | 13GPanska_Bernard_David | 13GBernardD_benzin.wav |
+| 376838 | 13GPanska_Bernard_David | 13GBernardD_papir.wav |
 | 380349 | fennelliott | Machine Gun.wav |
 | 380685 | simgo | S-Bahn Train passing close 1 |
 | 386145 | ldezem | Forge - Adding coal shortest |
@@ -137,9 +164,13 @@ page is `https://freesound.org/s/<number>/`.
 | 386207 | ldezem | Ratchet - Stahlwille - Tighten 1 short |
 | 386213 | ldezem | Steel - Chain drop |
 | 386218 | ldezem | Steel - Combination drop short |
+| 386379 | ldezem | Torch - Ignite flame on |
 | 386404 | ldezem | Tool-case - Big Tool-case close |
 | 388281 | deleted_user_6479820 | Single Swish |
 | 388568 | totalcult | Train Air Brake 01.wav |
+| 390556 | jos1964 | aleteo 3.2.wav |
+| 390558 | jos1964 | aleteo 2.wav |
+| 390559 | jos1964 | aleteo 4.2.wav |
 | 394099 | deleted_user_6479820 | Whip Crack Swish |
 | 394959 | parabolix | thunder boomer_raw.wav |
 | 396240 | weaveofkev | Welding_Electric Sparks.wav |
@@ -161,6 +192,8 @@ page is `https://freesound.org/s/<number>/`.
 | 417657 | dersinnsspace | Squeaking tram departing.wav |
 | 417660 | dersinnsspace | Long-haul train passing by very fast.wav |
 | 417688 | SuperPhat | LightMachineGun1.wav |
+| 418274 | 29chaza | Fire_Wood_Crackle_Dry.WAV |
+| 421726 | FedeFrede | Bees swarming |
 | 422633 | Aurelon | Break something (ice/glass/...) |
 | 423356 | troycavas | Train Rythms_1.wav |
 | 423357 | troycavas | Train Rythms_6.wav |

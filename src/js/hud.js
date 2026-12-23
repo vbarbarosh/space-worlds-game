@@ -280,7 +280,7 @@ function sync_arcade_card()
     const wave = Math.max(1, arcade.wave);
     const left = spawn_left + enemies.filter(v => v.hp > 0).length;
     // a Free wave says the seconds its build-up has to go (arcade_pace.js), then the raiders left; a world whose task
-    // ends the build-up (Verdant's nests) has no clock to say
+    // ends the build-up (Dustfall's juggernauts) has no clock to say
     const clock = (arcade_wave_timed() && !arcade_task()?.crest_due && (arcade.wave_clock < pace_build)) ? Math.ceil(pace_build - arcade.wave_clock) : 0;
     const threat = hud_threat();
     const flagship = enemies.some(v => (v.hp > 0) && (v.type === 'boss'));

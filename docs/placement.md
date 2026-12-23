@@ -39,11 +39,11 @@ Every thing you act on has a range, taken from the code:
 - **At the map's centre in the campaign**, one per world. Every flight
   starts and ends there, so the rest is measured from it. **In the arcade,
   where its world's shape puts it** (`arcade_shapes`,
-  `src/js/arcade_shapes.js`): each arcade world has its own size and
-  proportions (5.4 × 5.4 km to 7.6 × 6.6 km; Verdant 9.6 × 4.4 km long), its station in the middle, at
-  an end or on a rim, and its rock fields in a pattern of its own (strewn, a
-  band, a ring, a belt, columns, outcrops). The rules below hold for every
-  shape. *Checked.*
+  `src/js/arcade_shapes.js`; in Free a world's task may set another): each
+  arcade world has its own size and proportions (4.6 × 3 km boards to Dustfall's
+  7.6 × 6.6 km and Obsidian's 5.6 × 8), its station in the middle, at an end or
+  on a rim, and its rock fields in a pattern of its own (strewn, a band, a ring,
+  a belt, columns, outcrops). The rules below hold for every shape. *Checked.*
 - **Its shelter (900 m) holds no portal, gate or fight.** The space round
   the berths is for docking traffic. *Checked* through the rules
   below.
@@ -154,13 +154,13 @@ start line on the five places along it (298 m from its middle).
   the station 2.4 to 4.4 km out, round the arcade's depot 1.4 to 3 km out, or
   along a Scroll lane from 1.6 km past its start to 1.2 km before its end,
   120 to 260 m either side of its middle).
-- **Verdant's five brood nests (arcade Free) stand 2 km from the station's
-  centre, 600 m inside the map's edge, 500 m beyond every range above, out
-  of every pull and storm, 150 m clear of every rock and 1.2 km apart.** A
-  fight round a nest never reaches the depot, and a ship circling one never
-  flies into a ring or a rock. *Checked*; placed by `brood_nests_generate`,
-  `src/js/arcade_nests.js` (one in each fifth of the valley east of the
-  depot, either bank in turn, the same every visit).
+- **Verdant's hives and blossoms (arcade Free) are laid by dice each run on a
+  board kept empty: none within 300 m of the map's edge or the station or within
+  160 m of a rock; no hive within 450 m of another, 140 m of a blossom or 260 m
+  of where you are set down.** A swarm comes at you over its hive with nothing
+  else in the way, a fire at one hive is not at the next, and you never begin on
+  top of one. *Checked* over many boards; laid by `swarm_hives_lay` and
+  `swarm_generate`, `src/js/arcade_swarm.js`, which clears the rocks too.
 - **Haven's rails (arcade Free) are laid by dice each run, and their board is
   kept empty: no rail within 200 m of the map's edge or the station or within
   120 m of a rock, you set down 150 m or more from them, no bend tighter than

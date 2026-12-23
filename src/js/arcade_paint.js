@@ -23,6 +23,22 @@ function arcade_glow(x, y, r, color, alpha)
     ctx.globalAlpha = 1;
 }
 
+// Where a count stands (its middle, `wide` and `high` m): over what it counts, in view and clear of the HUD
+function arcade_count_place(x, y, wide, high, lined)
+{
+    const px = zoom*scale;
+    const out = {x: clamp(x, camera.x + 160/zoom, camera.x + (W - 160)/zoom), y: clamp(y, camera.y + 190/zoom, camera.y + (H - 200)/zoom)};
+    const at = radar_screen(out);
+    const w = wide*px;
+    const h = high*px*(lined ? 1.6 : 1.1);
+    const free = hud_place_label({x: at.x, y: at.y - high*px*0.55, w, h}, hud_layout.rects);
+    if (free) {
+        out.x += (free.x - at.x)/px;
+        out.y += (free.y - at.y)/px + high*0.55;
+    }
+    return out;
+}
+
 // A square canvas `size` px wide, painted once by `paint`
 function arcade_canvas(size, paint)
 {
@@ -51,8 +67,6 @@ function arcade_path(points)
 function arcade_count_draw(p, text, line, {size, pop = 1, rise = 0, alpha = 1, color, dark})
 {
     const large = size*(1.4 - 0.4*Math.min(1, pop/0.12))/zoom;
-    const x = clamp(p.x, camera.x + 160/zoom, camera.x + (W - 160)/zoom);
-    const y = clamp(p.y - rise*16/zoom, camera.y + 190/zoom, camera.y + (H - 200)/zoom);
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.textAlign = 'center';
@@ -62,6 +76,7 @@ function arcade_count_draw(p, text, line, {size, pop = 1, rise = 0, alpha = 1, c
     ctx.lineWidth = large*0.16;
     ctx.fillStyle = color;
     ctx.font = `800 ${large}px Inter, system-ui, sans-serif`;
+    const {x, y} = arcade_count_place(p.x, p.y - rise*16/zoom, ctx.measureText(text).width, large, !!line);
     ctx.strokeText(text, x, y);
     ctx.fillText(text, x, y);
     if (line) {

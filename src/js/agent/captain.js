@@ -90,6 +90,13 @@ function captain_status()
             const due = Math.min(...rakes.map(v => v.due));
             out.arcade.train = {stage: train_stage_names[stage], wrecked: `${wrecked} / ${wagons}`, got_away: lost, pulled: trains.map(v => v.cars.length), loose: rakes.reduce((sum, v) => sum + v.cars.length, 0), crash_in: Number.isFinite(due) ? Math.round(due) : null, next: train_card().title};
         }
+        // Verdant's swarm (src/js/arcade_swarm.js): the stage, the hives burnt, how many thornlings fly, how many of them
+        // glow gold (one spark takes those), how much of its hive a fire through them would take now, and what to do next
+        if (swarm_on() && swarm_run.stage) {
+            const {stage, hives, fallen, bugs, groups} = swarm_run;
+            const gold = groups.filter(v => v.gold).sort((v, vv) => vv.over - v.over || vv.n - v.n);
+            out.arcade.swarm = {stage: swarm_stage_names[stage], hives_standing: `${swarm_hives_up().length} / ${hives.length}`, hives_burnt: fallen, flying: bugs.length, golden: gold.reduce((sum, v) => sum + v.n, 0), would_take: gold[0]?.hive ? swarm_hive_percent(gold[0]) : null, next: swarm_card().title};
+        }
     }
     out.enemies_near = enemies.filter(v => (v.hp > 0) && (distance(v, player) < 900)).length;
     out.run_time = format_time(run_time);
@@ -174,8 +181,8 @@ function captain_pilot_tick()
 
 // Keep raiders at gun range (the guns aim on their own), sidestep their fire, collect pickups when the sky is clear,
 // keep off gravity wells, arc pylons and magnetic spires, or outrun Nova Forge's star, or tie Ion Reach's pylons round
-// them, or wreck Haven's great train; repair, EMP and pulse when survival needs them, since the agent thinks too slowly
-// for that.
+// them, or wreck Haven's great train, or burn Verdant's swarm over its hives; repair, EMP and pulse when survival needs
+// them, since the agent thinks too slowly for that.
 function captain_arcade_pilot()
 {
     if ((player.hp < hull_max()*0.45) && supplies.medkit) {
@@ -194,6 +201,11 @@ function captain_arcade_pilot()
     // Haven's great train, wrecked with its own wagons (train_pilot.js)
     if (train_on()) {
         captain_pilot_keys_set(train_pilot_keys());
+        return;
+    }
+    // Verdant's swarm, lit with the turbo as it glows (swarm_pilot.js)
+    if (swarm_on()) {
+        captain_pilot_keys_set(swarm_pilot_keys());
         return;
     }
     let x = 0;

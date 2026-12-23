@@ -5,11 +5,6 @@ function damage_ore(v, amount)
         cliff_damage(v, amount);
         return;
     }
-    // nor does a brood nest: it bursts (arcade_nests.js)
-    if (v.type === 'brood_nest') {
-        brood_nest_damage(v, amount);
-        return;
-    }
     // a great slag rock never breaks: it is there to hide behind (arcade_escape.js)
     if (v.type === 'slag') {
         return;
@@ -34,14 +29,14 @@ function generate_map()
     refresh_mining_resources(true);
     generate_drifting_debris();
     cliffs_generate();
-    brood_nests_generate();
     juggernauts_reset();
-    // last: a world of another shape is laid over all of it (arcade_escape.js, arcade_circuit.js, arcade_train.js), and
-    // the view is yours again until one asks for more
+    // last: a world of another shape is laid over all of it (arcade_escape.js, arcade_circuit.js, arcade_train.js,
+    // arcade_swarm.js), and the view is yours again until one asks for more
     arcade_view_end();
     escape_generate();
     circuit_generate();
     train_generate();
+    swarm_generate();
 }
 
 function expedition_base_reset_run(resume = false)

@@ -1,13 +1,12 @@
-// The arcade's route: a run ends in Eclipse, and you choose the world it begins in (in Free, Haven, Ion Reach or Nova
-// Forge; a Scroll run begins in Haven) and at each break between worlds the next of two, so the worlds between come in
-// an order of your own. The run's difficulty grows with the step, not the
-// world: a world's raiders carry the hull, armour, shield and hits of the step they come at (spawn_enemy), its waves
-// the step's size, its flagship the step's hull, and the depot opens what the step opens (world_reached); the world
-// keeps what makes it itself: its map, its rules, its raiders' gun and its flagship's attacks. The offer:
-// the lowest world left (so none is put off for ever without your say) and one more of those at most a step ahead,
-// so no gun or rule comes far before the kit that answers it; Obsidian only at its own step. Always taking the lowest
-// flies today's order with today's numbers. The offers come from the run's own dice (arcade.seed), so loading a save
-// offers the same two again.
+// The arcade's route: a run ends in Eclipse, and you choose the world it begins in (in Free, Haven, Verdant, Ion Reach or
+// Nova Forge; a Scroll run begins in Haven) and at each break between worlds the next of two, so the worlds between come
+// in an order of your own. The run's difficulty grows with the step, not the world: a world's raiders carry the hull,
+// armour, shield and hits of the step they come at (spawn_enemy), its waves the step's size, its flagship the step's
+// hull, and the depot opens what the step opens (world_reached); the world keeps what makes it itself: its map, its
+// rules, its raiders' gun and its flagship's attacks. The offer: the lowest world left (so none is put off for ever
+// without your say) and one more of those at most a step ahead, so no gun or rule comes far before the kit that answers
+// it; Obsidian only at its own step. Always taking the lowest flies today's order with today's numbers. The offers come
+// from the run's own dice (arcade.seed), so loading a save offers the same two again.
 
 // The steps a world may be flown at, by its index: from a step before its own place (its tier) to the last before
 // Eclipse. Obsidian only at its own, 4: it is tuned to step 4's hull; bin/playtest's bot (NORMAL) lost the run there

@@ -6,24 +6,19 @@ const path = require('node:path');
 const {chromium} = require('playwright');
 
 const data_dir = path.join(__dirname, '..', 'data', 'perf');
-// Every world in calm flight and in a heavy fight, and the arcade's Haven, Dustfall (its cliffs) and worlds from Ion
-// Reach on in their flagship's wave, at both zooms (Nova Forge at its last gate, the fire at your heels; Ion Reach with
-// three pylons tied round you and a loop closed every two seconds; Haven beside the Crescent and its train, which runs
-// into eight wagons every three seconds); and a ring race in Haven and in Eclipse
+// Every world in calm flight, in a heavy fight and in the arcade in its flagship's wave, at both zooms (Haven beside the
+// Crescent and its train, which runs into eight wagons every three seconds; Verdant by the Beetle in its second half, two
+// swarms out, a fire lit in one every three seconds; Ion Reach with three pylons tied round you and a loop closed every
+// two seconds; Nova Forge at its last gate, the fire at your heels); and a ring race in Haven and in Eclipse
 const scenes = [];
 for (const zoom of [1, 0.5]) {
     for (let world = 0; world < 8; ++world) {
         scenes.push({value: `calm-w${world}-z${zoom*100}`, kind: 'calm', world, zoom});
         scenes.push({value: `fight-w${world}-z${zoom*100}`, kind: 'fight', world, zoom});
     }
-    for (const world of [0, 2, 3, 4, 5, 6, 7]) {
+    for (let world = 0; world < 8; ++world) {
         scenes.push({value: `arcade-w${world}-z${zoom*100}`, kind: 'arcade', world, zoom});
     }
-}
-// Verdant's arcade by a brood nest (src/js/arcade_nests.js): you circling it 230 m off, its raiders hatching, at both
-// zooms; on a page from before the nests, the same place with its wave's raiders
-for (const zoom of [1, 0.5]) {
-    scenes.push({value: `nests-w1-z${zoom*100}`, kind: 'nests', world: 1, zoom});
 }
 // An arcade Scroll run's long lane under way 3 km along (src/js/arcade_scroll.js), its world stretched with more on it:
 // Dustfall (its cliffs along the lane), Obsidian (its spires), Nova Forge (its flares), Eclipse (its hole beside the lane)
@@ -515,7 +510,7 @@ function page_scene(scene)
     ui_timer = 0;
     explosion_seed = 1;
     difficulty = scene.difficulty;
-    if (['arcade', 'scroll', 'nests'].includes(scene.kind)) {
+    if (['arcade', 'scroll'].includes(scene.kind)) {
         arcade_kind_pick((scene.kind === 'scroll') ? 'scroll' : 'free');
         arcade_start(scene.world);
     }
@@ -592,6 +587,9 @@ function page_scene(scene)
     // Haven's great train (src/js/arcade_train.js): the ship beside the Crescent as it runs
     const train = (scene.kind === 'arcade') && (typeof train_on === 'function') && train_on();
     let crash_t = 3;
+    // Verdant's swarm (src/js/arcade_swarm.js): the ship by the Beetle, two swarms out
+    const swarm = (scene.kind === 'arcade') && (typeof swarm_on === 'function') && swarm_on();
+    let fire_t = 3;
     window.__perf.drive = function () {
         t += 1/60;
         // a lane 3 km along: past its start, where Eclipse's planet by the depot costs as much as it does in Free
@@ -601,23 +599,10 @@ function page_scene(scene)
         player.hp = hull_max();
         player.radiation_dose = 0;
         player.energy = 100;
-        if (!['arcade', 'scroll', 'nests'].includes(scene.kind)) {
+        if (!['arcade', 'scroll'].includes(scene.kind)) {
             patrol_timer = 60;
         }
         keys.clear();
-        // by the first nest, round it 230 m off, the nest kept from burning out; where it stands (3776, 1255) on a page
-        // that has none
-        if (scene.kind === 'nests') {
-            const nest = (typeof brood_nests === 'object') ? brood_nests[0] : null;
-            const at = nest || {x: 3776, y: 1255};
-            player.x = at.x + Math.cos(t*0.35)*230;
-            player.y = at.y + Math.sin(t*0.35)*230;
-            player.vx = 0;
-            player.vy = 0;
-            if (nest?.rock) {
-                nest.rock.hp = Math.max(nest.rock.hp, nest.rock.max_hp*0.5);
-            }
-        }
         if (scene.kind === 'turbo') {
             race_rail.held = (t % 2.5) < 1.5;
             return;
@@ -666,6 +651,9 @@ function page_scene(scene)
         }
         if (train && train_run.trains.some(v => v.boss)) {
             train_drive();
+        }
+        if (swarm && swarm_boss()) {
+            swarm_drive();
         }
         pulse_t -= 1/60;
         emp_t -= 1/60;
@@ -719,6 +707,22 @@ function page_scene(scene)
             train_crash_start(run.nose, run.cars.splice(2, 8), run.speed, run.boss);
             train_couple(run, 'csccgccc', 0.05);
             crash_t = 3;
+        }
+    }
+    // The Beetle kept from falling, in its second half, and you beside it; every three seconds its largest swarm is lit
+    // where it hangs together, and another comes for it
+    function swarm_drive() {
+        const boss = swarm_boss();
+        boss.hp = boss.max_hp*0.45;
+        player.x = boss.x + 360;
+        player.y = boss.y;
+        player.vx = 0;
+        player.vy = 0;
+        fire_t -= 1/60;
+        const [group] = swarm_run.groups;
+        if ((fire_t <= 0) && group) {
+            swarm_spark(group.all[0].x, group.all[0].y, 40);
+            fire_t = 3;
         }
     }
     // A race taken and started at once: its contract here, you in your place, green given

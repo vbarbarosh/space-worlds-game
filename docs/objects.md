@@ -129,6 +129,30 @@ ships. "Modes" is arcade, campaign or both.
   drawn by `src/js/arcade_train_draw.js`; numbers in
   [balance.md](balance.md#havens-great-train).
 
+### The living swarm (arcade Verdant, Free)
+
+- **Thornlings:** a hundred and more fly as one body. No gun hits them. The
+  flame of your turbo lights them, the pulse close by does, and a blast; lit,
+  each bursts and lights all within 40 m. They sting when they touch you, not
+  while your turbo burns.
+- **The glow:** those a spark would take together are gold, with their number
+  in the middle.
+- **Hives:** each breeds five swarms, one after another, and withers with the
+  last. Only thornlings that burst over it burn it; its ring shows what is left
+  and, in gold, what a fire would take now. Burnt, it goes up and lights all
+  round it. A hive throws a fan of thorns at whoever is within 620 m.
+- **Blossoms:** a ripe one is a bomb of pollen: lit, it lights every thornling
+  within 210 m. It grows again in 16 s. A swarm you keep away from eats them.
+- **Mist wardens:** raiders in the middle of a swarm; nothing burns within 165 m
+  of one. Your guns take them.
+- **The great moth:** two hundred thornlings as one figure, out of the last
+  hive's ashes. Wet at first, it does not burn until it has darted at you twice.
+  Folded, all of it hangs together; open, only a part.
+- None of it is solid but the wardens: you fly over hives and blossoms. Arcade
+  Free, Verdant only. Where: `src/js/arcade_swarm.js`, how they fly
+  `src/js/arcade_swarm_flight.js`, drawn by `src/js/arcade_swarm_draw.js`;
+  numbers in [balance.md](balance.md#verdants-swarm).
+
 ### The way out of the star (arcade Nova Forge, Free)
 
 - **The star's fire:** a front across the whole map, from the west, that never

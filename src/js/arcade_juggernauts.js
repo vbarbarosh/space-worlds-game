@@ -1,5 +1,5 @@
 // Dustfall's task in the arcade's Free kind: bury the juggernauts (each world gets a task of its own: arcade_tasks;
-// Verdant's is arcade_nests.js). A wave is a juggernaut: as it begins, a Dune Marauder juggernaut comes in, plated all
+// Verdant's is arcade_swarm.js). A wave is a juggernaut: as it begins, a Dune Marauder juggernaut comes in, plated all
 // round, and comes for you, slower than your cruise, so you lead it where you want it. Your guns barely mark it: its
 // hull is very thick by your kit. A cliff brought down on it (arcade_cliffs.js) buries it at once. When it has you
 // lined up it gives a sign and charges in a straight line; a rock or a cliff in its way stuns it for a moment, the
@@ -44,8 +44,9 @@ const juggernaut_rush = 2.1;
 // those out of reach warp in round you, as a wave's stragglers do (pace_straggle_far)
 const juggernaut_regroup_after = 3;
 // Its hull: this many s of your whole kit's fire as its wave begins (arcade_base_kit_damage), times the mode's hull,
-// as a raider's (arcade_modes: 1, 1.5, 1.8), and a card's factor on the raiders' hull; by the kit, as a brood nest's
-// is (brood_nest_burn says why)
+// as a raider's (arcade_modes: 1, 1.5, 1.8), and a card's factor on the raiders' hull; by the kit, not by the run's
+// step: at one step a kit with a Prism and a second gun deals eight times what the start kit does (549 a second against
+// 67), so a hull by the step alone would last the one 1.2 s and the other 10
 const juggernaut_burn = 16;
 // A cliff's hull while the task runs: this many s of the kit's fire, on every mode
 const juggernaut_cliff_burn = 1.5;
