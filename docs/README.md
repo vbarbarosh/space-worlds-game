@@ -50,6 +50,8 @@ To see it played: [Freelancer, how does it look in 2023](https://www.youtube.com
   homing missiles, their motors and module icons.
 - [designer/guns.md](designer/guns.md): what a gun's drawing is made of: the
   layers the game moves as it fires, reloads and heats.
+- [designer/hulls.md](designer/hulls.md): the parts of your ships that move
+  with the flight, and how a hull's drawing says what each does.
 - [designer/sound.md](designer/sound.md): every sound the game plays (the mix,
   each effect, the steady sounds of flight, the music) and each world's
   character, with what the author has said of them: the brief for new sounds.

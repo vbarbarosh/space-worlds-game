@@ -562,7 +562,7 @@ function physics_base_render_navigation_objects()
     }
     if (escort) {
         const angle = Math.atan2(escort.destination.y - escort.y, escort.destination.x - escort.x);
-        render_surface_ship(escort.x, escort.y, angle, 1, false, {...current_ship(), sprite: {name: 'freighter', length: sprite_sizes.freighter}});
+        render_surface_ship(escort.x, escort.y, angle, 1, null, {...current_ship(), sprite: {name: 'freighter', length: sprite_sizes.freighter}});
         // below the hull; the guide's marker names it above
         world_label(escort.x, escort.y + sprite_sizes.freighter*0.6 + 4, 'FREIGHTER', `${Math.ceil(escort.hp)} hull`, gold);
         // its hull as a bar over it, as every hull that can be destroyed has

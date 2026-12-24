@@ -151,7 +151,9 @@ function ship_surface(shape, color, enemy = false, type = '')
     });
 }
 
-function render_surface_ship(x, y, angle, alpha = 1, ghost = false, definition = null)
+// A ship: yours, or the one a definition tells ({color, enemy, sprite: {name, length}, pose}). ghost: its place in the trail
+// it leaves ({turbo}), drawn as its hull alone
+function render_surface_ship(x, y, angle, alpha = 1, ghost = null, definition = null)
 {
     const v = definition || current_ship();
     const shape = v.shape || 0;
@@ -159,11 +161,20 @@ function render_surface_ship(x, y, angle, alpha = 1, ghost = false, definition =
     // The designer's sprite when there is one; the painted hull below while it loads, or for a ship with none
     const art = definition ? definition.sprite : ship_sprite(v);
     const tint = definition?.enemy ? color : null;
+    const yours = !definition && !ghost;
+    let pose = definition?.pose;
+    if (yours) {
+        pose = player_pose;
+    }
+    else if (ghost?.turbo) {
+        pose = sprite_pose_turbo;
+    }
     // a ghost of the trail is the sprite alone, through the pool of copies (sprite_draw_ghost)
-    if (art && ((ghost && sprite_draw_ghost(art.name, tint, art.length, x, y, angle, alpha)) || sprite_draw(art.name, tint, art.length, x, y, angle, alpha, definition?.shifts))) {
+    if (art && ((ghost && sprite_draw_ghost(art.name, tint, art.length, x, y, angle, alpha, ghost.turbo)) || sprite_draw(art.name, tint, art.length, x, y, angle, alpha, pose))) {
         // the player's ship wears what it bought
-        if (!definition && !ghost) {
-            ship_parts_draw(art.length, x, y, angle, alpha);
+        if (yours) {
+            ship_parts_draw(art.length, x, y, angle, alpha, pose);
+            hull_lamps_draw(art.name, art.length, x, y, angle, pose, alpha);
         }
         if (!ghost && !is_player_vessel(x, y)) {
             ctx.save();
@@ -171,7 +182,7 @@ function render_surface_ship(x, y, angle, alpha = 1, ghost = false, definition =
             ctx.rotate(angle);
             ctx.globalCompositeOperation = 'lighter';
             ctx.globalAlpha = alpha;
-            sprite_flames(ctx, sprite_anchors(art.name, art.length).flames.main, 0.45, definition?.enemy ? color : '#9bcfff', full_fx ? Math.sin(clock*24 + x)*0.15 : 0);
+            sprite_flames(ctx, sprite_anchors(art.name, art.length, pose).flames.main, 0.45, definition?.enemy ? color : '#9bcfff', full_fx ? Math.sin(clock*24 + x)*0.15 : 0);
             ctx.restore();
         }
         return;
@@ -205,7 +216,7 @@ function render_surface_ship(x, y, angle, alpha = 1, ghost = false, definition =
     ctx.restore();
 }
 
-function ship(x, y, angle, alpha = 1, ghost = false)
+function ship(x, y, angle, alpha = 1, ghost = null)
 {
     render_surface_ship(x, y, angle, alpha, ghost);
     if (!ghost && player && (x === player.x) && (y === player.y)) {
@@ -277,14 +288,14 @@ function render_enemies()
         const color = (enemy.flash > 0) ? '#e5faff' : enemy.color || pink;
         const shape = (enemy.type === 'boss') ? 5 : (enemy.type === 'tank') ? 4 : (enemy.type === 'shooter') ? 1 : (enemy.type === 'splitter') ? 3 : 2;
         const scale = (enemy.type === 'boss') ? enemy.r/28 : enemy.r/21;
-        render_surface_ship(enemy.x, enemy.y, raider_draw_angle(enemy), 1, false, {
+        render_surface_ship(enemy.x, enemy.y, raider_draw_angle(enemy), 1, null, {
             shape,
             color,
             scale,
             enemy: true,
             type: enemy.type,
             sprite: enemy_sprite(enemy),
-            shifts: raider_barrels_back(enemy),
+            pose: raider_barrels_back(enemy),
         });
         raider_gun_draw(enemy);
         ctx.save();

@@ -67,7 +67,7 @@ function hull_break_player()
     }
     const art = ship_sprite(current_ship());
     const drift = {x: player.vx*0.3, y: player.vy*0.3};
-    hull_break_add(art.name, null, art.length, player.x, player.y, player.angle, drift, 3, 0.3);
+    hull_break_add(art.name, null, art.length, player.x, player.y, player.angle, drift, 3, 0.3, false, player_pose_turbo());
     const guns = mounted_weapons();
     const points = mount_points();
     for (let i = 0, end = points.length; i < end; ++i) {
@@ -134,7 +134,7 @@ function rock_break(name, color, size, rock)
 // `count` pieces of the drawing `name` (its accent `color`) drawn `length` long at x, y turned to angle, flying apart
 // from `delay` seconds on, drifting with `drift` (units a second). Each piece is its outline and its cut edges; a frame
 // draws it from the ship's raster under a clip (hull_piece_cut). cold: a rock's pieces, with no glow.
-function hull_break_add(name, color, length, x, y, angle, drift, count, delay, cold = false)
+function hull_break_add(name, color, length, x, y, angle, drift, count, delay, cold = false, turbo = false)
 {
     const s = sprite(name);
     if (!full_fx || !s) {
@@ -143,7 +143,7 @@ function hull_break_add(name, color, length, x, y, angle, drift, count, delay, c
     const size = (length*256)/sprite_span;
     // the raster the ship is drawn from in the world (render): a kill comes between frames, under the screen's transform
     const px = Math.min(512, sprite_raster_px(s, size, {a: dpr*scale*zoom, b: 0}));
-    const raster = sprite_raster(name, color, px);
+    const raster = sprite_hull_raster(name, color, px, turbo);
     if (!raster) {
         return;
     }

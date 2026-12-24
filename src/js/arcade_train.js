@@ -1201,7 +1201,7 @@ function train_guns_update(dt)
     }
 }
 
-// Its two barrels take turns: the shot leaves the end of one, which kicks back (train_gun_shifts)
+// Its two barrels take turns: the shot leaves the end of one, which kicks back (train_gun_pose)
 function train_gun_fire(car, speed)
 {
     const {gun, body} = car;
@@ -1211,11 +1211,12 @@ function train_gun_fire(car, speed)
     enemy_fire(body, gun.a, speed);
 }
 
-// How far each barrel of a gun wagon is back from its last shot
-function train_gun_shifts(gun)
+// How far each barrel of a gun wagon is back from its last shot, as the pose of its drawing (sprite_pose_draw); null while
+// both are at rest
+function train_gun_pose(gun)
 {
-    const now = gun.fired.map(v => 7*turret_kick(time - v, 0.22));
-    return now.some(Boolean) ? now : null;
+    const guns = gun.fired.map(v => 7*turret_kick(time - v, 0.22));
+    return guns.some(Boolean) ? {guns} : null;
 }
 
 // The wagons of this kind that hang on a running train and are in the world

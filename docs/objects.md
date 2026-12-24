@@ -427,6 +427,19 @@ ships. "Modes" is arcade, campaign or both.
 - Both modes. Where: `src/js/raider_guns.js`; how a drawing says where its
   gun stands: [designer/guns.md](designer/guns.md#on-a-raider).
 
+### Your ship's hull
+
+- Its parts move with the flight: wings sweep back at turbo, an aileron or a
+  flap opens on the inside of a turn, air brakes open as you brake or let the
+  ship run on, the engines' bells swing with their flames, vents light up at
+  turbo, lamps flash. The courier's caps slide off its intakes, the miner's
+  drill turns and its hold fills with ore you can see, the cruiser's radar
+  turns. What you bought goes with the part it is bolted to.
+- Only seen: how the ship flies and where it is hit do not change.
+- Both modes, a race's rivals too, and the hangar's cards at BOOST. Where:
+  `src/js/hull_pose.js`; each hull's parts and how a drawing says what they
+  do: [designer/hulls.md](designer/hulls.md).
+
 ### Your ship's guns
 
 - Each mount carries its own gun, large, its barrels reaching past the hull,

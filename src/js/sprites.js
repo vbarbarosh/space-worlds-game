@@ -1,7 +1,8 @@
 // Sprites: the SVGs of src/sprites/, packed into sprite_svgs by bin/build. Ships are in 3d/; weapons/ holds the turrets and the missile, drones/ the orbit drone and the survey robot,
 // pickups/ the loot of every world, worlds/<world>/ a world's objects. A ship is nose up on a 256 canvas, its longest side 228 units; an anchors layer marks flames
 // (lines from the nozzle, as long as a full-thrust flame) and points (turrets, muzzles, berths, beam). A drawing's
-// moving parts are top-level groups of their own (sprite_part_names); a gun's are told in docs/designer/guns.md.
+// moving parts are top-level groups of their own (sprite_part_names); a gun's are told in docs/designer/guns.md, a
+// hull's in docs/designer/hulls.md.
 const sprite_cache = new Map();
 // How big things are drawn, in game units, in one place so the proportions are tuned together: ship classes by
 // length, from the 40-unit interceptor to the 120-unit cruiser; raiders and flagships by their radius; the rest
@@ -18,10 +19,17 @@ const sprite_sizes = {
 const sprite_span = 228;
 // The top-level groups of a drawing that move by themselves, by name: `spin` turns (a station's ring), a `barrel`
 // kicks back at its shot or is a missile that leaves its cell, a `charge` lights as a gun reloads, `heat` glows after
-// a shot (js/turrets.js), a `gun` is a barrel built into a raider's hull (js/raider_guns.js). A drawing may number them:
-// barrel-1, charge-2, heat-1. Each is a raster of its own, that group alone; every other top-level group (base, hull,
-// accent, and whatever a drawing adds) stays in the `body` raster. A new kind of moving layer is one more name here.
-const sprite_part_names = ['spin', 'barrel', 'charge', 'heat', 'gun'];
+// a shot (js/turrets.js), a `gun` is a barrel built into a raider's hull (js/raider_guns.js). The rest are a hull's and
+// follow its flight (js/hull_pose.js): wing, fin, flap, cowl, panel and nozzle move, a `vent` lights up, a `dish` turns
+// all the time, a `drill` turns in steps drawn one by one, an `ore` is a lump of what the hold holds. A drawing may
+// number them: barrel-1, charge-2, heat-1. Each is a raster of its own, that group alone; every other top-level group
+// (base, hull, accent, and whatever a drawing adds) stays in the `body` raster. A new kind of moving layer is one more
+// name here.
+const sprite_part_names = ['spin', 'barrel', 'charge', 'heat', 'gun', 'wing', 'fin', 'flap', 'cowl', 'panel', 'nozzle', 'vent', 'dish', 'drill', 'ore'];
+// The states of a flight that a hull's part has moves for, each 0 to 1 in a pose (js/hull_pose.js), and the pose at full
+// turbo, for a hull drawn as one picture
+const sprite_part_states = ['turbo', 'left', 'right', 'brake', 'thrust'];
+const sprite_pose_turbo = {turbo: 1, thrust: 1};
 
 // The parsed drawing, its anchors as fractions of the canvas from its centre, and its rasters; null for a name with
 // no file. A plain name is a ship of 3d/; a path (weapons/turret-ion, worlds/haven/station) is that file.
@@ -59,30 +67,76 @@ function sprite(name)
         function n(name) {
             return Number(v.getAttribute(name));
         }
+        // the part it sits on and moves with
+        const on = v.getAttribute('data-on');
         if (v.tagName === 'line') {
             const a = at(n('x1'), n('y1'));
             const b = at(n('x2'), n('y2'));
-            flames.push({kind: v.id.replace(/^flame-|-\d+$/g, ''), x: a.x, y: a.y, dx: b.x - a.x, dy: b.y - a.y, width: n('stroke-width')/box});
+            flames.push({kind: v.id.replace(/^flame-|-\d+$/g, ''), x: a.x, y: a.y, dx: b.x - a.x, dy: b.y - a.y, width: n('stroke-width')/box, on});
         }
         else {
-            points[v.id] = {...at(n('cx'), n('cy')), r: n('r')/box};
+            points[v.id] = {...at(n('cx'), n('cy')), r: n('r')/box, on};
         }
     }
     anchors?.remove();
-    // the moving parts in the file's order: one that stands before the body's first group is drawn under the body
+    // the moving parts in the file's order: one that stands before the body's first group is drawn under the body; and
+    // the lamps, which stay in the drawing: where each is and the part it is on, for its flashes (js/hull_pose.js)
     const parts = [];
+    const lamps = [];
     let under = true;
     for (const child of svg.children) {
+        for (const v of child.querySelectorAll('circle[fill^="url(#lamp-"]')) {
+            const [x, y, r] = ['cx', 'cy', 'r'].map(vv => Number(v.getAttribute(vv)));
+            lamps.push({...at(x, y), r: r/box, color: v.getAttribute('fill').slice('url(#lamp-'.length, -1), on: sprite_part_is(child) ? child.id : null});
+        }
         if (sprite_part_is(child)) {
-            parts.push({id: child.id, name: child.id.replace(/-\d+$/, ''), n: Number(child.id.match(/-(\d+)$/)?.[1] || 0), under});
+            const n = Number(child.id.match(/-(\d+)$/)?.[1] || 0);
+            parts.push({id: child.id, name: child.id.replace(/-\d+$/, ''), n, under, ...sprite_part_moves(child, at)});
         }
         else if (child.tagName !== 'defs') {
             under = false;
         }
     }
-    const out = {svg, box, turned, flames, points, parts, spin: parts.some(v => v.id === 'spin'), guns: parts.some(v => v.name === 'gun'), rasters: new Map(), layers: new Map(), fills: {}};
+    const out = {
+        svg,
+        box,
+        turned,
+        flames,
+        points,
+        lamps,
+        parts,
+        spin: parts.some(v => v.id === 'spin'),
+        // drawn part by part in a pose: a gun's parts are not, it is drawn by turret_draw
+        posed: parts.some(v => sprite_pose_names.has(v.name)),
+        rasters: new Map(),
+        layers: new Map(),
+        turbo: new Map(),
+        fills: {},
+    };
     sprite_cache.set(name, out);
     return out;
+}
+
+// The parts that a pose moves, lights or picks: a hull's
+const sprite_pose_names = new Set(sprite_part_names.filter(v => !['spin', 'barrel', 'charge', 'heat'].includes(v)));
+
+// What a part's drawing says of its moves, in its data attributes: `on`, the part it sits on; `hinge`, the point it turns
+// about; for each state (sprite_part_states) the degrees it turns by, clockwise, and its shift right and down in the
+// drawing's units; `glow`, the state it is as bright as; `spin`, its turns a minute. `at` turns a point of the drawing
+// into the game's frame.
+function sprite_part_moves(child, at)
+{
+    const {on = null, hinge = '0 0', glow = null, spin = 0} = child.dataset;
+    const zero = at(0, 0);
+    const moves = [];
+    for (const state of sprite_part_states) {
+        if (child.dataset[state]) {
+            const [turn, right = 0, down = 0] = child.dataset[state].split(' ').map(Number);
+            const p = at(right, down);
+            moves.push({state, turn: (turn*Math.PI)/180, x: p.x - zero.x, y: p.y - zero.y});
+        }
+    }
+    return {on, hinge: at(...hinge.split(' ').map(Number)), glow, spin: Number(spin), moves};
 }
 
 // Whether a top-level element of a drawing is a moving part: a group named as sprite_part_names lists, alone or
@@ -92,14 +146,15 @@ function sprite_part_is(child)
     return (child.tagName === 'g') && sprite_part_names.includes(child.id.replace(/-\d+$/, ''));
 }
 
-// The anchors of a ship drawn `length` game units long, in game units: flames by kind, and the points
-function sprite_anchors(name, length)
+// The anchors of a ship drawn `length` game units long, in game units: flames by kind, and the points; with a pose, each
+// where the part it sits on has taken it
+function sprite_anchors(name, length, pose = null)
 {
-    return sprite_anchors_box(name, (length*256)/sprite_span);
+    return sprite_anchors_box(name, (length*256)/sprite_span, pose);
 }
 
 // The anchors of a sprite whose canvas is drawn `size` game units wide
-function sprite_anchors_box(name, size)
+function sprite_anchors_box(name, size, pose = null)
 {
     const v = sprite(name);
     if (!v) {
@@ -107,13 +162,72 @@ function sprite_anchors_box(name, size)
     }
     const flames = {main: [], reverse: [], side: []};
     for (const f of v.flames) {
-        flames[f.kind]?.push({x: f.x*size, y: f.y*size, dx: f.dx*size, dy: f.dy*size, width: f.width*size});
+        const {x, y, cos, sin} = sprite_mark_place(v, f, pose);
+        flames[f.kind]?.push({x: x*size, y: y*size, dx: (f.dx*cos - f.dy*sin)*size, dy: (f.dx*sin + f.dy*cos)*size, width: f.width*size});
     }
     const points = {};
     for (const [id, p] of Object.entries(v.points)) {
-        points[id] = {x: p.x*size, y: p.y*size, r: p.r*size};
+        const {x, y} = sprite_mark_place(v, p, pose);
+        points[id] = {x: x*size, y: y*size, r: p.r*size};
     }
     return {flames, points};
+}
+
+// A mark of a drawing in a pose: where it is, in parts of the canvas, and the turn of the part it sits on
+function sprite_mark_place(v, mark, pose)
+{
+    const part = (pose && mark.on) ? v.parts.find(vv => vv.id === mark.on) : null;
+    if (!part) {
+        return {x: mark.x, y: mark.y, cos: 1, sin: 0};
+    }
+    const {x, y, cos, sin} = sprite_part_place(v, part, pose);
+    return {x: x + mark.x*cos - mark.y*sin, y: y + mark.x*sin + mark.y*cos, cos, sin};
+}
+
+// How a part stands in a pose: a point p of it is at (x, y) + p turned by the angle of cos and sin, all in parts of the
+// canvas; by its own moves about its hinge, then by those of the part it sits on
+function sprite_part_place(v, part, pose)
+{
+    const {hinge} = part;
+    let turn = part.spin ? (clock*part.spin*Math.PI*2)/60 : 0;
+    let {x, y} = hinge;
+    for (const move of part.moves) {
+        const k = pose[move.state] || 0;
+        turn += move.turn*k;
+        x += move.x*k;
+        y += move.y*k;
+    }
+    const cos = Math.cos(turn);
+    const sin = Math.sin(turn);
+    x -= hinge.x*cos - hinge.y*sin;
+    y -= hinge.x*sin + hinge.y*cos;
+    const under = part.on ? v.parts.find(vv => vv.id === part.on) : null;
+    if (!under) {
+        return {x, y, cos, sin};
+    }
+    const base = sprite_part_place(v, under, pose);
+    return {
+        x: base.x + x*base.cos - y*base.sin,
+        y: base.y + x*base.sin + y*base.cos,
+        cos: cos*base.cos - sin*base.sin,
+        sin: sin*base.cos + cos*base.sin,
+    };
+}
+
+// How much of a part a pose shows, 0 to 1: a vent as bright as its state, one step of the drill at a time, as many lumps
+// of ore as the hold is full
+function sprite_part_shown(part, pose)
+{
+    if (part.glow) {
+        return pose[part.glow] || 0;
+    }
+    if (part.name === 'drill') {
+        return (Math.floor((pose.drill || 0)*4) % 4 === part.n - 1) ? 1 : 0;
+    }
+    if (part.name === 'ore') {
+        return (part.n <= Math.ceil((pose.load ?? 1)*6 - 0.001)) ? 1 : 0;
+    }
+    return 1;
 }
 
 // Where a mark of a drawing (muzzle-1) is in the world: its canvas `size` across, centred at x, y and turned to angle
@@ -177,13 +291,17 @@ function sprite_raster(name, color, px, part = 'rest')
             shape.setAttribute('fill', color);
         }
     }
-    const raster = {ready: false, canvas: picture_canvas(px, px)};
+    const raster = {ready: false, canvas: null};
     raster_by_px.set(px, raster);
+    // a hull's part is small: its canvas is only what it fills (sprite_part_draw)
+    const cut = sprite_pose_names.has(part.replace(/-\d+$/, ''));
     const image = new Image();
     image.onload = function () {
-        sprite_raster_paint(raster.canvas.getContext('2d'), image, px, v.turned);
-        raster.ready = true;
         v.fills[part] = v.fills[part] || sprite_fill(image, v.turned);
+        const {left, top, wide, high} = cut ? v.fills[part] : sprite_fill_whole;
+        raster.canvas = picture_canvas(Math.ceil(wide*px), Math.ceil(high*px));
+        sprite_raster_paint(raster.canvas.getContext('2d'), image, px, v.turned, left*px, top*px);
+        raster.ready = true;
         // (a scene that is held is drawn once more, with it)
         performance_render_dirty = true;
     };
@@ -218,9 +336,10 @@ function sprite_layers(name, color, px)
     return out;
 }
 
-function sprite_raster_paint(draw, image, px, turned)
+// The drawing px wide on a canvas whose corner is at (left, top) of it
+function sprite_raster_paint(draw, image, px, turned, left = 0, top = 0)
 {
-    draw.setTransform(1, 0, 0, 1, px/2, px/2);
+    draw.setTransform(1, 0, 0, 1, px/2 - left, px/2 - top);
     if (turned) {
         draw.rotate(Math.PI/2);
     }
@@ -261,6 +380,13 @@ function sprite_fill(image, turned)
     return {left: left/n, top: top/n, wide: (Math.min(n, right + 1) - left)/n, high: (Math.min(n, bottom + 1) - top)/n};
 }
 
+// The layers of the drawing at any size there is, while those at the asked one load: its parts keep their pose as you zoom
+function sprite_layers_kept(v, color)
+{
+    const layers_by_px = v.layers.get(color || '');
+    return layers_by_px?.size ? [...layers_by_px.values()].at(-1) : null;
+}
+
 // A layer of a sprite where the canvas stands, `shift` game units back along +x: only the part of its square that is
 // drawn on
 function sprite_fill_draw(draw, raster, size, fill = sprite_fill_whole, shift = 0)
@@ -280,16 +406,16 @@ function color_mix(a, b, t)
     }
 }
 
-// Draws the ship `length` game units long at x, y, turned to angle, its own barrels back by `shifts` (raider_guns.js);
-// false while it is not ready, so the caller draws its own fallback
-function sprite_draw(name, color, length, x, y, angle, alpha = 1, shifts = null)
+// Draws the ship `length` game units long at x, y, turned to angle, its parts as they stand in a pose; false while it is
+// not ready, so the caller draws its own fallback
+function sprite_draw(name, color, length, x, y, angle, alpha = 1, pose = null)
 {
-    return sprite_draw_box(name, color, (length*256)/sprite_span, x, y, angle, alpha, 0, ctx, shifts);
+    return sprite_draw_box(name, color, (length*256)/sprite_span, x, y, angle, alpha, 0, ctx, pose);
 }
 
 // Draws a sprite's canvas `size` game units wide centred at x, y, turned to angle; its spin layer, if it has one,
-// turned by `spin` more; barrel `gun-N` of its hull shifts[N - 1] game units back. False while it is not ready.
-function sprite_draw_box(name, color, size, x, y, angle, alpha = 1, spin = 0, draw = ctx, shifts = null)
+// turned by `spin` more; its parts as they stand in a pose, at rest with none. False while it is not ready.
+function sprite_draw_box(name, color, size, x, y, angle, alpha = 1, spin = 0, draw = ctx, pose = null)
 {
     const v = sprite(name);
     if (!v) {
@@ -302,14 +428,14 @@ function sprite_draw_box(name, color, size, x, y, angle, alpha = 1, spin = 0, dr
     if (!raster || (v.spin && !ring)) {
         return false;
     }
-    // asked for at rest too, so the barrels are there by the first shot
-    const layers = v.guns ? sprite_layers(name, color, px) : null;
+    // asked for at rest too, so the parts are there by the first shot or turn
+    const layers = v.posed ? sprite_layers(name, color, px) || sprite_layers_kept(v, color) : null;
     draw.save();
     draw.translate(x, y);
     draw.rotate(angle);
     draw.globalAlpha = alpha;
-    if (layers && shifts) {
-        sprite_guns_draw(draw, layers, size, v.fills, shifts);
+    if (layers && pose) {
+        sprite_pose_draw(draw, v, layers, size, pose);
     }
     else {
         sprite_fill_draw(draw, raster, size, v.fills.rest);
@@ -322,19 +448,63 @@ function sprite_draw_box(name, color, size, x, y, angle, alpha = 1, spin = 0, dr
     return true;
 }
 
-// A hull with its barrels, each so far back as its shift says, drawn under the hull or over it as the file has them
-function sprite_guns_draw(draw, layers, size, fills, shifts)
+// A hull in a pose, its parts under it or over it as the file has them: each where its moves have taken it, its barrel
+// `gun-N` pose.guns[N - 1] game units back
+function sprite_pose_draw(draw, v, layers, size, pose)
 {
     for (const under of [true, false]) {
         for (const part of layers.parts) {
-            if ((part.name === 'gun') && (part.under === under)) {
-                sprite_fill_draw(draw, part.raster, size, fills[part.id], shifts[part.n - 1] || 0);
+            if (part.under === under) {
+                sprite_part_draw(draw, v, part, size, pose);
             }
         }
         if (under) {
-            sprite_fill_draw(draw, layers.body, size, fills.body);
+            sprite_fill_draw(draw, layers.body, size, v.fills.body);
         }
     }
+}
+
+function sprite_part_draw(draw, v, part, size, pose)
+{
+    const shown = sprite_part_shown(part, pose);
+    if (shown < 0.01) {
+        return;
+    }
+    const back = (part.name === 'gun') ? pose.guns?.[part.n - 1] || 0 : 0;
+    const {x, y, cos, sin} = sprite_part_place(v, part, pose);
+    const {left, top, wide, high} = v.fills[part.id];
+    draw.save();
+    draw.globalAlpha *= shown;
+    draw.transform(cos, sin, -sin, cos, x*size, y*size);
+    draw.drawImage(part.raster, (left - 0.5)*size - back, (top - 0.5)*size, wide*size, high*size);
+    draw.restore();
+}
+
+// The hull as one raster, for who draws it whole (a ghost of the trail, the light of a blast on it, its wreck): at rest, or
+// at full turbo, its wings swept back; at rest too while its parts load, and for a drawing with none. Null while it is
+// not ready.
+function sprite_hull_raster(name, color, px, turbo)
+{
+    const rest = sprite_raster(name, color, px);
+    const v = sprite(name);
+    if (!turbo || !v?.parts.some(vv => vv.moves.some(vvv => vvv.state === 'turbo'))) {
+        return rest;
+    }
+    const key = `${color || ''}:${px}`;
+    const found = v.turbo.get(key);
+    if (found) {
+        return found;
+    }
+    const layers = sprite_layers(name, color, px);
+    if (!layers) {
+        return rest;
+    }
+    const canvas = picture_canvas(px, px);
+    const draw = canvas.getContext('2d');
+    draw.translate(px/2, px/2);
+    sprite_pose_draw(draw, v, layers, px, sprite_pose_turbo);
+    v.turbo.set(key, canvas);
+    return canvas;
 }
 
 // The raster's side for a sprite drawn `size` game units wide under the transform t: a power of two half again as
@@ -492,13 +662,14 @@ pictures_keep(function () {
     for (const v of sprite_cache.values()) {
         v?.rasters.clear();
         v?.layers.clear();
+        v?.turbo.clear();
     }
     sprite_still_copies.clear();
     sprite_still_pixels = 0;
     sprite_ghost_pool.length = 0;
 });
 
-function sprite_draw_ghost(name, color, length, x, y, angle, alpha)
+function sprite_draw_ghost(name, color, length, x, y, angle, alpha, turbo = false)
 {
     const v = sprite(name);
     if (!v || v.spin || (zoom_target !== null)) {
@@ -506,7 +677,7 @@ function sprite_draw_ghost(name, color, length, x, y, angle, alpha)
     }
     const size = (length*256)/sprite_span;
     const t = ctx.getTransform();
-    const raster = sprite_raster(name, color, sprite_raster_px(v, size, t));
+    const raster = sprite_hull_raster(name, color, sprite_raster_px(v, size, t), turbo);
     const copy = raster ? sprite_ghost_copy(raster, size, angle, t) : null;
     if (!copy) {
         return false;

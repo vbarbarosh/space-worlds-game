@@ -8,6 +8,7 @@ function update_engine_effects(dt)
     if (state !== 'playing') {
         return;
     }
+    player_pose_update(dt);
     const boost = !!player.turbo_active;
     const power = boost ? 1 : player.engine_thrust || 0;
     const turn = player.hull_turn || 0;
@@ -17,7 +18,7 @@ function update_engine_effects(dt)
         const c = Math.cos(player.angle);
         const s = Math.sin(player.angle);
         const art = ship_sprite(current_ship());
-        const anchors = art && sprite(art.name) && sprite_anchors(art.name, art.length);
+        const anchors = art && sprite(art.name) && sprite_anchors(art.name, art.length, player_pose);
         const nozzles = anchors
             ? anchors.flames.main.map(v => ({x: v.x, y: v.y}))
             : [-1, 1].map(v => ({x: -17, y: v*((current_ship().shape >= 4) ? 14 : 7)}));
@@ -78,9 +79,10 @@ function render_engine_plumes()
         ctx.restore();
     }
     const art = ship_sprite(current_ship());
-    const anchors = art && sprite(art.name) && sprite_anchors(art.name, art.length);
+    const anchors = art && sprite(art.name) && sprite_anchors(art.name, art.length, player_pose);
     if (anchors) {
-        // The drawing's own nozzles: a full-thrust flame is as long as its anchor, cruising thrust under half of it.
+        // The drawing's own nozzles, each turned as its bell is: a full-thrust flame is as long as its anchor, cruising
+        // thrust under half of it.
         // Turning fires a steering jet at the nose on one side and at the tail on the other.
         ctx.globalCompositeOperation = 'lighter';
         const flicker = full_fx ? Math.sin(clock*31)*0.08 : 0;

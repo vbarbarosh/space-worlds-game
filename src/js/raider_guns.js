@@ -192,15 +192,15 @@ function raider_barrel_back(enemy, i)
     return (kick*turret_kick(time - gun.shots[i], back)*gun.size)/256;
 }
 
-// The same for each of its barrels, for the hull's drawing (sprite_draw_box); null while all are at rest, and for a raider
-// with no such barrels
+// The same for each of its barrels, as the pose of its hull (sprite_pose_draw); null while all are at rest, and for a
+// raider with no such barrels
 function raider_barrels_back(enemy)
 {
     const {gun} = enemy;
     if (!gun?.hull || (time - gun.last >= raider_barrels[enemy.type].back)) {
         return null;
     }
-    return gun.shots.map((_, i) => raider_barrel_back(enemy, i));
+    return {guns: gun.shots.map((_, i) => raider_barrel_back(enemy, i))};
 }
 
 // A raider's gun over its hull: the turret with all it shows of its firing (turret_draw); of the barrels that are parts

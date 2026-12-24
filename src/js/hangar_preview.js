@@ -1,6 +1,7 @@
 // Hangar previews: each ship card shows its ship alive on a small canvas. The engines idle, the
 // turrets follow the pointer over the card, a press fires the equipped weapon, and holding BOOST (or Shift over the
-// card) lights the engines up. The game's frame loop draws them while the hangar is open, the cards in view only.
+// card) lights the engines up and sets the hull as it flies then. The game's frame loop draws them while the hangar is
+// open, the cards in view only.
 const hangar_previews = new WeakMap();
 const hangar_previews_seen = new IntersectionObserver(function (entries) {
     for (const v of entries) {
@@ -46,7 +47,7 @@ function hangar_preview_state(canvas)
     if (out) {
         return out;
     }
-    out = {ship: ship_catalog.find(v => v.id === canvas.dataset.ship), seen: true, layout: null, aim: 0, pointer: null, firing: false, boost: false, cooldown: 0, time: 0, states: [], shots: []};
+    out = {ship: ship_catalog.find(v => v.id === canvas.dataset.ship), seen: true, layout: null, aim: 0, pointer: null, firing: false, boost: false, cooldown: 0, time: 0, pose: hull_pose_new(), states: [], shots: []};
     hangar_previews.set(canvas, out);
     hangar_previews_seen.observe(canvas);
     canvas.addEventListener('pointermove', function (event) {
@@ -79,16 +80,15 @@ function hangar_preview_state(canvas)
     return out;
 }
 
-// What stays the same from frame to frame while the card keeps its height: the art and its anchors, the ship's box, its
-// mounts and guns (a purchase draws the hangar again, with new cards)
+// What stays the same from frame to frame while the card keeps its height: the art, the ship's box, its mounts and guns (a
+// purchase draws the hangar again, with new cards). Null while the art loads.
 function hangar_preview_layout(preview, h)
 {
     if (preview.layout?.h === h) {
         return preview.layout;
     }
     const art = ship_sprite(preview.ship);
-    const anchors = sprite(art.name) && sprite_anchors(art.name, art.length);
-    if (!anchors) {
+    if (!sprite(art.name)) {
         return null;
     }
     // The ship's box as in the static card: the cruiser fills the height, the smallest ships a bit less
@@ -99,7 +99,6 @@ function hangar_preview_layout(preview, h)
     preview.layout = {
         h,
         art,
-        anchors,
         size,
         k: (size*sprite_span)/(256*art.length),
         mounts: mount_points(preview.ship),
@@ -123,7 +122,7 @@ function hangar_preview_draw(canvas, preview, dt)
     if (!layout) {
         return;
     }
-    const {art, anchors, size, k, mounts, loadout, weapon} = layout;
+    const {art, size, k, mounts, loadout, weapon} = layout;
     const cx = w/2;
     const cy = h/2;
     const boost = preview.boost || (hangar_shift && !!preview.pointer);
@@ -133,6 +132,7 @@ function hangar_preview_draw(canvas, preview, dt)
     preview.aim += clamp(delta, -9*dt, 9*dt);
     preview.cooldown -= dt;
     preview.time += dt;
+    hull_pose_follow(preview.pose, {angle: 0, turbo: boost ? 1 : 0, brake: 0, thrust: boost ? 1 : 0}, dt);
     if (preview.firing && !boost && (preview.cooldown <= 0)) {
         preview.cooldown = Math.max(0.12, weapon.interval);
         preview.volley = (preview.volley || 0) + 1;
@@ -164,13 +164,10 @@ function hangar_preview_draw(canvas, preview, dt)
     draw.translate(cx, cy);
     draw.scale(k, k);
     draw.globalCompositeOperation = 'lighter';
-    sprite_flames(draw, anchors.flames.main, boost ? 1 : 0.4, '#90c9ff', Math.sin(clock*31)*0.08);
+    sprite_flames(draw, sprite_anchors(art.name, art.length, preview.pose).flames.main, boost ? 1 : 0.4, '#90c9ff', Math.sin(clock*31)*0.08);
     draw.globalCompositeOperation = 'source-over';
     draw.restore();
-    const raster = sprite_raster(art.name, null, Math.min(512, 2**Math.ceil(Math.log2(size*ratio))));
-    if (raster) {
-        draw.drawImage(raster, cx - size/2, cy - size/2, size, size);
-    }
+    sprite_draw_box(art.name, null, size, cx, cy, 0, 1, 0, draw, preview.pose);
     draw.save();
     draw.translate(cx, cy);
     draw.scale(k, k);

@@ -86,6 +86,7 @@ function base_reset_run(resume = false)
         since_hit: 8,
         portal_cd: 0,
     };
+    player_pose = hull_pose_new();
     for (const v of [el.intro, el.pause_overlay, el.upgrade_overlay, el.inventory_overlay, el.result_overlay, el.bossbar]) {
         set_hidden(v, true);
     }

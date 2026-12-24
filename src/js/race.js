@@ -343,6 +343,7 @@ function race_update(dt)
     }
     if (race.phase !== 'idle') {
         race_fade(dt);
+        race_rivals_pose(dt);
     }
     if (race.phase === 'done') {
         race_after_update(dt);
@@ -508,6 +509,7 @@ function race_rival_make(def, slot, angle, level)
     const k = def.skill;
     const length = sprite_sizes.ships[def.hull.replace(/^ship-/, '')] || 60;
     const hp = Math.round(120 + 25*world_tier(id));
+    const pose = hull_pose_new();
     return {
         you: false,
         rival: true,
@@ -539,6 +541,7 @@ function race_rival_make(def, slot, angle, level)
         caution: 0.95 - 0.35*k,
         boost: 2 + 0.8*k,
         burst: 1.5 + 2.5*k,
+        speed_before: 0,
         turbo: 0,
         turbo_cd: 2,
         delay: 0.55 - 0.4*k + rand(0, 0.15),
@@ -552,10 +555,10 @@ function race_rival_make(def, slot, angle, level)
         from: {x: slot.x, y: slot.y},
         aim: {x: slot.x, y: slot.y},
         // its name under it with its place, and its drawing as render_surface_ship takes it (white while hit), made
-        // once rather than every frame
+        // once rather than every frame, with the pose of its hull in both
         tag: race_short_name(def.name),
-        drawing: {color: def.color, enemy: true, sprite: {name: def.hull, length}},
-        drawing_hit: {color: '#e5faff', enemy: true, sprite: {name: def.hull, length}},
+        drawing: {color: def.color, enemy: true, sprite: {name: def.hull, length}, pose},
+        drawing_hit: {color: '#e5faff', enemy: true, sprite: {name: def.hull, length}, pose},
     };
 }
 
@@ -687,6 +690,25 @@ function race_idle(dt)
         v.vx = 0;
         v.vy = 0;
         v.angle = turn_toward(v.angle, race.course.start.angle, dt*2);
+    }
+}
+
+// The rivals' hulls as they fly, off the track or on it (hull_pose.js): each follows what its ship did since the last frame
+function race_rivals_pose(dt)
+{
+    for (const v of race.racers) {
+        if (v.you || v.out) {
+            continue;
+        }
+        const speed = Math.sqrt(v.vx*v.vx + v.vy*v.vy);
+        const slowing = (v.speed_before - speed)/Math.max(0.001, dt);
+        v.speed_before = speed;
+        hull_pose_follow(v.drawing.pose, {
+            angle: v.angle,
+            turbo: (v.turbo > 0) ? 1 : 0,
+            brake: clamp(slowing/v.thrust, 0, 1),
+            thrust: clamp(speed/v.pace, 0, 1),
+        }, dt);
     }
 }
 
@@ -971,6 +993,7 @@ function race_rival_update(v, dt)
     const brake = Math.sqrt(corner*corner + 2*v.thrust*0.7*Math.max(0, ring_d - race.course.r*0.5));
     race_rival_turbo(v, off, brake, dt);
     const top = Math.min(v.pace*((v.turbo > 0) ? v.boost : 1), brake)*(0.2 + 0.8*Math.max(0, Math.cos(off)))*((v.recover > 0) ? 0.7 : 1);
+
     const ax = Math.cos(v.angle)*top - v.vx;
     const ay = Math.sin(v.angle)*top - v.vy;
     const delta = Math.sqrt(ax*ax + ay*ay);
@@ -1808,7 +1831,7 @@ function race_render_rivals()
             continue;
         }
         race_rival_plume(v);
-        render_surface_ship(v.x, v.y, v.angle, v.alpha, false, (v.flash > 0) ? v.drawing_hit : v.drawing);
+        render_surface_ship(v.x, v.y, v.angle, v.alpha, null, (v.flash > 0) ? v.drawing_hit : v.drawing);
         ctx.save();
         ctx.globalAlpha = v.alpha;
         const y = v.y + v.length*0.55 + 16/zoom;

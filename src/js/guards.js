@@ -614,7 +614,7 @@ function guards_render()
         if (!in_view(g, guard_length + 60)) {
             continue;
         }
-        render_surface_ship(g.x, g.y, g.angle, 1, false, (g.flash > 0) ? g.drawing_hit : g.drawing);
+        render_surface_ship(g.x, g.y, g.angle, 1, null, (g.flash > 0) ? g.drawing_hit : g.drawing);
         const lit = (time - g.fired)/explosion_durations.flash;
         if ((lit >= 0) && (lit < 1)) {
             const {x, y} = guard_muzzle(g);

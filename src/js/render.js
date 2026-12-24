@@ -248,7 +248,7 @@ function render()
     ctx.globalCompositeOperation = 'lighter';
     for (const v of trail) {
         if (in_view(v, 50)) {
-            ship(v.x, v.y, v.angle, (v.life/v.total)*0.18, true);
+            ship(v.x, v.y, v.angle, (v.life/v.total)*0.18, v);
         }
     }
     for (const ring of rings) {

@@ -28,19 +28,19 @@ function render_hull_light()
             for (let j = 0; j < enemies.length; ++j) {
                 const enemy = enemies[j];
                 if (enemy.hp > 0) {
-                    hull_light_ship(enemy, v, reach, light, enemy_sprite(enemy), enemy.color || pink, raider_draw_angle(enemy));
+                    hull_light_ship(enemy, v, reach, light, enemy_sprite(enemy), enemy.color || pink, raider_draw_angle(enemy), false);
                 }
             }
             if ((state !== 'dead') && !teleport_active()) {
-                hull_light_ship(player, v, reach, light, ship_sprite(current_ship()), null, player.angle);
+                hull_light_ship(player, v, reach, light, ship_sprite(current_ship()), null, player.angle, player_pose_turbo());
             }
         }
     }
     ctx.restore();
 }
 
-// One hull lit by a blast `reach` wide: its drawing in the blast's warm colour, added over it
-function hull_light_ship(target, blast, reach, light, art, color, angle)
+// One hull lit by a blast `reach` wide: its drawing in the blast's warm colour, added over it; turbo: its wings are swept
+function hull_light_ship(target, blast, reach, light, art, color, angle, turbo)
 {
     const d = Math.hypot(target.x - blast.x, target.y - blast.y);
     if (d >= reach) {
@@ -51,7 +51,7 @@ function hull_light_ship(target, blast, reach, light, art, color, angle)
         return;
     }
     const size = (art.length*256)/sprite_span;
-    const raster = sprite_raster(art.name, color, sprite_raster_px(s, size, ctx.getTransform()));
+    const raster = sprite_hull_raster(art.name, color, sprite_raster_px(s, size, ctx.getTransform()), turbo);
     if (!raster) {
         return;
     }

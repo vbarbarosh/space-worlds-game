@@ -1,0 +1,90 @@
+# Hulls: the parts that move
+
+One of your six ships is one drawing, `src/sprites/3d/ship-<id>.svg`: a hull
+and the parts that move on it. The game moves them with the flight: wings
+sweep back at turbo, an aileron opens on the inside of a turn, air brakes open
+as the ship slows, the engines' bells swing and their flames with them. This
+page says what each part does and how its drawing says so, for whoever draws
+the next hull. The guns that stand on it are told in [guns.md](guns.md).
+
+## What a player sees
+
+| Ship | At turbo | In a turn | Braking | Besides |
+|---|---|---|---|---|
+| Scout | the wings sweep back 18 degrees, the tail fins tuck in | the aileron on the inside opens, the fins are rudders | both ailerons and both fins open, the wings come forward | |
+| Interceptor | the outer wings sweep back 24 degrees, the fins tuck in | as the scout | as the scout | |
+| Courier | the pods' caps slide ahead, off the glowing intakes under them; the winglets go in | the winglet on the inside comes out | both winglets come out | |
+| Miner | | | | the drill turns, fast for a moment after a shot of yours broke ore; a lump of ore lies in the open hold for each sixth of it that is full |
+| Gunship | | the flap on the inside opens, the armour panel there slides half off its bay | both flaps open, both panels slide off | |
+| Cruiser | the wing blocks draw in, the stern planes tuck in | the block and its flap on the inside go out, the stern planes are rudders | both blocks go out, both flaps open | a radar turns on the stern deck |
+
+On all six the bells swing in a turn, so that the flame throws the tail round,
+and reach out under thrust; the vents over the engines light up at turbo; and
+the lamps flash, twice in a row, red and green together, blue in between.
+
+A ship let run on with no key opens its air brakes as well, part of the way,
+as far as it is fast. Parts take a fifth to half a second to move, so a tap of
+a key is a twitch and a long turn holds them open. In the arcade there is no
+hold, and the miner is drawn full.
+
+What you bought goes with the part it is bolted to: an armour plate on a wing
+sweeps back with it, a booster swings with its bell. A race's rivals fly the
+same hulls and move the same parts.
+
+It is only seen: how a ship flies, where it is hit and where its guns stand do
+not change. With Effects off the parts move all the same; the lamps do not
+flash.
+
+## The file
+
+- Canvas `viewBox="0 0 256 256"`, nose up. Units below are those of the
+  canvas: a scout is drawn a fifth of a game unit to one of them, the cruiser
+  half, so a part that moves by 2 units is seen on the large hulls only. Turn
+  a small part by 10 degrees and more.
+- The file as it stands is the ship at rest: wings out, brakes shut, vents
+  dark. The depot and the shop's cards show it so. What is not to be seen at
+  rest (the lit vents, the drill's other steps) has `display="none"`.
+- A moving part is a top-level group of its own, named by its kind and a
+  number: `wing-1` on the left, `wing-2` on the right. Before the group `hull`
+  in the file it is drawn under the body, so its root is hidden as it turns;
+  after it, over the body. What a part uncovers is drawn on the body or on the
+  wing: a dark slot under an aileron, a bay under a panel.
+- The group carries the outline's stroke itself, as the groups `hull` and
+  `lamps` do: nothing outside it is seen by it.
+
+What a part does is in its attributes:
+
+| Attribute | What it says | For instance |
+|---|---|---|
+| `data-hinge` | the point it turns about | `112 132` |
+| `data-turbo`, `data-left`, `data-right`, `data-brake`, `data-thrust` | how it stands in that state: degrees clockwise, then its shift right and down | `-18`, `0 -6 7` |
+| `data-on` | the part it sits on and goes with: an aileron on its wing. A flame's line, an armour line, a module or a side thruster in `anchors` takes it too | `wing-1` |
+| `data-glow` | it does not move, it lights up with that state | `turbo` |
+| `data-spin` | it turns all the time, so many turns a minute | `24` |
+
+States add up: at turbo in a right turn a wing stands at the sum of the two. A
+turn's state is 1 at 2.4 radians a second, a slower turn opens a part less.
+
+| Group | What it is |
+|---|---|
+| `wing`, `fin`, `flap`, `cowl`, `panel`, `nozzle` | plates and bells that turn or slide; the names differ only for the reader |
+| `vent-1` | slits with light in them, over the dark ones of the body |
+| `dish-1` | a radar |
+| `ore-1` to `ore-6` | a lump for each sixth of the hold |
+| `drill-1` to `drill-4` | the drill's flutes in four steps of a quarter of their pitch, one shown at a time |
+
+## Where it lives
+
+- `src/js/hull_pose.js`: how far your ship is in each state (`player_pose`),
+  how fast it gets there (`hull_pose_rates`), the drill, the lamps' flashes.
+- `src/js/sprites.js`: `sprite_part_names`, the groups that are parts;
+  `sprite_part_moves` reads the attributes; `sprite_part_place` says where a
+  part stands in a pose, `sprite_pose_draw` draws them all; `sprite_anchors`
+  gives the nozzles and points where their parts have taken them;
+  `sprite_hull_raster` is the whole hull as one picture, at rest or swept, for
+  its trail, its wreck and the light of a blast on it.
+- `src/js/ship_parts.js`: what you bought, on its part. `src/js/engine.js`:
+  the flames. `src/js/hangar_preview.js`: the hangar's cards, which move their
+  parts at BOOST. `src/js/race.js`: `race_rivals_pose`, the rivals'.
+- `bin/play-check hull-moves` flies all six and checks the above. To look:
+  `build/dev.html?world=haven&ship=interceptor`.

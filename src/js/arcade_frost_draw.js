@@ -927,7 +927,7 @@ function frost_copies_draw()
     const art = ship_sprite(current_ship());
     const size = art.length*256/sprite_span*1.12;
     const form = sprite(art.name);
-    const raster = form && sprite_raster(art.name, null, sprite_raster_px(form, size, ctx.getTransform()));
+    const raster = form && sprite_hull_raster(art.name, null, sprite_raster_px(form, size, ctx.getTransform()), player_pose_turbo());
     for (const v of m.copies) {
         if ((v.up <= 0) || !in_view(v, 80)) {
             continue;

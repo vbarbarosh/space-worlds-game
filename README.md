@@ -355,7 +355,8 @@ for the dev page.
     src/sprites/     drawings (SVG): ships in 3d/ (the shaded set), weapons, pickups, worlds/<world>; a
                      `<!-- svgs sprites as sprite_svgs -->` line packs them
                      into the page; a gun's barrels, lights and glow are layers the game
-                     moves (docs/designer/guns.md)
+                     moves (docs/designer/guns.md), and so are a hull's wings, brakes and
+                     bells (docs/designer/hulls.md)
     src/dev.html     what the dev page adds into the slots of src/index.html
     src/js/dev/      the dev panel: time, cheats, scenario, one file per tab
     src/agent.html   what the agent's page adds: storage of its own, the captain hook

@@ -22,7 +22,8 @@ function ship_parts_loadout(levels = upgrades)
     };
 }
 
-// The parts of a ship with a loadout: [{sprite, x, y, size, rot}] on the 256 canvas, in draw order
+// The parts of a ship with a loadout: [{sprite, x, y, size, rot, on}] on the 256 canvas, in draw order; `on` is the moving
+// part of the hull that one sits on and goes with
 function ship_parts_layout(ship_id, loadout)
 {
     const text = sprite_svgs['3d']?.[`ship-${ship_id}`] || '';
@@ -31,18 +32,18 @@ function ship_parts_layout(ship_id, loadout)
     const out = [];
     if (loadout.cooling && a['module-2']) {
         const m = a['module-2'];
-        out.push({sprite: 'radiator', x: m.x, y: m.y, size: ((m.r*64)/18)*1.1, rot: 0});
+        out.push({sprite: 'radiator', x: m.x, y: m.y, size: ((m.r*64)/18)*1.1, rot: 0, on: m.on});
     }
     for (const id of ids.filter(v => v.startsWith('flame-main-'))) {
         if (loadout.turbo) {
             const f = a[id];
-            out.push(ship_parts_pinned(`booster-${loadout.turbo}`, f.x1, f.y1, f.x2 - f.x1, f.y2 - f.y1, f.w*3.2));
+            out.push({...ship_parts_pinned(`booster-${loadout.turbo}`, f.x1, f.y1, f.x2 - f.x1, f.y2 - f.y1, f.w*3.2), on: f.on});
         }
     }
     for (const id of ids.filter(v => v.startsWith('flame-side-'))) {
         if (loadout.evasive) {
             const f = a[id];
-            out.push(ship_parts_pinned(`rcs-${loadout.evasive}`, f.x1, f.y1, f.x2 - f.x1, f.y2 - f.y1, f.w*3.4));
+            out.push({...ship_parts_pinned(`rcs-${loadout.evasive}`, f.x1, f.y1, f.x2 - f.x1, f.y2 - f.y1, f.w*3.4), on: f.on});
         }
     }
     for (let i = 1; i <= Math.min(6, loadout.armor*2); ++i) {
@@ -50,17 +51,17 @@ function ship_parts_layout(ship_id, loadout)
         if (p) {
             const dx = p.x2 - p.x1;
             const dy = p.y2 - p.y1;
-            out.push({sprite: `plate-${loadout.armor}`, x: (p.x1 + p.x2)/2, y: (p.y1 + p.y2)/2, size: Math.hypot(dx, dy), rot: Math.atan2(dx, -dy)});
+            out.push({sprite: `plate-${loadout.armor}`, x: (p.x1 + p.x2)/2, y: (p.y1 + p.y2)/2, size: Math.hypot(dx, dy), rot: Math.atan2(dx, -dy), on: p.on});
         }
     }
     if (loadout.magnet && a['module-1']) {
         const m = a['module-1'];
         const stage = (loadout.magnet <= 2) ? 1 : (loadout.magnet <= 5) ? 2 : 3;
-        out.push({sprite: `magnet-${stage}`, x: m.x, y: m.y, size: (m.r*64)/18, rot: 0});
+        out.push({sprite: `magnet-${stage}`, x: m.x, y: m.y, size: (m.r*64)/18, rot: 0, on: m.on});
     }
     if (loadout.reactor && a['module-2']) {
         const m = a['module-2'];
-        out.push({sprite: `reactor-${loadout.reactor}`, x: m.x, y: m.y, size: (m.r*64)/18, rot: 0});
+        out.push({sprite: `reactor-${loadout.reactor}`, x: m.x, y: m.y, size: (m.r*64)/18, rot: 0, on: m.on});
     }
     if (loadout.prism && a.nose) {
         out.push({sprite: 'prism', x: a.nose.x, y: a.nose.y - a.nose.r*0.6, size: a.nose.r*6.4, rot: 0});
@@ -83,15 +84,15 @@ function ship_parts_layout(ship_id, loadout)
     return out;
 }
 
-// The drawing's anchors: lines (x1, y1, x2, y2, width) and circles (x, y, r) by id
+// The drawing's anchors: lines (x1, y1, x2, y2, width) and circles (x, y, r) by id, each with the part it sits on
 function ship_parts_anchors(text)
 {
     const out = {};
-    for (const m of text.matchAll(/<line id="([\w-]+)" x1="([-\d.]+)" y1="([-\d.]+)" x2="([-\d.]+)" y2="([-\d.]+)"[^>]*stroke-width="([\d.]+)"/g)) {
-        out[m[1]] = {x1: Number(m[2]), y1: Number(m[3]), x2: Number(m[4]), y2: Number(m[5]), w: Number(m[6])};
+    for (const m of text.matchAll(/<line id="([\w-]+)"(?: data-on="([\w-]+)")? x1="([-\d.]+)" y1="([-\d.]+)" x2="([-\d.]+)" y2="([-\d.]+)"[^>]*stroke-width="([\d.]+)"/g)) {
+        out[m[1]] = {on: m[2], x1: Number(m[3]), y1: Number(m[4]), x2: Number(m[5]), y2: Number(m[6]), w: Number(m[7])};
     }
-    for (const m of text.matchAll(/<circle id="([\w-]+)" cx="([-\d.]+)" cy="([-\d.]+)" r="([\d.]+)"/g)) {
-        out[m[1]] = {x: Number(m[2]), y: Number(m[3]), r: Number(m[4])};
+    for (const m of text.matchAll(/<circle id="([\w-]+)"(?: data-on="([\w-]+)")? cx="([-\d.]+)" cy="([-\d.]+)" r="([\d.]+)"/g)) {
+        out[m[1]] = {on: m[2], x: Number(m[3]), y: Number(m[4]), r: Number(m[5])};
     }
     return out;
 }
@@ -116,22 +117,32 @@ function ship_parts_player()
     return ship_parts_cache.ops;
 }
 
-// Over the player's hull (drawn `length` long at x, y, angle): its parts; the shield bubble fades with the charge
-function ship_parts_draw(length, x, y, angle, alpha)
+// Over the player's hull (drawn `length` long at x, y, angle, in its pose): its parts, each where the part of the hull it
+// sits on has taken it; the shield bubble fades with the charge
+function ship_parts_draw(length, x, y, angle, alpha, pose)
 {
     const ops = ship_parts_player();
     if (!ops.length) {
         return;
     }
-    const unit = ((length*256)/sprite_span)/256;
+    const size = (length*256)/sprite_span;
+    const hull = sprite(ship_sprite(current_ship()).name);
     ctx.save();
     ctx.translate(x, y);
-    // the drawing's nose points up; the ship's points along angle
-    ctx.rotate(angle + Math.PI/2);
-    ctx.scale(unit, unit);
+    ctx.rotate(angle);
     for (const v of ops) {
         const k = v.shield ? clamp(player.shield/Math.max(1, shield_max()), 0.25, 1) : 1;
+        const part = v.on ? hull.parts.find(vv => vv.id === v.on) : null;
+        ctx.save();
+        if (part) {
+            const p = sprite_part_place(hull, part, pose);
+            ctx.transform(p.cos, p.sin, -p.sin, p.cos, p.x*size, p.y*size);
+        }
+        // the drawing's nose points up; the ship's points along angle
+        ctx.rotate(Math.PI/2);
+        ctx.scale(size/256, size/256);
         sprite_draw_box(`parts/3d/${v.sprite}`, null, v.size, v.x - 128, v.y - 128, v.rot, alpha*k);
+        ctx.restore();
     }
     ctx.restore();
 }

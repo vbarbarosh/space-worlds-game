@@ -44,6 +44,24 @@
 <radialGradient id="lamp-cyan" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ecfdff"/><stop offset="0.35" stop-color="#52d9ff"/><stop offset="1" stop-color="#52d9ff" stop-opacity="0"/></radialGradient>
 <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
 </defs>
+<!-- an engine's bell, its collar under the housing -->
+<g id="nozzle-1" data-hinge="99.2 229" data-left="11" data-right="-11" data-thrust="0 0 1.6" data-turbo="0 0 1.4" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M91.52 226 L106.88 226 L108.032 234.5 L90.368 234.5 Z" fill="url(#gun)" stroke-width="2"/>
+<path d="M89.6 233 L108.8 233 L106.8 241.8 L91.6 241.8 Z" fill="url(#bell)" stroke-width="2.6"/>
+<ellipse cx="99.2" cy="239.4" rx="6.6" ry="2.5" fill="url(#nozzle)" stroke="none"/>
+</g>
+<!-- an engine's bell, its collar under the housing -->
+<g id="nozzle-2" data-hinge="128 229" data-left="11" data-right="-11" data-thrust="0 0 1.6" data-turbo="0 0 1.4" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M120.32 226 L135.68 226 L136.832 234.5 L119.168 234.5 Z" fill="url(#gun)" stroke-width="2"/>
+<path d="M118.4 233 L137.6 233 L135.6 241.8 L120.4 241.8 Z" fill="url(#bell)" stroke-width="2.6"/>
+<ellipse cx="128" cy="239.4" rx="6.6" ry="2.5" fill="url(#nozzle)" stroke="none"/>
+</g>
+<!-- an engine's bell, its collar under the housing -->
+<g id="nozzle-3" data-hinge="156.8 229" data-left="11" data-right="-11" data-thrust="0 0 1.6" data-turbo="0 0 1.4" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M149.12 226 L164.48 226 L165.632 234.5 L147.968 234.5 Z" fill="url(#gun)" stroke-width="2"/>
+<path d="M147.2 233 L166.4 233 L164.4 241.8 L149.2 241.8 Z" fill="url(#bell)" stroke-width="2.6"/>
+<ellipse cx="156.8" cy="239.4" rx="6.6" ry="2.5" fill="url(#nozzle)" stroke="none"/>
+</g>
 <g id="hull" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
 <!-- the hull: one armoured plate from nose to tail -->
 <path d="M128 14 L164 52.4 L173.6 114.8 L236 160.4 L236 206 L176 215.6 L164 232.4 L92 232.4 L80 215.6 L20 206 L20 160.4 L82.4 114.8 L92 52.4 Z" fill="url(#deck)"/>
@@ -61,11 +79,11 @@
 <path d="M44 148.5 L44 204 M30 180 L44 180 M212 148.5 L212 204 M226 180 L212 180" fill="none" stroke="#3b4652" stroke-width="1.5"/>
 <path d="M45.5 149 L45.5 171" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="1"/>
 <g fill="#3b4652" stroke="none"><circle cx="34" cy="164" r="1.3"/><circle cx="40" cy="159.6" r="1.3"/><circle cx="34" cy="175" r="1.3"/><circle cx="34" cy="186" r="1.3"/><circle cx="52" cy="201.5" r="1.3"/><circle cx="70" cy="203.5" r="1.3"/><circle cx="222" cy="164" r="1.3"/><circle cx="216" cy="159.6" r="1.3"/><circle cx="222" cy="175" r="1.3"/><circle cx="222" cy="186" r="1.3"/><circle cx="204" cy="201.5" r="1.3"/><circle cx="186" cy="203.5" r="1.3"/></g>
-<!-- flaps on the trailing edges -->
-<path d="M48 203.48 L78 208.08 L79.2 215.472 L48 210.48 Z" fill="url(#flapL)" stroke-width="2"/>
-<path d="M208 203.48 L178 208.08 L176.8 215.472 L208 210.48 Z" fill="url(#flapR)" stroke-width="2"/>
-<path d="M63 206.68 L63 212.08 M193 206.68 L193 212.08" fill="none" stroke="#10151c" stroke-width="1.6"/>
-<path d="M49.5 205.22 L77 209.42" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.2"/>
+<!-- what opens: a slot under each flap, a bay with its ribs and coils under each armour panel -->
+<path d="M49 205.2 L77 209.5 L78 213.8 L49 209.2 Z M207 205.2 L179 209.5 L178 213.8 L207 209.2 Z" fill="#141920" stroke="none"/>
+<path d="M46 173.6 L88 145 L94.4 194.4 L46 194.4 Z M210 173.6 L168 145 L161.6 194.4 L210 194.4 Z" fill="#141920" stroke="none"/>
+<path d="M55 169 L55 194 M66 161.500 L66 194 M77 154 L77 194 M201 169 L201 194 M190 161.500 L190 194 M179 154 L179 194" fill="none" stroke="#6c7884" stroke-width="1.6"/>
+<path d="M48 188 L92 188 M208 188 L164 188" fill="none" stroke="#ff8a3a" stroke-width="1.8"/>
 <!-- service hatches on the aft flanks -->
 <path d="M87 201.5 L102 201.5 L102 214.5 L89 214.5 Z" fill="#c5ccd5" stroke-width="1.8"/>
 <path d="M169 201.5 L154 201.5 L154 214.5 L167 214.5 Z" fill="#8f9aa7" stroke-width="1.8"/>
@@ -127,18 +145,12 @@
 <path d="M87.7 221 L110.7 221 L109.8 233 L88.6 233 Z" fill="url(#gun)" stroke-width="2.6"/>
 <path d="M88.2 225 L110.2 225 M88.4 229 L110 229" fill="none" stroke="#10151c" stroke-width="1.6"/>
 <path d="M89.7 222.8 L108.7 222.8" fill="none" stroke="#ffffff" stroke-opacity="0.3" stroke-width="1.1"/>
-<path d="M89.6 233 L108.8 233 L106.8 241.8 L91.6 241.8 Z" fill="url(#bell)" stroke-width="2.6"/>
-<ellipse cx="99.2" cy="239.4" rx="6.6" ry="2.5" fill="url(#nozzle)" stroke="none"/>
 <path d="M116.5 221 L139.5 221 L138.6 233 L117.4 233 Z" fill="url(#gun)" stroke-width="2.6"/>
 <path d="M117 225 L139 225 M117.2 229 L138.8 229" fill="none" stroke="#10151c" stroke-width="1.6"/>
 <path d="M118.5 222.8 L137.5 222.8" fill="none" stroke="#ffffff" stroke-opacity="0.3" stroke-width="1.1"/>
-<path d="M118.4 233 L137.6 233 L135.6 241.8 L120.4 241.8 Z" fill="url(#bell)" stroke-width="2.6"/>
-<ellipse cx="128" cy="239.4" rx="6.6" ry="2.5" fill="url(#nozzle)" stroke="none"/>
 <path d="M145.3 221 L168.3 221 L167.4 233 L146.2 233 Z" fill="url(#gun)" stroke-width="2.6"/>
 <path d="M145.8 225 L167.8 225 M146 229 L167.6 229" fill="none" stroke="#10151c" stroke-width="1.6"/>
 <path d="M147.3 222.8 L166.3 222.8" fill="none" stroke="#ffffff" stroke-opacity="0.3" stroke-width="1.1"/>
-<path d="M147.2 233 L166.4 233 L164.4 241.8 L149.2 241.8 Z" fill="url(#bell)" stroke-width="2.6"/>
-<ellipse cx="156.8" cy="239.4" rx="6.6" ry="2.5" fill="url(#nozzle)" stroke="none"/>
 <!-- wingtip pods with the side thrusters -->
 <path d="M20 153.5 L26.5 152 Q30 152.5 30 156.5 L30 207 Q30 210.8 26.5 210.8 L20 209.5 Z" fill="url(#flapL)" stroke-width="2.6"/>
 <path d="M236 153.5 L229.5 152 Q226 152.5 226 156.5 L226 207 Q226 210.8 229.5 210.8 L236 209.5 Z" fill="url(#flapR)" stroke-width="2.6"/>
@@ -149,10 +161,6 @@
 </g>
 <g id="accent" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round">
 <!-- the armour panels on the wings, the nose cap -->
-<path d="M44 172.4 L89.6 141.2 L96.8 196.4 L44 196.4 Z" fill="url(#accent-fill)" stroke-width="2.8"/>
-<path d="M212 172.4 L166.4 141.2 L159.2 196.4 L212 196.4 Z" fill="url(#accent-fill)" stroke-width="2.8"/>
-<path d="M47 173.8 L87 146.5" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="1.5"/>
-<g fill="#3b4652" stroke="none"><circle cx="48.5" cy="175.5" r="1.5"/><circle cx="48.5" cy="192" r="1.5"/><circle cx="86.6" cy="148.6" r="1.5"/><circle cx="92" cy="192" r="1.5"/><circle cx="207.5" cy="175.5" r="1.5"/><circle cx="207.5" cy="192" r="1.5"/><circle cx="169.4" cy="148.6" r="1.5"/><circle cx="164" cy="192" r="1.5"/></g>
 <path d="M128 14 L142.4 29.6 L113.6 29.6 Z" fill="url(#accent-fill)" stroke-width="2.8"/>
 <path d="M127 18.5 L118.5 27.6" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="1.4"/>
 </g>
@@ -163,7 +171,34 @@
 <circle cx="38.5" cy="203.6" r="4" fill="url(#lamp-cyan)"/>
 <circle cx="217.5" cy="203.6" r="4" fill="url(#lamp-cyan)"/>
 </g>
-<g id="anchors"><line id="flame-main-1" x1="99.2" y1="242" x2="99.2" y2="278" stroke="#ff0000" stroke-width="19.2" /><line id="flame-main-2" x1="128" y1="242" x2="128" y2="278" stroke="#ff0000" stroke-width="19.2" /><line id="flame-main-3" x1="156.8" y1="242" x2="156.8" y2="278" stroke="#ff0000" stroke-width="19.2" /><line id="flame-reverse-1" x1="98" y1="50" x2="98" y2="26" stroke="#ff0000" stroke-width="8.4" /><line id="flame-reverse-2" x1="158" y1="50" x2="158" y2="26" stroke="#ff0000" stroke-width="8.4" /><line id="flame-side-1" x1="83.6" y1="105.2" x2="62" y2="105.2" stroke="#ff0000" stroke-width="7.2" /><line id="flame-side-2" x1="172.4" y1="105.2" x2="194" y2="105.2" stroke="#ff0000" stroke-width="7.2" /><line id="flame-side-3" x1="20" y1="184.4" x2="-1.6" y2="184.4" stroke="#ff0000" stroke-width="7.2" /><line id="flame-side-4" x1="236" y1="184.4" x2="257.6" y2="184.4" stroke="#ff0000" stroke-width="7.2" />
+<!-- the left flap on the trailing edge: opens on the inside of a turn, both open at braking -->
+<g id="flap-1" data-hinge="77 210" data-left="-13" data-brake="-19" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M48 203.48 L78 208.08 L79.2 215.472 L48 210.48 Z" fill="url(#flapL)" stroke-width="2"/>
+<path d="M63 206.68 L63 212.08" fill="none" stroke="#10151c" stroke-width="1.6"/>
+<path d="M49.5 205.22 L77 209.42" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.2"/>
+</g>
+<!-- the right flap on the trailing edge: opens on the inside of a turn, both open at braking -->
+<g id="flap-2" data-hinge="179 210" data-right="13" data-brake="19" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M208 203.48 L178 208.08 L176.8 215.472 L208 210.48 Z" fill="url(#flapR)" stroke-width="2"/>
+<path d="M193 206.68 L193 212.08" fill="none" stroke="#10151c" stroke-width="1.6"/>
+</g>
+<!-- the armour panel on the left wing: an air brake, it slides off its bay at braking, half of that on the inside of a turn -->
+<g id="panel-1" data-left="0 -3 3" data-brake="0 -6 7" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M44 172.4 L89.6 141.2 L96.8 196.4 L44 196.4 Z" fill="url(#accent-fill)" stroke-width="2.8" stroke-linecap="butt"/>
+<path d="M47 173.8 L87 146.5" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="1.5" stroke-linecap="butt"/>
+<g fill="#3b4652" stroke="none"><circle cx="48.5" cy="175.5" r="1.5"/><circle cx="48.5" cy="192" r="1.5"/><circle cx="86.6" cy="148.6" r="1.5"/><circle cx="92" cy="192" r="1.5"/></g>
+</g>
+<!-- the armour panel on the right wing: an air brake, it slides off its bay at braking, half of that on the inside of a turn -->
+<g id="panel-2" data-right="0 3 3" data-brake="0 6 7" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M212 172.4 L166.4 141.2 L159.2 196.4 L212 196.4 Z" fill="url(#accent-fill)" stroke-width="2.8" stroke-linecap="butt"/>
+<g fill="#3b4652" stroke="none"><circle cx="207.5" cy="175.5" r="1.5"/><circle cx="207.5" cy="192" r="1.5"/><circle cx="169.4" cy="148.6" r="1.5"/><circle cx="164" cy="192" r="1.5"/></g>
+</g>
+<!-- the vent slits over the engines, lit at turbo -->
+<g id="vent-1" data-glow="turbo" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" display="none">
+<path d="M111.5 199.5 L144.5 199.5 M111.5 206.5 L144.5 206.5 M111.5 213.5 L144.5 213.5" fill="none" stroke="#ff8a3a" stroke-opacity="0.4" stroke-width="6.24"/>
+<path d="M111.5 199.5 L144.5 199.5 M111.5 206.5 L144.5 206.5 M111.5 213.5 L144.5 213.5" fill="none" stroke="#ffd9a0" stroke-width="2.08"/>
+</g>
+<g id="anchors"><line id="flame-main-1" data-on="nozzle-1" x1="99.2" y1="242" x2="99.2" y2="278" stroke="#ff0000" stroke-width="19.2" /><line id="flame-main-2" data-on="nozzle-2" x1="128" y1="242" x2="128" y2="278" stroke="#ff0000" stroke-width="19.2" /><line id="flame-main-3" data-on="nozzle-3" x1="156.8" y1="242" x2="156.8" y2="278" stroke="#ff0000" stroke-width="19.2" /><line id="flame-reverse-1" x1="98" y1="50" x2="98" y2="26" stroke="#ff0000" stroke-width="8.4" /><line id="flame-reverse-2" x1="158" y1="50" x2="158" y2="26" stroke="#ff0000" stroke-width="8.4" /><line id="flame-side-1" x1="83.6" y1="105.2" x2="62" y2="105.2" stroke="#ff0000" stroke-width="7.2" /><line id="flame-side-2" x1="172.4" y1="105.2" x2="194" y2="105.2" stroke="#ff0000" stroke-width="7.2" /><line id="flame-side-3" x1="20" y1="184.4" x2="-1.6" y2="184.4" stroke="#ff0000" stroke-width="7.2" /><line id="flame-side-4" x1="236" y1="184.4" x2="257.6" y2="184.4" stroke="#ff0000" stroke-width="7.2" />
 <circle id="turret-medium-1" cx="79" cy="80" r="6" fill="#0000ff"/>
 <circle id="turret-medium-2" cx="177" cy="80" r="6" fill="#0000ff"/>
 <circle id="turret-heavy-1" cx="128" cy="150" r="6" fill="#0000ff"/>

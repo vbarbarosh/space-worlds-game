@@ -1786,6 +1786,92 @@ const cases = [
         },
     },
     {
+        name: 'hull-moves',
+        about: 'each of your six ships as it is drawn in flight: at rest as its file shows it; turbo, a turn either way, the brakes and a ship let run on, by keys, each set what its drawing says and let it go again; the flame swings to the inside of a turn; what you bought stays on the part it is bolted to; the hold shows its ore and the drill runs fast on a rock; the trail and the wreck at turbo have the wings swept; the lamps flash, not with Effects off; a race\'s rivals and the hangar\'s cards move their parts too',
+        page: 'dev',
+        query: 'world=haven&screen=flight',
+        run: async function ({page, t}) {
+            const out = [];
+            // the drawings' rasters load on their own time: asked for until they are there, then the ships are flown
+            for (let i = 0; (i < 60) && !(await t(`(${page_hull_moves})(true)`)); ++i) {
+                await page.waitForTimeout(100);
+            }
+            const {ships, hold, drill, lamps, card} = await t(`(${page_hull_moves})(false)`);
+            for (const v of ships) {
+                const {id, flown} = v;
+                if (!(v.rest < 0.015)) {
+                    out.push(`${id}: at rest its parts differ from its drawing in ${(v.rest*100).toFixed(1)}% of the hull`);
+                }
+                for (const [state, {moves, changed}] of Object.entries(v.states)) {
+                    if (moves && !(changed > 0.01)) {
+                        out.push(`${id}: ${state}: its drawing has parts for it, and ${(changed*100).toFixed(1)}% of the hull changed`);
+                    }
+                    if (!moves && (changed > 0.001)) {
+                        out.push(`${id}: ${state}: its drawing has no part for it, and ${(changed*100).toFixed(1)}% of the hull changed`);
+                    }
+                }
+                if (!v.states.turbo.moves || !v.states.left.moves || !v.states.right.moves) {
+                    out.push(`${id}: its drawing says nothing of turbo or of a turn`);
+                }
+                if (!(flown.turbo > 0.9) || (flown.turbo_after > 0.1)) {
+                    out.push(`${id}: at turbo its pose is at ${flown.turbo.toFixed(2)} of it, a second later at ${flown.turbo_after.toFixed(2)}`);
+                }
+                for (const [side, other] of [['left', 'right'], ['right', 'left']]) {
+                    const turn = flown[side];
+                    if (!(turn[side] > 0.4) || (turn[other] > 0.05)) {
+                        out.push(`${id}: turned ${side} by keys, its pose is ${turn.left.toFixed(2)} left, ${turn.right.toFixed(2)} right`);
+                    }
+                    if (!(v.flames[side] > 0.08)) {
+                        out.push(`${id}: in a turn to the ${side} its flame swings ${v.flames[side].toFixed(2)} rad to that side`);
+                    }
+                }
+                if (!(flown.brake > 0.8) || !(flown.run_on > 0.1) || !(flown.run_on < flown.brake)) {
+                    out.push(`${id}: its brakes are at ${flown.brake.toFixed(2)} under the key, at ${flown.run_on.toFixed(2)} as it is let run on`);
+                }
+                if (v.gear.length !== v.marks) {
+                    out.push(`${id}: its drawing has ${v.marks} marks on parts that move, and ${v.gear.length} things you bought are on them`);
+                }
+                if (!(v.vents > 0.002)) {
+                    out.push(`${id}: at turbo the light in its vents is ${(v.vents*100).toFixed(2)}% of the hull`);
+                }
+                if (v.loose.length) {
+                    out.push(`${id}: off the hinge on the part it sits on: ${[...new Set(v.loose)].join(', ')}`);
+                }
+                for (const gear of v.gear.filter(vv => !(vv.moved > 0.2) || !(vv.off < 0.3))) {
+                    out.push(`${id}: ${gear.name} on ${gear.on} moved ${gear.moved.toFixed(1)} m at turbo and in turns, up to ${gear.off.toFixed(1)} m off its place on that part`);
+                }
+                if (v.swept && (!v.trail || !v.wreck)) {
+                    out.push(`${id}: at turbo its ${v.trail ? 'wreck' : 'trail'} has the wings as at rest`);
+                }
+            }
+            if (!(hold[1] > hold[0] + 0.005) || !(hold[2] > hold[1] + 0.005) || !(hold[3] === 0.5)) {
+                out.push(`the miner's hold empty, half full and full differs from empty by ${hold.slice(0, 3).map(v => `${(v*100).toFixed(1)}%`).join(', ')} of the hull; with half the units in it, it shows ${hold[3]}`);
+            }
+            if (!(drill.changed > 0.002) || !(drill.hit > drill.calm*2)) {
+                out.push(`the drill: a quarter of a turn changes ${(drill.changed*100).toFixed(2)}% of the hull; it turns ${drill.calm.toFixed(2)} in half a second, ${drill.hit.toFixed(2)} after a shot that hit a rock`);
+            }
+            if (!(lamps.on > 0) || lamps.off) {
+                out.push(`the lamps' flash changes ${lamps.on} pixels, with Effects off ${lamps.off}`);
+            }
+            if (!(card.turbo > 0.9) || !(card.changed > 0.01)) {
+                out.push(`the hangar's card at BOOST: its pose at ${card.turbo.toFixed(2)}, ${(card.changed*100).toFixed(1)}% of it changed`);
+            }
+            // two races, one free and one on the track
+            for (const kind of ['steer', 'turbo']) {
+                await t(`menu_open(); race_mode_kind_pick('${kind}'); race_mode_start('normal', 0)`);
+                await page.waitForFunction(() => window.__t('(state === \'playing\') && !!race.course && (race.racers.length > 1)'), null, {timeout: 10000});
+                const rivals = await t(`(${page_hull_race})()`);
+                for (const v of rivals.filter(vv => !(Math.max(vv.left, vv.right) > 0.2))) {
+                    out.push(`a ${kind} race: ${v.name} steered for a quarter of a minute, its hull did not: ${Math.max(v.left, v.right).toFixed(2)}`);
+                }
+                if (!rivals.some(v => v.turbo > 0.9)) {
+                    out.push(`a ${kind} race: no rival's hull went to its turbo: ${rivals.map(v => v.turbo.toFixed(2)).join(', ')}`);
+                }
+            }
+            return out;
+        },
+    },
+    {
         name: 'raider-guns',
         about: 'each raider that fires, with each gun the worlds give them, as it is drawn: its gun over its hull, turned to you and to the shot; the shot, seen from the end of the barrel that fired, with the flash there in that frame, both over the hull; it starts no farther out than the hull and passes where it was aimed; that barrel back right after and at rest before the next shot, with Effects off too; a gunner turns to its aim and its cannons take turns; a raider with no gun shows none; when the hull breaks, the gun is thrown off its mount whole, and so are yours',
         page: 'dev',
@@ -5439,14 +5525,26 @@ function page_raider_guns(warm)
         const known = layers(name);
         const backs = Array.from({length: count}, () => 0);
         sprite_fill_draw = function (draw, raster, size, fill, shift = 0) {
-            const n = Number((known.get(raster) || '').match(/^(?:gun|barrel)-(\d+)$/)?.[1] || 0);
+            const n = Number((known.get(raster) || '').match(/^barrel-(\d+)$/)?.[1] || 0);
             if (n) {
                 backs[n - 1] = Math.round((shift/unit)*100)/100;
             }
             return base.sprite_fill_draw(draw, raster, size, fill, shift);
         };
+        // a barrel of a hull's own drawing is put on the canvas by itself, cut to what it fills (sprite_part_draw)
+        const base_image = ctx.drawImage;
+        ctx.drawImage = function (image, x, y, ...rest) {
+            const part = known.get(image) || '';
+            const n = Number(part.match(/^gun-(\d+)$/)?.[1] || 0);
+            if (n) {
+                const {left, wide} = sprite(name).fills[part];
+                backs[n - 1] = Math.round((((left - 0.5)*(rest[0]/wide) - x)/unit)*100)/100;
+            }
+            return base_image.call(ctx, image, x, y, ...rest);
+        };
         draw_it();
         sprite_fill_draw = base.sprite_fill_draw;
+        delete ctx.drawImage;
         return backs;
     }
     // the frame as it is drawn: the ends of the raider's barrels, how far each is back in units of its drawing's canvas,
@@ -5794,22 +5892,22 @@ function page_world_guns(id, warm)
         camera.x = p.x - W/2/zoom;
         camera.y = p.y - H/2/zoom;
         shake = 0;
-        sprite_draw_box = function (name, color, size, x, y, angle, alpha = 1, spin = 0, draw = ctx, shifts = null) {
+        sprite_draw_box = function (name, color, size, x, y, angle, alpha = 1, spin = 0, draw = ctx, pose = null) {
             if ((name === it.gun) && (draw === ctx) && (alpha > 0.9)) {
                 const cos = Math.cos(angle);
                 const sin = Math.sin(angle);
                 const ends = marks.map(function ([cx, cy], i) {
-                    const ahead = ((turned ? -cy : cx)/256)*size - (shifts?.[i] || 0);
+                    const ahead = ((turned ? -cy : cx)/256)*size - (pose?.guns?.[i] || 0);
                     const side = ((turned ? cx : cy)/256)*size;
                     return world_at(x + cos*ahead - sin*side, y + sin*ahead + cos*side);
                 });
                 const middle = world_at(x, y);
                 const ahead = world_at(x + cos, y + sin);
-                const shown = base.sprite_draw_box(name, color, size, x, y, angle, alpha, spin, draw, shifts);
-                drawn.push({ends, middle, way: Math.atan2(ahead.y - middle.y, ahead.x - middle.x), shifts: marks.map((_, i) => shifts?.[i] || 0), shown});
+                const shown = base.sprite_draw_box(name, color, size, x, y, angle, alpha, spin, draw, pose);
+                drawn.push({ends, middle, way: Math.atan2(ahead.y - middle.y, ahead.x - middle.x), shifts: marks.map((_, i) => pose?.guns?.[i] || 0), shown});
                 return shown;
             }
-            return base.sprite_draw_box(name, color, size, x, y, angle, alpha, spin, draw, shifts);
+            return base.sprite_draw_box(name, color, size, x, y, angle, alpha, spin, draw, pose);
         };
         muzzle_flash_draw = function (draw, x, y, ...rest) {
             flashes.push(world_at(x, y));
@@ -5939,5 +6037,311 @@ function page_arcs()
     Object.assign(camera, kept.camera);
     ({enemies, clock} = kept);
     shield_impacts.length = 0;
+    return out;
+}
+
+// hull-moves: each of your ships with all its gear, drawn alone on black, its nose to the right, in the poses its drawing
+// has; then flown by keys for what sets each. `warm`: only draws each once, and says whether all its rasters are there.
+function page_hull_moves(warm)
+{
+    const side = 320;
+    const states = {turbo: {turbo: 1, thrust: 1}, left: {left: 1}, right: {right: 1}, brake: {brake: 1}};
+    const fleet = ensure_career();
+    const kept = {ship_id: fleet.ship_id, camera: {...camera}, full_fx, cargo: {...campaign.cargo}};
+    const rocks = ore_nodes;
+    let gear = [];
+    let scale_k = 1;
+    // a moment with no lamp lit and the radar as it is drawn
+    const still = 10;
+    function noop() {
+    }
+    function pose_of(state) {
+        return Object.assign(hull_pose_new(), state);
+    }
+    function ship_draw() {
+        render_surface_ship(0, 0, 0);
+    }
+    function drawn(pose, draw_it = ship_draw) {
+        const before = player_pose;
+        player_pose = pose;
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, side, side);
+        ctx.setTransform(scale_k, 0, 0, scale_k, side/2, side/2);
+        const base = sprite_draw_box;
+        const base_flames = sprite_flames;
+        gear = [];
+        // its flames are not its parts; where what you bought is drawn, in the ship's own frame
+        sprite_flames = noop;
+        sprite_draw_box = function (name, color, size, x, y, angle, ...rest) {
+            if (name.startsWith('parts/3d/')) {
+                const p = ctx.getTransform().transformPoint({x, y});
+                gear.push({name: name.slice(9), x: (p.x - side/2)/scale_k, y: (p.y - side/2)/scale_k});
+            }
+            return base(name, color, size, x, y, angle, ...rest);
+        };
+        draw_it();
+        sprite_draw_box = base;
+        sprite_flames = base_flames;
+        ctx.restore();
+        player_pose = before;
+        return ctx.getImageData(0, 0, side, side).data;
+    }
+    // how much of the hull in the first picture is another colour in the second
+    function changed(one, two) {
+        let hull = 0;
+        let off = 0;
+        for (let i = 0; i < one.length; i += 4) {
+            hull += (one[i] + one[i + 1] + one[i + 2] > 60) ? 1 : 0;
+            off += (Math.abs(one[i] - two[i]) + Math.abs(one[i + 1] - two[i + 1]) + Math.abs(one[i + 2] - two[i + 2]) > 120) ? 1 : 0;
+        }
+        return off/hull;
+    }
+    // so many frames of the flight, with nobody about, and only the rocks given: the ship steers round a rock by itself
+    function fly(frames, held, each = noop, rocks = []) {
+        keys.clear();
+        for (const v of held) {
+            keys.add(v);
+        }
+        for (let i = 0; i < frames; ++i) {
+            enemies = [];
+            hostile = [];
+            ore_nodes = rocks;
+            Object.assign(player, {hp: hull_max(), invincible: 9, brake_time: 0});
+            clock += 1/60;
+            update(1/60);
+            each();
+        }
+        keys.clear();
+    }
+    function start(speed = 0) {
+        Object.assign(player, {x: world.w*0.3, y: world.h*0.3, vx: speed, vy: 0, angle: 0, turbo_active: false, dash_time: 0, dash_cd: 0, turbo_fuel: turbo_duration(), energy: 100});
+        player_pose = hull_pose_new();
+    }
+    full_fx = true;
+    mouse_drive.active = false;
+    guide_flying = false;
+    Object.assign(upgrades, {armor: 3, dash: 3, evasive: 2, magnet: 3, reactor: 3, cooling: 1});
+    const ships = [];
+    let loaded = true;
+    for (const {id} of ship_catalog) {
+        fleet.ship_id = id;
+        const art = ship_sprite(current_ship());
+        const drawing = sprite(art.name);
+        if (!drawing) {
+            loaded = false;
+            continue;
+        }
+        scale_k = side*0.8/art.length;
+        clock = still;
+        if (warm) {
+            drawn(null, () => sprite_draw(art.name, null, art.length, 0, 0, 0));
+            drawn(pose_of({}));
+            const sizes = [sprite_raster_px(drawing, (art.length*256)/sprite_span, {a: scale_k, b: 0}), 256];
+            loaded = sizes.every(vv => sprite_raster(art.name, null, vv) && sprite_layers(art.name, null, vv)) && loaded;
+            continue;
+        }
+        const rest = drawn(pose_of({}));
+        const gear_rest = gear;
+        const layout = ship_parts_player();
+        const v = {id, states: {}, flown: {}, flames: {}, gear: [], loose: []};
+        // the drawing as it stands, and the same put together of its parts
+        const whole = drawn(null, () => sprite_draw(art.name, null, art.length, 0, 0, 0));
+        v.rest = changed(whole, drawn(null, () => sprite_draw(art.name, null, art.length, 0, 0, 0, 1, pose_of({}))));
+        const places = {};
+        for (const [state, pose] of Object.entries(states)) {
+            const moves = drawing.parts.some(vv => (vv.glow && pose[vv.glow]) || vv.moves.some(vvv => pose[vvv.state]));
+            v.states[state] = {moves, changed: changed(rest, drawn(pose_of(pose)))};
+            places[state] = gear;
+        }
+        // what stands on a part keeps its distance to the flame of that part, whatever the pose
+        for (const [i, part] of layout.entries()) {
+            const flames = drawing.flames.filter(vv => part.on && (vv.on === part.on));
+            if (!flames.length) {
+                continue;
+            }
+            const row = {name: part.sprite, on: part.on, moved: 0, off: 0};
+            for (const [state, pose] of Object.entries(states)) {
+                const size = (art.length*256)/sprite_span;
+                const from = sprite_mark_place(drawing, flames[0], pose_of({}));
+                const to = sprite_mark_place(drawing, flames[0], pose_of(pose));
+                const at_rest = gear_rest[i];
+                const now = places[state][i];
+                row.moved = Math.max(row.moved, Math.hypot(now.x - at_rest.x, now.y - at_rest.y));
+                row.off = Math.max(row.off, Math.abs(Math.hypot(now.x - to.x*size, now.y - to.y*size) - Math.hypot(at_rest.x - from.x*size, at_rest.y - from.y*size)));
+            }
+            v.gear.push(row);
+        }
+        // what the light in its vents adds to the hull at turbo
+        const base_shown = sprite_part_shown;
+        const lit = drawn(pose_of(states.turbo));
+        sprite_part_shown = function (part, pose) {
+            return part.glow ? 0 : base_shown(part, pose);
+        };
+        v.vents = changed(drawn(pose_of(states.turbo)), lit);
+        sprite_part_shown = base_shown;
+        // each mark on a part carries something you bought: a booster, a thruster, a plate, a module
+        v.marks = [...drawing.flames, ...Object.values(drawing.points)].filter(vv => vv.on).length;
+        // a part that turns on another keeps its hinge where that one has taken it
+        for (const part of drawing.parts.filter(vv => vv.on && vv.moves.every(vvv => !vvv.x && !vvv.y))) {
+            const under = drawing.parts.find(vv => vv.id === part.on);
+            for (const pose of Object.values(states)) {
+                const [one, two] = [part, under].map(function (vv) {
+                    const {x, y, cos, sin} = sprite_part_place(drawing, vv, pose_of(pose));
+                    return {x: x + part.hinge.x*cos - part.hinge.y*sin, y: y + part.hinge.x*sin + part.hinge.y*cos};
+                });
+                if (Math.hypot(one.x - two.x, one.y - two.y) > 0.001) {
+                    v.loose.push(part.id);
+                }
+            }
+        }
+        v.swept = drawing.parts.some(vv => (vv.name === 'wing') && vv.moves.some(vvv => vvv.state === 'turbo'));
+        const at_rest = sprite_hull_raster(art.name, null, 256, false);
+        const swept = sprite_hull_raster(art.name, null, 256, true);
+        // turbo by its key's function, its trail and its wreck; then the ship is left alone
+        const base_raster = sprite_hull_raster;
+        let asked = [];
+        sprite_hull_raster = function (name, color, px, turbo) {
+            asked.push(turbo);
+            return base_raster(name, color, px, turbo);
+        };
+        start(200);
+        fly(2, ['KeyD']);
+        dash();
+        fly(30, ['KeyD', 'ShiftLeft']);
+        v.flown.turbo = player_pose.turbo;
+        zoom_target = null;
+        asked = [];
+        render();
+        v.trail = (swept !== at_rest) && asked.includes(true);
+        asked = [];
+        hull_break_player();
+        hull_pieces = [];
+        v.wreck = asked.length > 0 && asked.every(Boolean);
+        sprite_hull_raster = base_raster;
+        stop_turbo();
+        fly(60, []);
+        v.flown.turbo_after = player_pose.turbo;
+        for (const [state, key] of [['left', 'KeyW'], ['right', 'KeyS']]) {
+            const most = {left: 0, right: 0};
+            start();
+            fly(8, [key]);
+            // the flames of a frame drawn in the turn
+            const base_flames = sprite_flames;
+            let shown = [];
+            sprite_flames = function (draw, flames, ...rest) {
+                shown.push(...flames);
+                return base_flames(draw, flames, ...rest);
+            };
+            render();
+            sprite_flames = base_flames;
+            // the main ones point back; the side thrusters fire across
+            const sign = (state === 'left') ? -1 : 1;
+            v.flames[state] = Math.min(...shown.filter(vv => Math.abs(vv.dx) > Math.abs(vv.dy)).map(vv => sign*Math.atan2(vv.dy, -vv.dx)));
+            fly(32, [key], function () {
+                most.left = Math.max(most.left, player_pose.left);
+                most.right = Math.max(most.right, player_pose.right);
+            });
+            v.flown[state] = most;
+        }
+        start(300);
+        let most = 0;
+        fly(20, ['KeyB'], function () {
+            most = Math.max(most, player_pose.brake);
+        });
+        v.flown.brake = most;
+        start(300);
+        most = 0;
+        fly(20, [], function () {
+            most = Math.max(most, player_pose.brake);
+        });
+        v.flown.run_on = most;
+        ships.push(v);
+    }
+    if (warm) {
+        fleet.ship_id = kept.ship_id;
+        full_fx = kept.full_fx;
+        return loaded;
+    }
+    // the miner: its hold by the units in it, its drill by the clock and after a hit
+    fleet.ship_id = 'miner';
+    scale_k = side*0.8/ship_sprite(current_ship()).length;
+    clock = still;
+    const empty = drawn(pose_of({load: 0}));
+    const hold = [0, 0.5, 1].map(v => changed(empty, drawn(pose_of({load: v}))));
+    campaign.cargo = {ore: cargo_capacity()/2};
+    start();
+    fly(1, []);
+    hold.push(player_pose.load);
+    campaign.cargo = kept.cargo;
+    const rock = rocks.find(v => v.hp > 0);
+    const drill = {changed: changed(drawn(pose_of({drill: 0})), drawn(pose_of({drill: 0.25}))), calm: 0, hit: 0};
+    for (const kind of ['calm', 'hit']) {
+        start();
+        if (kind === 'hit') {
+            bullets.push({x: rock.x, y: rock.y, vx: 0, vy: 0, r: 4, damage: 0.01, life: 0.5, color: '#ffffff'});
+        }
+        let before = player_pose.drill;
+        fly(30, ['KeyD'], function () {
+            drill[kind] += (player_pose.drill - before + 1) % 1;
+            before = player_pose.drill;
+        }, [rock]);
+    }
+    ore_nodes = rocks;
+    const lamps = {};
+    for (const on of [true, false]) {
+        full_fx = on;
+        clock = still;
+        const dark = drawn(pose_of({}));
+        clock = still - 10 + 1.6*3 + 0.01;
+        const lit = drawn(pose_of({}));
+        let n = 0;
+        for (let i = 0; i < dark.length; i += 4) {
+            n += (lit[i] + lit[i + 1] + lit[i + 2] > dark[i] + dark[i + 1] + dark[i + 2] + 60) ? 1 : 0;
+        }
+        lamps[on ? 'on' : 'off'] = n;
+    }
+    full_fx = true;
+    // a card of the hangar, its BOOST let alone and held
+    const box = document.createElement('div');
+    box.style.cssText = 'position: fixed; left: 0; top: 0; width: 240px; height: 160px';
+    box.innerHTML = hangar_preview_html(ship_catalog.find(v => v.id === 'scout'));
+    document.body.append(box);
+    const view = box.querySelector('canvas');
+    view.style.cssText = 'width: 240px; height: 160px';
+    const preview = hangar_preview_state(view);
+    function card_drawn(frames) {
+        for (let i = 0; i < frames; ++i) {
+            hangar_preview_draw(view, preview, 1/60);
+        }
+        // the hull ahead of its flames
+        return view.getContext('2d').getImageData(view.width*0.42, 0, view.width*0.58, view.height).data;
+    }
+    const idle = card_drawn(10);
+    preview.boost = true;
+    const card = {changed: changed(idle, card_drawn(40)), turbo: preview.pose.turbo};
+    box.remove();
+    fleet.ship_id = kept.ship_id;
+    full_fx = kept.full_fx;
+    return {ships, hold, drill, lamps, card};
+}
+
+// hull-moves: a quarter of a minute of a race, nobody at your controls: how far each rival's hull went into each state
+function page_hull_race()
+{
+    const rivals = race.racers.filter(v => !v.you);
+    const out = rivals.map(v => ({name: v.name, turbo: 0, left: 0, right: 0, brake: 0}));
+    for (let i = 0; i < 60*15; ++i) {
+        player.hp = hull_max();
+        clock += 1/60;
+        update(1/60);
+        for (const [j, row] of out.entries()) {
+            for (const state of ['turbo', 'left', 'right', 'brake']) {
+                row[state] = Math.max(row[state], rivals[j].drawing.pose[state]);
+            }
+        }
+    }
     return out;
 }

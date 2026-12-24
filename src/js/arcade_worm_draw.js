@@ -97,19 +97,19 @@ const worm_sizes = {'worm-ring': 170, 'worm-ring-thorn': 170, 'worm-ring-lamp': 
 const worm_offsets = {'worm-jaw': [46, 20], 'harvester': [14, 0]};
 
 // One of them at a place, turned to `angle`, `k` times its size
-function worm_sprite_draw(name, x, y, angle, k = 1, alpha = 1, shifts = null)
+function worm_sprite_draw(name, x, y, angle, k = 1, alpha = 1, pose = null)
 {
     const [ox, oy] = worm_offsets[name] || [0, 0];
     const px = x + (Math.cos(angle)*ox - Math.sin(angle)*oy)*k;
     const py = y + (Math.sin(angle)*ox + Math.cos(angle)*oy)*k;
-    sprite_draw_box(world_art(name) || name, null, worm_sizes[name]*k, px, py, angle, alpha, 0, ctx, shifts);
+    sprite_draw_box(world_art(name) || name, null, worm_sizes[name]*k, px, py, angle, alpha, 0, ctx, pose);
 }
 
 // A vehicle's gun, `k` times its drawing's size, its barrel back from the shot it fired at `fired`
 function worm_gun_draw(x, y, angle, k, alpha, fired)
 {
     const back = turret_kick(time - (fired ?? -Infinity), 0.14);
-    worm_sprite_draw('crawler-gun', x, y, angle, k, alpha, back ? [7*k*back] : null);
+    worm_sprite_draw('crawler-gun', x, y, angle, k, alpha, back ? {guns: [7*k*back]} : null);
 }
 
 // Where the pieces bitten out of the standing harvester were

@@ -352,7 +352,7 @@ function update(dt, frame_dt = dt)
             const age = back*dt;
             const x = player.x + (previous_player.x - player.x)*back;
             const y = player.y + (previous_player.y - player.y)*back;
-            trail.push({x, y, angle: player.angle, life: span - age, total: span});
+            trail.push({x, y, angle: player.angle, turbo: player_pose_turbo(), life: span - age, total: span});
             if (full_fx && (player.turbo_active || (player.engine_thrust > 0.05)) && (Math.random() < 0.7)) {
                 particles.push({
                     x: x - Math.cos(player.angle)*14,
@@ -601,6 +601,7 @@ function update(dt, frame_dt = dt)
                     // the arcade's rock takes the hit; the campaign's is cut by it, in sparks (deposits.js); a miner's
                     // drills break rock faster
                     damage_ore(v, b.damage*(current_ship().mining || 1));
+                    player_drill_time = hull_drill_time;
                     if (!arcade.active) {
                         explode(b.x, b.y, 8, ore_color(v), 0, 'spark');
                     }
