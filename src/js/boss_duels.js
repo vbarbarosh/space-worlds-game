@@ -747,24 +747,20 @@ const boss_duel_kinds = {
                     boss_dash(v.x + Math.cos(edge)*r, v.y + Math.sin(edge)*r, v.x + Math.cos(edge)*720, v.y + Math.sin(edge)*720, '#6cf8ec', 0.55, 1.5/zoom);
                 }
             }
-            // the shell: arcs of crackling plate
-            ctx.globalAlpha = open ? 0.2 : 0.9;
-            ctx.strokeStyle = '#8d9cff';
-            ctx.lineWidth = 13;
-            ctx.beginPath();
-            for (let i = 0; i < p.slots.length; ++i) {
-                if (!p.slots[i]) {
-                    continue;
+            // the shell: arcs of crackling plate, a bright line along each; each a path of its own (render_hostile_marks)
+            for (const [color, width, alpha] of [['#8d9cff', 13, open ? 0.2 : 0.9], ['#e6ecff', 2, open ? 0.15 : 0.6 + Math.sin(clock*30)*0.2]]) {
+                ctx.strokeStyle = color;
+                ctx.lineWidth = width;
+                ctx.globalAlpha = alpha;
+                for (let i = 0; i < p.slots.length; ++i) {
+                    if (p.slots[i]) {
+                        const a = d.angle + i*slot;
+                        ctx.beginPath();
+                        ctx.arc(v.x, v.y, r, a + 0.05, a + slot - 0.05);
+                        ctx.stroke();
+                    }
                 }
-                const a = d.angle + i*slot;
-                ctx.moveTo(v.x + Math.cos(a + 0.05)*r, v.y + Math.sin(a + 0.05)*r);
-                ctx.arc(v.x, v.y, r, a + 0.05, a + slot - 0.05);
             }
-            ctx.stroke();
-            ctx.strokeStyle = '#e6ecff';
-            ctx.lineWidth = 2;
-            ctx.globalAlpha = open ? 0.15 : 0.6 + Math.sin(clock*30)*0.2;
-            ctx.stroke();
         },
         over: function (v, s, d) {
             // the core, lit: what to hit

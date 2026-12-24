@@ -485,3 +485,16 @@ back blank.
 - Where it lives: `src/js/pictures.js`. `bin/play-check pictures-lost` takes every
   canvas away, in each world and on the screens that stand still, and names whoever
   draws out of a blank one.
+
+## An arc of a ring is a path of its own
+
+A ring drawn in pieces is several arcs: a raider's marks, a flagship's shell and
+plates, the ripple on a shield. With all of them in one path, each arc but the
+first begins with a `moveTo` to its start. At coordinates in the thousands, far
+from a world's corner, the canvas rounds that point and the arc's own start apart.
+A line a hair long joins the two, and its corner throws a spike out of the ring:
+up to 50 pixels long on a raider's marks, longer on a flagship's shell.
+
+- Each arc has a `beginPath` and a `stroke` of its own.
+- Where it lives: `render_hostile_marks` in `src/js/surfaces.js`. `bin/play-check
+  arcs` draws each kind at 40 places of a world and names the one with a spike.

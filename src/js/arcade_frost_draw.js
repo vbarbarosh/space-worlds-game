@@ -660,11 +660,12 @@ function frost_line_draw(v, line)
     const r = hit.r + 16;
     ctx.globalAlpha = 0.9;
     ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.arc(hit.x, hit.y, r, a - 0.5, a + 0.5);
-    ctx.moveTo(hit.x - Math.cos(a - 0.5)*r, hit.y - Math.sin(a - 0.5)*r);
-    ctx.arc(hit.x, hit.y, r, a + Math.PI - 0.5, a + Math.PI + 0.5);
-    ctx.stroke();
+    // each half a path of its own (render_hostile_marks)
+    for (const side of [a, a + Math.PI]) {
+        ctx.beginPath();
+        ctx.arc(hit.x, hit.y, r, side - 0.5, side + 0.5);
+        ctx.stroke();
+    }
 }
 
 function frost_render_under()

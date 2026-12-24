@@ -228,13 +228,14 @@ function render_hostile_marks()
         const r = enemy_sprite(enemy).length*0.55 + 4;
         const turn = clock*0.6 + enemy.x*0.01;
         ctx.lineWidth = (enemy.elite ? 2.6 : 1.6)/zoom;
-        ctx.beginPath();
+        // each arc a path of its own: in one path, a moveTo to the start of the next arc and that start as the canvas
+        // rounds it lie a hair apart, a line joins them, and its corner throws a spike out of the ring
         for (let i = 0; i < 4; ++i) {
             const a = turn + (i*Math.PI)/2;
-            ctx.moveTo(enemy.x + Math.cos(a)*r, enemy.y + Math.sin(a)*r);
+            ctx.beginPath();
             ctx.arc(enemy.x, enemy.y, r, a, a + Math.PI/3);
+            ctx.stroke();
         }
-        ctx.stroke();
     }
     render_marksman_aims();
     render_arcade_base_rings();

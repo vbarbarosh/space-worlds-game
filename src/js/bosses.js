@@ -1519,19 +1519,18 @@ function boss_hull_draw(v, s)
     if (s.design.plates && (s.exposed <= 0)) {
         const plates = s.design.plates[s.phase - 1];
         const slot = (Math.PI*2)/plates.count;
-        ctx.strokeStyle = '#dff8ff';
-        ctx.lineWidth = 7;
         ctx.globalAlpha = 0.7;
-        ctx.beginPath();
-        for (let i = 0; i < plates.filled; ++i) {
-            const a = s.plates + i*slot;
-            ctx.moveTo(v.x + Math.cos(a + 0.06)*(v.r + 34), v.y + Math.sin(a + 0.06)*(v.r + 34));
-            ctx.arc(v.x, v.y, v.r + 34, a + 0.06, a + slot - 0.06);
+        // each plate a path of its own (render_hostile_marks)
+        for (const [color, width] of [['#dff8ff', 7], ['#8be9ff', 2]]) {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = width;
+            for (let i = 0; i < plates.filled; ++i) {
+                const a = s.plates + i*slot;
+                ctx.beginPath();
+                ctx.arc(v.x, v.y, v.r + 34, a + 0.06, a + slot - 0.06);
+                ctx.stroke();
+            }
         }
-        ctx.stroke();
-        ctx.strokeStyle = '#8be9ff';
-        ctx.lineWidth = 2;
-        ctx.stroke();
     }
     if (s.guarded) {
         ctx.strokeStyle = '#8d9cff';

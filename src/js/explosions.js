@@ -415,16 +415,17 @@ function render_shield_impacts()
         ctx.lineWidth = 8;
         ctx.globalAlpha = (1 - age)*0.25;
         ctx.stroke();
-        // the ripple: two short arcs running away from the point round the bubble, thinning as they go
+        // the ripple: two short arcs running away from the point round the bubble, thinning as they go; each a path of
+        // its own (render_hostile_marks)
         const run = 0.5 + age*2.2;
         ctx.globalAlpha = (1 - age)*(1 - age)*0.85;
         ctx.strokeStyle = '#bfe4ff';
         ctx.lineWidth = Math.max(0.8, 2.2*(1 - age));
-        ctx.beginPath();
-        ctx.arc(x, y, radius, v.angle + run - 0.22, v.angle + run + 0.22);
-        ctx.moveTo(x + Math.cos(v.angle - run - 0.22)*radius, y + Math.sin(v.angle - run - 0.22)*radius);
-        ctx.arc(x, y, radius, v.angle - run - 0.22, v.angle - run + 0.22);
-        ctx.stroke();
+        for (const a of [v.angle + run, v.angle - run]) {
+            ctx.beginPath();
+            ctx.arc(x, y, radius, a - 0.22, a + 0.22);
+            ctx.stroke();
+        }
     }
     ctx.restore();
 }
@@ -775,14 +776,14 @@ function explosion_light_draw(explosion, x, y, scale)
         ctx.globalAlpha = (1 - p)*(1 - p);
         ctx.strokeStyle = '#e6f6ff';
         ctx.lineWidth = Math.max(1, 2.4*scale*(1 - p*0.6));
-        ctx.beginPath();
+        // each piece a path of its own (render_hostile_marks)
         for (let i = 0; i < 8; ++i) {
             const a = (i/8)*Math.PI*2 + p*0.4;
             const d = r + size*p*0.6*(1 + (i % 3)*0.3);
-            ctx.moveTo(x + Math.cos(a)*d, y + Math.sin(a)*d);
+            ctx.beginPath();
             ctx.arc(x, y, d, a, a + 0.5*(1 - p*0.5));
+            ctx.stroke();
         }
-        ctx.stroke();
     }
     if ((explosion.kind === 'shield') || (explosion.kind === 'warp')) {
         ctx.globalAlpha = (1 - p)*0.9;

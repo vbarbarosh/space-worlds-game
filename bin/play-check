@@ -1913,6 +1913,24 @@ const cases = [
             return out;
         },
     },
+    {
+        name: 'arcs',
+        about: 'what is drawn as arcs of a ring has no spike at their ends, anywhere in a world: a raider\'s ring, a shield that is hit, a shield that breaks, a flagship\'s shell and plates, and the bracket round whom a shot of Cryosphere will hit',
+        page: 'dev',
+        query: 'world=haven&screen=arcade',
+        run: async function ({t}) {
+            const out = [];
+            for (const v of await t(`(${page_arcs})()`)) {
+                if (!v.drawn) {
+                    out.push(`${v.name}: nothing is drawn`);
+                }
+                if (v.spiked) {
+                    out.push(`${v.name}: a spike at ${v.spiked} of ${v.places} places, up to ${v.worst} pixels: make each arc a path of its own (render_hostile_marks)`);
+                }
+            }
+            return out;
+        },
+    },
 ];
 // What a case's own failure says when the browser, not the game, lost the page's storage across a load
 const storage_lost = 'the browser gave the page an empty storage after a load';
@@ -5841,4 +5859,85 @@ function page_world_guns(id, warm)
         }
     }
     return {kicks: it.kicks, turns: !!it.turns, fan: it.fan, shots};
+}
+
+// arcs: each kind through its own function of the game at places all over a world, and the same again with the corners of
+// its lines rounded, compared pixel by pixel. An arc of a ring has no corner, so what differs is a spike: far from the
+// world's corner a moveTo to an arc's start and that start are rounded apart, and a hair of a line joins them.
+function page_arcs()
+{
+    const side = 420;
+    const k = 1.6;
+    const raider = spawn_enemy('tank');
+    const def = boss_duels.find(v => v.kind === 'shell');
+    const design = boss_designs.find(v => v.plates);
+    const kinds = {
+        'a raider\'s ring': function (x, y) {
+            enemies = [Object.assign(raider, {x, y, marksman: false})];
+            render_hostile_marks();
+        },
+        'a shield hit': function (x, y, a) {
+            shield_impacts.length = 0;
+            shield_impacts.push({target: {x, y}, angle: a, radius: 30, time: clock - 0.12});
+            render_shield_impacts();
+        },
+        'a shield broken': function (x, y) {
+            explosion_draw({x, y, size: 60, color: cyan, kind: 'shield', t: 0.2, duration: 0.6, sparks: [], debris: [], puffs: [], drift: {x: 0, y: 0}}, x, y, 1);
+        },
+        'a flagship\'s shell': function (x, y, a) {
+            boss_duel_kinds.shell.draw({x, y, r: 60}, {phase: 1, exposed: 1}, {def, angle: a});
+        },
+        'a flagship\'s plates': function (x, y, a) {
+            boss_hull_draw({x, y, r: 60}, {design, phase: 1, plates: a, exposed: 0, roar: 0, mv: {lunge_tell: 0}});
+        },
+        'Cryosphere\'s bracket': function (x, y, a) {
+            frost_line_draw({x: x - Math.cos(a)*200, y: y - Math.sin(a)*200}, {a, far: 200, hit: {x, y, r: 30}});
+        },
+    };
+    let seed = 7;
+    function random() {
+        seed = (seed*16807) % 2147483647;
+        return seed/2147483647;
+    }
+    function drawn(draw_it, {x, y, a}) {
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, side, side);
+        ctx.setTransform(k, 0, 0, k, side/2 - k*x, side/2 - k*y);
+        draw_it(x, y, a);
+        ctx.restore();
+        return ctx.getImageData(0, 0, side, side).data;
+    }
+    const kept = {camera: {x: camera.x, y: camera.y}, enemies, clock};
+    const out = [];
+    for (const [name, draw_it] of Object.entries(kinds)) {
+        const row = {name, places: 40, drawn: false, spiked: 0, worst: 0};
+        for (let i = 0; i < row.places; ++i) {
+            const at = {x: 700 + random()*8000, y: 700 + random()*8000, a: random()*6};
+            camera.x = at.x - W/zoom/2;
+            camera.y = at.y - H/zoom/2;
+            clock = 10 + random()*50;
+            const one = drawn(draw_it, at);
+            ctx.stroke = function (...args) {
+                ctx.lineJoin = 'round';
+                CanvasRenderingContext2D.prototype.stroke.apply(ctx, args);
+            };
+            const two = drawn(draw_it, at);
+            delete ctx.stroke;
+            let off = 0;
+            for (let j = 0; j < one.length; j += 4) {
+                off += (Math.abs(one[j] - two[j]) + Math.abs(one[j + 1] - two[j + 1]) + Math.abs(one[j + 2] - two[j + 2]) > 90) ? 1 : 0;
+                row.drawn = row.drawn || (one[j] + one[j + 1] + one[j + 2] > 120);
+            }
+            row.spiked += (off > 3) ? 1 : 0;
+            row.worst = Math.max(row.worst, off);
+        }
+        out.push(row);
+    }
+    Object.assign(camera, kept.camera);
+    ({enemies, clock} = kept);
+    shield_impacts.length = 0;
+    return out;
 }
