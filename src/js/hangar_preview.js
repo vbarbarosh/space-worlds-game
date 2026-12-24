@@ -46,7 +46,7 @@ function hangar_preview_state(canvas)
     if (out) {
         return out;
     }
-    out = {ship: ship_catalog.find(v => v.id === canvas.dataset.ship), seen: true, layout: null, aim: 0, pointer: null, firing: false, boost: false, cooldown: 0, recoil: 0, shots: []};
+    out = {ship: ship_catalog.find(v => v.id === canvas.dataset.ship), seen: true, layout: null, aim: 0, pointer: null, firing: false, boost: false, cooldown: 0, time: 0, states: [], shots: []};
     hangar_previews.set(canvas, out);
     hangar_previews_seen.observe(canvas);
     canvas.addEventListener('pointermove', function (event) {
@@ -132,10 +132,9 @@ function hangar_preview_draw(canvas, preview, dt)
     const delta = Math.atan2(Math.sin(target - preview.aim), Math.cos(target - preview.aim));
     preview.aim += clamp(delta, -9*dt, 9*dt);
     preview.cooldown -= dt;
-    preview.recoil = Math.max(0, preview.recoil - dt*12);
+    preview.time += dt;
     if (preview.firing && !boost && (preview.cooldown <= 0)) {
         preview.cooldown = Math.max(0.12, weapon.interval);
-        preview.recoil = 1.5;
         preview.volley = (preview.volley || 0) + 1;
         const c = Math.cos(preview.aim);
         const s = Math.sin(preview.aim);
@@ -146,6 +145,9 @@ function hangar_preview_draw(canvas, preview, dt)
             const muzzles = gun_muzzles(loadout[i], gun_boxes[mounts[i].size]) || [{x: 13, y: 0, r: 0}];
             const m = muzzles[preview.volley % muzzles.length];
             preview.shots.push({x: cx + (mounts[i].x + m.x*c - m.y*s)*k, y: cy + (mounts[i].y + m.x*s + m.y*c)*k, vx: c*520, vy: s*520, life: 0.9, width: Math.max(1.4, m.r)*k, color: loadout[i].color});
+            // the gun shows its shot as in flight (turret_draw), on the card's own time
+            preview.states[i] = preview.states[i] || turret_state(loadout[i].id);
+            turret_state_fire(preview.states[i], loadout[i], preview.volley, 1, preview.time);
         }
         sfx((weapon.id === 'plasma') ? 'shot' : `gun_${weapon.id}`);
     }
@@ -177,7 +179,8 @@ function hangar_preview_draw(canvas, preview, dt)
         draw.translate(mounts[i].x, mounts[i].y);
         draw.rotate(preview.aim);
         if (loadout[i]) {
-            turret_draw(draw, loadout[i], gun_boxes[mounts[i].size], preview.recoil);
+            const state = preview.states[i] || null;
+            turret_draw(draw, loadout[i], gun_boxes[mounts[i].size], state, preview.time, state ? turret_state_loaded(state, preview.cooldown, preview.time) : 1);
         }
         draw.restore();
     }

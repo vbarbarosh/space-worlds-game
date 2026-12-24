@@ -1,6 +1,7 @@
 // Sprites: the SVGs of src/sprites/, packed into sprite_svgs by bin/build. Ships are in 3d/; weapons/ holds the turrets and the missile, drones/ the orbit drone and the survey robot,
 // pickups/ the loot of every world, worlds/<world>/ a world's objects. A ship is nose up on a 256 canvas, its longest side 228 units; an anchors layer marks flames
-// (lines from the nozzle, as long as a full-thrust flame) and points (turrets, muzzles, berths, beam).
+// (lines from the nozzle, as long as a full-thrust flame) and points (turrets, muzzles, berths, beam). A drawing's
+// moving parts are top-level groups of their own (sprite_part_names); a gun's are told in docs/designer/guns.md.
 const sprite_cache = new Map();
 // How big things are drawn, in game units, in one place so the proportions are tuned together: ship classes by
 // length, from the 40-unit interceptor to the 120-unit cruiser; raiders and flagships by their radius; the rest
@@ -15,6 +16,12 @@ const sprite_sizes = {
     pickup: 15,
 };
 const sprite_span = 228;
+// The top-level groups of a drawing that move by themselves, by name: `spin` turns (a station's ring), a `barrel`
+// kicks back at its shot or is a missile that leaves its cell, a `charge` lights as a gun reloads, `heat` glows after
+// a shot (js/turrets.js). A drawing may number them: barrel-1, charge-2, heat-1. Each is a raster of its own, that
+// group alone; every other top-level group (base, hull, accent, and whatever a drawing adds) stays in the `body`
+// raster. A new kind of moving layer is one more name here.
+const sprite_part_names = ['spin', 'barrel', 'charge', 'heat'];
 
 // The parsed drawing, its anchors as fractions of the canvas from its centre, and its rasters; null for a name with
 // no file. A plain name is a ship of 3d/; a path (weapons/turret-ion, worlds/haven/station) is that file.
@@ -62,9 +69,27 @@ function sprite(name)
         }
     }
     anchors?.remove();
-    const out = {svg, box, turned, flames, points, spin: !!svg.querySelector('#spin'), rasters: new Map(), fills: {}};
+    // the moving parts in the file's order: one that stands before the body's first group is drawn under the body
+    const parts = [];
+    let under = true;
+    for (const child of svg.children) {
+        if (sprite_part_is(child)) {
+            parts.push({id: child.id, name: child.id.replace(/-\d+$/, ''), n: Number(child.id.match(/-(\d+)$/)?.[1] || 0), under});
+        }
+        else if (child.tagName !== 'defs') {
+            under = false;
+        }
+    }
+    const out = {svg, box, turned, flames, points, parts, spin: parts.some(v => v.id === 'spin'), rasters: new Map(), layers: new Map(), fills: {}};
     sprite_cache.set(name, out);
     return out;
+}
+
+// Whether a top-level element of a drawing is a moving part: a group named as sprite_part_names lists, alone or
+// numbered
+function sprite_part_is(child)
+{
+    return (child.tagName === 'g') && sprite_part_names.includes(child.id.replace(/-\d+$/, ''));
 }
 
 // The anchors of a ship drawn `length` game units long, in game units: flames by kind, and the points
@@ -91,13 +116,19 @@ function sprite_anchors_box(name, size)
     return {flames, points};
 }
 
-// A raster of the drawing, with the accent painted `color` (null keeps the drawing's own); part 'body' is all but
-// the spin layer, 'spin' the spin layer alone; null while it loads
-function sprite_raster(name, color, px, part = 'body')
+// A raster of the drawing, with the accent painted `color` (null keeps the drawing's own); null while it loads.
+// part 'rest' is the drawing as its file shows it, all but the spin layer, which is drawn turned: a part the file
+// hides (a gun's heat) stays hidden. 'body' is the drawing without its moving parts (sprite_part_names). A part's
+// id is that group alone, shown whether the file hides it or not.
+function sprite_raster(name, color, px, part = 'rest')
 {
     const v = sprite(name);
     if (!v) {
         return null;
+    }
+    // with no part but a spin layer the body is the rest: one raster, not two
+    if ((part === 'body') && v.parts.every(vv => vv.id === 'spin')) {
+        part = 'rest';
     }
     // colour, then part, then size: maps looked up without building a key string each frame
     let rasters_by_part = v.rasters.get(color || '');
@@ -115,8 +146,16 @@ function sprite_raster(name, color, px, part = 'body')
         return found.ready ? found.canvas : null;
     }
     const svg = v.svg.cloneNode(true);
-    for (const id of (part === 'spin') ? ['base', 'hull', 'accent'] : ['spin']) {
-        svg.querySelector(`#${id}`)?.remove();
+    for (const child of [...svg.children]) {
+        if (child.tagName === 'defs') {
+            continue;
+        }
+        if ((part === 'rest') ? (child.id === 'spin') : (part === 'body') ? sprite_part_is(child) : (child.id !== part)) {
+            child.remove();
+        }
+        else if (child.id === part) {
+            child.removeAttribute('display');
+        }
     }
     // A 3D drawing shades its accent with a gradient of three stops; a flat one fills each shape
     if (color && svg.querySelector('#accent-base')) {
@@ -141,6 +180,33 @@ function sprite_raster(name, color, px, part = 'body')
     };
     image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`;
     return null;
+}
+
+// The drawing in its layers at one size: the body and its moving parts in the file's order, each with its raster; null
+// while one of them loads. `charges` is how many lights it has. Kept as one object a size: asked for every frame.
+function sprite_layers(name, color, px)
+{
+    const v = sprite(name);
+    if (!v?.parts.length) {
+        return null;
+    }
+    let layers_by_px = v.layers.get(color || '');
+    if (!layers_by_px) {
+        layers_by_px = new Map();
+        v.layers.set(color || '', layers_by_px);
+    }
+    const found = layers_by_px.get(px);
+    if (found) {
+        return found;
+    }
+    const body = sprite_raster(name, color, px, 'body');
+    const parts = v.parts.map(vv => ({...vv, raster: sprite_raster(name, color, px, vv.id)}));
+    if (!body || parts.some(vv => !vv.raster)) {
+        return null;
+    }
+    const out = {body, parts, charges: parts.filter(vv => vv.name === 'charge').length};
+    layers_by_px.set(px, out);
+    return out;
 }
 
 function sprite_raster_paint(draw, image, px, turned)
@@ -186,12 +252,13 @@ function sprite_fill(image, turned)
     return {left: left/n, top: top/n, wide: (Math.min(n, right + 1) - left)/n, high: (Math.min(n, bottom + 1) - top)/n};
 }
 
-// A layer of a sprite where the canvas stands: only the part of its square that is drawn on
-function sprite_fill_draw(draw, raster, size, fill = sprite_fill_whole)
+// A layer of a sprite where the canvas stands, `shift` game units back along +x: only the part of its square that is
+// drawn on
+function sprite_fill_draw(draw, raster, size, fill = sprite_fill_whole, shift = 0)
 {
     const {left, top, wide, high} = fill;
     const px = raster.width;
-    draw.drawImage(raster, left*px, top*px, wide*px, high*px, (left - 0.5)*size, (top - 0.5)*size, wide*size, high*size);
+    draw.drawImage(raster, left*px, top*px, wide*px, high*px, (left - 0.5)*size - shift, (top - 0.5)*size, wide*size, high*size);
 }
 
 // Two #rrggbb colours mixed, t of the way from a to b
@@ -230,7 +297,7 @@ function sprite_draw_box(name, color, size, x, y, angle, alpha = 1, spin = 0, dr
     draw.translate(x, y);
     draw.rotate(angle);
     draw.globalAlpha = alpha;
-    sprite_fill_draw(draw, raster, size, v.fills.body);
+    sprite_fill_draw(draw, raster, size, v.fills.rest);
     if (ring) {
         draw.rotate(spin);
         sprite_fill_draw(draw, ring, size, v.fills.spin);
@@ -393,6 +460,7 @@ const sprite_ghost_side_max = 512;
 pictures_keep(function () {
     for (const v of sprite_cache.values()) {
         v?.rasters.clear();
+        v?.layers.clear();
     }
     sprite_still_copies.clear();
     sprite_still_pixels = 0;

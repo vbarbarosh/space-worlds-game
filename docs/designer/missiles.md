@@ -52,7 +52,7 @@ there it keeps drawing what it draws now.
 | 4 | `weapons/projectile-missile-4.svg` | Mk IV, fusion torch | 32 × 32 | 18 units |
 | 4a | `weapons/projectile-dart.svg` | A raider's dart | 32 × 32 | 11 units |
 | 4b | `weapons/projectile-torpedo.svg` | A raider's torpedo | 32 × 32 | 22 units |
-| 5 | `weapons/turret-missile.svg` | The launcher on a mount (exists; refine or keep) | 64 × 64 | 10.5, 14 or 21 units |
+| 5 | `weapons/turret-missile.svg` | The launcher on a mount (exists; refine or keep) | 128 × 128 | 36, 41 or 57 units |
 | 6 | `modules/seeker-head.svg` | Module icon | 64 × 64 | 24-55 px |
 | 7 | `modules/rocket-motor.svg` | Module icon | 64 × 64 | 24-55 px |
 | 8 | `modules/shaped-warhead.svg` | Module icon | 64 × 64 | 24-55 px |
@@ -119,20 +119,19 @@ look with a 0.3 s trail.
 
 ### 5. The launcher on the hardpoint
 
-`weapons/turret-missile.svg` exists: a square pod of four cells on the round
-turret base. The launcher is now a medium gun, so it is drawn 14 units
-across on a medium mount and 21 on a heavy one; in the arcade the scout
-carries it at 10.5. It is also the launcher's card icon (about 55 px on the
-arsenal card, 22 px in a mount row, 40 px on the arcade depot card, and on
-the depot's ship preview), so no separate card icon is needed.
+`weapons/turret-missile.svg` exists: a housing with four rails, a missile on
+each, its nose in the accent colour. The launcher is a medium gun, drawn 41
+units across on a medium mount and 57 on a heavy one. It is also the
+launcher's card icon (about 55 px on the arsenal card, 22 px in a mount row,
+40 px on the arcade depot card, and on the depot's ship preview), so no
+separate card icon is needed.
 
-- Keep the base disc the size of the other turrets (about 31 of the 64, so
-  the mount's ring shows round it) and the pod on top.
+- Each missile is a layer of its own (`barrel-1` to `barrel-4`): the one
+  launched is gone from its rail and the next comes up from under the housing
+  as the launcher reloads ([guns.md](guns.md)).
 - Keep the four `muzzle-1` to `muzzle-4` circles in `<g id="anchors">`, one
-  in each cell, `r` = the cell's bore: missiles leave from the cells in turn,
-  splayed alternately left and right.
-- Worth adding: missile noses in the cells, in the accent band colour, so a
-  loaded pod reads as missiles at 22 px.
+  on each missile's middle, where the one in flight starts: missiles leave
+  from the rails in turn, splayed alternately left and right.
 
 ### 6-8. Module icons
 
@@ -169,7 +168,7 @@ in the depot's Installed strip.
 
 - `weapons/projectile-missile.svg` is today's missile; raiders use it. Its
   canvas, scale and band are the pattern for the other three.
-- `weapons/turret-missile.svg` is the launcher; its cells and muzzle marks
+- `weapons/turret-missile.svg` is the launcher; its rails and muzzle marks
   decide where missiles come from.
 - The other turrets (`weapons/turret-*.svg`) and module icons
   (`modules/*.svg`) are the families the new art joins.
@@ -189,8 +188,8 @@ in the depot's Installed strip.
 - `src/js/upgrades.js`: `module_icon(option)` loads
   `modules/<title-with-dashes>.svg`, else the glyph tile.
 - `src/js/turrets.js` and `src/js/hardpoints.js`: `turret_draw` and
-  `gun_muzzles` read `weapons/turret-missile.svg` and its muzzle marks;
-  `gun_boxes` sets 10.5 / 14 / 21 units by mount.
+  `gun_muzzles` read `weapons/turret-missile.svg`, its layers and its muzzle
+  marks; `gun_boxes` sets 36 / 41 / 57 units by mount.
 
 ## Flight, by the numbers
 

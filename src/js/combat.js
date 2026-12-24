@@ -518,7 +518,7 @@ function pulse()
     show_toast('PULSE RELEASED', 'THE STORM BENDS TO YOU', 1.1);
 }
 
-function physics_base_fire(mount = null)
+function physics_base_fire(mount)
 {
     fire_equipped_weapon(mount);
 }

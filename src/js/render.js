@@ -301,7 +301,11 @@ function render()
             ctx.arc(player.x, player.y, ship_halo() + Math.sin(clock*10)*2, 0, Math.PI*2);
             ctx.stroke();
         }
+        const push = turret_push(time);
+        ctx.save();
+        ctx.translate(push.x, push.y);
         ship(player.x, player.y, player.angle, ((player.invincible > 0) || (player.dash_grace > 0)) ? 0.65 + Math.sin(clock*25)*0.25 : 1);
+        ctx.restore();
         if (player.energy >= 100) {
             ctx.strokeStyle = '#ff5baf55';
             ctx.beginPath();
@@ -309,6 +313,7 @@ function render()
             ctx.stroke();
         }
     }
+    render_own_fire();
     render_hull_light();
     arcade_task_draw('top');
     for (const label of labels) {

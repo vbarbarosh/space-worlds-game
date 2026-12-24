@@ -644,7 +644,7 @@ const cases = [
                     upgrades.rate = level;
                     window.__takes = [];
                     sound.cues = {};
-                    fire_equipped_weapon();
+                    fire_equipped_weapon(0);
                     return window.__takes.find(v => v[0].startsWith('shot_'))?.[2];
                 });
                 upgrades.rate = 0;
@@ -1689,6 +1689,98 @@ const cases = [
             const arrow = await play(page_worm_arrow);
             if (!arrow.done) {
                 out.push(`flown only where the card says, ${arrow.fed} swallowed in ${arrow.seconds} s, the first stage not done: ${arrow.said.join(' / ')}`);
+            }
+            return out;
+        },
+    },
+    {
+        name: 'guns-move',
+        about: 'each gun as it is drawn while it fires: the barrel that fired whole at its shot, back right after it and at rest before its next, its flash and its streak on its end all the while, the beam reaching out, the lights with the reload, the heat up in a burst and gone after; the shot, its flash and its sound in one frame; the shot starts beside the gun, shows from the barrel on and over your hull; at rest the drawing as its file shows it',
+        page: 'dev',
+        query: 'world=haven&screen=flight',
+        run: async function ({page, t}) {
+            const out = [];
+            // the drawings' rasters load on their own time: asked for first, then the guns are fired
+            await t(`(${page_guns_move})(true)`);
+            await page.waitForTimeout(700);
+            const guns = await t(`(${page_guns_move})(false)`);
+            for (const [id, v] of Object.entries(guns)) {
+                const gun = id.replace('-dry', '');
+                const kicks = ['plasma', 'scatter', 'ion', 'rail'].includes(gun);
+                const lights = ['scatter', 'ion', 'rail', 'missile'].includes(gun);
+                if (!v.shots.length) {
+                    out.push(`${id}: it did not fire`);
+                    continue;
+                }
+                if (!v.before.rest) {
+                    out.push(`${id}: before its first shot it is not the drawing at rest: ${JSON.stringify(v.before)}`);
+                }
+                for (const shot of v.shots.filter(vv => !vv.sound || !vv.flash || !vv.shown)) {
+                    out.push(`${id}: at ${shot.at.toFixed(2)} s a shot left with ${shot.sound ? 'its sound' : 'no sound'}, ${shot.flash ? 'its flash' : 'no flash'} and ${shot.shown ? 'the gun showing it' : 'nothing on the gun'} in that frame`);
+                }
+                if (kicks && !(Math.max(...v.shots[0].kicked) >= 10)) {
+                    out.push(`${id}: in the frames after its shot no barrel goes 10 of the drawing's 128 units back or more: ${JSON.stringify(v.shots[0].kicked)}`);
+                }
+                // two barrels take turns: another one kicks at the second shot
+                if ((gun === 'plasma') && (v.shots[0].kicked.findIndex(vv => vv >= 10) === v.shots[1].kicked.findIndex(vv => vv >= 10))) {
+                    out.push(`plasma: the same barrel kicked twice running: ${JSON.stringify(v.shots.map(vv => vv.kicked))}`);
+                }
+                if (kicks && (Math.abs(v.shots[0].next[1].body_back) > 0.01)) {
+                    out.push(`${id}: the body moved with the shot, ${v.shots[0].next[1].body_back.toFixed(2)} units`);
+                }
+                if (kicks && !v.shots.slice(0, 5).every(vv => vv.ready)) {
+                    out.push(`${id}: a barrel fired that was not at rest: ${JSON.stringify(v.shots.map(vv => [vv.was, vv.look.back]))}`);
+                }
+                // the flash and the streak hang on the barrel's end as it goes back or reaches out
+                if ((gun !== 'missile') && !v.shots.slice(0, 5).every(vv => (vv.flash_off < 1) && (vv.streak_off < 1))) {
+                    out.push(`${id}: the flash and the streak stand off the end of their barrel as it moves, by ${JSON.stringify(v.shots.slice(0, 5).map(vv => [vv.flash_off, vv.streak_off]))} units`);
+                }
+                if ((gun === 'beam') && !(Math.min(...v.shots[5].look.back) <= -8)) {
+                    out.push(`${id}: in a burst its emitter is ${JSON.stringify(v.shots[5].look.back)} units back, expected it 8 out at least`);
+                }
+                // a shot starts beside the gun's pivot, is seen from the end of the barrel on, and all of it over your
+                // hull
+                const start = v.shots[0].start;
+                if ((gun !== 'missile') && !(start.from < 6)) {
+                    out.push(`${id}: its shot starts ${start.from.toFixed(1)} units from the gun's pivot, expected beside it`);
+                }
+                if ((gun !== 'missile') && !(Math.abs(start.seen - start.muzzle) < 3)) {
+                    out.push(`${id}: its shot is seen from ${start.seen.toFixed(1)} units off the pivot on, the barrel's end is at ${start.muzzle.toFixed(1)}`);
+                }
+                if (!(start.flash_off < 1.5)) {
+                    out.push(`${id}: its flash stands ${start.flash_off.toFixed(1)} units from the end of the barrel that fired`);
+                }
+                if (start.order !== 'hull gun flash shot') {
+                    out.push(`${id}: drawn in the order ${start.order}, expected the hull, the gun, its flash and then the shot over them`);
+                }
+                if (lights) {
+                    const lit = v.reload.map(vv => vv.lit);
+                    const half = v.reload[Math.floor(v.reload.length/2)];
+                    if ((lit[0] !== 0) || lit.some((vv, i) => i && (vv < lit[i - 1])) || (half.lit !== Math.floor(half.loaded*3)) || (v.ready.lit !== 3)) {
+                        out.push(`${id}: the lights lit through a reload ${lit.join('')}, ${v.ready.lit} when ready; expected none at the shot, more as it reloads (${Math.floor(half.loaded*3)} at ${Math.round(half.loaded*100)}%), all 3 when ready`);
+                    }
+                }
+                else if (v.reload.some(vv => vv.lit) || v.ready.lit) {
+                    out.push(`${id}: a quick gun shows reload lights`);
+                }
+                if (gun === 'missile') {
+                    const cells = v.shots[0].look.cells;
+                    if ((cells.filter(vv => vv >= 1).length !== 3) || (v.ready.cells.filter(vv => vv >= 1).length !== 4)) {
+                        out.push(`missile: after a launch the cells hold ${JSON.stringify(cells)}, ready ${JSON.stringify(v.ready.cells)}; expected three missiles, then four`);
+                    }
+                }
+                if (!(v.heat.first > 0.05) || !(v.heat.burst > v.heat.first) || (v.heat.after !== 0)) {
+                    out.push(`${id}: the heat's glow is ${v.heat.first.toFixed(2)} after one shot, ${v.heat.burst.toFixed(2)} after a burst, ${v.heat.after.toFixed(2)} once cooled; expected it to rise in the burst and to be gone after`);
+                }
+                if (!v.after.rest) {
+                    out.push(`${id}: cooled and loaded, it is not the drawing at rest: ${JSON.stringify(v.after)}`);
+                }
+                if ((id === 'beam-dry') && (v.shots[0].weapon !== 'plasma')) {
+                    out.push(`beam-dry: with no pulse energy it fired ${v.shots[0].weapon}, expected the cannon's shot`);
+                }
+                if (!(v.calm.heat === 0) || (kicks && !(Math.max(...v.calm.back) >= 10)) || (lights && ![0, 1, 2, 3].includes(v.calm.lit))) {
+                    out.push(`${id}: with Effects off: the heat's glow ${v.calm.heat}, the barrels ${JSON.stringify(v.calm.back)} back; expected no glow, the kick as with them on`);
+                }
             }
             return out;
         },
@@ -4830,4 +4922,288 @@ function page_old_save_play()
     show_toast = toast;
     const saved = JSON.parse(localStorage.getItem('pulse_drift_frontier_v4'));
     return {state: flown, told, valid: valid_checkpoint(saved), salvage: saved.salvage, done: campaign.goals_done || [], goals_tab};
+}
+
+// On the dev page, in flight: each gun in turn alone on a ship that carries it, a dummy raider in its reach that never
+// fires, the game stepped a 60th of a second at a time. What the gun is drawn as is read off the images
+// render_ship_turrets puts on the canvas: where each layer of the drawing stands from the mount along the aim, how
+// lit, how blended. With `warm` the drawings' rasters are only asked for (they load on their own time). Per gun: its
+// look before any shot; each shot with its sound, its flash and the gun's look in that frame, and whether the barrel
+// it left was at rest the frame before; where the first one starts and shows, and in what order the frame is drawn;
+// the frames of one reload; the heat after one shot, after six and once cooled; loaded and cooled; and one shot with
+// Effects off. beam-dry is the beam with no pulse energy: it fires the cannon's shot.
+function page_guns_move(warm)
+{
+    const kinds = [['plasma', 'scout'], ['scatter', 'scout'], ['ion', 'miner'], ['rail', 'gunship'], ['missile', 'miner'], ['beam', 'miner'], ['beam-dry', 'miner']];
+    const out = {};
+    const draw_image = ctx.drawImage;
+    let sounds = 0;
+    const sfx_base = sfx;
+    const flash_base = muzzle_flash_draw;
+    let dummy = null;
+    let dry = false;
+    function arm(id, ship_id) {
+        const f = ensure_career();
+        f.ship_id = ship_id;
+        f.ships = [...new Set([...f.ships, ship_id])];
+        f.weapons = [id];
+        f.weapon_levels[id] = 1;
+        f.gun_count = {[id]: 1};
+        const mounts = ship_mounts();
+        const weapon = weapon_catalog.find(v => v.id === id);
+        const at = mounts.findIndex(v => gun_fits(weapon, v));
+        f.loadouts = {[ship_id]: mounts.map((v, i) => ((i === at) ? id : null))};
+        player.gun_cd = [];
+        player.gun_states = [];
+        return at;
+    }
+    // the layers of the gun's drawing by their raster, and where the mount and its aim are on the canvas
+    function look(id, at) {
+        const weapon = weapon_catalog.find(v => v.id === id);
+        const name = `weapons/turret-${id}`;
+        const labels = new Map();
+        for (const by_part of sprite(name).rasters.values()) {
+            for (const [part, by_px] of by_part) {
+                for (const v of by_px.values()) {
+                    labels.set(v.canvas, part);
+                }
+            }
+        }
+        const seen = [];
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        // a layer is drawn cut to what it fills: where the middle of its whole canvas stands
+        ctx.drawImage = function (image, ...at) {
+            const [sx, sy, sw, sh, x, y, w, h] = (at.length === 8) ? at : [0, 0, image.width, image.height, ...at];
+            const p = ctx.getTransform().transformPoint({x: x - (sx/sw)*w + (image.width/sw)*w/2, y: y - (sy/sh)*h + (image.height/sh)*h/2});
+            const part = labels.get(image);
+            if (part) {
+                seen.push({part, x: p.x, y: p.y, w, alpha: ctx.globalAlpha, lighter: ctx.globalCompositeOperation === 'lighter'});
+            }
+        };
+        const flashed = [];
+        muzzle_flash_draw = function (draw, x, y, ...rest) {
+            flashed.push(ctx.getTransform().transformPoint({x, y}));
+            flash_base(draw, x, y, ...rest);
+        };
+        render_ship_turrets(1);
+        muzzle_flash_draw = flash_base;
+        delete ctx.drawImage;
+        ctx.restore();
+        const mount = mount_points()[at];
+        const c = Math.cos(player.angle);
+        const s = Math.sin(player.angle);
+        const pivot = {x: player.x + mount.x*c - mount.y*s, y: player.y + mount.x*s + mount.y*c};
+        const unit = gun_boxes[mount.size]/128;
+        function back(v) {
+            return Math.round(-((v.x - pivot.x)*Math.cos(player.turret_angle) + (v.y - pivot.y)*Math.sin(player.turret_angle))/unit*100)/100;
+        }
+        // where the newest streak begins, on the drawing of a ship not shoved by its shot
+        const streaks = [];
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.moveTo = function (x, y) {
+            const push = turret_push(time);
+            streaks.push({x: x - push.x, y: y - push.y});
+        };
+        shot_traces_draw();
+        delete ctx.moveTo;
+        ctx.restore();
+        const whole = seen.filter(v => ['rest', 'body'].includes(v.part));
+        const barrels = seen.filter(v => v.part.startsWith('barrel-'));
+        const charges = seen.filter(v => v.part.startsWith('charge'));
+        const heat = seen.filter(v => v.part.startsWith('heat') && v.lighter);
+        const rest = (seen.length === 1) && (whole.length === 1) && (Math.abs(back(seen[0])) < 0.01);
+        // the drawing at rest put whole, alone or under its glow: every barrel in place, every light lit
+        const still = seen.find(v => v.part === 'rest');
+        const parts = sprite(name).parts || [];
+        const cells = [1, 2, 3, 4].map(v => (still ? 1 : (barrels.find(vv => vv.part === `barrel-${v}`)?.alpha ?? 0)));
+        const backs = still ? parts.filter(v => v.name === 'barrel').map(() => back(still)) : barrels.map(back);
+        // the muzzles as they are drawn, each on its barrel or all on the one, and how far from the nearest one a flash
+        // and the newest streak stand
+        const tips = Object.keys(sprite(name).points).filter(v => v.startsWith('muzzle-')).sort().map((v, i) => sprite(name).points[v].x*128 - (backs[i] ?? backs[0]));
+        function tip_off(v) {
+            return Math.min(...tips.map(vv => Math.abs(-back(v) - vv)));
+        }
+        return {
+            rest,
+            flash_off: flashed.length ? Math.max(...flashed.map(tip_off)) : 0,
+            streak_off: streaks.length ? tip_off(streaks[0]) : 0,
+            images: seen.length,
+            flashed,
+            body_back: whole.length ? back(whole[0]) : 0,
+            back: backs,
+            cells,
+            lit: still ? parts.filter(v => v.name === 'charge').length : charges.filter(v => v.alpha >= 0.99).length,
+            heat: heat.length ? Math.round(Math.max(...heat.map(v => v.alpha))*1000)/1000 : 0,
+        };
+    }
+    function step(id, at, target) {
+        hostile = [];
+        player.vx = player.vy = 0;
+        player.hp = hull_max();
+        player.energy = dry ? 0 : 99;
+        player.turbo_active = false;
+        dummy.x = player.x + 300;
+        dummy.y = player.y;
+        dummy.hp = dummy.max_hp;
+        dummy.fire_cd = dummy.gun_cd = dummy.charge_cd = 1e9;
+        enemies = target ? [dummy] : [];
+        const known = new Set(bullets);
+        sounds = 0;
+        // as a frame does: the screen's clock, then the game's
+        clock += 1/60;
+        update(1/60);
+        const fresh = bullets.filter(v => !known.has(v));
+        const state = player.gun_states?.[at];
+        const cd = player.gun_cd[at] || 0;
+        const now = look(id, at);
+        return {at: time, fresh, shot: fresh.length > 0, weapon: fresh[0]?.weapon || (fresh[0]?.missile ? 'missile' : ''), sound: sounds > 0, flash: now.flashed.length > 0, cd, loaded: (cd > 0) && state?.reload ? 1 - cd/state.reload : (cd > 0) ? 0 : 1, look: now};
+    }
+    // in units from the gun's pivot: where the shot started, from where on it is seen, the end of its barrel by the
+    // drawing's own pixels, and how far its flash stands from there
+    function start(id, at, frame) {
+        const shot = frame.fresh[0];
+        const mount = mount_points()[at];
+        const c = Math.cos(player.angle);
+        const s = Math.sin(player.angle);
+        const pivot = {x: player.x + mount.x*c - mount.y*s, y: player.y + mount.x*s + mount.y*c};
+        const speed = Math.hypot(shot.vx, shot.vy);
+        const from = {x: shot.x - shot.vx/60, y: shot.y - shot.vy/60};
+        let seen = 0;
+        while ((seen < 60) && shot_in_barrel({...shot, x: from.x + (shot.vx/speed)*seen, y: from.y + (shot.vy/speed)*seen})) {
+            seen += 0.25;
+        }
+        const fill = sprite(`weapons/turret-${id}`).fills['barrel-1'];
+        const end = {x: shot.ox ?? from.x, y: shot.oy ?? from.y};
+        return {from: distance(from, pivot), seen, muzzle: fill ? (fill.left + fill.wide - 0.5)*gun_boxes[mount.size] : 0, flash_off: Math.min(...frame.look.flashed.map(v => distance(v, end)))};
+    }
+    // what the frame's drawing puts on the canvas for your ship and this shot, in its order
+    function order(shot) {
+        const seen = [];
+        const base = {render_surface_ship, turret_draw, muzzle_flash_draw, shot_group_draw, missile_group_draw};
+        function see(v) {
+            if (seen[seen.length - 1] !== v) {
+                seen.push(v);
+            }
+        }
+        render_surface_ship = function (x, y, angle, alpha, ghost, ...rest) {
+            if (!ghost && (x === player.x) && (y === player.y)) {
+                see('hull');
+            }
+            base.render_surface_ship(x, y, angle, alpha, ghost, ...rest);
+        };
+        turret_draw = function (...args) {
+            see('gun');
+            return base.turret_draw(...args);
+        };
+        muzzle_flash_draw = function (...args) {
+            see('flash');
+            base.muzzle_flash_draw(...args);
+        };
+        shot_group_draw = function (group) {
+            if (group.items.includes(shot)) {
+                see('shot');
+            }
+            base.shot_group_draw(group);
+        };
+        missile_group_draw = function (group) {
+            if (group.items.includes(shot)) {
+                see('shot');
+            }
+            base.missile_group_draw(group);
+        };
+        render();
+        ({render_surface_ship, turret_draw, muzzle_flash_draw, shot_group_draw, missile_group_draw} = base);
+        return seen.join(' ');
+    }
+    if (warm) {
+        for (const [key, ship_id] of kinds) {
+            const id = key.replace('-dry', '');
+            arm(id, ship_id);
+            render();
+            render_ship_turrets(1);
+        }
+        return null;
+    }
+    full_fx = true;
+    sfx = function (...args) {
+        sounds++;
+        sfx_base(...args);
+    };
+    spawn_enemy('tank');
+    dummy = enemies[enemies.length - 1];
+    dummy.speed = 0;
+    dummy.max_hp = dummy.hp = 1e6;
+    for (const [key, ship_id] of kinds) {
+        const id = key.replace('-dry', '');
+        dry = key.endsWith('-dry');
+        const at = arm(id, ship_id);
+        const v = {shots: [], reload: [], before: null, heat: {first: 0, burst: 0, after: 0}, ready: null, after: null, calm: null};
+        for (let i = 0; i < 20; ++i) {
+            v.before = step(id, at, false).look;
+        }
+        let last = null;
+        for (let i = 0; (i < 900) && (v.shots.length < 6); ++i) {
+            const frame = step(id, at, true);
+            if (v.shots.length === 1 && !v.shots[0].start.order) {
+                v.shots[0].start.order = order(v.shots[0].fresh[0]);
+            }
+            if (frame.shot) {
+                frame.shown = !frame.look.rest;
+                // the barrels as they were a frame ago, and the frames to come
+                frame.was = last ? last.look.back : [];
+                frame.next = [];
+                if (!v.shots.length) {
+                    frame.start = start(id, at, frame);
+                }
+                v.shots.push(frame);
+            }
+            else if (v.shots.length && (v.shots.at(-1).next.length < 4)) {
+                v.shots.at(-1).next.push(frame.look);
+            }
+            if (v.shots.length === 1) {
+                v.reload.push({lit: frame.look.lit, loaded: frame.loaded});
+            }
+            last = frame;
+        }
+        if (v.shots.length) {
+            v.heat.first = v.shots[0].look.heat;
+            v.heat.burst = v.shots[v.shots.length - 1].look.heat;
+        }
+        for (let i = 0; i < 90; ++i) {
+            last = step(id, at, false);
+            if ((last.cd <= 0) && !v.ready) {
+                v.ready = last.look;
+            }
+        }
+        for (let i = 0; i < 150; ++i) {
+            last = step(id, at, false);
+        }
+        v.after = last.look;
+        v.heat.after = last.look.heat;
+        // with Effects off: the next shot
+        full_fx = false;
+        for (let i = 0; (i < 200) && !v.calm; ++i) {
+            if (step(id, at, true).shot) {
+                // two frames on its barrel is back
+                step(id, at, false);
+                v.calm = step(id, at, false).look;
+            }
+        }
+        full_fx = true;
+        v.calm = v.calm || {heat: -1, back: [], lit: -1};
+        v.ready = v.ready || {lit: -1, cells: []};
+        for (const shot of v.shots) {
+            delete shot.fresh;
+            // how far each barrel goes back after the shot, and whether those that do were in place before it and at it
+            shot.kicked = shot.look.back.map((vv, j) => Math.max(...shot.next.map(vvv => vvv.back[j])));
+            shot.ready = shot.kicked.every((vv, j) => (vv < 10) || (!(shot.was[j] > 0) && !(shot.look.back[j] > 0)));
+            shot.flash_off = Math.max(shot.look.flash_off, ...shot.next.map(vv => vv.flash_off));
+            shot.streak_off = Math.max(0, ...shot.next.map(vv => vv.streak_off));
+        }
+        out[key] = v;
+    }
+    sfx = sfx_base;
+    return out;
 }

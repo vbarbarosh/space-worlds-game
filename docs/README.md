@@ -48,6 +48,8 @@ To see it played: [Freelancer, how does it look in 2023](https://www.youtube.com
 - [performance-2026-10-05.md](performance-2026-10-05.md): where a frame's time goes in every world, what was made faster, before and after; the adaptive resolution.
 - [designer/missiles.md](designer/missiles.md): the designer's brief for the
   homing missiles, their motors and module icons.
+- [designer/guns.md](designer/guns.md): what a gun's drawing is made of: the
+  layers the game moves as it fires, reloads and heats.
 - [designer/sound.md](designer/sound.md): every sound the game plays (the mix,
   each effect, the steady sounds of flight, the music) and each world's
   character, with what the author has said of them: the brief for new sounds.

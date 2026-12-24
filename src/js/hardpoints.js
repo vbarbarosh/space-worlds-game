@@ -3,9 +3,9 @@
 // needs a big ship. A gun arms one mount: a second mount takes a second gun, bought again (guns_owned), in the
 // campaign as in the arcade. campaign.fleet.loadouts[ship id] lists the gun on each mount, null for an empty one.
 const gun_sizes = ['light', 'medium', 'heavy'];
-// A gun's turret drawing across, in game units, by its mount: the mounts are 6, 8 and 12 across, and a gun's base
-// (about 31 of its 64 canvas) covers 85% of its mount, leaving the mount's ring showing
-const gun_boxes = {light: 10.5, medium: 14, heavy: 21};
+// A gun's drawing across, in game units, by its mount: large, its barrels reaching past the hull, so that at a fight's
+// zoom you see which gun fires. Its housing is about 40 of its 128 canvas, the barrels go to the canvas's edge
+const gun_boxes = {light: 36, medium: 41, heavy: 57};
 
 function gun_fits(weapon, size)
 {
@@ -303,20 +303,53 @@ function gun_muzzles(weapon, box)
     return Object.keys(points).filter(v => v.startsWith('muzzle-')).sort().map(v => points[v]);
 }
 
-// Where shot `barrel` of a mount's gun leaves, aimed at angle, in the world
-function mount_muzzle(index, barrel, angle, weapon)
+// Shot `barrel` of a mount's gun, aimed at angle, in the world: x and y are the end of its barrel, where it is seen
+// from and the flash stands; from_x and from_y are on the barrel's line beside the pivot, where it starts. So what
+// stands against a barrel is hit, and a shot does not begin behind what the barrel reaches over (a flagship's plates, a
+// dome). The barrel as it rests, or as it is drawn at the time `now`: kicked back or reaching out, and shoved with its
+// ship (a streak hangs on it). Null for a mount the ship has not: a streak may outlast the ship that fired it
+function mount_muzzle(index, barrel, angle, weapon, now = null)
 {
     const mount = mount_points()[index];
+    if (!mount) {
+        return null;
+    }
     const c = Math.cos(player.angle);
     const s = Math.sin(player.angle);
     const x = player.x + mount.x*c - mount.y*s;
     const y = player.y + mount.x*s + mount.y*c;
-    const muzzles = gun_muzzles(weapon, gun_boxes[mount.size]);
-    if (!muzzles) {
-        return {x: x + Math.cos(angle)*13, y: y + Math.sin(angle)*13, bore: 0};
+    const box = gun_boxes[mount.size];
+    const muzzles = gun_muzzles(weapon, box);
+    const m = muzzles ? muzzles[barrel % muzzles.length] : {x: 13, y: 0, r: 0};
+    const from_x = x - m.y*Math.sin(angle);
+    const from_y = y + m.y*Math.cos(angle);
+    const out = {x: from_x + m.x*Math.cos(angle), y: from_y + m.x*Math.sin(angle), from_x, from_y, bore: m.r};
+    const state = (now !== null) && muzzles ? gun_state(index, weapon) : null;
+    if (state) {
+        const shift = (turret_state_shift(state, weapon, barrel % muzzles.length, now, 1)*box)/turret_canvas;
+        const push = turret_push(now);
+        out.x += push.x - shift*Math.cos(angle);
+        out.y += push.y - shift*Math.sin(angle);
     }
-    const m = muzzles[barrel % muzzles.length];
-    return {x: x + m.x*Math.cos(angle) - m.y*Math.sin(angle), y: y + m.x*Math.sin(angle) + m.y*Math.cos(angle), bore: m.r};
+    return out;
+}
+
+// What mount `index` shows of its gun's firing (turret_state, js/turrets.js); null with nothing fired yet, and when
+// the state is of another gun that was on the mount
+function gun_state(index, weapon)
+{
+    const state = player.gun_states?.[index];
+    return (state?.id === weapon.id) ? state : null;
+}
+
+// A volley left mount `index`: its gun's state takes it, at the game's time
+function gun_state_fire(index, weapon, first, count)
+{
+    player.gun_states = player.gun_states || [];
+    if (player.gun_states[index]?.id !== weapon.id) {
+        player.gun_states[index] = turret_state(weapon.id);
+    }
+    turret_state_fire(player.gun_states[index], weapon, first, count, time);
 }
 
 // Each mount's gun fires when it is ready and the target is within its reach
@@ -496,11 +529,19 @@ function gun_armour_share(v, world, damage_level = upgrades.damage)
     return armour_hull_damage({armor: world_armour(world)*pierce}, hit)/hit;
 }
 
-// A gun's turret drawing as an image for the page
+// A gun's drawing as an image for a card of the page: the gun at rest, without the marks the game reads from it, and
+// cut to the part of its canvas that a gun fills, so that it is as large as its icon
+const gun_icon_view = '20 2 88 88';
+
+function gun_icon_url(v)
+{
+    return ship_parts_clean_url(`weapons/turret-${v.id}`, gun_icon_view);
+}
+
 function gun_icon_html(v, size)
 {
-    const text = sprite_svgs.weapons?.[`turret-${v.id}`];
-    return text ? `<img class="gun-icon" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(text)}" width="${size}" height="${size}" alt="">` : '';
+    const url = gun_icon_url(v);
+    return url ? `<img class="gun-icon" src="${url}" width="${size}" height="${size}" alt="">` : '';
 }
 
 // The same on the open screen once more, its canvas lost (js/pictures.js)
@@ -523,7 +564,8 @@ function render_arsenal_ship(canvas)
         setTimeout(() => (canvas.isConnected && render_arsenal_ship(canvas)), 120);
         return;
     }
-    const size = canvas.height*1.2;
+    // the longest ship's nose and engines are in the picture too
+    const size = canvas.height*1.1;
     const k = size/((art.length*256)/sprite_span);
     const cx = canvas.width/2;
     const cy = canvas.height/2;
@@ -534,16 +576,21 @@ function render_arsenal_ship(canvas)
     draw.drawImage(raster, -size/2, -size/2, size, size);
     const guns = mounted_weapons();
     const points = mount_points(ship);
+    let loading = false;
     for (let i = 0; i < points.length; ++i) {
         draw.save();
         draw.translate(points[i].x*k, points[i].y*k);
         draw.scale(k, k);
-        if (guns[i]) {
-            turret_draw(draw, guns[i], gun_boxes[points[i].size], 0);
+        if (guns[i] && !turret_draw(draw, guns[i], gun_boxes[points[i].size])) {
+            loading = true;
         }
         draw.restore();
     }
     draw.restore();
+    // a gun's drawing still loading was painted plain: the picture is drawn again once it is there
+    if (loading) {
+        setTimeout(() => (canvas.isConnected && render_arsenal_ship(canvas)), 120);
+    }
     // the numbers, upright, beside each mount
     draw.font = 'bold 22px Inter, sans-serif';
     draw.textAlign = 'center';

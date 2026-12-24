@@ -164,8 +164,7 @@ function explode_impact(x, y, angle, size, color, hull_color)
     }
 }
 
-// A gun's flash at its muzzle: a glow in the shot's colour, a flare thrown along the shot and a white heart; size
-// by the gun (muzzle_flash_sizes), angle the shot's heading
+// A raider's flash at its muzzle (muzzle_flash_draw), angle the shot's heading; your guns draw their own (turret_draw)
 function explode_muzzle(x, y, angle, size, color)
 {
     explosions.push({x, y, size, color, angle, kind: 'flash', t: 0, duration: explosion_durations.flash, sparks: [], debris: [], puffs: []});
@@ -740,7 +739,7 @@ function explosion_light_draw(explosion, x, y, scale)
         return;
     }
     if (explosion.kind === 'flash') {
-        explosion_flash_draw(explosion, x, y, scale);
+        muzzle_flash_draw(ctx, x, y, explosion.angle, explosion.size*scale, explosion.color, explosion.t/explosion.duration);
         return;
     }
     const p = explosion.t/explosion.duration;
@@ -888,43 +887,43 @@ function explosion_impact_draw(explosion, x, y, scale)
 }
 
 // The flare is a spike along the shot, two short ones across it at the start, over a glow; all gone in 0.09 s
-function explosion_flash_draw(explosion, x, y, scale)
+function muzzle_flash_draw(draw, x, y, angle, size, color, p)
 {
-    const p = explosion.t/explosion.duration;
-    const size = explosion.size*scale;
-    const cos = Math.cos(explosion.angle);
-    const sin = Math.sin(explosion.angle);
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
     const long = size*(2.8 - p*1.4);
     const wide = size*0.5*(1 - p*0.5);
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
+    draw.save();
+    draw.globalCompositeOperation = 'lighter';
+    const alpha = draw.globalAlpha;
     if (full_fx) {
         const r = size*(1.8 - p*0.8);
-        ctx.globalAlpha = (1 - p)*0.85;
-        ctx.drawImage(shot_glow(explosion.color), x - r, y - r, r*2, r*2);
+        draw.globalAlpha = alpha*(1 - p)*0.85;
+        draw.drawImage(shot_glow(color), x - r, y - r, r*2, r*2);
     }
-    ctx.globalAlpha = 1 - p;
-    ctx.fillStyle = explosion.color;
-    ctx.beginPath();
-    ctx.moveTo(x + cos*long, y + sin*long);
-    ctx.lineTo(x - sin*wide, y + cos*wide);
-    ctx.lineTo(x - cos*size*0.4, y - sin*size*0.4);
-    ctx.lineTo(x + sin*wide, y - cos*wide);
-    ctx.closePath();
-    ctx.fill();
+    draw.globalAlpha = alpha*(1 - p);
+    draw.fillStyle = color;
+    draw.beginPath();
+    draw.moveTo(x + cos*long, y + sin*long);
+    draw.lineTo(x - sin*wide, y + cos*wide);
+    draw.lineTo(x - cos*size*0.4, y - sin*size*0.4);
+    draw.lineTo(x + sin*wide, y - cos*wide);
+    draw.closePath();
+    draw.fill();
     if (p < 0.5) {
         const across = size*1.2*(1 - p*2);
-        ctx.strokeStyle = explosion.color;
-        ctx.lineWidth = Math.max(1, size*0.18);
-        ctx.beginPath();
-        ctx.moveTo(x - sin*across, y + cos*across);
-        ctx.lineTo(x + sin*across, y - cos*across);
-        ctx.stroke();
+        draw.strokeStyle = color;
+        draw.lineWidth = Math.max(1, size*0.18);
+        draw.beginPath();
+        draw.moveTo(x - sin*across, y + cos*across);
+        draw.lineTo(x + sin*across, y - cos*across);
+        draw.stroke();
     }
-    ctx.fillStyle = '#ffffff';
-    explosion_circle(x, y, size*0.42*(1 - p*0.5));
-    ctx.fill();
-    ctx.restore();
+    draw.fillStyle = '#ffffff';
+    draw.beginPath();
+    draw.arc(x, y, size*0.42*(1 - p*0.5), 0, Math.PI*2);
+    draw.fill();
+    draw.restore();
 }
 
 function explosion_collect_draw(explosion, scale)

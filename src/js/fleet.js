@@ -332,30 +332,28 @@ function upgrade_weapon(id)
     sfx('upgrade');
 }
 
-// One volley: the arcade's gun from the turrets in turn (mount null), or the gun on one mount
-function fire_equipped_weapon(mount = null)
+// One volley of the gun on that mount
+function fire_equipped_weapon(mount)
 {
-    let v = (mount === null) ? current_weapon() : mounted_weapons()[mount];
-    if ((v.id === 'beam') && (player.energy < 8)) {
-        v = weapon_catalog[0];
-    }
+    const mounted = mounted_weapons()[mount];
+    const v = ((mounted.id === 'beam') && (player.energy < 8)) ? weapon_catalog[0] : mounted;
     const f = ensure_career();
     const tier = f.weapon_levels[v.id] || 1;
     const damage = v.damage*(1 + upgrades.damage*hotter_plasma_share)*(1 + (tier - 1)*0.22)*current_ship().damage*arcade_card_k.damage*stakes_damage_k();
     const count = gun_shot_count(v);
     player.barrels = player.barrels || [];
-    const slot = mount ?? 0;
-    player.barrels[slot] = (player.barrels[slot] || 0) + 1;
+    player.barrels[mount] = (player.barrels[mount] || 0) + 1;
+    const first = player.barrels[mount];
     for (let i = 0, end = count; i < end; ++i) {
         const a = (player.turret_angle ?? player.angle) + (i - (count - 1)/2)*((v.id === 'scatter') ? 0.12 : 0.11);
-        const muzzle = (mount === null) ? turret_muzzle((player.barrels[slot] + i) % 2, a) : mount_muzzle(mount, player.barrels[slot] + i, a, v);
+        const muzzle = mount_muzzle(mount, first + i, a, mounted);
         // The ship's speed along the shot, when it flies that way, rides on top: a shot always outruns a chasing ship,
         // and still flies straight
         const carry = Math.max(0, player.vx*Math.cos(a) + player.vy*Math.sin(a));
-        const shot = v.missile ? missile_new(muzzle, a, player.barrels[slot] + i, damage, v, carry) : {
-            x: muzzle.x,
-            y: muzzle.y,
-            // where it left, so its tail is never drawn back into the turret
+        const shot = v.missile ? missile_new(muzzle, a, first + i, damage, v, carry) : {
+            x: muzzle.from_x,
+            y: muzzle.from_y,
+            // the end of its barrel: it is drawn from there on (shot_in_barrel), and its tail no farther back
             ox: muzzle.x,
             oy: muzzle.y,
             vx: Math.cos(a)*(v.speed + carry),
@@ -374,31 +372,21 @@ function fire_equipped_weapon(mount = null)
         };
         bullets.push(shot);
         if ((v.id === 'rail') || (v.id === 'beam')) {
-            shot_trace_add(shot, (v.id === 'rail') ? 0.3 : 0.14);
-        }
-        // one flash a muzzle a volley: a shotgun's five pellets leave two turrets
-        if (i < 2) {
-            explode_muzzle(muzzle.x, muzzle.y, a, (muzzle.bore ? Math.max(3, muzzle.bore*3) : 9)*(muzzle_flash_sizes[v.id] || 1), v.color);
+            shot_trace_add(shot, (v.id === 'rail') ? 0.3 : 0.14, () => mount_muzzle(mount, first + i, player.turret_angle ?? player.angle, mounted, time));
         }
     }
     if (v.id === 'beam') {
         player.energy = Math.max(0, player.energy - 1.8*count);
     }
     player.shoot_cd = Math.max(0.065, v.interval*(1 - upgrades.rate*rate_cut())*arcade_card_k.rate);
-    if (mount !== null) {
-        player.gun_cd = player.gun_cd || [];
-        player.gun_cd[mount] = player.shoot_cd;
-        // when it fired, for the turret's kick back (render_ship_turrets)
-        player.gun_fired = player.gun_fired || [];
-        player.gun_fired[mount] = clock;
-    }
+    player.gun_cd = player.gun_cd || [];
+    player.gun_cd[mount] = player.shoot_cd;
+    // what the mount's own gun shows of the volley: its barrels kick, its muzzles flash, its heat rises (turret_draw)
+    gun_state_fire(mount, mounted, first, count);
     // the faster it fires, the quieter each shot, so that its stream stays as loud
     const loud = Math.min(1, Math.sqrt(player.shoot_cd/v.interval));
     sfx((v.id === 'plasma') ? 'shot' : v.missile ? 'missile' : `gun_${v.id}`, loud, null, undefined, sound_ship().gun);
 }
-
-// A gun's muzzle flash against the cannon's: the slug's the largest, a lance's the smallest, fired ten times a second
-const muzzle_flash_sizes = {scatter: 1.3, ion: 1.1, rail: 1.8, missile: 1.2, beam: 0.75};
 
 // Hotter plasma: each level adds this share of the gun's own damage to every shot, so it lifts a slug as much as a
 // bolt (14 + 36% is the old +5 on the cannon)

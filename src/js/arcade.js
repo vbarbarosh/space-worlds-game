@@ -1288,7 +1288,7 @@ function arcade_depot_items()
         out.push({
             kind: 'weapon', id: weapon.id, section: 'weapons', title: carried ? `${weapon.name} T${weapon_level()}${(carried > 1) ? ` ×${carried}` : ''}` : weapon.name,
             line,
-            tags: `weapon gun оружие пушка ${weapon.tags || ''}`, icon: ship_parts_clean_url(`weapons/turret-${weapon.id}`), chips: arcade_weapon_chips(weapon, mine),
+            tags: `weapon gun оружие пушка ${weapon.tags || ''}`, icon: gun_icon_url(weapon), chips: arcade_weapon_chips(weapon, mine),
             price: (!fits || !room || closed) ? null : spare ? 0 : 120 + weapon.rating*45, done: closed ? tech_lock_text(weapon.opens) : !fits ? 'No mount fits' : !room ? 'Equipped' : '', locked: closed, owned: carried > 0, label: spare ? 'Equip' : carried ? 'Buy another' : 'Buy',
             buy: function () {
                 arcade_weapon_take(weapon);

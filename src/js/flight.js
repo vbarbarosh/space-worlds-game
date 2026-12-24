@@ -312,7 +312,7 @@ function block_hostile_ore(b, previous)
 }
 
 // mount: the campaign gun to fire; null for the arcade's one gun
-function fire(mount = null)
+function fire(mount)
 {
     // The main engines' boost takes the reactor: the guns hold fire until it ends
     if (player.turbo_active) {
@@ -320,19 +320,15 @@ function fire(mount = null)
     }
     if ((campaign.world === 6) && player.overheated) {
         player.shoot_cd = 0.2;
-        if (mount !== null) {
-            player.gun_cd[mount] = 0.2;
-        }
+        player.gun_cd[mount] = 0.2;
         return;
     }
     physics_base_fire(mount);
     player.shoot_cd *= current_world_rules().gun;
-    if (mount !== null) {
-        player.gun_cd[mount] *= current_world_rules().gun;
-    }
+    player.gun_cd[mount] *= current_world_rules().gun;
     if (forge_heats()) {
         // the reactor heats by the volley, however many guns share it
-        player.heat = Math.min(100, (player.heat || 0) + 3/((mount === null) ? 1 : mounted_weapons().filter(Boolean).length));
+        player.heat = Math.min(100, (player.heat || 0) + 3/mounted_weapons().filter(Boolean).length);
         if (player.heat >= 100) {
             player.overheated = true;
         }

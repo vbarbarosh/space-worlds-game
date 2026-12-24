@@ -176,13 +176,17 @@ function ship_parts_hull_url(ship_id)
     return ship_parts_clean_url(`3d/ship-${ship_id}`);
 }
 
-// A drawing without its anchor marks (sprite() strips them) as an image URL: a hull, a turret, a drone
-function ship_parts_clean_url(name)
+// A drawing without its anchor marks (sprite() strips them) as an image URL: a hull, a turret, a drone; with `view`,
+// that part of its canvas
+function ship_parts_clean_url(name, view = '')
 {
-    const key = `clean:${name}`;
+    const key = `clean:${name}:${view}`;
     if (!ship_parts_urls.has(key)) {
-        const art = sprite(name);
-        ship_parts_urls.set(key, art ? menu_sprite_url(new XMLSerializer().serializeToString(art.svg)) : '');
+        const svg = sprite(name)?.svg.cloneNode(true);
+        if (svg && view) {
+            svg.setAttribute('viewBox', view);
+        }
+        ship_parts_urls.set(key, svg ? menu_sprite_url(new XMLSerializer().serializeToString(svg)) : '');
     }
     return ship_parts_urls.get(key);
 }

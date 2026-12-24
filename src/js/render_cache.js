@@ -135,32 +135,77 @@ function nebula_box(sky, pad)
     return {left: -pad + Math.floor((left + pad)/16)*16, top: -pad + Math.floor((top + pad)/16)*16, right, bottom};
 }
 
+// Every shot in flight, under the ships, but those of yours that have only just left your guns (render_own_fire)
 function render_projectiles()
 {
     const groups = new Map();
-    function gather(items, friendly) {
-        for (let i = 0, end = items.length; i < end; ++i) {
-            const v = items[i];
-            if ((v.life <= 0) || !in_view(v, 100)) {
-                continue;
-            }
-            const type = v.weapon || 'plasma';
-            const color = v.color || (friendly ? cyan : pink);
-            const key = `${friendly ? 'f' : 'h'}${type}${color}${v.tier || 1}`;
-            let group = groups.get(key);
-            if (!group) {
-                group = {type, color, friendly, items: []};
-                groups.set(key, group);
-            }
-            group.items.push(v);
-        }
-    }
-    gather(bullets, true);
-    gather(hostile, false);
+    shots_gather(groups, bullets.filter(v => !shot_over_ship(v)), true);
+    shots_gather(groups, hostile, false);
     // Missiles fly with their trails and blast waves (missiles.js); every other shot is a bolt along its flight, a raider's too
     missile_wakes_draw();
     missile_waves_draw();
+    shot_groups_draw(groups);
+}
+
+// Your guns stand on your hull, so what leaves them flies over it: your shots that have not cleared it yet, and the
+// afterimages, which begin at the guns. Drawn after your ship.
+function render_own_fire()
+{
+    if (!player) {
+        return;
+    }
+    const near = bullets.filter(v => shot_over_ship(v) && !shot_in_barrel(v));
+    if (!near.length && !shot_traces.length) {
+        return;
+    }
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
     shot_traces_draw();
+    const groups = new Map();
+    shots_gather(groups, near, true);
+    shot_groups_draw(groups);
+    ctx.restore();
+}
+
+// Whether one of your shots, or its tail, is still over your hull
+function shot_over_ship(v)
+{
+    const tail = (shot_looks[v.weapon] || shot_looks.plasma).length;
+    const reach = ship_halo() + Math.sqrt(v.vx*v.vx + v.vy*v.vy)*tail;
+    const dx = v.x - player.x;
+    const dy = v.y - player.y;
+    return dx*dx + dy*dy < reach*reach;
+}
+
+// Whether a shot has not come out of its barrel yet: it starts beside the gun's pivot (mount_muzzle) and is seen from
+// the barrel's end (ox, oy) on
+function shot_in_barrel(v)
+{
+    return (v.ox !== undefined) && ((v.x - v.ox)*v.vx + (v.y - v.oy)*v.vy < 0);
+}
+
+// The shots in view put into groups that are drawn in one go: a gun's of one colour and tier
+function shots_gather(groups, items, friendly)
+{
+    for (let i = 0, end = items.length; i < end; ++i) {
+        const v = items[i];
+        if ((v.life <= 0) || !in_view(v, 100)) {
+            continue;
+        }
+        const type = v.weapon || 'plasma';
+        const color = v.color || (friendly ? cyan : pink);
+        const key = `${friendly ? 'f' : 'h'}${type}${color}${v.tier || 1}`;
+        let group = groups.get(key);
+        if (!group) {
+            group = {type, color, friendly, items: []};
+            groups.set(key, group);
+        }
+        group.items.push(v);
+    }
+}
+
+function shot_groups_draw(groups)
+{
     ctx.shadowBlur = 0;
     for (const group of groups.values()) {
         ctx.lineCap = group.items[0].missile ? 'butt' : 'round';
@@ -396,18 +441,19 @@ function shot_glow(color)
 }
 
 // The afterimage of a rail slug or a beam's lance: a line along the way it flew, brightest behind the shot, kept
-// `fade` seconds after it is gone; a lance's fills the gap to the next one, so the beam holds from muzzle to target.
+// `fade` seconds after it is gone; a lance's fills the gap to the next one, so the beam holds from muzzle to target. It
+// hangs on the end of its barrel, `at` gives where that is now: the barrel kicks back, and the ship flies on along it.
 // Drawn in plain strokes, brighter in steps toward the shot: a new gradient a line a frame cost 0.6 ms each.
 const shot_traces = [];
 const shot_trace_limit = 40;
 const shot_trace_steps = [[0.35, 0.75, 0.1], [0.75, 1, 0.3]];
 
-function shot_trace_add(b, fade)
+function shot_trace_add(b, fade, at)
 {
     if (!full_fx) {
         return;
     }
-    shot_traces.push({b, x0: b.x, y0: b.y, x1: b.x, y1: b.y, color: b.color, width: Math.max(1.4, b.width || 2), start: clock, end: -1, fade});
+    shot_traces.push({b, at, x0: b.x, y0: b.y, x1: b.ox, y1: b.oy, color: b.color, width: Math.max(1.4, b.width || 2), start: clock, end: -1, fade});
     if (shot_traces.length > shot_trace_limit) {
         shot_traces.splice(0, shot_traces.length - shot_trace_limit);
     }
@@ -430,16 +476,24 @@ function shot_traces_draw()
             shot_traces.splice(i, 1);
             continue;
         }
-        const dx = v.x1 - v.x0;
-        const dy = v.y1 - v.y0;
+        if ((v.end < 0) && shot_in_barrel(v.b)) {
+            continue;
+        }
+        const muzzle = v.at() || {x: v.b.ox, y: v.b.oy};
+        const way = {x: v.x1 - v.x0, y: v.y1 - v.y0};
+        const flown = clamp(((muzzle.x - v.x0)*way.x + (muzzle.y - v.y0)*way.y)/Math.max(1, way.x*way.x + way.y*way.y), 0, 1);
+        const x0 = v.x0 + way.x*flown;
+        const y0 = v.y0 + way.y*flown;
+        const dx = v.x1 - x0;
+        const dy = v.y1 - y0;
         ctx.strokeStyle = v.color;
         // a beam's lances, and less a rail slug's streak, glow wide along their whole way, light added to what is under
-        // them (Galaxy Attack's thick beams, the author's screenshots)
+        // them
         const beam = v.b.weapon === 'beam';
         ctx.globalCompositeOperation = 'lighter';
         ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(v.x0, v.y0);
+        ctx.moveTo(x0, y0);
         ctx.lineTo(v.x1, v.y1);
         // two layers, wide and faint, then narrower and brighter: a glow falling off to its edges, not a flat band
         for (const [wide, alpha] of beam ? [[8, 0.1], [3.6, 0.22]] : [[5, 0.07], [2.4, 0.14]]) {
@@ -461,8 +515,8 @@ function shot_traces_draw()
         for (const [from, to, alpha] of shot_trace_steps) {
             ctx.globalAlpha = alpha*fade;
             ctx.beginPath();
-            ctx.moveTo(v.x0 + dx*from, v.y0 + dy*from);
-            ctx.lineTo(v.x0 + dx*to, v.y0 + dy*to);
+            ctx.moveTo(x0 + dx*from, y0 + dy*from);
+            ctx.lineTo(x0 + dx*to, y0 + dy*to);
             ctx.stroke();
         }
     }

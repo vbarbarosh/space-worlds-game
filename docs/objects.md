@@ -406,6 +406,20 @@ ships. "Modes" is arcade, campaign or both.
 - Where: `src/js/combat.js`, `spawn_enemy` in `src/js/campaign.js`,
   `src/js/navigation.js`, `src/js/update.js`.
 
+### Your ship's guns
+
+- Each mount carries its own gun, large, its barrels reaching past the hull,
+  turned to the target. It shows what it does: the barrel that fired kicks
+  back and eases forward, and a heavy shot shoves the whole ship; the flash
+  stands at that barrel's end, and the shot leaves from there, over your
+  hull; the shotgun, the ion gun, the railgun and the launcher show their
+  reload as three lights that fill, all lit when ready; a missile is gone
+  from its rail and the next comes up; the muzzle glows after a shot and
+  stays hot through a burst; the beam's emitter reaches out while it fires.
+- With Effects off the parts move all the same and the glow is not drawn.
+- Both modes. Where: `src/js/turrets.js`, `src/js/hardpoints.js`; the
+  drawings and their layers in [designer/guns.md](designer/guns.md).
+
 ### Elites and flagships
 
 - Tougher raiders to hunt: elites lead arcade squadrons and are the targets of
