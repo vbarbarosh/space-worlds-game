@@ -814,8 +814,8 @@ function raider_sniper_line_draw(v)
         return;
     }
     const locked = job.t <= sniper_lock;
-    const x = v.x + Math.cos(job.aim)*(v.r + 6);
-    const y = v.y + Math.sin(job.aim)*(v.r + 6);
+    // from the end of its barrel (raider_guns.js)
+    const {x, y} = v.gun ? raider_gun_point(v, v.gun, v.gun.muzzles[0]) : {x: v.x + Math.cos(job.aim)*(v.r + 6), y: v.y + Math.sin(job.aim)*(v.r + 6)};
     const ex = v.x + Math.cos(job.aim)*job.reach;
     const ey = v.y + Math.sin(job.aim)*job.reach;
     const total = (sniper_charge[difficulty] || sniper_charge.normal);

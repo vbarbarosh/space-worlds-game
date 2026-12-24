@@ -160,7 +160,7 @@ function render_surface_ship(x, y, angle, alpha = 1, ghost = false, definition =
     const art = definition ? definition.sprite : ship_sprite(v);
     const tint = definition?.enemy ? color : null;
     // a ghost of the trail is the sprite alone, through the pool of copies (sprite_draw_ghost)
-    if (art && ((ghost && sprite_draw_ghost(art.name, tint, art.length, x, y, angle, alpha)) || sprite_draw(art.name, tint, art.length, x, y, angle, alpha))) {
+    if (art && ((ghost && sprite_draw_ghost(art.name, tint, art.length, x, y, angle, alpha)) || sprite_draw(art.name, tint, art.length, x, y, angle, alpha, definition?.shifts))) {
         // the player's ship wears what it bought
         if (!definition && !ghost) {
             ship_parts_draw(art.length, x, y, angle, alpha);
@@ -276,14 +276,16 @@ function render_enemies()
         const color = (enemy.flash > 0) ? '#e5faff' : enemy.color || pink;
         const shape = (enemy.type === 'boss') ? 5 : (enemy.type === 'tank') ? 4 : (enemy.type === 'shooter') ? 1 : (enemy.type === 'splitter') ? 3 : 2;
         const scale = (enemy.type === 'boss') ? enemy.r/28 : enemy.r/21;
-        render_surface_ship(enemy.x, enemy.y, ((enemy.type === 'lancer') && (enemy.charge_time > 0)) ? enemy.charge_angle : enemy.angle, 1, false, {
+        render_surface_ship(enemy.x, enemy.y, raider_draw_angle(enemy), 1, false, {
             shape,
             color,
             scale,
             enemy: true,
             type: enemy.type,
             sprite: enemy_sprite(enemy),
+            shifts: raider_barrels_back(enemy),
         });
+        raider_gun_draw(enemy);
         ctx.save();
         if ((enemy.type === 'lancer') && (enemy.charge_cd < 0.7) && (enemy.charge_time <= 0)) {
             ctx.strokeStyle = `${gold}66`;

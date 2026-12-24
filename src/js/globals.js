@@ -151,6 +151,8 @@ let boss_defeated = false;
 let supplies = {medkit: 2, emp: 1, stasis: 1};
 let stasis_time = 0;
 let drone_cd = 0;
+// each orbit drone: the way it points, what it fires at and when it last fired (orbit_drone_gun)
+let drone_guns = [];
 let drop_timer = 0;
 let hazard_timer = 0;
 let dock_free_chosen = false;

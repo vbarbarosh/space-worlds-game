@@ -313,10 +313,15 @@ function world_audio_base_enemy_fire(enemy, angle, speed = 210, pattern = false)
     const group = raider_shot_group(w, pattern);
     const s = raider_shot_speed(enemy, speed, pattern);
     const spread = (w === 'scatter') ? [-0.23, 0, 0.23] : (kind && (kind !== 'torpedo') && (arcade_tier() >= 6)) ? [-0.2, 0.2] : [0];
-    for (const offset of spread) {
-        const a = angle + offset;
-        const x = enemy.x + Math.cos(a)*enemy.r;
-        const y = enemy.y + Math.sin(a)*enemy.r;
+    // from its gun's barrel (raider_guns.js), or the end of a barrel it gives itself (`muzzle`: a gun of a world's
+    // task); one with neither, and a flagship's ring, from the rim of the hull
+    const gun = raider_gun_fire(enemy, angle, spread.length, pattern);
+    for (let i = 0, end = spread.length; i < end; ++i) {
+        const muzzle = gun ? raider_gun_muzzle(enemy, gun, i) : enemy.muzzle;
+        const start = muzzle ? raider_shot_start(enemy, muzzle, angle + spread[i]) : null;
+        const a = start ? start.angle : angle + spread[i];
+        const x = start ? start.from_x : enemy.x + Math.cos(a)*enemy.r;
+        const y = start ? start.from_y : enemy.y + Math.sin(a)*enemy.r;
         const shot = {
             x,
             y,
@@ -338,6 +343,8 @@ function world_audio_base_enemy_fire(enemy, angle, speed = 210, pattern = false)
             from_elite: !!enemy.elite,
             damage: (w === 'rail') ? 30 : (w === 'missile') ? 23 : (w === 'scatter') ? 12 : (w === 'ion') ? 17 : 10,
             color: enemy.color,
+            // the end of its barrel: it is drawn from there on (shot_in_barrel), and its tail no farther back
+            ...(muzzle ? {ox: muzzle.x, oy: muzzle.y} : {}),
             ...(kind ? missile_raider(kind, s) : {}),
         };
         if (kind) {
@@ -353,7 +360,11 @@ function world_audio_base_enemy_fire(enemy, angle, speed = 210, pattern = false)
         hostile.push(shot);
     }
     play_log_shots(spread.length);
-    explode_muzzle(enemy.x + Math.cos(angle)*enemy.r, enemy.y + Math.sin(angle)*enemy.r, angle, (w === 'rail') ? 9 : 7, hostile_shot_color(enemy.color || pink));
+    // a gun draws its own flash, on the end of its barrel
+    if (!gun) {
+        const at = enemy.muzzle || {x: enemy.x + Math.cos(angle)*enemy.r, y: enemy.y + Math.sin(angle)*enemy.r};
+        explode_muzzle(at.x, at.y, angle, (w === 'rail') ? 9 : 7, hostile_shot_color(enemy.color || pink));
+    }
 }
 
 // Which pace a raider's shot keeps (raider_shot_first, raider_shot_boost): a flagship's ring shot's, a missile's or a

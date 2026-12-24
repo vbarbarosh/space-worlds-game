@@ -97,12 +97,19 @@ const worm_sizes = {'worm-ring': 170, 'worm-ring-thorn': 170, 'worm-ring-lamp': 
 const worm_offsets = {'worm-jaw': [46, 20], 'harvester': [14, 0]};
 
 // One of them at a place, turned to `angle`, `k` times its size
-function worm_sprite_draw(name, x, y, angle, k = 1, alpha = 1)
+function worm_sprite_draw(name, x, y, angle, k = 1, alpha = 1, shifts = null)
 {
     const [ox, oy] = worm_offsets[name] || [0, 0];
     const px = x + (Math.cos(angle)*ox - Math.sin(angle)*oy)*k;
     const py = y + (Math.sin(angle)*ox + Math.cos(angle)*oy)*k;
-    sprite_draw_box(world_art(name) || name, null, worm_sizes[name]*k, px, py, angle, alpha);
+    sprite_draw_box(world_art(name) || name, null, worm_sizes[name]*k, px, py, angle, alpha, 0, ctx, shifts);
+}
+
+// A vehicle's gun, `k` times its drawing's size, its barrel back from the shot it fired at `fired`
+function worm_gun_draw(x, y, angle, k, alpha, fired)
+{
+    const back = turret_kick(time - (fired ?? -Infinity), 0.14);
+    worm_sprite_draw('crawler-gun', x, y, angle, k, alpha, back ? [7*k*back] : null);
 }
 
 // Where the pieces bitten out of the standing harvester were
@@ -229,7 +236,7 @@ function worm_render_harvester()
         ctx.stroke();
     }
     for (const gun of v.guns) {
-        worm_sprite_draw('crawler-gun', gun.x, gun.y, gun.aim - v.a, 1.8, come);
+        worm_gun_draw(gun.x, gun.y, gun.aim - v.a, worm_guns.harvester.k, come, gun.fired);
     }
     ctx.restore();
     if (worm_dusts(22)) {
@@ -332,7 +339,7 @@ function worm_render_crawler(v)
         ctx.fill();
     }
     if (v.armed) {
-        worm_sprite_draw('crawler-gun', (v.kind === 'hauler') ? 17 : 0, 0, v.aim - v.a, (v.kind === 'hauler') ? 1.3 : 1, come);
+        worm_gun_draw(worm_guns[v.kind].x, 0, v.aim - v.a, worm_guns[v.kind].k, come, v.fired);
     }
     ctx.restore();
     if (v.heat > 0.05) {

@@ -87,5 +87,5 @@
 <circle cx="27" cy="107" r="4.5" fill="url(#lamp-red)"/><circle cx="229" cy="107" r="4.5" fill="url(#lamp-red)"/>
 <circle cx="78" cy="207" r="4" fill="url(#lamp-red)"/><circle cx="178" cy="207" r="4" fill="url(#lamp-red)"/>
 </g>
-<g id="anchors"><line id="flame-main-1" x1="98" y1="240" x2="98" y2="276" stroke="#ff0000" stroke-width="20" /><line id="flame-main-2" x1="158" y1="240" x2="158" y2="276" stroke="#ff0000" stroke-width="20" /></g>
+<g id="anchors"><line id="flame-main-1" x1="98" y1="240" x2="98" y2="276" stroke="#ff0000" stroke-width="20" /><line id="flame-main-2" x1="158" y1="240" x2="158" y2="276" stroke="#ff0000" stroke-width="20" /><circle id="turret-1" cx="128" cy="151" r="28" fill="#0000ff"/></g>
 </svg>

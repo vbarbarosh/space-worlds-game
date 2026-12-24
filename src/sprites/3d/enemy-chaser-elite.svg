@@ -107,5 +107,6 @@
 </g>
 <g id="anchors">
 <line id="flame-main-1" x1="128" y1="240" x2="128" y2="272" stroke="#ff0000" stroke-width="14"/>
+<circle id="turret-1" cx="128" cy="142" r="26" fill="#0000ff"/>
 </g>
 </svg>

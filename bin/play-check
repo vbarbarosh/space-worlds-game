@@ -1785,6 +1785,134 @@ const cases = [
             return out;
         },
     },
+    {
+        name: 'raider-guns',
+        about: 'each raider that fires, with each gun the worlds give them, as it is drawn: its gun over its hull, turned to you and to the shot; the shot, seen from the end of the barrel that fired, with the flash there in that frame, both over the hull; it starts no farther out than the hull and passes where it was aimed; that barrel back right after and at rest before the next shot, with Effects off too; a gunner turns to its aim and its cannons take turns; a raider with no gun shows none; when the hull breaks, the gun is thrown off its mount whole, and so are yours',
+        page: 'dev',
+        query: 'world=haven&screen=arcade',
+        run: async function ({page, t}) {
+            const out = [];
+            // the drawings' rasters load on their own time: asked for first, then the guns are fired
+            for (let i = 0; i < 2; ++i) {
+                await t(`(${page_raider_guns})(true)`);
+                await page.waitForTimeout(700);
+            }
+            const {armed, bare, chill, yours} = await t(`(${page_raider_guns})(false)`);
+            for (const v of armed) {
+                const {id} = v;
+                if (v.shots.length < 2) {
+                    out.push(`${id}: it fired ${v.shots.length} times, expected twice`);
+                    continue;
+                }
+                if (!(v.turned < 0.03)) {
+                    out.push(`${id}: with you behind it, its gun is ${v.turned.toFixed(2)} rad off its aim after half a second`);
+                }
+                for (const shot of v.shots) {
+                    if (!(shot.off < 1)) {
+                        out.push(`${id}: a shot is seen from ${shot.off.toFixed(1)} m off the end of the nearest barrel on, as it is drawn`);
+                    }
+                    if (!(shot.flash_off < 1)) {
+                        out.push(`${id}: its flash stands ${shot.flash_off.toFixed(1)} m from where its shots leave`);
+                    }
+                    if (!(shot.start < v.r + 1.5)) {
+                        out.push(`${id}: its shot starts ${shot.start.toFixed(1)} m from its middle, its hull is ${v.r.toFixed(1)}`);
+                    }
+                    if (!(shot.wide < 1)) {
+                        out.push(`${id}: its shot passes ${shot.wide.toFixed(1)} m wide of where it was aimed`);
+                    }
+                    if (!(shot.aside < 0.05)) {
+                        out.push(`${id}: its gun is drawn ${shot.aside.toFixed(2)} rad off its shot`);
+                    }
+                    if (shot.order !== 'hull gun flash shot') {
+                        out.push(`${id}: drawn in the order ${shot.order}, expected the hull, its gun, the flash and then the shot over them`);
+                    }
+                    if (shot.moved !== 0) {
+                        out.push(`${id}: in the frame of its shot a barrel is ${shot.moved} units off its place, expected it whole`);
+                    }
+                    if (v.kicks && !(shot.kick >= v.kicks)) {
+                        out.push(`${id}: after its shot no barrel goes ${v.kicks} units back or more: ${shot.kick}`);
+                    }
+                    if (shot.rest !== 0) {
+                        out.push(`${id}: right before its next shot a barrel is still ${shot.rest} units off its place`);
+                    }
+                }
+                if (v.kicks && !(v.calm >= v.kicks)) {
+                    out.push(`${id}: with Effects off no barrel goes ${v.kicks} units back or more: ${v.calm}`);
+                }
+                if (v.cannons && (v.shots[0].barrel === v.shots[1].barrel)) {
+                    out.push(`${id}: the same cannon fired twice running`);
+                }
+                if ((v.thrown.length !== v.carries) || v.thrown.some(vv => !(vv.off < 1) || !(vv.aside < 0.03))) {
+                    out.push(`${id}: its hull broken, guns thrown off: ${JSON.stringify(v.thrown)}, expected ${v.carries} from its mount, pointing as it did`);
+                }
+            }
+            if (armed.length < 60) {
+                out.push(`${armed.length} raiders with a gun tried, expected each kind with each gun`);
+            }
+            for (const v of [...bare, ...chill].filter(vv => vv.gun)) {
+                out.push(`${v.id}: it never fires and shows a gun`);
+            }
+            if (!yours.guns || (yours.thrown !== yours.guns)) {
+                out.push(`your ship broken: ${yours.thrown} guns thrown off, it carries ${yours.guns}`);
+            }
+            return out;
+        },
+    },
+    {
+        name: 'world-guns',
+        about: 'the shooters that are no raiders of the list, each as it is drawn while it fires: Dustfall\'s crawler, hauler and harvester, Haven\'s gun wagon, Obsidian\'s guard, the patrol and your orbit drones: the shot is seen from the end of the barrel on, by the drawing\'s own mark, with the flash there in that frame, along the way it points; what kicks is back right after and in its place before the next; two barrels take turns',
+        page: 'dev',
+        query: 'world=dustfall&screen=arcade&wave=3',
+        run: async function ({page, t, open}) {
+            const out = [];
+            const queries = {
+                'world=dustfall&screen=arcade&wave=3': ['crawler', 'hauler', 'harvester'],
+                'world=haven&screen=arcade&wave=4': ['wagon', 'drone'],
+                'world=obsidian&screen=arcade&wave=2': ['guard'],
+                'world=haven&screen=flight': ['patrol'],
+            };
+            for (const [query, ids] of Object.entries(queries)) {
+                if (!query.includes('dustfall')) {
+                    await open('dev', query);
+                }
+                for (const id of ids) {
+                    // the drawings' rasters load on their own time: asked for first
+                    for (let i = 0; i < 2; ++i) {
+                        await t(`(${page_world_guns})('${id}', true)`);
+                        await page.waitForTimeout(400);
+                    }
+                    const {kicks, turns, fan, shots} = await t(`(${page_world_guns})('${id}', false)`);
+                    if (shots.length !== 3) {
+                        out.push(`${id}: seen to fire ${shots.length} times, expected 3`);
+                    }
+                    for (const shot of shots) {
+                        if (!(shot.off < 1)) {
+                            out.push(`${id}: its shot is seen from ${shot.off.toFixed(1)} m off the end of its barrel on, as it is drawn`);
+                        }
+                        if (!(shot.flash_off < 1)) {
+                            out.push(`${id}: its flash stands ${shot.flash_off.toFixed(1)} m from the end of its barrel`);
+                        }
+                        if (!(shot.aside < fan)) {
+                            out.push(`${id}: its gun is drawn ${shot.aside.toFixed(2)} rad off its shot`);
+                        }
+                        if (Math.abs(shot.moved) > 0.05) {
+                            out.push(`${id}: in the frame of its shot it is ${shot.moved.toFixed(2)} m off its place, expected it whole`);
+                        }
+                        if (kicks && !(shot.kick >= kicks)) {
+                            out.push(`${id}: after its shot it goes ${shot.kick.toFixed(2)} m back, expected ${kicks} or more`);
+                        }
+                        if (Math.abs(shot.rest) > 0.05) {
+                            out.push(`${id}: right before its shot it is still ${shot.rest.toFixed(2)} m off its place`);
+                        }
+                    }
+                    if (turns && shots.some((v, i) => i && (v.barrel === shots[i - 1].barrel))) {
+                        out.push(`${id}: the same barrel fired twice running: ${shots.map(v => v.barrel + 1).join(', ')}`);
+                    }
+                }
+            }
+            return out;
+        },
+    },
 ];
 // What a case's own failure says when the browser, not the game, lost the page's storage across a load
 const storage_lost = 'the browser gave the page an empty storage after a load';
@@ -5094,7 +5222,10 @@ function page_guns_move(warm)
             base.render_surface_ship(x, y, angle, alpha, ghost, ...rest);
         };
         turret_draw = function (...args) {
-            see('gun');
+            // the raiders' guns are drawn before your hull
+            if (seen.length) {
+                see('gun');
+            }
             return base.turret_draw(...args);
         };
         muzzle_flash_draw = function (...args) {
@@ -5206,4 +5337,508 @@ function page_guns_move(warm)
     }
     sfx = sfx_base;
     return out;
+}
+
+// raider-guns: one raider at a time in the arcade, held in its place, fired by the game's own clock at you 420 m off to
+// a side of its nose. What it shows is read from the canvas: where the turret's drawing stands and is turned, or the
+// barrels of its own hull, how far each is back, where the flash and the shot are, and in what order. With `warm` the
+// drawings' rasters are only asked for. `armed`: each kind with each gun of the worlds, two shots of it and one more
+// with Effects off; `bare` and `chill`: the raiders that never fire.
+function page_raider_guns(warm)
+{
+    const guns = ['plasma', 'scatter', 'ion', 'rail', 'missile'];
+    const kinds = ['chaser', 'splitter', 'lancer', 'tank', 'shooter', 'interceptor', 'bulwark', 'sniper'];
+    const elites = ['chaser', 'splitter', 'lancer', 'tank', 'shooter'];
+    const base = {render_surface_ship, turret_draw, muzzle_flash_draw, hostile_group_draw, missile_group_draw, sprite_fill_draw, boss_update, enemy_fire};
+    // an elite's trick is not its gun's shot
+    boss_update = function (v, dt, move) {
+        return move;
+    };
+    // the way this raider's shot was aimed: a hit may have pushed you, and it leads that
+    let aimed = 0;
+    let held = null;
+    enemy_fire = function (v, angle, ...rest) {
+        if (v === held) {
+            aimed = angle;
+        }
+        base.enemy_fire(v, angle, ...rest);
+    };
+    // a point of what is being drawn, in the world
+    function world_at(x, y) {
+        const p = ctx.getTransform().transformPoint({x, y});
+        const k = dpr*scale*zoom;
+        return {x: camera.x + (p.x - dpr*ox)/k, y: camera.y + (p.y - dpr*oy)/k};
+    }
+    function make(type, weapon, elite) {
+        const v = raider_kinds[type] ? raider_kind_spawn(type, player.x, player.y) : spawn_enemy(type);
+        if (elite) {
+            arcade_elite_make(v);
+        }
+        v.weapon = (type === 'sniper') ? 'rail' : weapon;
+        v.marksman = false;
+        v.max_hp = v.hp = 1e6;
+        v.speed = 0;
+        v.age = 5;
+        enemies = [v];
+        held = v;
+        return v;
+    }
+    // a frame with the raider held where it is and you at `aim` from it; `cd` seconds left of its reload
+    function step(v, x, y, aim, cd) {
+        enemies = [v];
+        bullets = [];
+        Object.assign(v, {x, y, charge_cd: 1e9, run_cd: 1e9});
+        if (v.type === 'sniper') {
+            Object.assign(v.job, {phase: 'charge', t: cd, aim: raider_aim(v, player)});
+        }
+        else {
+            v.fire_cd = v.gun_cd = cd;
+        }
+        if (v.type === 'interceptor') {
+            // no burst across the screen in between
+            Object.assign(v.job, {phase: 'cruise', t: 9});
+        }
+        Object.assign(player, {x: x + Math.cos(aim)*420, y: y + Math.sin(aim)*420, vx: 0, vy: 0, hp: hull_max(), invincible: 9});
+        clock += 1/60;
+        update(1/60);
+        hostile = hostile.filter(vv => vv.raider === v);
+    }
+    // the rasters of a drawing's layers, by the image that is put on the canvas
+    function layers(name) {
+        const out = new Map();
+        for (const by_part of sprite(name).rasters.values()) {
+            for (const [part, by_px] of by_part) {
+                for (const v of by_px.values()) {
+                    out.set(v.canvas, part);
+                }
+            }
+        }
+        return out;
+    }
+    // runs `draw_it` and gives how far each of the drawing's barrels was put back, in units of its canvas: none seen
+    // apart from the rest, all in their place
+    function backs_seen(name, count, unit, draw_it) {
+        const known = layers(name);
+        const backs = Array.from({length: count}, () => 0);
+        sprite_fill_draw = function (draw, raster, size, fill, shift = 0) {
+            const n = Number((known.get(raster) || '').match(/^(?:gun|barrel)-(\d+)$/)?.[1] || 0);
+            if (n) {
+                backs[n - 1] = Math.round((shift/unit)*100)/100;
+            }
+            return base.sprite_fill_draw(draw, raster, size, fill, shift);
+        };
+        draw_it();
+        sprite_fill_draw = base.sprite_fill_draw;
+        return backs;
+    }
+    // the frame as it is drawn: the ends of the raider's barrels, how far each is back in units of its drawing's canvas,
+    // the way its gun points, the flashes, and the order of the hull, the gun, the flash and the shot
+    function look(v) {
+        const out = {order: [], tips: [], backs: [], flashes: [], way: null, pivot: null, gun: false};
+        let mine = false;
+        function see(name) {
+            if (mine && (out.order[out.order.length - 1] !== name)) {
+                out.order.push(name);
+            }
+        }
+        // the muzzle marks of a drawing `size` across, each as far back as its barrel, or as the one they share
+        function tips(points, size, backs) {
+            return Object.keys(points).filter(vv => vv.startsWith('muzzle-')).sort().map((vv, i) => world_at(points[vv].x*size - ((backs[i] ?? backs[0])*size)/(points === sprite(enemy_sprite(v).name).points ? 256 : 128), points[vv].y*size));
+        }
+        function shot(draw_it) {
+            see('shot');
+            // what is drawn after the shot is no part of the gun: a hit's flash elsewhere
+            mine = false;
+            draw_it();
+        }
+        render_surface_ship = function (x, y, angle, alpha, ghost, ...rest) {
+            const art = enemy_sprite(v);
+            mine = !ghost && (x === v.x) && (y === v.y);
+            see('hull');
+            const own = mine ? sprite(art.name).parts.filter(vv => vv.name === 'gun').length : 0;
+            if (!own) {
+                base.render_surface_ship(x, y, angle, alpha, ghost, ...rest);
+                return;
+            }
+            const size = (art.length*256)/sprite_span;
+            out.backs = backs_seen(art.name, own, size/256, () => base.render_surface_ship(x, y, angle, alpha, ghost, ...rest));
+            see('gun');
+            out.gun = true;
+            out.way = angle;
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angle);
+            out.tips = tips(sprite(art.name).points, size, out.backs);
+            ctx.restore();
+        };
+        turret_draw = function (draw, weapon, size, ...rest) {
+            if (!mine) {
+                return base.turret_draw(draw, weapon, size, ...rest);
+            }
+            see('gun');
+            const name = `weapons/turret-${weapon.id}`;
+            const {points, parts} = sprite(name);
+            const barrels = parts.filter(vv => vv.name === 'barrel').length;
+            const middle = world_at(0, 0);
+            const ahead = world_at(1, 0);
+            let done = false;
+            const backs = backs_seen(name, barrels, size/128, function () {
+                done = base.turret_draw(draw, weapon, size, ...rest);
+            });
+            out.gun = true;
+            out.way = Math.atan2(ahead.y - middle.y, ahead.x - middle.x);
+            out.pivot = middle;
+            // a launcher's barrels are its missiles: one gone, the next on its way up
+            out.backs = turret_moves[weapon.id].load ? backs.map(() => 0) : backs;
+            out.tips = tips(points, size, out.backs);
+            return done;
+        };
+        muzzle_flash_draw = function (draw, x, y, ...rest) {
+            if (mine) {
+                see('flash');
+                out.flashes.push(world_at(x, y));
+            }
+            base.muzzle_flash_draw(draw, x, y, ...rest);
+        };
+        hostile_group_draw = function (group) {
+            shot(() => base.hostile_group_draw(group));
+        };
+        missile_group_draw = function (group) {
+            shot(() => base.missile_group_draw(group));
+        };
+        render();
+        ({render_surface_ship, turret_draw, muzzle_flash_draw, hostile_group_draw, missile_group_draw} = base);
+        return out;
+    }
+    function gap(from, to) {
+        return Math.abs(Math.atan2(Math.sin(from - to), Math.cos(from - to)));
+    }
+    const x = world.w/2;
+    const y = world.h/2;
+    const out = {armed: [], bare: [], chill: []};
+    player.x = x;
+    player.y = y;
+    full_fx = true;
+    const list = [...kinds.map(v => [v, false]), ...elites.map(v => [v, true])];
+    for (const weapon of guns) {
+        for (const [type, elite] of list) {
+            const v = make(type, weapon, elite);
+            if (warm) {
+                step(v, x, y, 0, 1);
+                look(v);
+                continue;
+            }
+            const gun = v.weapon;
+            const hull = ['shooter', 'sniper'].includes(type);
+            const row = {id: `${type}${elite ? '-elite' : ''} with ${gun}`, r: v.r, cannons: type === 'shooter', kicks: (type === 'shooter') ? 20 : (type === 'sniper') ? 30 : (gun === 'missile') ? 0 : 10, turned: 0, shots: [], calm: 0};
+            hostile = [];
+            // you go round behind it: its gun follows, a gunner and a sniper as they are about to fire
+            for (let i = 0; i < 30; ++i) {
+                step(v, x, y, 0, 1);
+            }
+            for (let i = 0; i < 30; ++i) {
+                step(v, x, y, 2.6, hull ? 0.3 : 1);
+            }
+            row.turned = gap(look(v).way, 2.6);
+            for (let n = 0; n < 3; ++n) {
+                const aim = 2.6 + n*0.4;
+                full_fx = n < 2;
+                hostile = [];
+                for (let i = 0; i < 70; ++i) {
+                    step(v, x, y, aim, 0.3);
+                }
+                const before = look(v);
+                step(v, x, y, aim, 0);
+                const shots = hostile.slice();
+                if (!shots.length) {
+                    break;
+                }
+                const at = look(v);
+                // where it started: a step back when it has flown one already in this frame
+                const s = shots[Math.floor(shots.length/2)];
+                const flown = (s.px !== s.x) || (s.py !== s.y);
+                const from = flown ? {x: s.px, y: s.py} : {x: s.x, y: s.y};
+                const along = {x: v.x + Math.cos(aimed)*420 - from.x, y: v.y + Math.sin(aimed)*420 - from.y};
+                let kick = 0;
+                let {order} = at;
+                for (let i = 0; i < 4; ++i) {
+                    step(v, x, y, aim, 1);
+                    const after = look(v);
+                    kick = Math.max(kick, ...after.backs);
+                    // a long barrel's slow shot is out of it a frame after the flash
+                    if (!i && !order.includes('shot')) {
+                        ({order} = after);
+                    }
+                }
+                if (n === 2) {
+                    row.calm = kick;
+                    break;
+                }
+                row.shots.push({
+                    off: Math.max(...shots.map(vv => Math.min(...at.tips.map(vvv => Math.hypot(vv.ox - vvv.x, vv.oy - vvv.y))))),
+                    barrel: at.tips.findIndex(vv => Math.hypot(s.ox - vv.x, s.oy - vv.y) < 1),
+                    flash_off: at.flashes.length ? Math.max(...shots.map(vv => Math.min(...at.flashes.map(vvv => Math.hypot(vv.ox - vvv.x, vv.oy - vvv.y))))) : Infinity,
+                    start: Math.hypot(from.x - v.x, from.y - v.y),
+                    wide: Math.abs(along.x*s.vy - along.y*s.vx)/Math.hypot(s.vx, s.vy),
+                    aside: gap(at.way, Math.atan2(s.vy, s.vx)),
+                    order: order.join(' '),
+                    moved: Math.max(...at.backs.map(Math.abs)),
+                    rest: Math.max(...before.backs.map(Math.abs)),
+                    kick,
+                });
+            }
+            full_fx = true;
+            // its hull breaks: of the pieces, those of its gun's size
+            const {pivot, way} = look(v);
+            hull_pieces = [];
+            hull_break_enemy(v);
+            row.carries = hull ? 0 : 1;
+            row.thrown = hull_pieces.filter(vv => vv.size === v.gun.box).map(vv => ({off: Math.hypot(vv.x - pivot.x, vv.y - pivot.y), aside: gap(vv.angle, way)}));
+            out.armed.push(row);
+        }
+    }
+    for (const type of ['shard', 'carrier', 'minelayer', 'drone', 'tank']) {
+        const v = make(type, 'scatter', false);
+        v.unarmed = type === 'tank';
+        step(v, x, y, 0, 1);
+        out.bare.push({id: `${type}${v.unarmed ? ' unarmed' : ''}`, gun: look(v).gun});
+    }
+    // the CHILL arcade's raiders with the pulse cannon hold their fire
+    const mode = difficulty;
+    difficulty = 'chill';
+    for (const type of ['chaser', 'tank']) {
+        const v = make(type, 'plasma', false);
+        step(v, x, y, 0, 1);
+        out.chill.push({id: `${type} in CHILL`, gun: look(v).gun});
+    }
+    difficulty = mode;
+    ({boss_update, enemy_fire} = base);
+    enemies = [];
+    hostile = [];
+    hull_pieces = [];
+    hull_break_player();
+    out.yours = {guns: mounted_weapons().filter(Boolean).length, thrown: hull_pieces.filter(v => Object.values(gun_boxes).includes(v.size)).length};
+    hull_pieces = [];
+    return out;
+}
+
+// world-guns: one shooter that is no raider of the list, in its own game, you 300 m off, fired by its own clock three
+// times. What it shows is read as it is drawn: where its gun's drawing stands and is turned, how far a barrel of it or
+// the whole of it is back, where the flash and the shot are. The ends of its barrels are the marks muzzle-1, muzzle-2
+// of the drawing's file, read here from its text. With `warm` the drawings' rasters are only asked for.
+function page_world_guns(id, warm)
+{
+    const base = {sprite_draw_box, muzzle_flash_draw};
+    // a point of what is being drawn, in the world
+    function world_at(x, y) {
+        const p = ctx.getTransform().transformPoint({x, y});
+        const k = dpr*scale*zoom;
+        return {x: camera.x + (p.x - dpr*ox)/k, y: camera.y + (p.y - dpr*oy)/k};
+    }
+    // the game goes on, you unhurt, until there is what `find` looks for
+    function wait_for(find) {
+        let out = null;
+        for (let i = 0; (i < 3000) && !(out = find()); ++i) {
+            Object.assign(player, {hp: hull_max(), invincible: 9, vx: 0, vy: 0});
+            clock += 1/60;
+            update(1/60);
+        }
+        return out;
+    }
+    // the desert with these on it and nothing else; its worm sleeps. The third stage is the harvester's: over without it
+    function desert(herd, harvester) {
+        Object.assign(worm_run, {stage: harvester ? 3 : 1, herd, harvester, herd_left: 99, runner_left: 99, raiders: 0, mesas: [], ride: null, over: 0, worm: worm_new(worm_middle.x - 2000, worm_middle.y, 0)});
+    }
+    function vehicle(kind) {
+        const v = worm_prey_new(kind, worm_middle.x, worm_middle.y, 0, {column: {id: 1, a: 0, bend: 0}, i: 0, came: 5, armed: true});
+        return {
+            gun: 'worlds/dustfall/crawler-gun',
+            kicks: 5,
+            fan: 0.02,
+            place: () => ({x: v.x + Math.cos(v.a)*worm_guns[kind].x, y: v.y + Math.sin(v.a)*worm_guns[kind].x}),
+            hold: function (cd) {
+                desert([v], null);
+                Object.assign(v, {shot_left: cd, left: 0});
+            },
+            shots: () => hostile,
+        };
+    }
+    const makers = {
+        crawler: () => vehicle('crawler'),
+        hauler: () => vehicle('hauler'),
+        harvester: function () {
+            const v = worm_harvester_new();
+            return {
+                gun: 'worlds/dustfall/crawler-gun',
+                kicks: 9,
+                fan: 0.12,
+                place: () => worm_track_at(v, v.guns[0]),
+                hold: function (cd) {
+                    desert([], v);
+                    Object.assign(v, {came: 5, drop_left: 9});
+                    for (const gun of v.guns) {
+                        Object.assign(gun, {shot_left: cd, left: 0});
+                    }
+                },
+                shots: () => hostile,
+            };
+        },
+        wagon: function () {
+            const car = wait_for(() => train_wagons('g')[0]);
+            return {
+                gun: 'worlds/haven/train-turret',
+                kicks: 5,
+                turns: true,
+                fan: 0.02,
+                place: () => car,
+                hold: function (cd) {
+                    car.off_line = 0;
+                    Object.assign(car.gun, {left: cd, shots: 0, told: true});
+                },
+                shots: () => hostile,
+            };
+        },
+        guard: function () {
+            const block = wait_for(() => ball_run.blocks.find(vv => vv.men.some(vvv => ball_fires(vvv, vv))));
+            const v = block.men.find(vv => ball_fires(vv, block));
+            return {
+                gun: 'worlds/obsidian/guard',
+                kicks: 3.5,
+                whole: true,
+                fan: 0.1,
+                place: () => v,
+                hold: function (cd) {
+                    v.down = 0;
+                    Object.assign(block, {mode: 'aim', left: cd});
+                },
+                shots: () => hostile,
+            };
+        },
+        patrol: function () {
+            const [g] = guards;
+            return {
+                gun: 'guard-patrol',
+                kicks: 0,
+                turns: true,
+                whole: true,
+                fan: 0.05,
+                place: () => g,
+                hold: function (cd) {
+                    Object.assign(g, {vx: 0, vy: 0, fire_cd: 9});
+                    if (!cd) {
+                        guard_fire(g, {x: g.x + Math.cos(g.angle)*300, y: g.y + Math.sin(g.angle)*300, hp: 9});
+                    }
+                },
+                shots: () => guard_shots,
+            };
+        },
+        drone: function () {
+            upgrades.drone = 3;
+            const v = spawn_enemy('tank');
+            return {
+                gun: 'drones/orbit-drone',
+                kicks: 1.7,
+                whole: true,
+                fan: 0.02,
+                yours: true,
+                place: () => orbit_drone_at(0),
+                hold: function (cd) {
+                    drone_cd = cd;
+                    enemies = [v];
+                    Object.assign(v, {x: player.x + 260, y: player.y - 90, hp: 1e6, max_hp: 1e6, speed: 0, fire_cd: 9, gun_cd: 9});
+                },
+                shots: () => bullets,
+            };
+        },
+    };
+    const it = makers[id]();
+    const text = it.gun.split('/').reduce((v, k) => v[k], it.gun.includes('/') ? sprite_svgs : sprite_svgs['3d']);
+    const marks = [...text.matchAll(/id="muzzle-\d"[^>]*cx="([\d.]+)"[^>]*cy="([\d.]+)"/g)].map(v => [Number(v[1]) - 128, Number(v[2]) - 128]);
+    // ships and drones are drawn nose up and turned to +x
+    const turned = !/^worlds/.test(it.gun);
+    function frame(cd) {
+        const p = it.place();
+        if (!it.yours) {
+            // you beside it, so its gun does not point along its way
+            Object.assign(player, {x: p.x + 180, y: p.y + 240, vx: 0, vy: 0});
+        }
+        Object.assign(player, {hp: hull_max(), invincible: 9, swallowed: 0, gun_cd: player.gun_cd.map(() => 9)});
+        enemies = enemies.filter(v => v.task);
+        it.hold(cd);
+        clock += 1/60;
+        update(1/60);
+    }
+    // the drawing of its gun as it stands in this frame, the nearest one to its place, and the flashes
+    function look() {
+        const drawn = [];
+        const flashes = [];
+        const p = it.place();
+        camera.x = p.x - W/2/zoom;
+        camera.y = p.y - H/2/zoom;
+        shake = 0;
+        sprite_draw_box = function (name, color, size, x, y, angle, alpha = 1, spin = 0, draw = ctx, shifts = null) {
+            if ((name === it.gun) && (draw === ctx) && (alpha > 0.9)) {
+                const cos = Math.cos(angle);
+                const sin = Math.sin(angle);
+                const ends = marks.map(function ([cx, cy], i) {
+                    const ahead = ((turned ? -cy : cx)/256)*size - (shifts?.[i] || 0);
+                    const side = ((turned ? cx : cy)/256)*size;
+                    return world_at(x + cos*ahead - sin*side, y + sin*ahead + cos*side);
+                });
+                const middle = world_at(x, y);
+                const ahead = world_at(x + cos, y + sin);
+                const shown = base.sprite_draw_box(name, color, size, x, y, angle, alpha, spin, draw, shifts);
+                drawn.push({ends, middle, way: Math.atan2(ahead.y - middle.y, ahead.x - middle.x), shifts: marks.map((_, i) => shifts?.[i] || 0), shown});
+                return shown;
+            }
+            return base.sprite_draw_box(name, color, size, x, y, angle, alpha, spin, draw, shifts);
+        };
+        muzzle_flash_draw = function (draw, x, y, ...rest) {
+            flashes.push(world_at(x, y));
+            base.muzzle_flash_draw(draw, x, y, ...rest);
+        };
+        render();
+        ({sprite_draw_box, muzzle_flash_draw} = base);
+        const place = it.place();
+        const [mine] = drawn.filter(v => v.shown).sort((a, b) => Math.hypot(a.middle.x - place.x, a.middle.y - place.y) - Math.hypot(b.middle.x - place.x, b.middle.y - place.y));
+        if (!mine) {
+            return {flashes, back: NaN, ends: [], way: NaN, shifts: []};
+        }
+        // the whole of it back along the way it points, or a barrel of it
+        const back = it.whole ? (place.x - mine.middle.x)*Math.cos(mine.way) + (place.y - mine.middle.y)*Math.sin(mine.way) : Math.max(...mine.shifts);
+        return {...mine, flashes, back};
+    }
+    function nearest(list, p) {
+        return Math.min(Infinity, ...list.map(v => Math.hypot(v.x - p.x, v.y - p.y)));
+    }
+    full_fx = true;
+    const shots = [];
+    for (let n = 0; n < 3; ++n) {
+        for (let i = 0; i < 60; ++i) {
+            frame(9);
+        }
+        const before = look();
+        if (warm) {
+            break;
+        }
+        const known = new Set(it.shots());
+        frame(0);
+        const fresh = it.shots().filter(v => !known.has(v));
+        const at = look();
+        // its own, of all that were fired in this frame
+        const from = fresh.map(v => ({x: v.ox ?? v.from.x, y: v.oy ?? v.from.y, v}));
+        const off = at.ends.map(v => nearest(from, v));
+        const barrel = off.indexOf(Math.min(...off));
+        const mine = from.find(v => at.ends[barrel] && (nearest([v], at.ends[barrel]) === off[barrel]))?.v;
+        let kick = 0;
+        for (let i = 0; i < 4; ++i) {
+            frame(9);
+            kick = Math.max(kick, look().back);
+        }
+        if (mine) {
+            const aside = at.way - Math.atan2(mine.vy, mine.vx);
+            shots.push({off: off[barrel], barrel, flash_off: nearest(at.flashes, at.ends[barrel]), aside: Math.abs(Math.atan2(Math.sin(aside), Math.cos(aside))), moved: at.back, rest: before.back, kick});
+        }
+    }
+    return {kicks: it.kicks, turns: !!it.turns, fan: it.fan, shots};
 }

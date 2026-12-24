@@ -1538,13 +1538,20 @@ function worm_prey_fire(v, dt)
     v.left = v.left || volley;
     v.left--;
     v.shot_left = v.left ? 0.2 : arcade_mode_pick(rests)*rand(0.75, 1.25);
-    worm_shot(v, v.aim, shot, 'crawler');
+    v.fired = time;
+    const {x, k} = worm_guns[v.kind];
+    worm_shot({x: v.x + Math.cos(v.a)*x, y: v.y + Math.sin(v.a)*x}, k, v.aim, v.aim, shot, 'crawler');
 }
 
-// A shot from one that is no raider of the game's list
-function worm_shot({x, y}, angle, speed, part)
+// Where a vehicle's gun stands, ahead of its middle, and how many times its drawing (crawler-gun) is
+const worm_guns = {crawler: {x: 0, k: 1}, tanker: {x: 0, k: 1}, hauler: {x: 17, k: 1.3}, harvester: {x: 0, k: 1.8}};
+
+// A shot from one that is no raider of the game's list: out of the barrel of the gun at (x, y) that points along `aim`,
+// drawn `k` times its drawing's size
+function worm_shot({x, y}, k, aim, angle, speed, part)
 {
-    enemy_fire({x, y, r: 16, type: 'chaser', weapon: 'plasma', angle, hp: 1, task: {part}}, angle, speed);
+    const muzzle = sprite_mark_at(world_art('crawler-gun'), worm_sizes['crawler-gun']*k, 'muzzle-1', x, y, aim);
+    enemy_fire({x, y, r: 16*k, type: 'chaser', weapon: 'plasma', angle, hp: 1, muzzle, task: {part}}, angle, speed);
 }
 
 // ---- the harvester
@@ -1625,7 +1632,8 @@ function worm_harvester_update(dt)
         gun.left = gun.left || worm_harvester.volley;
         gun.left--;
         gun.shot_left = gun.left ? 0.17 : arcade_mode_pick(worm_harvester.rests)*rand(0.8, 1.2);
-        worm_shot({x: at.x + Math.cos(gun.aim)*30, y: at.y + Math.sin(gun.aim)*30}, gun.aim + (gun.left - (worm_harvester.volley - 1)/2)*0.1, 250, 'harvester');
+        gun.fired = time;
+        worm_shot(at, worm_guns.harvester.k, gun.aim, gun.aim + (gun.left - (worm_harvester.volley - 1)/2)*0.1, 250, 'harvester');
     }
 }
 

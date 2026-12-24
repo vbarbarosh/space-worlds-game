@@ -281,6 +281,7 @@ function render()
     render_raider_trails();
     arcade_task_draw('under');
     render_enemies();
+    render_raider_fire();
     raider_jobs_render();
     boss_duel_render_over();
     arcade_task_draw('over');
@@ -359,21 +360,42 @@ function render()
     ctx.restore();
 }
 
+// How wide an orbit drone's drawing is, its whole canvas (m): the drone itself is 18 long
+const orbit_drone_size = 20.2;
+
 // Orbit drones circle just outside the rings around the ship, whatever its size
 function orbit_drone_radius()
 {
     return Math.max(46, ship_halo() + 18);
 }
 
+// Where orbit drone `i` is, and the way it flies along its orbit
+function orbit_drone_at(i)
+{
+    const a = time*1.7 + (i/upgrades.drone)*Math.PI*2;
+    return {x: player.x + Math.cos(a)*orbit_drone_radius(), y: player.y + Math.sin(a)*orbit_drone_radius(), way: a + Math.PI/2};
+}
+
+function orbit_drone_gun(i)
+{
+    drone_guns[i] = drone_guns[i] || {a: orbit_drone_at(i).way, target: null, fired: -Infinity};
+    return drone_guns[i];
+}
+
 function update_equipment(dt)
 {
     drone_cd -= dt;
+    for (let i = 0; i < upgrades.drone; ++i) {
+        // it turns to what it fires at, and along its orbit when there is nothing
+        const gun = orbit_drone_gun(i);
+        const {x, y, way} = orbit_drone_at(i);
+        gun.a = turn_toward(gun.a, (gun.target?.hp > 0) ? Math.atan2(gun.target.y - y, gun.target.x - x) : way, 9*dt);
+    }
     if (upgrades.drone && (drone_cd <= 0)) {
         drone_cd = drone_fire_gap();
         for (let i = 0; i < upgrades.drone; ++i) {
-            const a = time*1.7 + (i/upgrades.drone)*Math.PI*2;
-            const x = player.x + Math.cos(a)*orbit_drone_radius();
-            const y = player.y + Math.sin(a)*orbit_drone_radius();
+            const gun = orbit_drone_gun(i);
+            const {x, y} = orbit_drone_at(i);
             let target = null;
             let near = 550*radar_reach_k();
             for (const enemy of enemies) {
@@ -383,9 +405,14 @@ function update_equipment(dt)
                     target = enemy;
                 }
             }
+            gun.target = target;
             if (target) {
                 const aim = Math.atan2(target.y - y, target.x - x);
-                bullets.push({x, y, vx: Math.cos(aim)*680, vy: Math.sin(aim)*680, life: 1.5*radar_reach_k(), damage: drone_bolt_damage(), r: 3, homing: true});
+                const muzzle = sprite_mark_at('drones/orbit-drone', orbit_drone_size, 'muzzle-1', x, y, aim);
+                gun.a = aim;
+                gun.fired = time;
+                // seen from the end of its barrel on, as every gun's shot (shot_in_barrel)
+                bullets.push({x, y, ox: muzzle.x, oy: muzzle.y, vx: Math.cos(aim)*680, vy: Math.sin(aim)*680, life: 1.5*radar_reach_k(), damage: drone_bolt_damage(), r: 3, homing: true});
             }
         }
     }
@@ -420,13 +447,22 @@ function render_equipment()
     }
     render_shield_impacts();
     for (let i = 0; i < upgrades.drone; ++i) {
-        const a = time*1.7 + (i/upgrades.drone)*Math.PI*2;
-        const x = player.x + Math.cos(a)*orbit_drone_radius();
-        const y = player.y + Math.sin(a)*orbit_drone_radius();
-        // the designer's combat drone, flying along its orbit in the player ships' colour
-        if (!sprite_draw('drones/orbit-drone', '#e8743b', 18, x, y, a + Math.PI/2)) {
-            polygon(x, y, 6, 4, -a, blue, '#18263c');
+        const {x, y} = orbit_drone_at(i);
+        const gun = orbit_drone_gun(i);
+        const t = time - gun.fired;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(gun.a);
+        // the designer's combat drone in the player ships' colour, thrown back by its shot
+        const back = -2.5*turret_kick(t, 0.16);
+        if (!sprite_draw_box('drones/orbit-drone', '#e8743b', orbit_drone_size, back, 0, 0)) {
+            polygon(back, 0, 6, 4, 0, blue, '#18263c');
         }
+        if ((t >= 0) && (t < explosion_durations.flash)) {
+            const end = sprite_mark_at('drones/orbit-drone', orbit_drone_size, 'muzzle-1', back, 0, 0);
+            muzzle_flash_draw(ctx, end.x, end.y, 0, 5, cyan, t/explosion_durations.flash);
+        }
+        ctx.restore();
     }
     ctx.restore();
 }

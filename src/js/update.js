@@ -401,6 +401,7 @@ function update(dt, frame_dt = dt)
         const prey = (v.escort_raider && escort) ? escort : (v.robot_raider && survey_robot) ? survey_robot : (race_prey(v) || guard_prey(v));
         // a race on: the raiders turn away from its course and leave (race_keep_off)
         const waypoint = (race.course && race_keep_off(v, prey)) || prey || enemy_waypoint(v);
+        v.goes_for = waypoint;
         const a = Math.atan2(waypoint.y - v.y, waypoint.x - v.x);
         const d = distance(v, player);
         let heading = a;
@@ -428,8 +429,7 @@ function update(dt, frame_dt = dt)
             move = (d < 220) ? -0.6 : (d < 320) ? 0.18 : 1;
             v.fire_cd -= enemy_dt;
             if ((v.fire_cd <= 0) && (v.age > 0.8) && !v.race_leave && !v.unarmed) {
-                // you, a race's rivals and the guards move fast: the shot leads them
-                enemy_fire(v, ((waypoint === player) || waypoint.rival || waypoint.guard_ship) ? raider_aim(v, waypoint, 180 + threat_wave()*4) : a, 180 + threat_wave()*4);
+                enemy_fire(v, raider_gunner_aim(v, waypoint), raider_gunner_speed());
                 v.fire_cd = Math.max(1.2, 2.1 - threat_wave()*0.04)*raider_reload(v);
                 ring(v.x, v.y, gold, 30, 0.25);
             }
@@ -496,6 +496,7 @@ function update(dt, frame_dt = dt)
             }
         }
     }
+    raider_guns_update(dt);
     // the world's guard wing patrols, escorts or fights (guards.js)
     guards_update(dt);
     // in the arcade a raider thrown loose crashes into the others and the rocks (blasts.js)

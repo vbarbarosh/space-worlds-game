@@ -1,6 +1,7 @@
 // A ship that blows up breaks into pieces of its own hull: two or three for a raider, five for a flagship, three for
 // your ship. Each piece is the ship's drawing cut along jagged lines through its middle, burnt dark, its cut edges
-// glowing and cooling as it tumbles away and fades. Only with full effects, as the wrecks; the newest 24 are kept.
+// glowing and cooling as it tumbles away and fades. The guns it carried are thrown off their mounts whole. Only with
+// full effects, as the wrecks; the newest 24 are kept.
 // Their randomness is the explosions' own (explosion_random).
 // A rock that breaks does the same with its own drawing (rock_break), cold: darkened a little, no edge glowing. Its
 // pieces are counted apart, eight in flight at most, so a field that goes up in a chain takes no hull's pieces away
@@ -52,6 +53,10 @@ function hull_break_enemy(enemy)
     const drift = raider_trail_velocity(enemy);
     const count = boss ? 5 : (enemy.type === 'tank') ? 3 : (enemy.type === 'shard') ? 2 : 2 + Math.floor(explosion_random()*2);
     hull_break_add(art.name, enemy.color || pink, art.length, enemy.x, enemy.y, raider_draw_angle(enemy), drift, count, boss ? 1.25 : 0);
+    const {gun} = enemy;
+    if (gun && !gun.hull) {
+        hull_break_gun(gun.weapon, gun.box, enemy, raider_gun_point(enemy, gun, {x: 0, y: 0}), gun.a, drift, 0);
+    }
 }
 
 // Your ship, under its last blast (explode_ship_death)
@@ -61,7 +66,50 @@ function hull_break_player()
         return;
     }
     const art = ship_sprite(current_ship());
-    hull_break_add(art.name, null, art.length, player.x, player.y, player.angle, {x: player.vx*0.3, y: player.vy*0.3}, 3, 0.3);
+    const drift = {x: player.vx*0.3, y: player.vy*0.3};
+    hull_break_add(art.name, null, art.length, player.x, player.y, player.angle, drift, 3, 0.3);
+    const guns = mounted_weapons();
+    const points = mount_points();
+    for (let i = 0, end = points.length; i < end; ++i) {
+        if (guns[i]) {
+            const {x, y} = points[i];
+            const mount = {
+                x: player.x + Math.cos(player.angle)*x - Math.sin(player.angle)*y,
+                y: player.y + Math.sin(player.angle)*x + Math.cos(player.angle)*y,
+            };
+            hull_break_gun(guns[i], gun_boxes[points[i].size], player, mount, player.turret_angle ?? player.angle, drift, 0.3);
+        }
+    }
+}
+
+// A gun thrown off its mount (x, y) as the hull round `middle` breaks: whole, burnt as the hull's pieces are, the root
+// it was torn off by glowing. It goes the way its mount lies from the middle, faster than the pieces and turning over.
+function hull_break_gun(weapon, box, middle, {x, y}, angle, drift, delay)
+{
+    const name = `weapons/turret-${weapon.id}`;
+    const s = sprite(name);
+    const raster = (full_fx && s) ? sprite_raster(name, weapon.color, Math.min(256, sprite_raster_px(s, box, {a: dpr*scale*zoom, b: 0}))) : null;
+    if (!raster) {
+        return;
+    }
+    const half = box/2;
+    const whole = [{x: -half, y: -half}, {x: half, y: -half}, {x: half, y: half}, {x: -half, y: half}];
+    const root = [{x: -box*0.1, y: 0}, {x: box*0.1, y: 0}];
+    const heading = Math.atan2(y - middle.y, x - middle.x) + (explosion_random() - 0.5)*2.4;
+    const speed = box*(1.6 + explosion_random()*1.2);
+    hull_pieces.push({
+        ...hull_piece_cut(raster, box, whole, [root], false),
+        x,
+        y,
+        angle,
+        vx: drift.x + Math.cos(heading)*speed,
+        vy: drift.y + Math.sin(heading)*speed,
+        spin: ((explosion_random() < 0.5) ? -1 : 1)*(3 + explosion_random()*4),
+        t: -delay,
+        duration: 1.5 + explosion_random()*0.4,
+        cold: false,
+    });
+    hull_pieces_trim();
 }
 
 // A rock broken (base_damage_ore) or a drifting rock or wreck shot apart (drifting_debris_hit): three or four pieces
@@ -146,7 +194,12 @@ function hull_break_add(name, color, length, x, y, angle, drift, count, delay, c
             cold,
         });
     }
-    // the oldest hull pieces go past their limit; the rocks' are held to theirs before they are made (rock_break)
+    hull_pieces_trim();
+}
+
+// The oldest hull pieces go past their limit; the rocks' are held to theirs before they are made (rock_break)
+function hull_pieces_trim()
+{
     let over = -hull_piece_limit;
     for (const v of hull_pieces) {
         over += v.cold ? 0 : 1;

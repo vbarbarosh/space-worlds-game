@@ -406,6 +406,27 @@ ships. "Modes" is arcade, campaign or both.
 - Where: `src/js/combat.js`, `spawn_enemy` in `src/js/campaign.js`,
   `src/js/navigation.js`, `src/js/update.js`.
 
+### The raiders' guns
+
+- A raider that fires shows its gun: its world's, in the raider's colour,
+  turned to whom it fires at. A gunner's two cannons and a sniper's long
+  barrel are part of the hull: a gunner turns to its aim before a shot, and
+  its cannons take turns. The barrel that fired kicks back with the flash on
+  its end, and the shot leaves from there, over the hull, as with your guns.
+- One with no gun never shoots: a shard rams, and a carrier, a mine-layer and
+  a drone have a job instead. The arcade's CHILL mode leaves raiders with the
+  pulse cannon unarmed, all but the gunners, so there they show none.
+- The other shooters fire from the barrels they are drawn with too, the flash
+  on their end: Dustfall's crawlers, haulers and harvester; Haven's gun
+  wagons, whose two barrels take turns; Obsidian's guards, thrown back a
+  little by their rifles. Verdant's hives have no barrel and spit from their
+  rim; a flagship's shots leave the rim of its hull.
+- When the hull breaks, the gun is thrown off its mount whole, burnt, turning
+  over as it goes, and fades with the hull's pieces; so are your guns when
+  your ship blows up (Effects on). Where: `src/js/hull_break.js`.
+- Both modes. Where: `src/js/raider_guns.js`; how a drawing says where its
+  gun stands: [designer/guns.md](designer/guns.md#on-a-raider).
+
 ### Your ship's guns
 
 - Each mount carries its own gun, large, its barrels reaching past the hull,
@@ -456,8 +477,9 @@ ships. "Modes" is arcade, campaign or both.
   one who leads, and turn to fight any
   raider within 950 m of the wing or of you (not a flagship, a commander or
   the Leviathan: those are the contracts' own). In a fight they hold on the
-  raider's flanks, square to your line of fire, and fire bolts that lead it;
-  a raider they destroy counts as yours. Raiders fight them back: a raider
+  raider's flanks, square to your line of fire, and fire bolts that lead it,
+  from the two guns in their noses in turn; a raider they destroy counts as
+  yours. Raiders fight them back: a raider
   nearer to a guard than to you within 650 m takes it for its prey, and its
   bolts and missiles stop on it.
 - By your reputation in the world ([goals.md](goals.md#reputation)): a
@@ -491,9 +513,9 @@ ships. "Modes" is arcade, campaign or both.
 
 ### Drones
 
-- Orbit drones (a module) circle you and shoot. The survey robot scans at a
-  beacon while you guard it (80 hull in Haven, more where raiders hit
-  harder; a bar).
+- Orbit drones (a module) circle you and shoot the raider nearest to them,
+  turned to it. The survey robot scans at a beacon while you guard it (80
+  hull in Haven, more where raiders hit harder; a bar).
 - The robot: campaign. Orbit drones: both.
 - Where: `src/js/survey.js`, `src/js/render.js` (orbit drones).
 

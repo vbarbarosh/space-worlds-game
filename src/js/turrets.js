@@ -278,7 +278,7 @@ function turret_flashes_draw(draw, weapon, box, state, now)
         if (mark && (p >= 0) && (p < 1)) {
             // on the end of its barrel, which kicks back under it or reaches out; a missile has left its rail
             const shift = move.load ? 0 : (turret_state_shift(state, weapon, i, now, 1)*box)/turret_canvas;
-            muzzle_flash_draw(draw, mark.x*box - shift, mark.y*box, state.shared ? mark.y*2.4 : 0, box*move.flash, weapon.color, p);
+            muzzle_flash_draw(draw, mark.x*box - shift, mark.y*box, state.shared ? mark.y*2.4 : 0, box*move.flash, weapon.flash_color || weapon.color, p);
         }
     }
 }

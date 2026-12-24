@@ -135,12 +135,12 @@ function nebula_box(sky, pad)
     return {left: -pad + Math.floor((left + pad)/16)*16, top: -pad + Math.floor((top + pad)/16)*16, right, bottom};
 }
 
-// Every shot in flight, under the ships, but those of yours that have only just left your guns (render_own_fire)
+// Every shot in flight, under the ships, but those that have only just left a gun (render_own_fire, render_raider_fire)
 function render_projectiles()
 {
     const groups = new Map();
     shots_gather(groups, bullets.filter(v => !shot_over_ship(v)), true);
-    shots_gather(groups, hostile, false);
+    shots_gather(groups, hostile.filter(v => !shot_over_raider(v)), false);
     // Missiles fly with their trails and blast waves (missiles.js); every other shot is a bolt along its flight, a raider's too
     missile_wakes_draw();
     missile_waves_draw();
@@ -167,6 +167,21 @@ function render_own_fire()
     ctx.restore();
 }
 
+// The same for the raiders' guns: a shot flies over the hull it came from. Drawn after the raiders.
+function render_raider_fire()
+{
+    const near = hostile.filter(v => shot_over_raider(v) && !shot_in_barrel(v));
+    if (!near.length) {
+        return;
+    }
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const groups = new Map();
+    shots_gather(groups, near, false);
+    shot_groups_draw(groups);
+    ctx.restore();
+}
+
 // Whether one of your shots, or its tail, is still over your hull
 function shot_over_ship(v)
 {
@@ -174,6 +189,19 @@ function shot_over_ship(v)
     const reach = ship_halo() + Math.sqrt(v.vx*v.vx + v.vy*v.vy)*tail;
     const dx = v.x - player.x;
     const dy = v.y - player.y;
+    return dx*dx + dy*dy < reach*reach;
+}
+
+// Whether a shot of a raider's gun (raider_guns.js), or its tail, is still over the hull that fired it
+function shot_over_raider(v)
+{
+    if ((v.ox === undefined) || !v.raider) {
+        return false;
+    }
+    const tail = (v.weapon === 'rail') ? Math.sqrt(v.vx*v.vx + v.vy*v.vy)*0.05 : 20;
+    const reach = v.raider.r*1.6 + tail;
+    const dx = v.x - v.raider.x;
+    const dy = v.y - v.raider.y;
     return dx*dx + dy*dy < reach*reach;
 }
 
@@ -384,7 +412,7 @@ function shot_tail(v, seconds)
 }
 
 // The lozenges of raider bolts, `scale` of their full size: the nose a width ahead, the shoulders across the point
-// they hit with, the tail three widths behind
+// they hit with, the tail three widths behind, never back past the muzzle they left
 function hostile_lozenge_path(items, width, scale)
 {
     ctx.beginPath();
@@ -393,9 +421,10 @@ function hostile_lozenge_path(items, width, scale)
         const speed = Math.sqrt(v.vx*v.vx + v.vy*v.vy) || 1;
         const fx = v.vx/speed*width*scale;
         const fy = v.vy/speed*width*scale;
+        const tail = shot_tail(v, 3.2*width*scale/speed);
         ctx.moveTo(v.x + fx*1.3, v.y + fy*1.3);
         ctx.lineTo(v.x - fy, v.y + fx);
-        ctx.lineTo(v.x - fx*3.2, v.y - fy*3.2);
+        ctx.lineTo(v.x - v.vx*tail, v.y - v.vy*tail);
         ctx.lineTo(v.x + fy, v.y - fx);
         ctx.closePath();
     }

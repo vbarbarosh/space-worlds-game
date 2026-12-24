@@ -1041,8 +1041,10 @@ function ball_man_draw(v, block)
         ball_sprite('guard-foot', v.x + cos*(step - 2) + sin*9.5, v.y + sin*(step - 2) - cos*9.5, v.a, k);
         ball_sprite('guard-foot', v.x - cos*(step + 2) - sin*9.5, v.y - sin*(step + 2) + cos*9.5, v.a, k);
     }
-    ball_sprite('guard', v.x, v.y, v.a, k);
-    const far = lies ? 26 : 19;
+    // his shot throws him back, his shield with him
+    const back = 5*turret_kick(time - (v.fired ?? -Infinity), 0.3);
+    ball_sprite('guard', v.x - cos*back, v.y - sin*back, v.a, k);
+    const far = (lies ? 26 : 19) - back;
     ball_sprite('guard-shield', v.x + cos*far, v.y + sin*far, v.a + (lies ? 0.9 : 0), k);
     if (block?.still > 0) {
         ctx.save();

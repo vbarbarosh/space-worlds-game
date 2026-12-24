@@ -286,9 +286,8 @@ function train_render_car(car, alpha)
         sprite_draw_box(world_art('train-plates') || 'train-plates', hit ? '#ffffff' : null, size, car.x, car.y, car.a, alpha);
     }
     if (car.gun) {
-        const kick = (car.gun.shots && (car.gun.left > train_gun_every*0.5)) ? 5 : 0;
         const a = car.body ? car.gun.a : car.a + 0.9;
-        sprite_draw_box(world_art('train-turret') || 'train-turret', color, train_turret_size, car.x - Math.cos(a)*kick, car.y - Math.sin(a)*kick, a, alpha);
+        sprite_draw_box(world_art('train-turret') || 'train-turret', color, train_turret_size, car.x, car.y, a, alpha, 0, ctx, train_gun_shifts(car.gun));
         if (car.off_line && car.body) {
             boss_duel_text('OFF', car.x, car.y - 34, '#9fe8ff', 0.8, 10);
         }

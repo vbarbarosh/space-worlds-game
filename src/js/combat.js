@@ -29,6 +29,7 @@ function base_reset_run(resume = false)
     pulse_clear();
     stasis_time = 0;
     drone_cd = 0;
+    drone_guns = [];
     score = 0;
     kills = 0;
     wave = 1;
@@ -281,6 +282,9 @@ function base_spawn_enemy(type)
         guard_prey: null,
         guard_fight: -99,
         ace: null,
+        // the gun it is drawn with (raider_guns.js), and where it flies: you, whom it goes for in your place, a portal
+        gun: null,
+        goes_for: null,
     };
     if (difficulty === 'chill') {
         enemy.speed *= 0.8;

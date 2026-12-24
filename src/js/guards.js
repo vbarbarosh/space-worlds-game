@@ -55,7 +55,7 @@ function guard_make(index, x, y)
     const shield = 2*(worlds[id].shield + Math.max(0, raider_tier(id) - world_tier(id))*15);
     const color = worlds[id].accent;
     // goal: where it wants to be, kept and set each frame; its drawing as render_surface_ship takes it, white while hit
-    return {guard_ship: true, goal: {x, y}, drawing: {color, enemy: true, sprite: {name: 'guard-patrol', length: guard_length}}, drawing_hit: {color: '#e5faff', enemy: true, sprite: {name: 'guard-patrol', length: guard_length}}, x, y, vx: 0, vy: 0, angle: 0, r: guard_length*0.36, index, hp: hull, max_hp: hull, shield, max_shield: shield, since_hit: 9, flash: 0, fire_cd: rand(0.4, 1.2), color};
+    return {guard_ship: true, goal: {x, y}, drawing: {color, enemy: true, sprite: {name: 'guard-patrol', length: guard_length}}, drawing_hit: {color: '#e5faff', enemy: true, sprite: {name: 'guard-patrol', length: guard_length}}, x, y, vx: 0, vy: 0, angle: 0, r: guard_length*0.36, index, hp: hull, max_hp: hull, shield, max_shield: shield, since_hit: 9, flash: 0, fire_cd: rand(0.4, 1.2), fired: -Infinity, side: 1, color};
 }
 
 // A new world: its wing out of the station's berth, its patrol loop set (none in the arcade or the Races mode)
@@ -335,12 +335,21 @@ function guard_fire(g, target)
     const a = Math.atan2(target.y + v.y*t - g.y, target.x + v.x*t - g.x) + rand(-0.03, 0.03);
     const at_you = target === player;
     const damage = at_you ? 12*raider_hit_scale() : (16 + world_armour(campaign.world)*armour_plating)*(1 + 0.15*world_tier(campaign.world));
-    const x = g.x + Math.cos(g.angle)*guard_length*0.4;
-    const y = g.y + Math.sin(g.angle)*guard_length*0.4;
+    // the two guns in its nose take turns
+    g.side = (g.side === 1) ? 2 : 1;
+    g.fired = time;
+    const {x, y} = guard_muzzle(g);
     guard_shots.push({x, y, px: x, py: y, from: {x, y}, vx: Math.cos(a)*speed, vy: Math.sin(a)*speed, r: 3, life: guard_gun_reach*1.25/speed, damage, color: g.color, at_you});
     if (in_view(g, 0) && (distance(g, player) < 900)) {
         sfx('shot', 0.12, g);
     }
+}
+
+// The end of the gun that fired last, by its drawing's marks (muzzle-1, muzzle-2)
+function guard_muzzle(g)
+{
+    const {name, length} = g.drawing.sprite;
+    return sprite_mark_at(name, (length*256)/sprite_span, `muzzle-${g.side}`, g.x, g.y, g.angle);
 }
 
 // The guards' bolts fly; one stops on a rock or a spire, on the first raider it meets, or on you when it was fired at
@@ -606,6 +615,11 @@ function guards_render()
             continue;
         }
         render_surface_ship(g.x, g.y, g.angle, 1, false, (g.flash > 0) ? g.drawing_hit : g.drawing);
+        const lit = (time - g.fired)/explosion_durations.flash;
+        if ((lit >= 0) && (lit < 1)) {
+            const {x, y} = guard_muzzle(g);
+            muzzle_flash_draw(ctx, x, y, g.angle, 6, g.color, lit);
+        }
         ctx.save();
         const top = g.y - guard_length*0.55 - 14/zoom;
         guard_mark(g.x, top - 8/zoom, 7/zoom, g.color);

@@ -60,10 +60,14 @@ function raider_trail_engine(enemy)
     return {x: enemy.x + Math.cos(angle)*back, y: enemy.y + Math.sin(angle)*back};
 }
 
-// The way a raider's hull is drawn turned (render_enemies): a charging lancer along its charge
+// The way a raider's hull is drawn turned (render_enemies): a charging lancer along its charge, one with barrels in its
+// hull to its aim round a shot (raider_hull_way)
 function raider_draw_angle(enemy)
 {
-    return ((enemy.type === 'lancer') && (enemy.charge_time > 0)) ? enemy.charge_angle : enemy.angle;
+    if ((enemy.type === 'lancer') && (enemy.charge_time > 0)) {
+        return enemy.charge_angle;
+    }
+    return enemy.gun?.hull ? enemy.gun.a : enemy.angle;
 }
 
 // How fast a raider was going, from its trail (units a second); still when it has none

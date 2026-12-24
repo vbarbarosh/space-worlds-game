@@ -436,7 +436,7 @@ function train_car(kind, off, {x, y, a})
         came: false,
         gone: false,
         from: 0,
-        gun: (kind === 'g') ? {a, left: rand(1, 2.2), shots: 0, told: false} : null,
+        gun: (kind === 'g') ? {a, left: rand(1, 2.2), shots: 0, told: false, fired: [-Infinity, -Infinity]} : null,
         // an EMP has it out for so long (s); a shot has just struck its dome
         off_line: 0,
         struck: 0,
@@ -1191,7 +1191,7 @@ function train_guns_update(dt)
             sfx('enemy_beam', 0.4, body);
         }
         if (gun.left <= 0) {
-            enemy_fire(body, gun.a, speed);
+            train_gun_fire(car, speed);
             gun.shots++;
             gun.left = train_gun_every;
             if (gun.shots >= train_gun_shots) {
@@ -1199,6 +1199,23 @@ function train_guns_update(dt)
             }
         }
     }
+}
+
+// Its two barrels take turns: the shot leaves the end of one, which kicks back (train_gun_shifts)
+function train_gun_fire(car, speed)
+{
+    const {gun, body} = car;
+    const side = (gun.fired[0] > gun.fired[1]) ? 1 : 0;
+    gun.fired[side] = time;
+    body.muzzle = sprite_mark_at(world_art('train-turret'), train_turret_size, `muzzle-${side + 1}`, car.x, car.y, gun.a);
+    enemy_fire(body, gun.a, speed);
+}
+
+// How far each barrel of a gun wagon is back from its last shot
+function train_gun_shifts(gun)
+{
+    const now = gun.fired.map(v => 7*turret_kick(time - v, 0.22));
+    return now.some(Boolean) ? now : null;
 }
 
 // The wagons of this kind that hang on a running train and are in the world

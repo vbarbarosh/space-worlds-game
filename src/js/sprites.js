@@ -18,10 +18,10 @@ const sprite_sizes = {
 const sprite_span = 228;
 // The top-level groups of a drawing that move by themselves, by name: `spin` turns (a station's ring), a `barrel`
 // kicks back at its shot or is a missile that leaves its cell, a `charge` lights as a gun reloads, `heat` glows after
-// a shot (js/turrets.js). A drawing may number them: barrel-1, charge-2, heat-1. Each is a raster of its own, that
-// group alone; every other top-level group (base, hull, accent, and whatever a drawing adds) stays in the `body`
-// raster. A new kind of moving layer is one more name here.
-const sprite_part_names = ['spin', 'barrel', 'charge', 'heat'];
+// a shot (js/turrets.js), a `gun` is a barrel built into a raider's hull (js/raider_guns.js). A drawing may number them:
+// barrel-1, charge-2, heat-1. Each is a raster of its own, that group alone; every other top-level group (base, hull,
+// accent, and whatever a drawing adds) stays in the `body` raster. A new kind of moving layer is one more name here.
+const sprite_part_names = ['spin', 'barrel', 'charge', 'heat', 'gun'];
 
 // The parsed drawing, its anchors as fractions of the canvas from its centre, and its rasters; null for a name with
 // no file. A plain name is a ship of 3d/; a path (weapons/turret-ion, worlds/haven/station) is that file.
@@ -80,7 +80,7 @@ function sprite(name)
             under = false;
         }
     }
-    const out = {svg, box, turned, flames, points, parts, spin: parts.some(v => v.id === 'spin'), rasters: new Map(), layers: new Map(), fills: {}};
+    const out = {svg, box, turned, flames, points, parts, spin: parts.some(v => v.id === 'spin'), guns: parts.some(v => v.name === 'gun'), rasters: new Map(), layers: new Map(), fills: {}};
     sprite_cache.set(name, out);
     return out;
 }
@@ -114,6 +114,15 @@ function sprite_anchors_box(name, size)
         points[id] = {x: p.x*size, y: p.y*size, r: p.r*size};
     }
     return {flames, points};
+}
+
+// Where a mark of a drawing (muzzle-1) is in the world: its canvas `size` across, centred at x, y and turned to angle
+function sprite_mark_at(name, size, mark, x, y, angle)
+{
+    const p = sprite_anchors_box(name, size).points[mark];
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    return {x: x + cos*p.x - sin*p.y, y: y + sin*p.x + cos*p.y};
 }
 
 // A raster of the drawing, with the accent painted `color` (null keeps the drawing's own); null while it loads.
@@ -271,16 +280,16 @@ function color_mix(a, b, t)
     }
 }
 
-// Draws the ship `length` game units long at x, y, turned to angle; false while it is not ready, so the caller
-// draws its own fallback
-function sprite_draw(name, color, length, x, y, angle, alpha = 1)
+// Draws the ship `length` game units long at x, y, turned to angle, its own barrels back by `shifts` (raider_guns.js);
+// false while it is not ready, so the caller draws its own fallback
+function sprite_draw(name, color, length, x, y, angle, alpha = 1, shifts = null)
 {
-    return sprite_draw_box(name, color, (length*256)/sprite_span, x, y, angle, alpha);
+    return sprite_draw_box(name, color, (length*256)/sprite_span, x, y, angle, alpha, 0, ctx, shifts);
 }
 
 // Draws a sprite's canvas `size` game units wide centred at x, y, turned to angle; its spin layer, if it has one,
-// turned by `spin` more. False while it is not ready.
-function sprite_draw_box(name, color, size, x, y, angle, alpha = 1, spin = 0, draw = ctx)
+// turned by `spin` more; barrel `gun-N` of its hull shifts[N - 1] game units back. False while it is not ready.
+function sprite_draw_box(name, color, size, x, y, angle, alpha = 1, spin = 0, draw = ctx, shifts = null)
 {
     const v = sprite(name);
     if (!v) {
@@ -293,17 +302,39 @@ function sprite_draw_box(name, color, size, x, y, angle, alpha = 1, spin = 0, dr
     if (!raster || (v.spin && !ring)) {
         return false;
     }
+    // asked for at rest too, so the barrels are there by the first shot
+    const layers = v.guns ? sprite_layers(name, color, px) : null;
     draw.save();
     draw.translate(x, y);
     draw.rotate(angle);
     draw.globalAlpha = alpha;
-    sprite_fill_draw(draw, raster, size, v.fills.rest);
+    if (layers && shifts) {
+        sprite_guns_draw(draw, layers, size, v.fills, shifts);
+    }
+    else {
+        sprite_fill_draw(draw, raster, size, v.fills.rest);
+    }
     if (ring) {
         draw.rotate(spin);
         sprite_fill_draw(draw, ring, size, v.fills.spin);
     }
     draw.restore();
     return true;
+}
+
+// A hull with its barrels, each so far back as its shift says, drawn under the hull or over it as the file has them
+function sprite_guns_draw(draw, layers, size, fills, shifts)
+{
+    for (const under of [true, false]) {
+        for (const part of layers.parts) {
+            if ((part.name === 'gun') && (part.under === under)) {
+                sprite_fill_draw(draw, part.raster, size, fills[part.id], shifts[part.n - 1] || 0);
+            }
+        }
+        if (under) {
+            sprite_fill_draw(draw, layers.body, size, fills.body);
+        }
+    }
 }
 
 // The raster's side for a sprite drawn `size` game units wide under the transform t: a power of two half again as

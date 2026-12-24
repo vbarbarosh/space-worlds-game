@@ -61,6 +61,30 @@ The top-level groups, in the order the game draws them:
 | `heat-1`, `heat-2`... or `heat` | the glow of a barrel's muzzle end (numbered, it moves with its barrel) or of the gun itself | added over the gun as light, as strong as the mount is hot. Written with `display="none"`, so the file at rest shows none |
 | `anchors` | `muzzle-N` circles: the barrels' ends, where the flash stands and shots are seen from, in turn; the radius is the shot's width | never drawn |
 
+## On a raider
+
+A raider that fires carries its world's gun: the same drawing, in the raider's
+colour, turned to whom it fires at. Its own drawing
+(`src/sprites/3d/enemy-*.svg`, a 256 canvas) says where: a circle `turret-1`
+in `anchors`, at the gun's pivot and as large as the gun's housing. A radius
+of 25 to 28 makes a gun about three quarters as long as the hull, as on your
+ships. A drawing with no such mark shows no gun.
+
+A gunner and a sniper have their barrels in the hull's own drawing: the
+top-level groups `gun-1` and `gun-2`, and a mark `muzzle-1`, `muzzle-2` at the
+end of each. Standing before `hull` in the file, they slide in under it as
+they kick; the hull itself turns to the aim. `raider_barrels` in
+`src/js/raider_guns.js` has their numbers: `kick` in units of the 256 canvas,
+`back`, `flash` and `cool` as below.
+
+The other shooters have the same marks and groups in their drawings, on
+whatever canvas: `muzzle-N` at the end of each barrel, where the flash stands
+and the shot is seen from, and `gun-N` for a barrel that kicks. They are
+`worlds/dustfall/crawler-gun`, `worlds/haven/train-turret`,
+`worlds/obsidian/guard`, `3d/guard-patrol` and `drones/orbit-drone`; the last
+three have no barrel apart, and a guard and a drone are thrown back whole.
+`sprite_mark_at` in `src/js/sprites.js` says where a mark is in the world.
+
 ## The numbers
 
 `turret_moves` in `src/js/turrets.js` has a line a gun: `kick` (units of the
@@ -86,6 +110,10 @@ still.
   starts and where it shows; `gun_state_fire`, called by
   `fire_equipped_weapon` (`src/js/fleet.js`); the arsenal's picture and cards.
   `src/js/hangar_preview.js`: the hangar's cards.
-- `src/js/render_cache.js`: `render_own_fire`, your shots over your hull.
-- `bin/play-check guns-move` fires each gun and checks all of the above.
+- `src/js/render_cache.js`: `render_own_fire`, your shots over your hull;
+  `render_raider_fire`, the raiders' over theirs.
+- `src/js/raider_guns.js`: a raider's gun, where it points, where its shots
+  leave.
+- `bin/play-check guns-move raider-guns world-guns` fires each gun, every
+  raider's and the other shooters', and checks all of the above.
   To look: `build/dev.html?world=haven&screen=arcade&ship=gunship&weapon=rail`.

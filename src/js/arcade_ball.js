@@ -1039,7 +1039,9 @@ const ball_block_modes = {
         }
         for (const v of block.men) {
             if (ball_fires(v, block)) {
-                ball_shot(v, block.a, ball_volley.shot, ball_volley.harm);
+                // from the end of his rifle, which throws him back a little (ball_man_draw)
+                v.fired = time;
+                ball_shot(v, block.a, ball_volley.shot, ball_volley.harm, sprite_mark_at(world_art('guard'), ball_sizes.guard, 'muzzle-1', v.x, v.y, v.a));
             }
         }
         sfx('ball_volley', 1, ball_heard(block));
@@ -1235,11 +1237,11 @@ function ball_man_update(v, block, dt)
     }
 }
 
-// A shot from one that is no raider of the game's list
-function ball_shot({x, y}, angle, speed, harm)
+// A shot from one that is no raider of the game's list, out of a barrel that ends at `muzzle`, if it has one
+function ball_shot({x, y}, angle, speed, harm, muzzle = null)
 {
     const before = hostile.length;
-    enemy_fire({x, y, r: 26, type: 'chaser', weapon: 'rail', angle, hp: 1, task: {part: 'guard'}}, angle, speed);
+    enemy_fire({x, y, r: 26, type: 'chaser', weapon: 'rail', angle, hp: 1, muzzle, task: {part: 'guard'}}, angle, speed);
     for (let i = before; i < hostile.length; ++i) {
         hostile[i].damage = ball_harm(harm);
     }
