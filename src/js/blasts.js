@@ -68,7 +68,7 @@ function arcade_blast_from_kill(enemy)
     const kind = enemy.job ? raider_kinds[enemy.type].blast : null;
     const size = kind ? kind[0] : blast_sizes[enemy.type] || 40;
     const damage = (kind ? kind[1] : blast_damages[enemy.type] || 10)*(enemy.elite ? 1.5 : 1);
-    blast_add(enemy.x, enemy.y, size*1.8, damage*blast_raider_k, damage*arcade_mode().blast, blast_push(size), {delay: (enemy.type === 'boss') ? 1.25 : 0, source: enemy, by: enemy});
+    blast_add(enemy.x, enemy.y, size*1.8, damage*blast_raider_k, damage*arcade_mode().blast, blast_push(size), {delay: (enemy.type === 'boss') ? explosion_flagship.last : 0, source: enemy, by: enemy});
 }
 
 // How heavy a hull is against a shove or a crash: by its area, a tank, a bulwark and a carrier half again, a flagship

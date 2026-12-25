@@ -15,6 +15,9 @@ const explosion_ship_size = 36;
 // The blasts heard (explosion_sound): from this size, and a flagship's last from this one
 const explosion_sound_min = 12;
 const explosion_sound_huge = 180;
+// A flagship's end (explode_flagship): so many blasts across its hull, one every so often, and the last one after so
+// long, in seconds
+const explosion_flagship = {blasts: 7, every: 0.17, last: 1.25};
 // A big kill holds the game still for a moment, the frame drawn and nothing moving (js/boot.js): at most once in
 // 0.4 s, and never when the system asks for reduced motion
 let hit_stop = 0;
@@ -86,17 +89,18 @@ function explosion_sound(x, y, size, delay)
 }
 
 // A flagship goes down in a chain of blasts across its hull, each one felt, then one large one that whitens the
-// screen and leaves its hull in burning pieces.
+// screen and leaves its hull in burning pieces (hull_break_flagship).
 function explode_flagship(x, y, r, color)
 {
-    for (let i = 0; i < 7; ++i) {
+    const {blasts, every, last} = explosion_flagship;
+    for (let i = 0; i < blasts; ++i) {
         const angle = explosion_random()*Math.PI*2;
         const d = r*(0.3 + explosion_random()*0.9);
-        explode(x + Math.cos(angle)*d, y + Math.sin(angle)*d, 50 + explosion_random()*40, color, i*0.17, 'blast', 7);
+        explode(x + Math.cos(angle)*d, y + Math.sin(angle)*d, 50 + explosion_random()*40, color, i*every, 'blast', 7);
     }
-    explode(x, y, 220, color, 1.25, 'blast', 26, 0.55);
+    explode(x, y, 220, color, last, 'blast', 26, 0.55);
     if (full_fx) {
-        wreck_add(x, y, r*1.6, explosions[explosions.length - 1].hull, 1.25, 9);
+        wreck_add(x, y, r*1.6, explosions[explosions.length - 1].hull, last, 9);
     }
 }
 
@@ -247,6 +251,7 @@ function update_explosions(dt)
     }
     update_hull_damage(dt);
     update_enemy_wounds(dt);
+    update_hull_dying(dt);
     update_hull_breaks(dt);
     update_raider_trails(dt);
 }

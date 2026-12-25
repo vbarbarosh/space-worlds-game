@@ -1838,6 +1838,7 @@ function worm_saw_held(w, dt)
     s.duel.bites = (s.duel.bites || 0) + 1;
     w.jaws = 0;
     worm_run.biting = true;
+    v.crushed = last;
     damage_enemy(v, last ? v.max_hp*9 : bite/Math.max(0.1, 1 - (v.armor || 0)));
     worm_run.biting = false;
     if (last) {

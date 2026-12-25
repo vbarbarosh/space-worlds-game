@@ -149,6 +149,8 @@ const boss_duels = [
         band: [1, 1.8],
         orbit: 1.3,
         surge: 1.35,
+        // where the dome is on its hull: ahead and to the right, in radii of it
+        dome: [-0.59, 0],
         cycles: [
             ['eye', 'blink', 'fan', 'surge', 'blink', 'fan'],
             ['eye_twin', 'blink', 'fan_wide', 'surge', 'blink', 'fan_wide', 'blink'],
@@ -205,6 +207,7 @@ function boss_duel_new(v, s)
         cycles: duel.cycles || design.cycles,
         gap: duel.gap || design.gap,
         gun: (duel.gun === undefined) ? design.gun : duel.gun,
+        gun_box: duel.gun_box || design.gun_box,
         attacks: {...design.attacks, ...duel.attacks},
         phase2: duel.phase2 || design.phase2,
         plates: null,
@@ -1128,15 +1131,16 @@ const boss_duel_kinds = {
         },
         over: function (v, s, d) {
             // the dome: open and lit, or shut under a dark shell
+            const dome = boss_point(v, ...d.def.dome);
             if (d.inside) {
-                boss_glow(v.x, v.y, v.r*0.5 + Math.sin(clock*10)*3, '#ffd0f0', 0.85);
+                boss_glow(dome.x, dome.y, v.r*0.5 + Math.sin(clock*10)*3, '#ffd0f0', 0.85);
                 boss_duel_text('DOME OPEN · HIT IT', v.x, v.y - v.r*2.2, '#ffd0f0');
             }
             else {
                 ctx.globalAlpha = 0.45;
                 ctx.fillStyle = '#05060c';
                 ctx.beginPath();
-                ctx.arc(v.x, v.y, v.r*1.15, 0, Math.PI*2);
+                ctx.arc(dome.x, dome.y, v.r*1.15, 0, Math.PI*2);
                 ctx.fill();
                 ctx.strokeStyle = '#c58bff';
                 ctx.lineWidth = 2/zoom;

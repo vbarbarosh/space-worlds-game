@@ -2106,6 +2106,105 @@ const cases = [
         },
     },
     {
+        name: 'flagship-moves',
+        about: 'each world\'s flagship through both halves of its fight by its own clock: every attack shows on its hull, by a part that moves or lights up or by a gun where its shots leave; what shows it is all the way there as the attack comes, and back after it; a shot starts where its design says and is seen from the end of the barrel that points its way, its lights full; all its drawing names is something it does, and changes its picture; shot down it stays whole until the last blast, then lies in five pieces, its guns thrown off, and no other wreck takes them away; crushed it breaks at once; with Effects off it just goes',
+        page: 'dev',
+        run: async function ({page, t, open}) {
+            const out = [];
+            for (const world of ['haven', 'verdant', 'dustfall', 'ion-reach', 'obsidian', 'cryosphere', 'nova-forge', 'eclipse']) {
+                await open('dev', `world=${world}&screen=flight`);
+                // the drawings' rasters load on their own time: asked for until they are there
+                for (let i = 0; (i < 100) && !(await t(`(${page_flagship_fight})(true)`)); ++i) {
+                    await page.waitForTimeout(100);
+                }
+                const {stopped, silent, strange, still, attacks, guns, armless, shots, ends} = await t(`(${page_flagship_fight})(false)`);
+                if (stopped) {
+                    out.push(`${world}: the fight was stopped, the game's state is ${stopped}`);
+                }
+                if (armless.length) {
+                    out.push(`${world}: no gun goes with its drawing's ${armless.join(', ')}`);
+                }
+                if (silent.length) {
+                    out.push(`${world}: nothing on its hull shows ${silent.join(', ')}`);
+                }
+                if (strange.length) {
+                    out.push(`${world}: its drawing has parts for ${strange.join(', ')}, which it never does`);
+                }
+                for (const [state, changed] of still) {
+                    out.push(`${world}: its drawing has parts for ${state}, and ${(changed*100).toFixed(2)}% of the hull changes`);
+                }
+                for (const v of attacks.filter(vv => !vv.came || !(vv.reach > 0.9) || !(vv.left < 0.02))) {
+                    out.push(`${world}: ${v.came ? `${v.name} is at ${v.reach.toFixed(2)} as it comes, at ${v.left.toFixed(2)} a second and a half after it` : `${v.name} never came in 100 s`}`);
+                }
+                for (const [name, v] of Object.entries(shots)) {
+                    if (v.bare) {
+                        out.push(`${world}: ${v.bare} shots of ${name} leave no barrel`);
+                    }
+                    if (!(v.start < 5) || !(v.off < 5) || !(v.aside < 0.02)) {
+                        out.push(`${world}: a shot of ${name} starts ${v.start.toFixed(1)} m off its gun, is seen from ${v.off.toFixed(1)} m off the end of its barrel, the barrel ${v.aside.toFixed(2)} rad outside its fan`);
+                    }
+                    if (!(v.filled > 0.9)) {
+                        out.push(`${world}: at the first shot of ${name} its gun's lights were ${v.filled.toFixed(2)} full`);
+                    }
+                }
+                if (guns && !Object.keys(shots).length) {
+                    out.push(`${world}: its ${guns} guns never fired`);
+                }
+                const {whole, broken, kept, crushed, calm} = ends;
+                if (whole.some(v => v !== '1 whole, 0 pieces')) {
+                    out.push(`${world}: shot down, until the last blast it is ${whole.join('; ')}`);
+                }
+                if (broken.now !== broken.expected) {
+                    out.push(`${world}: after the last blast ${broken.now}, expected ${broken.expected}`);
+                }
+                if ((kept.big !== 5) || !kept.full) {
+                    out.push(`${world}: once twelve raiders broke beside it, ${kept.big} of its five pieces are left${kept.full ? '' : ', and there is room for more'}`);
+                }
+                if (crushed !== '0 whole, 5 pieces') {
+                    out.push(`${world}: crushed, it is ${crushed}`);
+                }
+                if (calm !== '0 whole, 0 pieces') {
+                    out.push(`${world}: shot down with Effects off, it is ${calm}`);
+                }
+            }
+            return out;
+        },
+    },
+    {
+        name: 'flagship-duels',
+        about: 'each world\'s flagship in the arcade, in Free and on a Scroll lane: it comes, fights both halves of its duel and is drawn in its pose, with no error; the worm\'s last bite and all the iron of Obsidian break it at the blow',
+        page: 'dev',
+        run: async function ({page, t, open}) {
+            const out = [];
+            for (const world of ['haven', 'verdant', 'dustfall', 'ion-reach', 'obsidian', 'cryosphere', 'nova-forge', 'eclipse']) {
+                for (const kind of ['free', 'scroll']) {
+                    await open('dev', `world=${world}&screen=arcade&step=1&wave=flagship${(kind === 'scroll') ? '&kind=scroll' : ''}`);
+                    try {
+                        const {came, posed, halves} = await t(`(${page_flagship_duel})()`);
+                        if (!came) {
+                            out.push(`${world} in ${kind}: no flagship in 45 s`);
+                        }
+                        else if (!posed || (halves !== 2)) {
+                            out.push(`${world} in ${kind}: ${posed ? `${halves} of its two halves seen` : 'its hull has no pose'}`);
+                        }
+                        if ((kind === 'free') && ['dustfall', 'obsidian'].includes(world)) {
+                            // (its drawing, for the pieces)
+                            await page.waitForTimeout(700);
+                            const {whole, pieces} = await t(`(${page_flagship_crushed})()`);
+                            if (whole || (pieces !== 5)) {
+                                out.push(`${world} in ${kind}: at the last blow ${whole ? 'it still stands whole' : `it lies in ${pieces} pieces`}, expected five`);
+                            }
+                        }
+                    }
+                    catch (error) {
+                        out.push(`${world} in ${kind}: ${error.message.split('\n')[0]}`);
+                    }
+                }
+            }
+            return out;
+        },
+    },
+    {
         name: 'arcs',
         about: 'what is drawn as arcs of a ring has no spike at their ends, anywhere in a world: a raider\'s ring, a shield that is hit, a shield that breaks, a flagship\'s shell and plates, and the bracket round whom a shot of Cryosphere will hit',
         page: 'dev',
@@ -6157,6 +6256,304 @@ async function page_drawing_kept_rival()
     }
     ship_surface = outline;
     return {drawn, plain};
+}
+
+// flagship-moves: the flagship of the page's world alone, you circling it 430 m off, through both halves of its fight a
+// frame at a time; then its picture in each state its drawing names, and its end three ways. `warm`: only asks for its
+// rasters, and says whether they are all there.
+function page_flagship_fight(warm)
+{
+    const side = 300;
+    const v = come();
+    const s = boss_states.get(v) || boss_state_new(v);
+    const {look, design} = s;
+    const color = v.color || pink;
+    const art = enemy_sprite(v);
+    const drawing = sprite(art.name);
+    const k = (side*0.7)/art.length;
+    full_fx = true;
+    if (warm) {
+        const layers = sprite_layers(art.name, color, sprite_raster_px(drawing, (art.length*256)/sprite_span, {a: k, b: 0}));
+        const missing = [0, 1].map(function (half) {
+            look.pose.half = half;
+            hull_pieces = [];
+            hull_break_whole(v, {x: 0, y: 0});
+            return 5 + boss_guns_out(v).length - hull_pieces.length;
+        });
+        hull_pieces = [];
+        // (and the raiders' that break beside it at the end)
+        hull_break_enemy(raider());
+        const others = hull_pieces.length;
+        hull_pieces = [];
+        return !!layers && !missing.some(Boolean) && (others > 0);
+    }
+    const names = [...new Set(design.cycles.flat())];
+    const attacks = new Map(names.map(vv => [vv, {name: vv, came: 0, now: null, most: 0, reach: 1, left: 0, at: Infinity}]));
+    const shots = {};
+    let time_flown = 0;
+    let orbit = Math.PI;
+    for (const half of [1, 2]) {
+        const wanted = new Set(design.cycles[half - 1]);
+        // (and a moment more, for the last of them to go back)
+        for (let more = 0, end = time_flown + 100; (time_flown < end) && (more < 2.5); time_flown += 1/60, more += wanted.size ? 0 : 1/60) {
+            v.hp = v.max_hp*((half === 1) ? 0.95 : 0.4);
+            fly();
+        }
+
+        function fly() {
+            const before = {attack: s.attack, phase: s.phase, loaded: look.guns.map(vv => vv.loaded), shots: new Set(hostile)};
+            orbit += 0.25/60;
+            frame(v, orbit);
+            const {attack} = s;
+            if (attack) {
+                const row = attacks.get(attack.name);
+                const pose = look.pose[state_of(attack.name)];
+                row.most = (row.now === attack) ? Math.max(row.most, pose) : pose;
+                row.now = attack;
+            }
+            // over: come, unless the second half has cut it short
+            const over = before.attack;
+            if (over && (over !== attack) && (before.phase === s.phase)) {
+                const row = attacks.get(over.name);
+                ++row.came;
+                row.reach = Math.min(row.reach, row.most);
+                row.at = time_flown;
+                if (s.phase === half) {
+                    wanted.delete(over.name);
+                }
+            }
+            for (const vv of attacks.values()) {
+                // (pods stay away as long as they shield the hub)
+                const out_there = s.pods.length && (vv.name === 'pods');
+                if ((time_flown - vv.at > 1.5) && !out_there && (!attack || (state_of(attack.name) !== state_of(vv.name)))) {
+                    vv.left = Math.max(vv.left, look.pose[state_of(vv.name)]);
+                    vv.at = Infinity;
+                }
+            }
+            for (const shot of hostile) {
+                if (!before.shots.has(shot)) {
+                    shot_see(shot, before);
+                }
+            }
+        }
+    }
+    const named = new Set(drawing.parts.flatMap(vv => [vv.glow, vv.gone, ...vv.moves.map(vvv => vvv.state)]).filter(Boolean).map(vv => vv.replace(/Beat$/, '')));
+    const flight = [...sprite_part_states, 'open', 'half', 'breath', 'pods'];
+    const done = new Set(names.map(state_of));
+    const rest = drawn({});
+    const still = [];
+    for (const name of [...named, ...(drawing.parts.some(vv => vv.wheel) ? ['wheel'] : [])]) {
+        const share = changed(rest, drawn({[name]: (name === 'wheel') ? 0.7 : 1}));
+        if (!(share > 0.002)) {
+            still.push([name, share]);
+        }
+    }
+    return {
+        stopped: (state === 'playing') ? null : state,
+        silent: names.filter(vv => !named.has(state_of(vv)) && !look.guns.some(vvv => design.attacks[vv].emitters?.some(vvvv => vvv.emitters.includes(vvvv)))),
+        strange: [...named].filter(vv => !flight.includes(vv) && !done.has(vv)),
+        still,
+        attacks: [...attacks.values()].map(vv => ({name: vv.name, came: vv.came, reach: vv.reach, left: vv.left})),
+        guns: look.guns.length,
+        armless: Object.keys(drawing.points).filter(vv => vv.startsWith('turret-') && !look.guns.some(vvv => vvv.mark === drawing.points[vv])),
+        shots,
+        ends: ends(),
+    };
+
+    function state_of(name) {
+        return name.split('_')[0];
+    }
+    // (never an elite, which is another drawing)
+    function raider() {
+        return Object.assign(spawn_enemy('chaser'), {x: v.x, y: v.y, elite: false, color: pink});
+    }
+    function come() {
+        // (no gate near its fight to take you away)
+        world_gates = [];
+        portals = [];
+        enemies = [];
+        hostile = [];
+        const out = spawn_enemy('boss');
+        Object.assign(out, {x: world.w/2, y: world.h/2, angle: 0, age: 9});
+        Object.assign(player, {x: out.x - 420, y: out.y + 60, vx: 0, vy: 0});
+        return out;
+    }
+    function frame(boss, at) {
+        Object.assign(player, {x: boss.x + Math.cos(at)*430, y: boss.y + Math.sin(at)*430, hp: hull_max(), invincible: 9, vx: 0, vy: 0});
+        camera.x = boss.x - W/zoom/2;
+        camera.y = boss.y - H/zoom/2;
+        enemies = enemies.filter(vv => vv === boss);
+        clock += 1/60;
+        update(1/60);
+    }
+    // a shot of one of its guns: where it began, and where it is seen from, each off its gun; one that leaves the rim has
+    // no barrel, and may not be of an attack with guns
+    function shot_see(shot, before) {
+        const attack = before.attack || s.attack;
+        const {p, name} = attack || {p: null, name: 'its own gun'};
+        const row = shots[name] = shots[name] || {bare: 0, start: 0, off: 0, aside: 0, filled: 1, first: null};
+        if (shot.ox === undefined) {
+            if ((p ? p.emitters : design.gun) && !shot.missile && (p?.kind !== 'missiles')) {
+                ++row.bare;
+            }
+            else if (!row.first) {
+                delete shots[name];
+            }
+            return;
+        }
+        const flown = (shot.px !== shot.x) || (shot.py !== shot.y);
+        const from = flown ? {x: shot.px, y: shot.py} : {x: shot.x, y: shot.y};
+        const way = Math.atan2(shot.vy, shot.vx);
+        // the gun it is seen from: the one whose barrel ends nearest to there
+        let gun = null;
+        let least = Infinity;
+        for (const [i, vv] of look.guns.entries()) {
+            const at = boss_gun_place(v, s, vv);
+            const off = Math.hypot(at.x + Math.cos(way)*vv.reach - shot.ox, at.y + Math.sin(way)*vv.reach - shot.oy);
+            if ((boss_gun_shown(vv, look.pose) > 0.5) && (off < least)) {
+                least = off;
+                gun = {...vv, i, at};
+            }
+        }
+        const {i, at, a, own} = gun;
+        row.off = Math.max(row.off, least);
+        // (the shots it aims at you between attacks start at the hull's rim, ahead of the gun in its middle)
+        row.start = Math.max(row.start, Math.abs(Math.hypot(from.x - at.x, from.y - at.y) - (own ? v.r : 0)));
+        // (a fan is so wide to either side, and a scatter gun's own three pellets)
+        const wide = (p?.spread || 0) + ((gun.weapon.id === 'scatter') ? 0.23 : 0);
+        row.aside = Math.max(row.aside, Math.abs(Math.atan2(Math.sin(way - a), Math.cos(way - a))) - wide);
+        if (row.first !== (attack || row)) {
+            row.first = attack || row;
+            row.filled = Math.min(row.filled, before.loaded[i]);
+        }
+    }
+    function drawn(pose) {
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, side, side);
+        ctx.setTransform(k, 0, 0, k, side/2, side/2);
+        sprite_draw(art.name, color, art.length, 0, 0, 0, 1, Object.assign(hull_pose_new(), {open: 0, half: 0, wheel: 0, breath: 0}, pose));
+        ctx.restore();
+        return ctx.getImageData(0, 0, side, side).data;
+    }
+    function changed(one, two) {
+        let hull = 0;
+        let off = 0;
+        for (let i = 0; i < one.length; i += 4) {
+            hull += (one[i] + one[i + 1] + one[i + 2] > 60) ? 1 : 0;
+            off += (Math.abs(one[i] - two[i]) + Math.abs(one[i + 1] - two[i + 1]) + Math.abs(one[i + 2] - two[i + 2]) > 60) ? 1 : 0;
+        }
+        return off/hull;
+    }
+    // what is left of it: whole, or in big pieces
+    function left() {
+        return `${hull_dying.length} whole, ${hull_pieces.filter(vv => vv.big).length} pieces`;
+    }
+    function down(boss) {
+        const state = boss_states.get(boss);
+        state.exposed = 2;
+        state.pods = [];
+        hull_dying = [];
+        hull_pieces = [];
+        explosions = [];
+        damage_enemy(boss, 1e9);
+    }
+    function wait(boss, seconds) {
+        for (let i = 0, end = Math.round(seconds*60); i < end; ++i) {
+            frame(boss, 0);
+        }
+    }
+    function ends() {
+        const carried = boss_guns_out(v).map(vv => vv.gun.box);
+        down(v);
+        const whole = [0.1, 0.5, 0.5].map(function (seconds) {
+            wait(v, seconds);
+            return left();
+        });
+        wait(v, 0.25);
+        const thrown = hull_pieces.filter(vv => !vv.big && carried.includes(vv.size)).length;
+        const broken = {now: `${left()}, ${thrown} guns`, expected: `0 whole, 5 pieces, ${carried.length} guns`};
+        for (let i = 0; i < 12; ++i) {
+            hull_break_enemy(raider());
+        }
+        const kept = {big: hull_pieces.filter(vv => vv.big).length, full: hull_pieces.length === hull_piece_limit};
+        const second = come();
+        boss_state_new(second);
+        second.crushed = true;
+        down(second);
+        const crushed = left();
+        const third = come();
+        boss_state_new(third);
+        full_fx = false;
+        down(third);
+        const calm = left();
+        full_fx = true;
+        return {whole, broken, kept, crushed, calm};
+    }
+}
+
+// flagship-duels: the flagship of an arcade's run once it has come: eight seconds of each half of its duel, you kept alive
+// and, in Eclipse, clear of its black hole; whether it has a pose, and how many halves it was in
+function page_flagship_duel()
+{
+    function flagship() {
+        return enemies.find(vv => (vv.type === 'boss') && (vv.hp > 0));
+    }
+    function fly(v) {
+        Object.assign(player, {hp: hull_max(), invincible: 9});
+        if (v && black_holes.length) {
+            Object.assign(player, {x: v.x - 330, y: v.y + 160, vx: 0, vy: 0});
+        }
+        clock += 1/60;
+        update(1/60);
+    }
+    for (let i = 0; (i < 45*60) && !flagship(); ++i) {
+        fly(null);
+    }
+    const v = flagship();
+    if (!v) {
+        return {came: false};
+    }
+    const halves = new Set();
+    for (const half of [1, 2]) {
+        for (let i = 0; i < 8*60; ++i) {
+            v.hp = v.max_hp*((half === 1) ? 0.95 : 0.4);
+            fly(v);
+            halves.add(boss_states.get(v)?.phase);
+            if (i % 20 === 0) {
+                render();
+            }
+        }
+    }
+    return {came: true, posed: !!boss_look_pose(v), halves: halves.size};
+}
+
+// flagship-duels: the last blow of the world's own on its flagship, Dustfall's worm with it in its jaws or all the iron of
+// Obsidian's plain: whether it still stands, and its pieces
+function page_flagship_crushed()
+{
+    const v = enemies.find(vv => (vv.type === 'boss') && (vv.hp > 0));
+    hull_pieces = [];
+    if (ball_on()) {
+        // (down from its keep: up there nothing reaches it)
+        Object.assign(boss_states.get(v).duel, {lifts: Infinity, perch: null});
+        ball_stair_ends(v);
+    }
+    else {
+        const {worm} = worm_run;
+        v.hp = 1;
+        Object.assign(v, worm_mouth_at(worm));
+        worm.held = v;
+        worm_mode(worm, 'holds');
+        for (let i = 0; (i < 5*60) && (v.hp > 0); ++i) {
+            Object.assign(player, {hp: hull_max(), invincible: 9});
+            clock += 1/60;
+            update(1/60);
+        }
+    }
+    return {whole: hull_dying.length > 0, pieces: hull_pieces.filter(vv => vv.big).length};
 }
 
 // arcs: each kind through its own function of the game at places all over a world, and the same again with the corners of

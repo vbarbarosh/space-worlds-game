@@ -288,11 +288,18 @@ function render_marksman_aims()
     ctx.setLineDash([]);
 }
 
+// Whether any of a hostile's hull is in the window
+function enemy_in_view(enemy)
+{
+    return in_view(enemy, enemy.r + 40);
+}
+
 function render_enemies()
 {
+    render_hull_dying();
     for (const enemy of enemies) {
         // a flagship's nest is drawn by its duel (boss_duels.js), a raider of a world's task by the task (arcade_tasks)
-        if (!in_view(enemy, enemy.r + 40) || enemy.duel_owner || enemy.task) {
+        if (!enemy_in_view(enemy) || enemy.duel_owner || enemy.task) {
             continue;
         }
         const hit = enemy.flash > 0;
@@ -307,9 +314,13 @@ function render_enemies()
             enemy: true,
             type: enemy.type,
             sprite: enemy_sprite(enemy),
-            pose: raider_barrels_back(enemy),
+            pose: (enemy.type === 'boss') ? boss_look_pose(enemy) : raider_barrels_back(enemy),
         });
         raider_gun_draw(enemy);
+        if (enemy.type === 'boss') {
+            boss_guns_draw(enemy);
+            boss_beam_draw(enemy);
+        }
         ctx.save();
         if ((enemy.type === 'lancer') && (enemy.charge_cd < 0.7) && (enemy.charge_time <= 0)) {
             ctx.strokeStyle = `${gold}66`;

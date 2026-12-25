@@ -345,6 +345,7 @@ function world_audio_base_enemy_fire(enemy, angle, speed = 210, pattern = false)
             color: enemy.color,
             // the end of its barrel: it is drawn from there on (shot_in_barrel), and its tail no farther back
             ...(muzzle ? {ox: muzzle.x, oy: muzzle.y} : {}),
+            ...(enemy.barrel ? {ox: enemy.x + Math.cos(a)*enemy.barrel, oy: enemy.y + Math.sin(a)*enemy.barrel} : {}),
             ...(kind ? missile_raider(kind, s) : {}),
         };
         if (kind) {
@@ -360,8 +361,8 @@ function world_audio_base_enemy_fire(enemy, angle, speed = 210, pattern = false)
         hostile.push(shot);
     }
     play_log_shots(spread.length);
-    // a gun draws its own flash, on the end of its barrel
-    if (!gun) {
+    // a gun draws its own flash, on the end of its barrel; so does a flagship's (`barrel`: how far ahead that end is)
+    if (!gun && !enemy.barrel) {
         const at = enemy.muzzle || {x: enemy.x + Math.cos(angle)*enemy.r, y: enemy.y + Math.sin(angle)*enemy.r};
         explode_muzzle(at.x, at.y, angle, (w === 'rail') ? 9 : 7, hostile_shot_color(enemy.color || pink));
     }

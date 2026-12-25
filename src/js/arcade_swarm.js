@@ -236,6 +236,8 @@ arcade_tasks[swarm_world] = {
         escorts: [0.5, 0],
         // its swarm is its weapon, and you keep close to it, so it fires little itself (a scatter shot is three pellets)
         gun: null,
+        // its two guns stand on its head, beside the eyes
+        gun_box: 0.5,
         gap: 4,
         cycles: [
             ['spit'],

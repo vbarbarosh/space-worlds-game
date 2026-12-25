@@ -1,35 +1,280 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-<defs><radialGradient id="glass" cx="0.35" cy="0.28" r="0.85"><stop offset="0" stop-color="#8fd0f0"/><stop offset="0.35" stop-color="#2f6a92"/><stop offset="1" stop-color="#0b1824"/></radialGradient><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.16"/><stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#05080c" stop-opacity="0.38"/></linearGradient><radialGradient id="nozzle" cx="0.5" cy="0.25" r="0.9"><stop offset="0" stop-color="#ffd59a"/><stop offset="0.4" stop-color="#e2742f"/><stop offset="1" stop-color="#2a1a14"/></radialGradient><linearGradient id="l4a6340" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#8f9e89"/><stop offset="0.45" stop-color="#4a6340"/><stop offset="1" stop-color="#263321"/></linearGradient><linearGradient id="l2c3b27" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#7c8579"/><stop offset="0.45" stop-color="#2c3b27"/><stop offset="1" stop-color="#171f14"/></linearGradient><linearGradient id="l6e8f5e" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#a5ba9b"/><stop offset="0.45" stop-color="#6e8f5e"/><stop offset="1" stop-color="#394a31"/></linearGradient><linearGradient id="accent-fill" x1="0" y1="0" x2="1" y2="1"><stop id="accent-light" offset="0" stop-color="#c9ffc8"/><stop id="accent-base" offset="0.5" stop-color="#9dff9b"/><stop id="accent-dark" offset="1" stop-color="#5e995d"/></linearGradient></defs>
-<g id="hull" stroke="#141a22" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M100.95 201.42 L71.97 242 L112.54 218.81 Z" fill="url(#l4a6340)" />
-<path d="M155.05 201.42 L184.03 242 L143.46 218.81 Z" fill="url(#l4a6340)" />
-<path d="M75.83 104.81 L27.53 81.63 L73.9 128 Z" fill="url(#l4a6340)" />
-<path d="M68.1 133.8 L17.86 143.46 L70.03 155.05 Z" fill="url(#l4a6340)" />
-<path d="M180.17 104.81 L228.47 81.63 L182.1 128 Z" fill="url(#l4a6340)" />
-<path d="M187.9 133.8 L238.14 143.46 L185.97 155.05 Z" fill="url(#l4a6340)" />
-<path d="M112.54 41.05 Q97.08 19.8 116.41 14 Q112.54 29.46 122.2 37.19 Z" fill="url(#l2c3b27)" />
-<path d="M143.46 41.05 Q158.92 19.8 139.59 14 Q143.46 29.46 133.8 37.19 Z" fill="url(#l2c3b27)" />
-<ellipse cx="112.54" cy="226.54" rx="8.69" ry="9.66" fill="url(#l2c3b27)" />
-<ellipse cx="143.46" cy="226.54" rx="8.69" ry="9.66" fill="url(#l2c3b27)" />
-<path d="M128 147.32 Q168.58 156.98 160.85 214.95 Q128 240.07 95.15 214.95 Q87.42 156.98 128 147.32 Z" fill="url(#l4a6340)" />
-<path d="M128 79.69 Q184.03 85.49 187.9 147.32 Q128 172.44 68.1 147.32 Q71.97 85.49 128 79.69 Z" fill="url(#l6e8f5e)" />
-<path d="M128 79.69 Q184.03 85.49 187.9 147.32 Q128 172.44 68.1 147.32 Q71.97 85.49 128 79.69 Z" fill="url(#shade)" stroke="none" /><path d="M83.56 122.2 Q128 133.8 172.44 122.2" fill="none" stroke="#2c3b27" stroke-width="3.5" />
-<path d="M128 29.46 Q162.78 39.12 162.78 75.83 Q128 93.22 93.22 75.83 Q93.22 39.12 128 29.46 Z" fill="url(#l4a6340)" />
-<path d="M100.95 50.71 Q108.68 39.12 124.14 35.25 Q110.61 42.98 104.81 56.51 Z" fill="#ffffff" fill-opacity="0.45" stroke="none" />
-<path d="M83.56 108.68 Q97.08 91.29 120.27 87.42 Q100.95 97.08 91.29 116.41 Z" fill="#ffffff" fill-opacity="0.45" stroke="none" />
-<path d="M100.95 166.64 Q112.54 156.98 126.07 155.05 Q112.54 162.78 104.81 176.31 Z" fill="#ffffff" fill-opacity="0.45" stroke="none" />
-<ellipse cx="112.54" cy="232.7" rx="5.14" ry="3.2" fill="url(#nozzle)" stroke="none" /><ellipse cx="143.46" cy="232.7" rx="5.14" ry="3.2" fill="url(#nozzle)" stroke="none" /></g>
-<g id="accent" stroke="#141a22" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><circle cx="114.47" cy="58.44" r="6.76" fill="url(#accent-fill)" />
-<circle cx="141.53" cy="58.44" r="6.76" fill="url(#accent-fill)" />
-<circle cx="100.95" cy="106.75" r="8.69" fill="url(#accent-fill)" />
-<circle cx="155.05" cy="106.75" r="8.69" fill="url(#accent-fill)" />
-<circle cx="108.68" cy="141.53" r="6.76" fill="url(#accent-fill)" />
-<circle cx="147.32" cy="141.53" r="6.76" fill="url(#accent-fill)" />
-<circle cx="128" cy="187.9" r="9.66" fill="url(#accent-fill)" />
-<path d="M27.53 81.63 L42.98 89.36 L39.12 93.22 Z" fill="url(#accent-fill)" />
-<path d="M228.47 81.63 L213.02 89.36 L216.88 93.22 Z" fill="url(#accent-fill)" />
-<path d="M17.86 143.46 L33.32 140.56 L33.32 147.32 Z" fill="url(#accent-fill)" />
-<path d="M238.14 143.46 L222.68 140.56 L222.68 147.32 Z" fill="url(#accent-fill)" />
+<defs>
+<linearGradient id="body" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#aec79d"/><stop offset="0.4" stop-color="#739462"/><stop offset="0.75" stop-color="#425d37"/><stop offset="1" stop-color="#1f2d19"/>
+</linearGradient>
+<linearGradient id="shell" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#7f9b72"/><stop offset="0.4" stop-color="#4c6641"/><stop offset="0.8" stop-color="#2a3c24"/><stop offset="1" stop-color="#141d10"/>
+</linearGradient>
+<linearGradient id="shadeV" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#ffffff" stop-opacity="0.16"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#05080c" stop-opacity="0.45"/>
+</linearGradient>
+<linearGradient id="thornL" x1="1" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#9bb48e"/><stop offset="0.55" stop-color="#65825a"/><stop offset="1" stop-color="#40583a"/>
+</linearGradient>
+<linearGradient id="thornR" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#6c8660"/><stop offset="0.55" stop-color="#42593a"/><stop offset="1" stop-color="#1e2b1a"/>
+</linearGradient>
+<linearGradient id="dark" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#51634a"/><stop offset="0.5" stop-color="#2c3b27"/><stop offset="1" stop-color="#131b10"/>
+</linearGradient>
+<radialGradient id="nozzle" cx="0.5" cy="0.3" r="0.8"><stop offset="0" stop-color="#fff1cf"/><stop offset="0.4" stop-color="#ffab52"/><stop offset="1" stop-color="#b3431c"/></radialGradient>
+<linearGradient id="accent-fill" x1="0" y1="0" x2="1" y2="1">
+<stop id="accent-light" offset="0" stop-color="#c9ffc8"/><stop id="accent-base" offset="0.5" stop-color="#9dff9b"/><stop id="accent-dark" offset="1" stop-color="#5e995d"/>
+</linearGradient>
+<radialGradient id="lamp-red" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffd6d0"/><stop offset="0.35" stop-color="#ff4a3d"/><stop offset="1" stop-color="#ff4a3d" stop-opacity="0"/></radialGradient>
+<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+<!-- the left rear thorn, a rudder; drawn in before a ring of thorns -->
+<g id="blade-5" data-hinge="107 210" data-left="7" data-right="-7" data-turbo="-12" data-thorns="0 9 -8.4" data-open="9" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M101 201.4 L72 242 112.5 218.8 Z" fill="url(#thornL)"/>
+<path d="M106.7 210.1 L72 242 112.5 218.8 Z" fill="#05080c" fill-opacity="0.3" stroke="none"/>
+<path d="M99.5 208 L78.5 235" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.35"/>
+<path d="M96.3 207.9 L106 222.5" fill="none" stroke="#10151c" stroke-width="1.6"/>
+<path d="M94 211.2 L102.8 224.4" fill="none" stroke="#10151c" stroke-width="1.6"/>
+<circle cx="73.5" cy="240" r="3.6" fill="url(#lamp-red)" stroke="none"/>
 </g>
-<g id="anchors"><line id="flame-main-1" x1="112.54" y1="236.2" x2="112.54" y2="265.19" stroke="#ff0000" stroke-width="13.53" /><line id="flame-main-2" x1="143.46" y1="236.2" x2="143.46" y2="265.19" stroke="#ff0000" stroke-width="13.53" /></g>
+<!-- the right rear thorn, a rudder; drawn in before a ring of thorns -->
+<g id="blade-6" data-hinge="149 210" data-right="-7" data-left="7" data-turbo="12" data-thorns="0 -9 -8.4" data-open="-9" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M155 201.4 L184 242 143.5 218.8 Z" fill="url(#thornR)"/>
+<path d="M149.3 210.1 L184 242 143.5 218.8 Z" fill="#05080c" fill-opacity="0.3" stroke="none"/>
+<path d="M159.7 207.9 L150 222.5" fill="none" stroke="#10151c" stroke-width="1.6"/>
+<path d="M162 211.2 L153.2 224.4" fill="none" stroke="#10151c" stroke-width="1.6"/>
+<circle cx="182.5" cy="240" r="3.6" fill="url(#lamp-red)" stroke="none"/>
+</g>
+<!-- the left front thorn: shakes as the spines fly, drawn in before a ring of thorns -->
+<g id="blade-1" data-hinge="80 116" data-spines="9" data-spines-beat="5" data-thorns="0 12 8.6" data-turbo="-16" data-open="12" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M55.4 109.4 L51.3 112.6 50.7 104.8 Z" fill="url(#thornL)" stroke-width="2"/>
+<path d="M75.8 104.8 L27.5 81.6 73.9 128 Z" fill="url(#thornL)"/>
+<path d="M74.9 116.4 L27.5 81.6 73.9 128 Z" fill="#05080c" fill-opacity="0.3" stroke="none"/>
+<path d="M72 109.5 L38 88.5" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.35"/>
+<path d="M68.1 101.1 L66.5 120.6" fill="none" stroke="#10151c" stroke-width="1.6"/>
+<path d="M64.2 99.2 L62.8 116.9" fill="none" stroke="#10151c" stroke-width="1.6"/>
+<path d="M27.53 81.63 L42.98 89.36 39.12 93.22 Z" fill="url(#accent-fill)" stroke-linecap="butt"/>
+</g>
+<!-- the right front thorn: shakes as the spines fly, drawn in before a ring of thorns -->
+<g id="blade-2" data-hinge="176 116" data-spines="-9" data-spines-beat="-5" data-thorns="0 -12 8.6" data-turbo="16" data-open="-12" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M200.6 109.4 L204.7 112.6 205.3 104.8 Z" fill="url(#thornR)" stroke-width="2"/>
+<path d="M180.2 104.8 L228.5 81.6 182.1 128 Z" fill="url(#thornR)"/>
+<path d="M181.1 116.4 L228.5 81.6 182.1 128 Z" fill="#05080c" fill-opacity="0.3" stroke="none"/>
+<path d="M187.9 101.1 L189.5 120.6" fill="none" stroke="#10151c" stroke-width="1.6"/>
+<path d="M191.8 99.2 L193.2 116.9" fill="none" stroke="#10151c" stroke-width="1.6"/>
+<path d="M228.47 81.63 L213.02 89.36 216.88 93.22 Z" fill="url(#accent-fill)" stroke-linecap="butt"/>
+</g>
+<!-- the left thorn of the flank -->
+<g id="blade-3" data-hinge="76 144" data-spines="-8" data-spines-beat="-5" data-thorns="0 15 0" data-turbo="-14" data-open="-10" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M49.2 150.4 L47.9 155.6 44 149.3 Z" fill="url(#thornL)" stroke-width="2"/>
+<path d="M68.1 133.8 L17.9 143.5 70 155 Z" fill="url(#thornL)"/>
+<path d="M69.1 144.4 L17.9 143.5 70 155 Z" fill="#05080c" fill-opacity="0.3" stroke="none"/>
+<path d="M65 138.5 L30 142.6" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.35"/>
+<path d="M60.1 135.3 L61.7 153.2" fill="none" stroke="#10151c" stroke-width="1.6"/>
+<path d="M56 136.1 L57.5 152.3" fill="none" stroke="#10151c" stroke-width="1.6"/>
+<path d="M17.86 143.46 L33.32 140.56 33.32 147.32 Z" fill="url(#accent-fill)" stroke-linecap="butt"/>
+</g>
+<!-- the right thorn of the flank -->
+<g id="blade-4" data-hinge="180 144" data-spines="8" data-spines-beat="5" data-thorns="0 -15 0" data-turbo="14" data-open="10" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M206.8 150.4 L208.1 155.6 212 149.3 Z" fill="url(#thornR)" stroke-width="2"/>
+<path d="M187.9 133.8 L238.1 143.5 186 155 Z" fill="url(#thornR)"/>
+<path d="M186.9 144.4 L238.1 143.5 186 155 Z" fill="#05080c" fill-opacity="0.3" stroke="none"/>
+<path d="M195.9 135.3 L194.3 153.2" fill="none" stroke="#10151c" stroke-width="1.6"/>
+<path d="M200 136.1 L198.5 152.3" fill="none" stroke="#10151c" stroke-width="1.6"/>
+<path d="M238.14 143.46 L222.68 140.56 222.68 147.32 Z" fill="url(#accent-fill)" stroke-linecap="butt"/>
+</g>
+<!-- the left feeler, always moving -->
+<g id="arm-1" data-on="head-1" data-hinge="101 51" data-breath="-9" data-turbo="-34" data-brood="12" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M100.5 50 Q86 45 79.5 29.5" fill="none" stroke="#10151c" stroke-width="4.4"/>
+<path d="M100.5 50 Q86 45 79.5 29.5" fill="none" stroke="#7d9a70" stroke-width="1.6"/>
+</g>
+<!-- the right feeler, always moving -->
+<g id="arm-2" data-on="head-1" data-hinge="155 51" data-breath="9" data-turbo="34" data-brood="-12" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M155.5 50 Q170 45 176.5 29.5" fill="none" stroke="#10151c" stroke-width="4.4"/>
+<path d="M155.5 50 Q170 45 176.5 29.5" fill="none" stroke="#4d6742" stroke-width="1.6"/>
+</g>
+<!-- the left pincer, wide open before the brood -->
+<g id="jaw-1" data-on="head-1" data-hinge="117 40" data-breath="-3" data-brood="-20" data-open="-12" data-turbo="8" data-spores="-8" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M112.54 41.05 Q97.08 19.8 116.41 14 112.54 29.46 122.2 37.19 Z" fill="url(#dark)"/>
+<path d="M109.6 20.5 Q106.4 27.5 110.6 35" fill="none" stroke="#ffffff" stroke-width="1.3" stroke-opacity="0.4"/>
+<path d="M114.2 24.5 L118.6 27 115 29.6 Z M115.9 31 L120.6 33 117.6 35.8 Z" fill="#10151c" stroke="none"/>
+<path d="M122.6 33.6 L121.4 25.6 126 31 Z" fill="url(#dark)" stroke-width="1.6"/>
+<circle cx="116" cy="15.6" r="3.4" fill="url(#lamp-red)" stroke="none"/>
+</g>
+<!-- the right pincer, wide open before the brood -->
+<g id="jaw-2" data-on="head-1" data-hinge="139 40" data-breath="3" data-brood="20" data-open="12" data-turbo="-8" data-spores="8" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M143.46 41.05 Q158.92 19.8 139.59 14 143.46 29.46 133.8 37.19 Z" fill="url(#dark)"/>
+<path d="M141.8 24.5 L137.4 27 141 29.6 Z M140.1 31 L135.4 33 138.4 35.8 Z" fill="#10151c" stroke="none"/>
+<path d="M133.4 33.6 L134.6 25.6 130 31 Z" fill="url(#dark)" stroke-width="1.6"/>
+<circle cx="140" cy="15.6" r="3.4" fill="url(#lamp-red)" stroke="none"/>
+</g>
+<!-- an engine's bell, its collar under the housing -->
+<g id="nozzle-1" data-hinge="112.54 218" data-left="9" data-right="-9" data-thrust="0 0 1.6" data-turbo="0 0 1.6" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M106.94 215 L118.14 215 L118.98 223.5 L106.1 223.5 Z" fill="url(#dark)" stroke-width="2"/>
+<path d="M104.4 214 L120.6 214 120 232 Q112.5 239.5 105 232 Z" fill="url(#dark)" stroke-width="2.6"/>
+<ellipse cx="112.54" cy="232.7" rx="5.1" ry="2.6" fill="url(#nozzle)" stroke="none"/>
+</g>
+<!-- an engine's bell, its collar under the housing -->
+<g id="nozzle-2" data-hinge="143.46 218" data-left="9" data-right="-9" data-thrust="0 0 1.6" data-turbo="0 0 1.6" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M137.86 215 L149.06 215 L149.9 223.5 L137.02 223.5 Z" fill="url(#dark)" stroke-width="2"/>
+<path d="M151.6 214 L135.4 214 136 232 Q143.5 239.5 151 232 Z" fill="url(#dark)" stroke-width="2.6"/>
+<ellipse cx="143.46" cy="232.7" rx="5.1" ry="2.6" fill="url(#nozzle)" stroke="none"/>
+</g>
+<g id="hull" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<!-- a barb under each great thorn, bristles along the abdomen's flanks and the cheeks -->
+<path d="M95.4 196.4 L89.6 198.6" fill="none" stroke="#10151c" stroke-width="1.5"/>
+<path d="M94.6 191.6 L89 192.2" fill="none" stroke="#10151c" stroke-width="1.5"/>
+<path d="M96.4 169.6 L90.6 166.6" fill="none" stroke="#10151c" stroke-width="1.5"/>
+<path d="M97.4 206.6 L92.6 210.4" fill="none" stroke="#10151c" stroke-width="1.5"/>
+<path d="M160.6 196.4 L166.4 198.6" fill="none" stroke="#10151c" stroke-width="1.5"/>
+<path d="M161.4 191.6 L167 192.2" fill="none" stroke="#10151c" stroke-width="1.5"/>
+<path d="M159.6 169.6 L165.4 166.6" fill="none" stroke="#10151c" stroke-width="1.5"/>
+<path d="M158.6 206.6 L163.4 210.4" fill="none" stroke="#10151c" stroke-width="1.5"/>
+<!-- small thorns at the shoulders and on the abdomen's flanks -->
+<path d="M99 87 L82.5 76 89 96.5 Z" fill="url(#thornL)" stroke-width="2.2"/>
+<path d="M157 87 L173.5 76 167 96.5 Z" fill="url(#thornR)" stroke-width="2.2"/>
+<path d="M94 91.8 L82.5 76 89 96.5 Z M162 91.8 L173.5 76 167 96.5 Z" fill="#05080c" fill-opacity="0.3" stroke="none"/>
+<path d="M97 174.5 L82 183 95 188 Z" fill="url(#thornL)" stroke-width="2.2"/>
+<path d="M159 174.5 L174 183 161 188 Z" fill="url(#thornR)" stroke-width="2.2"/>
+<path d="M96 181.2 L82 183 95 188 Z M160 181.2 L174 183 161 188 Z" fill="#05080c" fill-opacity="0.3" stroke="none"/>
+<!-- the sting between the two siphons, the siphons: a ringed tube each, the fire in its mouth -->
+<path d="M122.6 224 L128 242 133.4 224 Z" fill="url(#dark)" stroke-width="2.2"/>
+<path d="M105 223 L120.2 223 M105.2 228 L119.9 228 M151 223 L135.8 223 M150.8 228 L136.1 228" fill="none" stroke="#10151c" stroke-width="1.6"/>
+<!-- the abdomen: its rings, its breathing holes, the socket of its sac -->
+<path d="M128 147.32 Q168.58 156.98 160.85 214.95 128 240.07 95.15 214.95 87.42 156.98 128 147.32 Z" fill="url(#shell)"/>
+<path d="M128 147.32 Q168.58 156.98 160.85 214.95 128 240.07 95.15 214.95 87.42 156.98 128 147.32 Z" fill="url(#shadeV)" stroke="none"/>
+<path d="M93 172.5 Q128 186 163 172.5 M93.4 196 Q128 212 162.6 196 M98 215 Q128 229 158 215" fill="none" stroke="#16210f" stroke-width="1.5"/>
+<path d="M93.6 174.4 Q110.3 181.1 122.3 182.7 M94.1 198 Q112.3 206.3 128.3 205.7 M98.7 217 Q112.3 223.5 128.3 223.7" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.5"/>
+<path d="M100.95 166.64 Q112.54 156.98 126.07 155.05 112.54 162.78 104.81 176.31 Z" fill="#ffffff" fill-opacity="0.4" stroke="none"/>
+<g fill="#7f9b72" stroke="none">
+<circle cx="104" cy="178.6" r="1.5"/><circle cx="112" cy="181.4" r="1.5"/><circle cx="106" cy="202.4" r="1.5"/><circle cx="114.6" cy="205.6" r="1.5"/><circle cx="109" cy="219.6" r="1.5"/><circle cx="119" cy="222.6" r="1.5"/>
+</g>
+<g fill="#3f5636" stroke="none">
+<circle cx="152" cy="178.6" r="1.5"/><circle cx="144" cy="181.4" r="1.5"/><circle cx="150" cy="202.4" r="1.5"/><circle cx="141.4" cy="205.6" r="1.5"/><circle cx="147" cy="219.6" r="1.5"/><circle cx="137" cy="222.6" r="1.5"/>
+</g>
+<circle cx="128" cy="187.9" r="12.6" fill="url(#dark)" stroke-width="2.2"/>
+<!-- the head's shadow on the carapace, the carapace's on the abdomen -->
+<path d="M74 150.5 Q128 173 182 150.5 L176 160 Q128 180 80 160 Z" fill="#05080c" fill-opacity="0.32" stroke="none" filter="url(#soft)"/>
+<path d="M128 82 Q180 88 184 146 Q128 167 72 146 Q76 88 128 82 Z" fill="#151d10" stroke-width="2.4"/>
+<path d="M104 96 Q128 106 152 96 M96 112 Q128 124 160 112 M92 128 Q128 142 164 128 M92 143 Q128 157 164 143" fill="none" stroke="#33452a" stroke-width="3"/>
+<ellipse cx="119" cy="105" rx="5" ry="7" fill="#e6ff8a" stroke-width="1.8"/><ellipse cx="118" cy="103.25" rx="2.1" ry="2.8" fill="#ffffff" fill-opacity="0.85" stroke="none"/><ellipse cx="137" cy="105" rx="5" ry="7" fill="#e6ff8a" stroke-width="1.8"/><ellipse cx="136" cy="103.25" rx="2.1" ry="2.8" fill="#ffffff" fill-opacity="0.85" stroke="none"/><ellipse cx="115.6" cy="124" rx="6" ry="8" fill="#e6ff8a" stroke-width="1.8"/><ellipse cx="114.4" cy="122" rx="2.52" ry="3.2" fill="#ffffff" fill-opacity="0.85" stroke="none"/><ellipse cx="140.4" cy="124" rx="6" ry="8" fill="#e6ff8a" stroke-width="1.8"/><ellipse cx="139.2" cy="122" rx="2.52" ry="3.2" fill="#ffffff" fill-opacity="0.85" stroke="none"/><ellipse cx="113.6" cy="145" rx="6.4" ry="8" fill="#e6ff8a" stroke-width="1.8"/><ellipse cx="112.32" cy="143" rx="2.688" ry="3.2" fill="#ffffff" fill-opacity="0.85" stroke="none"/><ellipse cx="142.4" cy="145" rx="6.4" ry="8" fill="#e6ff8a" stroke-width="1.8"/><ellipse cx="141.12" cy="143" rx="2.688" ry="3.2" fill="#ffffff" fill-opacity="0.85" stroke="none"/><ellipse cx="128" cy="152" rx="6" ry="6.4" fill="#e6ff8a" stroke-width="1.8"/><ellipse cx="126.8" cy="150.4" rx="2.52" ry="2.56" fill="#ffffff" fill-opacity="0.85" stroke="none"/>
+</g>
+<g id="accent" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round">
+<!-- the eyes, the sacs of its back, the great thorns' tips -->
+<circle cx="128" cy="187.9" r="9.66" fill="url(#accent-fill)"/>
+<!-- the light in each eye and sac -->
+<g fill="#ffffff" fill-opacity="0.75" stroke="none"><ellipse cx="124.8" cy="184.2" rx="3.3" ry="2.3"/></g>
+<!-- veins of light from the sacs -->
+<path d="M117.4 191.6 Q109 194.6 102.6 188.6 M118.6 181 Q110 174 103.6 172.6 M120.4 197.4 Q112 204 104.6 208 M138.6 191.6 Q147 194.6 153.4 188.6 M137.4 181 Q146 174 152.4 172.6 M135.6 197.4 Q144 204 151.4 208" fill="none" stroke="url(#accent-fill)" stroke-width="1.5"/>
+<!-- small eyes on the brow, spots along the abdomen's flanks -->
+<circle cx="100.4" cy="187.4" r="2.2" fill="url(#accent-fill)" stroke-width="1.2"/>
+<circle cx="155.6" cy="187.4" r="2.2" fill="url(#accent-fill)" stroke-width="1.2"/>
+<circle cx="102.4" cy="209" r="2.2" fill="url(#accent-fill)" stroke-width="1.2"/>
+<circle cx="153.6" cy="209" r="2.2" fill="url(#accent-fill)" stroke-width="1.2"/>
+</g>
+<g id="lamps">
+
+</g>
+<!-- the left case of its shell: apart while it stands exposed, ajar for the brood and the spores -->
+<g id="wing-1" data-hinge="113 84" data-open="19 -3 0" data-brood="8" data-spores="3" data-breath="0.8" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M128 79.69 Q71.97 85.49 68.1 147.32 Q98.05 159.88 128 159.88 Z" fill="url(#body)"/>
+<path d="M73.6 119 Q101 126.6 128 127 L128 159.88 Q98.05 159.88 68.1 147.32 Z" fill="url(#shell)" stroke-width="2.4"/>
+<path d="M128 79.69 Q71.97 85.49 68.1 147.32 Q98.05 159.88 128 159.88 Z" fill="url(#shadeV)" stroke="none"/>
+<path d="M75.5 124.6 Q101 131 126 131.6" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.4"/>
+<path d="M83.56 108.68 Q97.08 91.29 120.27 87.42 100.95 97.08 91.29 116.41 Z" fill="#ffffff" fill-opacity="0.45" stroke="none"/>
+<path d="M78.5 117.9 Q90.2 90.9 120.7 84" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-opacity="0.3"/>
+<path d="M84.6 101.4 Q80 108 79.4 116.4" fill="none" stroke="#2a3c24" stroke-width="1.5"/>
+<path d="M85.9 101.8 Q81.3 108.4 80.7 116.8" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.5"/>
+<path d="M97.6 131 Q93 144 97.6 156.4" fill="none" stroke="#16210f" stroke-width="1.5"/>
+<path d="M99 131.3 Q94.4 144.3 99 156.7" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.5"/>
+<g fill="#16210f" stroke="none"><circle cx="101.6" cy="132.6" r="1.1"/><circle cx="100.4" cy="155.4" r="1.1"/><circle cx="110.6" cy="157.6" r="1.1"/><circle cx="117.6" cy="132.6" r="1.1"/><circle cx="119.6" cy="151.6" r="1.1"/><circle cx="86.6" cy="117.6" r="1.1"/><circle cx="113.6" cy="122.6" r="1.1"/><circle cx="116.6" cy="96.6" r="1.1"/><circle cx="75.4" cy="134.6" r="1.1"/><circle cx="74" cy="141.6" r="1.1"/><circle cx="75" cy="148.4" r="1.1"/><circle cx="80.6" cy="121.6" r="1.1"/><circle cx="93" cy="123.6" r="1.1"/><circle cx="104" cy="125.4" r="1.1"/><circle cx="116" cy="89.6" r="1.1"/><circle cx="107.6" cy="91.6" r="1.1"/><circle cx="95" cy="96.4" r="1.1"/></g>
+<path d="M128 85 L121 90 128 105 Z" fill="#a9c298" stroke-width="1.8"/>
+<path d="M128 104 L121 109 128 124 Z" fill="#a9c298" stroke-width="1.8"/>
+<path d="M128 130 L122 135 128 148 Z" fill="#a9c298" stroke-width="1.8"/>
+<path d="M128 146.5 L122.6 151.5 128 163 Z" fill="#a9c298" stroke-width="1.8"/>
+<path d="M84.6 130.6 L78.6 152.6 94 133.4 Z" fill="url(#thornL)" stroke-width="1.8"/>
+<path d="M89.3 132 L78.6 152.6 94 133.4 Z" fill="#05080c" fill-opacity="0.3" stroke="none"/>
+<circle cx="100.95" cy="106.75" r="11.4" fill="url(#dark)" stroke-width="2.2"/>
+<circle cx="108.68" cy="141.53" r="9.3" fill="url(#dark)" stroke-width="2.2"/>
+<circle cx="100.95" cy="106.75" r="8.69" fill="url(#accent-fill)"/>
+<circle cx="108.68" cy="141.53" r="6.76" fill="url(#accent-fill)"/>
+<g fill="#ffffff" fill-opacity="0.75" stroke="none"><ellipse cx="98" cy="103.4" rx="3" ry="2.1"/></g>
+<g fill="#ffffff" fill-opacity="0.75" stroke="none"><ellipse cx="106.4" cy="138.9" rx="2.3" ry="1.6"/></g>
+</g>
+<!-- the right case of its shell: apart while it stands exposed, ajar for the brood and the spores -->
+<g id="wing-2" data-hinge="143 84" data-open="-19 3 0" data-brood="-8" data-spores="-3" data-breath="-0.8" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M128 79.69 Q184.03 85.49 187.9 147.32 Q157.95 159.88 128 159.88 Z" fill="url(#body)"/>
+<path d="M182.4 119 Q155 126.6 128 127 L128 159.88 Q157.95 159.88 187.9 147.32 Z" fill="url(#shell)" stroke-width="2.4"/>
+<path d="M128 79.69 Q184.03 85.49 187.9 147.32 Q157.95 159.88 128 159.88 Z" fill="url(#shadeV)" stroke="none"/>
+<path d="M180.5 124.6 Q155 131 130 131.6" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.4"/>
+<path d="M171.4 101.4 Q176 108 176.6 116.4" fill="none" stroke="#2a3c24" stroke-width="1.5"/>
+<path d="M158.4 131 Q163 144 158.4 156.4" fill="none" stroke="#16210f" stroke-width="1.5"/>
+<g fill="#16210f" stroke="none"><circle cx="154.4" cy="132.6" r="1.1"/><circle cx="155.6" cy="155.4" r="1.1"/><circle cx="145.4" cy="157.6" r="1.1"/><circle cx="138.4" cy="132.6" r="1.1"/><circle cx="136.4" cy="151.6" r="1.1"/><circle cx="169.4" cy="117.6" r="1.1"/><circle cx="142.4" cy="122.6" r="1.1"/><circle cx="139.4" cy="96.6" r="1.1"/><circle cx="180.6" cy="134.6" r="1.1"/><circle cx="182" cy="141.6" r="1.1"/><circle cx="181" cy="148.4" r="1.1"/><circle cx="175.4" cy="121.6" r="1.1"/><circle cx="163" cy="123.6" r="1.1"/><circle cx="152" cy="125.4" r="1.1"/><circle cx="140" cy="89.6" r="1.1"/><circle cx="148.4" cy="91.6" r="1.1"/><circle cx="161" cy="96.4" r="1.1"/></g>
+<path d="M128 85 L135 90 128 105 Z" fill="#31462a" stroke-width="1.8"/>
+<path d="M128 104 L135 109 128 124 Z" fill="#31462a" stroke-width="1.8"/>
+<path d="M128 130 L134 135 128 148 Z" fill="#31462a" stroke-width="1.8"/>
+<path d="M128 146.5 L133.4 151.5 128 163 Z" fill="#31462a" stroke-width="1.8"/>
+<path d="M171.4 130.6 L177.4 152.6 162 133.4 Z" fill="url(#thornR)" stroke-width="1.8"/>
+<path d="M166.7 132 L177.4 152.6 162 133.4 Z" fill="#05080c" fill-opacity="0.3" stroke="none"/>
+<circle cx="155.05" cy="106.75" r="11.4" fill="url(#dark)" stroke-width="2.2"/>
+<circle cx="147.32" cy="141.53" r="9.3" fill="url(#dark)" stroke-width="2.2"/>
+<circle cx="155.05" cy="106.75" r="8.69" fill="url(#accent-fill)"/>
+<circle cx="147.32" cy="141.53" r="6.76" fill="url(#accent-fill)"/>
+<g fill="#ffffff" fill-opacity="0.75" stroke="none"><ellipse cx="152.1" cy="103.4" rx="3" ry="2.1"/></g>
+<g fill="#ffffff" fill-opacity="0.75" stroke="none"><ellipse cx="145" cy="138.9" rx="2.3" ry="1.6"/></g>
+</g>
+<!-- the head: turns into a bend, goes forward in a lunge -->
+<g id="head-1" data-hinge="128 84" data-left="-7" data-right="7" data-turbo="0 0 -4" data-brood="0 0 -2" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M95 78 Q128 96 161 78 L158 86 Q128 100 98 86 Z" fill="#05080c" fill-opacity="0.32" stroke="none" filter="url(#soft)"/>
+<path d="M93.6 60 L88.6 56.4" fill="none" stroke="#10151c" stroke-width="1.5"/>
+<path d="M93.4 73.4 L88.4 76" fill="none" stroke="#10151c" stroke-width="1.5"/>
+<path d="M162.4 60 L167.4 56.4" fill="none" stroke="#10151c" stroke-width="1.5"/>
+<path d="M162.6 73.4 L167.6 76" fill="none" stroke="#10151c" stroke-width="1.5"/>
+<path d="M95.5 58.5 L83.5 66.5 94.5 71 Z" fill="url(#thornL)" stroke-width="2.2"/>
+<path d="M160.5 58.5 L172.5 66.5 161.5 71 Z" fill="url(#thornR)" stroke-width="2.2"/>
+<path d="M95 64.8 L83.5 66.5 94.5 71 Z M161 64.8 L172.5 66.5 161.5 71 Z" fill="#05080c" fill-opacity="0.3" stroke="none"/>
+<path d="M128 29.46 Q162.78 39.12 162.78 75.83 128 93.22 93.22 75.83 93.22 39.12 128 29.46 Z" fill="url(#shell)"/>
+<path d="M128 29.46 Q162.78 39.12 162.78 75.83 128 93.22 93.22 75.83 93.22 39.12 128 29.46 Z" fill="url(#shadeV)" stroke="none"/>
+<path d="M100.95 50.71 Q108.68 39.12 124.14 35.25 110.61 42.98 104.81 56.51 Z" fill="#ffffff" fill-opacity="0.45" stroke="none"/>
+<path d="M104.5 47.5 Q128 37 151.5 47.5 M128 31.5 L128 41" fill="none" stroke="#16210f" stroke-width="1.5"/>
+<path d="M105.1 49.2 Q116.3 43.2 128.3 43" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.5"/>
+<path d="M125.4 30.6 L130.6 30.6 128 36.4 Z" fill="#10151c" stroke="none"/>
+<circle cx="114.47" cy="58.44" r="9.6" fill="#10151c" stroke="none"/>
+<circle cx="141.53" cy="58.44" r="9.6" fill="#10151c" stroke="none"/>
+<path d="M128 68 L128 83" fill="none" stroke="#16210f" stroke-width="1.5"/>
+<path d="M129.4 68 L129.4 83" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.5"/>
+<g fill="#16210f" stroke="none">
+<circle cx="104" cy="68.6" r="1.1"/><circle cx="110.6" cy="74.6" r="1.1"/><circle cx="152" cy="68.6" r="1.1"/><circle cx="145.4" cy="74.6" r="1.1"/>
+</g>
+<circle cx="114.47" cy="58.44" r="6.76" fill="url(#accent-fill)"/>
+<circle cx="141.53" cy="58.44" r="6.76" fill="url(#accent-fill)"/>
+<g fill="#ffffff" fill-opacity="0.75" stroke="none"><ellipse cx="112.3" cy="56" rx="2.2" ry="1.6"/></g>
+<g fill="#ffffff" fill-opacity="0.75" stroke="none"><ellipse cx="139.4" cy="56" rx="2.2" ry="1.6"/></g>
+<circle cx="120.6" cy="44.6" r="2.3" fill="url(#accent-fill)" stroke-width="1.2"/>
+<circle cx="135.4" cy="44.6" r="2.3" fill="url(#accent-fill)" stroke-width="1.2"/>
+</g>
+<!-- the ring its own gun stands on -->
+<g id="panel-1" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="128" cy="128" r="12.5" fill="url(#plate)" stroke-width="2.4"/>
+<circle cx="128" cy="128" r="7.5" fill="#141a21" stroke-width="1.4"/>
+<g fill="#2a313a" stroke="none"><circle cx="135.07" cy="135.07" r="1"/><circle cx="135.07" cy="120.93" r="1"/><circle cx="120.93" cy="135.07" r="1"/><circle cx="120.93" cy="120.93" r="1"/></g>
+</g>
+<!-- the two sacs of the left case, full before the spores -->
+<g id="vent-1" data-on="wing-1" data-glow="spores" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" display="none">
+<g fill="#f4ffd8" fill-opacity="0.9" stroke="none"><circle cx="100.95" cy="106.75" r="10.4"/><circle cx="108.68" cy="141.53" r="8.4"/></g>
+</g>
+<!-- the two sacs of the right case, full before the spores -->
+<g id="vent-2" data-on="wing-2" data-glow="spores" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" display="none">
+<g fill="#f4ffd8" fill-opacity="0.9" stroke="none"><circle cx="155.05" cy="106.75" r="10.4"/><circle cx="147.32" cy="141.53" r="8.4"/></g>
+</g>
+<!-- the sac of the abdomen and its veins, full before the spores -->
+<g id="vent-3" data-glow="spores" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" display="none">
+<g fill="#f4ffd8" fill-opacity="0.9" stroke="none"><circle cx="128" cy="187.9" r="11.6"/><circle cx="100.4" cy="187.4" r="2.8"/><circle cx="155.6" cy="187.4" r="2.8"/><circle cx="102.4" cy="209" r="2.8"/><circle cx="153.6" cy="209" r="2.8"/></g>
+<path d="M117.4 191.6 Q109 194.6 102.6 188.6 M118.6 181 Q110 174 103.6 172.6 M120.4 197.4 Q112 204 104.6 208 M138.6 191.6 Q147 194.6 153.4 188.6 M137.4 181 Q146 174 152.4 172.6 M135.6 197.4 Q144 204 151.4 208" fill="none" stroke="#9dff9b" stroke-opacity="0.45" stroke-width="4.32"/>
+<path d="M117.4 191.6 Q109 194.6 102.6 188.6 M118.6 181 Q110 174 103.6 172.6 M120.4 197.4 Q112 204 104.6 208 M138.6 191.6 Q147 194.6 153.4 188.6 M137.4 181 Q146 174 152.4 172.6 M135.6 197.4 Q144 204 151.4 208" fill="none" stroke="#f4ffd8" stroke-width="1.44"/>
+</g>
+<!-- its eyes, burning before it hatches -->
+<g id="vent-4" data-on="head-1" data-glow="brood" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" display="none">
+<g fill="#ff7a3d" fill-opacity="0.75" stroke="none"><circle cx="114.47" cy="58.44" r="9.8"/><circle cx="141.53" cy="58.44" r="9.8"/></g>
+<g fill="#fff1c4" fill-opacity="1" stroke="none"><circle cx="114.47" cy="58.44" r="6.4"/><circle cx="141.53" cy="58.44" r="6.4"/><circle cx="120.6" cy="44.6" r="2.6"/><circle cx="135.4" cy="44.6" r="2.6"/></g>
+</g>
+<g id="anchors"><line id="flame-main-1" data-on="nozzle-1" x1="112.54" y1="236.2" x2="112.54" y2="265.19" stroke="#ff0000" stroke-width="13.53" /><line id="flame-main-2" data-on="nozzle-2" x1="143.46" y1="236.2" x2="143.46" y2="265.19" stroke="#ff0000" stroke-width="13.53" /></g>
 </svg>

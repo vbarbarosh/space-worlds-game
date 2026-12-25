@@ -2482,6 +2482,7 @@ function ball_stair_ends(v)
     const run = ball_run;
     hit_stop_start(0.16);
     run.striking = true;
+    v.crushed = true;
     damage_enemy(v, v.max_hp*20);
     run.striking = false;
     ball_count(v, 20);

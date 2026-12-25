@@ -1,24 +1,263 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-<defs><radialGradient id="glass" cx="0.35" cy="0.28" r="0.85"><stop offset="0" stop-color="#8fd0f0"/><stop offset="0.35" stop-color="#2f6a92"/><stop offset="1" stop-color="#0b1824"/></radialGradient><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.16"/><stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#05080c" stop-opacity="0.38"/></linearGradient><radialGradient id="nozzle" cx="0.5" cy="0.25" r="0.9"><stop offset="0" stop-color="#ffd59a"/><stop offset="0.4" stop-color="#e2742f"/><stop offset="1" stop-color="#2a1a14"/></radialGradient><linearGradient id="l3b3431" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#85817f"/><stop offset="0.45" stop-color="#3b3431"/><stop offset="1" stop-color="#1f1b19"/></linearGradient><linearGradient id="l6e625b" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#a59e99"/><stop offset="0.45" stop-color="#6e625b"/><stop offset="1" stop-color="#39332f"/></linearGradient><linearGradient id="la3948a" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#c6bdb6"/><stop offset="0.45" stop-color="#a3948a"/><stop offset="1" stop-color="#554d48"/></linearGradient><linearGradient id="accent-fill" x1="0" y1="0" x2="1" y2="1"><stop id="accent-light" offset="0" stop-color="#ffc4ac"/><stop id="accent-base" offset="0.5" stop-color="#ff9469"/><stop id="accent-dark" offset="1" stop-color="#99593f"/></linearGradient></defs>
-<g id="hull" stroke="#141a22" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><rect x="35.51" y="125.85" width="21.51" height="81.74" rx="3.23" fill="url(#l3b3431)" />
-<rect x="198.98" y="125.85" width="21.51" height="81.74" rx="3.23" fill="url(#l3b3431)" />
-<rect x="87.13" y="220.49" width="23.66" height="21.51" fill="url(#l3b3431)" />
-<rect x="116.17" y="220.49" width="23.66" height="21.51" fill="url(#l3b3431)" />
-<rect x="145.21" y="220.49" width="23.66" height="21.51" fill="url(#l3b3431)" />
-<path d="M128 14 L175.32 74.23 L201.13 160.26 L205.43 229.09 L50.57 229.09 L54.87 160.26 L80.68 74.23 Z" fill="url(#l6e625b)" />
-<path d="M128 14 L175.32 74.23 L201.13 160.26 L205.43 229.09 L50.57 229.09 L54.87 160.26 L80.68 74.23 Z" fill="url(#shade)" stroke="none" /><path d="M128 35.51 L130.5 110.79 L129.3 198.98 L126.7 198.98 L125.5 110.79 Z" fill="#ffffff" fill-opacity="0.45" stroke="none" /><path d="M128 33.36 L160.26 80.68 L177.47 160.26 L177.47 209.74 L78.53 209.74 L78.53 160.26 L95.74 80.68 Z" fill="url(#la3948a)" />
-<rect x="115.09" y="61.32" width="25.81" height="15.06" fill="url(#glass)" stroke-width="3.5" />
-<ellipse cx="123.87" cy="66.14" rx="3.36" ry="3.01" fill="#ffffff" fill-opacity="0.8" stroke="none" /><rect x="91.43" y="110.79" width="73.13" height="75.28" rx="4.3" fill="url(#l3b3431)" stroke-width="3.5" />
-<path d="M95.74 95.74 L160.26 95.74 M87.13 196.83 L168.87 196.83 M37.66 160.26 L54.87 160.26 M37.66 181.77 L54.87 181.77 M201.13 160.26 L218.34 160.26 M201.13 181.77 L218.34 181.77" fill="none" stroke="#3b4652" stroke-width="2.5" />
-<path d="M80.68 74.23 L54.87 160.26 L60.25 160.26 L84.98 78.53 Z" fill="#ffffff" fill-opacity="0.45" stroke="none" />
-<ellipse cx="98.96" cy="238.5" rx="7.36" ry="3.2" fill="url(#nozzle)" stroke="none" /><ellipse cx="128" cy="238.5" rx="7.36" ry="3.2" fill="url(#nozzle)" stroke="none" /><ellipse cx="157.04" cy="238.5" rx="7.36" ry="3.2" fill="url(#nozzle)" stroke="none" /></g>
-<g id="accent" stroke="#141a22" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><rect x="97.89" y="119.4" width="60.23" height="10.75" fill="url(#accent-fill)" />
-<rect x="97.89" y="140.91" width="60.23" height="10.75" fill="url(#accent-fill)" />
-<rect x="97.89" y="162.42" width="60.23" height="10.75" fill="url(#accent-fill)" />
-<rect x="35.51" y="125.85" width="21.51" height="15.06" fill="url(#accent-fill)" />
-<rect x="198.98" y="125.85" width="21.51" height="15.06" fill="url(#accent-fill)" />
-<path d="M128 14 L140.91 31.21 L115.09 31.21 Z" fill="url(#accent-fill)" />
+<defs>
+<linearGradient id="body" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#9c8f85"/><stop offset="0.4" stop-color="#6a5c53"/><stop offset="0.75" stop-color="#3e342e"/><stop offset="1" stop-color="#1d1815"/>
+</linearGradient>
+<linearGradient id="plate" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#bdb0a5"/><stop offset="0.5" stop-color="#928378"/><stop offset="1" stop-color="#4a3f39"/>
+</linearGradient>
+<linearGradient id="shadeV" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#ffffff" stop-opacity="0.16"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#05080c" stop-opacity="0.45"/>
+</linearGradient>
+<linearGradient id="iron" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#756a62"/><stop offset="0.5" stop-color="#423a36"/><stop offset="1" stop-color="#1b1715"/>
+</linearGradient>
+<linearGradient id="dark" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#564c47"/><stop offset="0.5" stop-color="#2e2826"/><stop offset="1" stop-color="#131110"/>
+</linearGradient>
+<linearGradient id="bell" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#474e58"/><stop offset="0.55" stop-color="#6a5445"/><stop offset="1" stop-color="#2a1a14"/>
+</linearGradient>
+<radialGradient id="glass" cx="0.34" cy="0.24" r="0.9"><stop offset="0" stop-color="#b9ecff"/><stop offset="0.3" stop-color="#3f86b3"/><stop offset="0.75" stop-color="#143049"/><stop offset="1" stop-color="#081320"/></radialGradient>
+<radialGradient id="nozzle" cx="0.5" cy="0.3" r="0.8"><stop offset="0" stop-color="#fff1cf"/><stop offset="0.4" stop-color="#ffab52"/><stop offset="1" stop-color="#b3431c"/></radialGradient>
+<linearGradient id="accent-fill" x1="0" y1="0" x2="1" y2="1">
+<stop id="accent-light" offset="0" stop-color="#ffc4ac"/><stop id="accent-base" offset="0.5" stop-color="#ff9469"/><stop id="accent-dark" offset="1" stop-color="#99593f"/>
+</linearGradient>
+<radialGradient id="lamp-red" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffd6d0"/><stop offset="0.35" stop-color="#ff4a3d"/><stop offset="1" stop-color="#ff4a3d" stop-opacity="0"/></radialGradient>
+<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
+<radialGradient id="fire" cx="0.5" cy="0.5" r="0.62"><stop offset="0" stop-color="#fff8d8"/><stop offset="0.35" stop-color="#ffc04a"/><stop offset="0.7" stop-color="#ff6a1e"/><stop offset="1" stop-color="#8a1e08"/></radialGradient>
+</defs>
+<!-- an engine's bell, its collar under the housing -->
+<g id="nozzle-1" data-hinge="98.96 222" data-left="9" data-right="-9" data-thrust="0 0 1.6" data-turbo="0 0 1.6" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M90.64 219 L107.28 219 L108.528 227.5 L89.392 227.5 Z" fill="url(#dark)" stroke-width="2"/>
+<path d="M88.6 226 L109.4 226 106.8 242 91.2 242 Z" fill="url(#bell)" stroke-width="2.6"/>
+<ellipse cx="98.96" cy="239.2" rx="6.3" ry="2.4" fill="url(#nozzle)" stroke="none"/>
 </g>
-<g id="anchors"><line id="flame-main-1" x1="98.96" y1="242" x2="98.96" y2="274.26" stroke="#ff0000" stroke-width="19.36" /><line id="flame-main-2" x1="128" y1="242" x2="128" y2="274.26" stroke="#ff0000" stroke-width="19.36" /><line id="flame-main-3" x1="157.04" y1="242" x2="157.04" y2="274.26" stroke="#ff0000" stroke-width="19.36" /></g>
+<!-- an engine's bell, its collar under the housing -->
+<g id="nozzle-2" data-hinge="128 222" data-left="9" data-right="-9" data-thrust="0 0 1.6" data-turbo="0 0 1.6" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M119.68 219 L136.32 219 L137.568 227.5 L118.432 227.5 Z" fill="url(#dark)" stroke-width="2"/>
+<path d="M117.6 226 L138.4 226 135.8 242 120.2 242 Z" fill="url(#bell)" stroke-width="2.6"/>
+<ellipse cx="128" cy="239.2" rx="6.3" ry="2.4" fill="url(#nozzle)" stroke="none"/>
+</g>
+<!-- an engine's bell, its collar under the housing -->
+<g id="nozzle-3" data-hinge="157.04 222" data-left="9" data-right="-9" data-thrust="0 0 1.6" data-turbo="0 0 1.6" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M148.72 219 L165.36 219 L166.608 227.5 L147.472 227.5 Z" fill="url(#dark)" stroke-width="2"/>
+<path d="M146.6 226 L167.4 226 164.8 242 149.2 242 Z" fill="url(#bell)" stroke-width="2.6"/>
+<ellipse cx="157.04" cy="239.2" rx="6.3" ry="2.4" fill="url(#nozzle)" stroke="none"/>
+</g>
+<!-- the left stack on its two pipes: it pumps as the flame burns, drawn in before the flare and thrown out by it -->
+<g id="wing-1" data-hinge="46 166" data-flame="0 -3 0" data-flame-beat="0 -2.4 0" data-flare="0 5 0" data-open="0 -11 0" data-half="0 -4 0" data-breath="0 -1.2 0" data-mortar="0 0 3" data-salvo="0 -2 0" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M50 146.6 L88 146.6 88 153.4 50 153.4 Z M50 187.6 L88 187.6 88 194.4 50 194.4 Z" fill="#a99b90" stroke-width="2"/>
+<path d="M50 148.6 L88 148.6 M50 189.6 L88 189.6" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.6"/>
+<path d="M38.74 125.85 L53.8 125.85 Q57.02 125.85 57.02 129.08 L57.02 204.36 Q57.02 207.59 53.8 207.59 L38.74 207.59 Q35.51 207.59 35.51 204.36 L35.51 129.08 Q35.51 125.85 38.74 125.85 Z" fill="url(#iron)"/>
+<path d="M36.6 144.6 L55.9 144.6 M36.6 160.26 L55.9 160.26 M36.6 181.77 L55.9 181.77 M36.6 197.4 L55.9 197.4" fill="none" stroke="#110e0d" stroke-width="1.8"/>
+<path d="M36.9 146.5 L55.6 146.5 M36.9 162.2 L55.6 162.2 M36.9 183.7 L55.6 183.7" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.25"/>
+<path d="M41 167.4 L51.6 167.4 M41 171.4 L51.6 171.4 M41 175.4 L51.6 175.4" fill="none" stroke="#110e0d" stroke-width="1.6"/>
+<path d="M38.6 148 L38.6 203" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.3"/>
+<g fill="#110e0d" stroke="none"><circle cx="40.6" cy="152.4" r="1.2"/><circle cx="52" cy="152.4" r="1.2"/><circle cx="40.6" cy="189.6" r="1.2"/><circle cx="52" cy="189.6" r="1.2"/></g>
+<path d="M35.51 125.85 L57.02 125.85 57.02 140.91 35.51 140.91 Z" fill="url(#accent-fill)" stroke-linecap="butt"/>
+<path d="M38 128.4 L54.4 128.4" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-opacity="0.55" stroke-linecap="butt"/>
+<circle cx="46.26" cy="202.6" r="3.8" fill="url(#lamp-red)" stroke="none"/>
+</g>
+<!-- the right stack on its two pipes: it pumps as the flame burns, drawn in before the flare and thrown out by it -->
+<g id="wing-2" data-hinge="210 166" data-flame="0 3 0" data-flame-beat="0 2.4 0" data-flare="0 -5 0" data-open="0 11 0" data-half="0 4 0" data-breath="0 1.2 0" data-mortar="0 0 3" data-salvo="0 2 0" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M206 146.6 L168 146.6 168 153.4 206 153.4 ZM206 187.6 L168 187.6 168 194.4 206 194.4 Z" fill="#a99b90" stroke-width="2"/>
+<path d="M206 148.6 L168 148.6 M206 189.6 L168 189.6" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.6"/>
+<path d="M217.26 125.85 L202.2 125.85 Q198.98 125.85 198.98 129.08 L198.98 204.36 Q198.98 207.59 202.2 207.59 L217.26 207.59 Q220.49 207.59 220.49 204.36 L220.49 129.08 Q220.49 125.85 217.26 125.85 Z" fill="url(#iron)"/>
+<path d="M219.4 144.6 L200.1 144.6 M219.4 160.26 L200.1 160.26 M219.4 181.77 L200.1 181.77 M219.4 197.4 L200.1 197.4" fill="none" stroke="#110e0d" stroke-width="1.8"/>
+<path d="M215 167.4 L204.4 167.4 M215 171.4 L204.4 171.4 M215 175.4 L204.4 175.4" fill="none" stroke="#110e0d" stroke-width="1.6"/>
+<g fill="#110e0d" stroke="none"><circle cx="215.4" cy="152.4" r="1.2"/><circle cx="204" cy="152.4" r="1.2"/><circle cx="215.4" cy="189.6" r="1.2"/><circle cx="204" cy="189.6" r="1.2"/></g>
+<path d="M220.49 125.85 L198.98 125.85 198.98 140.91 220.49 140.91 Z" fill="url(#accent-fill)" stroke-linecap="butt"/>
+<circle cx="209.74" cy="202.6" r="3.8" fill="url(#lamp-red)" stroke="none"/>
+</g>
+<g id="hull" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<!-- the boiler's shadow on the stacks -->
+<path d="M53 121 L62 121 60 212 52 212 Z M203 121 L194 121 196 212 204 212 Z" fill="#05080c" fill-opacity="0.34" stroke="none" filter="url(#soft)"/>
+<!-- a steam pipe on each shoulder, the boiler -->
+<path d="M92 57.6 L85 52.6 80.6 58.8 87.6 63.8 Z" fill="url(#iron)" stroke-width="2.2"/>
+<path d="M164 57.6 L171 52.6 175.4 58.8 168.4 63.8 Z" fill="url(#iron)" stroke-width="2.2"/>
+<path d="M128 14 L175.32 74.23 201.13 160.26 205.43 229.09 50.57 229.09 54.87 160.26 80.68 74.23 Z" fill="url(#body)"/>
+<path d="M128 14 L175.32 74.23 201.13 160.26 205.43 229.09 50.57 229.09 54.87 160.26 80.68 74.23 Z" fill="url(#shadeV)" stroke="none"/>
+<path d="M80.68 74.23 L54.87 160.26 59.6 160.26 84.6 78.4 Z" fill="#ffffff" fill-opacity="0.35" stroke="none"/>
+<!-- its plates' joints, the rivets down its edges, the cooling fins along its foot -->
+<path d="M74.2 103 L88.9 103 M64.3 136 L81.8 136 M56.3 172 L76.5 172 M181.8 103 L167.1 103 M191.7 136 L174.2 136 M199.7 172 L179.5 172" fill="none" stroke="#2a2421" stroke-width="1.5"/>
+<path d="M74.2 104.6 L88.9 104.6 M64.3 137.6 L81.8 137.6 M56.3 173.6 L76.5 173.6" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.3"/>
+<g fill="#2a2421" stroke="none">
+<circle cx="82.9" cy="82" r="1.3"/><circle cx="78.7" cy="96" r="1.3"/><circle cx="74.5" cy="110" r="1.3"/><circle cx="69" cy="128.6" r="1.3"/><circle cx="64.5" cy="143.4" r="1.3"/><circle cx="60.1" cy="158" r="1.3"/><circle cx="58.2" cy="180" r="1.3"/><circle cx="56.6" cy="206" r="1.3"/><circle cx="173.1" cy="82" r="1.3"/><circle cx="177.3" cy="96" r="1.3"/><circle cx="181.5" cy="110" r="1.3"/><circle cx="187" cy="128.6" r="1.3"/><circle cx="191.5" cy="143.4" r="1.3"/><circle cx="195.9" cy="158" r="1.3"/><circle cx="197.8" cy="180" r="1.3"/><circle cx="199.4" cy="206" r="1.3"/>
+</g>
+<path d="M62 214.4 L62 225.4 M69 214.4 L69 225.4 M76 214.4 L76 225.4 M83 214.4 L83 225.4 M90 214.4 L90 225.4 M97 214.4 L97 225.4 M104 214.4 L104 225.4 M111 214.4 L111 225.4 M118 214.4 L118 225.4 M194 214.4 L194 225.4 M187 214.4 L187 225.4 M180 214.4 L180 225.4 M173 214.4 L173 225.4 M166 214.4 L166 225.4 M159 214.4 L159 225.4 M152 214.4 L152 225.4 M145 214.4 L145 225.4 M138 214.4 L138 225.4" fill="none" stroke="#2a2421" stroke-width="2"/>
+<path d="M63.4 214.4 L63.4 225.4 M70.4 214.4 L70.4 225.4 M77.4 214.4 L77.4 225.4 M84.4 214.4 L84.4 225.4 M91.4 214.4 L91.4 225.4 M98.4 214.4 L98.4 225.4 M105.4 214.4 L105.4 225.4 M112.4 214.4 L112.4 225.4 M119.4 214.4 L119.4 225.4" fill="none" stroke="#ffffff" stroke-width="0.9" stroke-opacity="0.25"/>
+<!-- the pipes from the stacks, a flange at each end, a valve's wheel; the seam over the cooling fins -->
+<path d="M56.4 147.4 L80.4 147.4 80.4 152.6 56.4 152.6 Z M56 188.4 L78.4 188.4 78.4 193.6 56 193.6 Z M199.6 147.4 L175.6 147.4 175.6 152.6 199.6 152.6 Z M200 188.4 L177.6 188.4 177.6 193.6 200 193.6 Z" fill="url(#iron)" stroke-width="1.8"/>
+<path d="M59.6 145.6 L63 145.6 63 154.4 59.6 154.4 Z M74.6 145.6 L78 145.6 78 154.4 74.6 154.4 Z M60.6 186.6 L64 186.6 64 195.4 60.6 195.4 Z M196.4 145.6 L193 145.6 193 154.4 196.4 154.4 Z M181.4 145.6 L178 145.6 178 154.4 181.4 154.4 Z M195.4 186.6 L192 186.6 192 195.4 195.4 195.4 Z" fill="#8d8178" stroke-width="1.3"/>
+<circle cx="68.6" cy="150" r="3.4" fill="#8d8178" stroke-width="1.4"/>
+<circle cx="187.4" cy="150" r="3.4" fill="#6f645d" stroke-width="1.4"/>
+<path d="M66.2 150 L71 150 M68.6 147.6 L68.6 152.4 M189.8 150 L185 150 M187.4 147.6 L187.4 152.4" fill="none" stroke="#231e1b" stroke-width="1.1"/>
+<path d="M53.4 211.6 L202.6 211.6" fill="none" stroke="#2a2421" stroke-width="1.5"/>
+<path d="M53.4 213.2 L128 213.2" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.3"/>
+<!-- the front plate -->
+<path d="M128 33.36 L160.26 80.68 177.47 160.26 177.47 209.74 78.53 209.74 78.53 160.26 95.74 80.68 Z" fill="url(#plate)" stroke-width="2.8"/>
+<path d="M128 33.36 L95.74 80.68 78.53 160.26 78.53 209.74 81.8 209.74 81.8 160.6 98.8 82 128 39.4 Z" fill="#ffffff" fill-opacity="0.35" stroke="none"/>
+<path d="M93.4 95.74 L104 95.74 M79.6 196.83 L176.4 196.83" fill="none" stroke="#3b3431" stroke-width="1.5"/>
+<path d="M93.4 97.34 L104 97.34 M79.6 198.43 L128 198.43" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.5"/>
+<path d="M152 95.74 L162.6 95.74" fill="none" stroke="#3b3431" stroke-width="1.5"/>
+<g fill="#3b3431" stroke="none">
+<circle cx="94.8" cy="100.6" r="1.2"/><circle cx="87.2" cy="136" r="1.2"/><circle cx="84" cy="150.6" r="1.2"/><circle cx="81.9" cy="164.6" r="1.2"/><circle cx="81.9" cy="178.6" r="1.2"/><circle cx="81.9" cy="192" r="1.2"/><circle cx="104.6" cy="74.6" r="1.2"/><circle cx="112.6" cy="62.6" r="1.2"/><circle cx="120.6" cy="50.6" r="1.2"/><circle cx="161.2" cy="100.6" r="1.2"/><circle cx="168.8" cy="136" r="1.2"/><circle cx="172" cy="150.6" r="1.2"/><circle cx="174.1" cy="164.6" r="1.2"/><circle cx="174.1" cy="178.6" r="1.2"/><circle cx="174.1" cy="192" r="1.2"/><circle cx="151.4" cy="74.6" r="1.2"/><circle cx="143.4" cy="62.6" r="1.2"/><circle cx="135.4" cy="50.6" r="1.2"/>
+</g>
+<path d="M112.4 79.6 L101.6 92.6 M143.6 79.6 L154.4 92.6" fill="none" stroke="#3b3431" stroke-width="1.5"/>
+<path d="M113.6 80.4 L102.8 93.4" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.5"/>
+<!-- the ember mortar's mouth, the bridge window with its two panes -->
+<g fill="#3b3431" stroke="none">
+<circle cx="121.4" cy="51.6" r="1.1"/><circle cx="134.6" cy="51.6" r="1.1"/>
+</g>
+<path d="M119 55.4 L137 55.4" fill="none" stroke="#3b3431" stroke-width="1.5"/>
+<rect x="113" y="59.2" width="30" height="19.4" fill="#27211e" rx="2.6" stroke-width="2.4"/>
+<rect x="115.6" y="61.8" width="11.4" height="14.2" fill="url(#glass)" stroke="#10151c" stroke-width="1.3"/>
+<rect x="129" y="61.8" width="11.4" height="14.2" fill="url(#glass)" stroke="#10151c" stroke-width="1.3"/>
+<path d="M117.4 63.6 L121 63.6 119.8 70 117 70 Z" fill="#ffffff" fill-opacity="0.75" stroke="none"/>
+<path d="M130.6 63.6 L133 63.6 132.2 68.6 130.4 68.6 Z" fill="#ffffff" fill-opacity="0.3" stroke="none"/>
+<!-- the burner's slot, where the flame sweeps from -->
+<path d="M98.3 103.1 A38.75 38.75 0 0 1 157.7 103.1" fill="none" stroke="#10151c" stroke-width="7"/>
+<path d="M98.3 103.1 A38.75 38.75 0 0 1 157.7 103.1" fill="none" stroke="#3b3431" stroke-width="3.8"/>
+<!-- the furnace door: its bolted frame, its hinges and its latch, the three vents' recesses -->
+<rect x="91.43" y="110.79" width="73.13" height="75.28" fill="url(#dark)" rx="4.3"/>
+<path d="M86.6 133.6 L95.2 133.6 95.2 146 86.6 146 Z M86.6 164.6 L95.2 164.6 95.2 177 86.6 177 Z M160.8 141.6 L169.4 141.6 169.4 155 160.8 155 Z" fill="#9b8e84" stroke-width="1.6"/>
+<path d="M88.8 137.6 L93 137.6 M88.8 142 L93 142 M88.8 168.6 L93 168.6 M88.8 173 L93 173 M165.1 144.6 L165.1 152" fill="none" stroke="#2a2421" stroke-width="1.4"/>
+<g fill="#6a5f58" stroke="none">
+<circle cx="96.4" cy="181" r="1.1"/><circle cx="159.6" cy="181" r="1.1"/><circle cx="112" cy="181" r="1.1"/><circle cx="128" cy="181" r="1.1"/><circle cx="144" cy="181" r="1.1"/><circle cx="96.4" cy="113.6" r="1.1"/><circle cx="159.6" cy="113.6" r="1.1"/><circle cx="128" cy="113.6" r="1.1"/>
+</g>
+<!-- under the door: the ash drawer, a pressure gauge on each side -->
+<circle cx="96" cy="203.4" r="4.4" fill="#e9e2da" stroke-width="1.6"/>
+<circle cx="160" cy="203.4" r="4.4" fill="#b8aea5" stroke-width="1.6"/>
+<path d="M96 203.4 L98.4 200.8 M160 203.4 L162.4 200.8" fill="none" stroke="#10151c" stroke-width="1.3"/>
+<path d="M84.4 201 L88.6 201 M84.4 205.6 L88.6 205.6 M103.4 203.4 L108.6 203.4 M171.6 201 L167.4 201 M171.6 205.6 L167.4 205.6 M152.6 203.4 L147.4 203.4" fill="none" stroke="#2a2421" stroke-width="1.6"/>
+<path d="M80.4 84.4 L92.2 84.4 86.4 110.6 72.6 110.6 Z M175.6 84.4 L163.8 84.4 169.6 110.6 183.4 110.6 Z M58.8 157.6 L75.4 157.6 75.4 185.8 56.6 185.8 Z M197.2 157.6 L180.6 157.6 180.6 185.8 199.4 185.8 Z" fill="#160a05" stroke-width="2"/>
+<path d="M80 91 L89 91 M77.8 98 L87.4 98 M75.8 105 L85.8 105 M176 91 L167 91 M178.2 98 L168.6 98 M180.2 105 L170.2 105 M60.2 163.6 L73.6 163.6 M59.6 171.6 L73.6 171.6 M59.2 179.6 L73.6 179.6 M195.8 163.6 L182.4 163.6 M196.4 171.6 L182.4 171.6 M196.8 179.6 L182.4 179.6" fill="none" stroke="#ff5a1e" stroke-opacity="0.45" stroke-width="4.8"/>
+<path d="M80 91 L89 91 M77.8 98 L87.4 98 M75.8 105 L85.8 105 M176 91 L167 91 M178.2 98 L168.6 98 M180.2 105 L170.2 105 M60.2 163.6 L73.6 163.6 M59.6 171.6 L73.6 171.6 M59.2 179.6 L73.6 179.6 M195.8 163.6 L182.4 163.6 M196.4 171.6 L182.4 171.6 M196.8 179.6 L182.4 179.6" fill="none" stroke="#ffc58a" stroke-width="1.6"/>
+<rect x="95" y="115.2" width="66" height="63.6" rx="2.4" fill="#120804" stroke-width="2"/>
+<rect x="97" y="117" width="62" height="60" rx="3" fill="url(#fire)" stroke="none"/>
+<path d="M97 177 L97 164 105 158 112 165 119 160 128 167 136 160 144 166 151 158 159 164 159 177 Z" fill="#3a1206" stroke="#ff8a3a" stroke-width="1.4"/>
+<rect x="112.6" y="200" width="30.8" height="6.4" fill="#1a0a04" stroke-width="1.6"/>
+<g fill="#ff8a3a" fill-opacity="1" stroke="none"><circle cx="117" cy="203.2" r="2"/><circle cx="122.4" cy="203.8" r="2.4"/><circle cx="128" cy="202.8" r="2.2"/><circle cx="133.4" cy="203.8" r="2.4"/><circle cx="139" cy="203.2" r="2"/></g>
+<circle cx="128" cy="46.4" r="8.2" fill="#131110" stroke-width="2"/>
+<path d="M75.8 115.2 L87 115.2 87 128.4 75.8 128.4 Z" fill="#0d0b0a" stroke-width="1.8"/>
+<path d="M81.4 117 L84 121.6 84 128 78.8 128 78.8 121.6 Z" fill="#c9584a" stroke-width="1.2"/>
+<path d="M169.1 115.3 L180.1 115.3 180.1 128.3 169.1 128.3 Z" fill="url(#plate)" stroke-width="1.8"/>
+<path d="M171.85 123.2 L177.35 123.2" fill="none" stroke="#3b3226" stroke-width="1.4"/>
+<path d="M170.7 117.3 L178.5 117.3" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.6"/>
+</g>
+<g id="accent" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round">
+<!-- the furnace's three vents, the stacks' caps, the tip -->
+<path d="M128 14 L140.91 31.21 115.09 31.21 Z" fill="url(#accent-fill)"/>
+<!-- the fire in the burner's slot, the ember in the mortar, the ember tray's glow at the foot -->
+<path d="M98.3 103.1 A38.75 38.75 0 0 1 157.7 103.1" fill="none" stroke="url(#accent-fill)" stroke-width="1.8"/>
+<rect x="122" y="216.4" width="12" height="6.6" fill="url(#accent-fill)" rx="1.2" stroke-width="1.6"/>
+</g>
+<g id="lamps">
+<circle cx="83.4" cy="56.4" r="3.4" fill="url(#lamp-red)"/>
+<circle cx="172.6" cy="56.4" r="3.4" fill="url(#lamp-red)"/>
+</g>
+<!-- the fire behind its doors, white before the flare -->
+<g id="vent-1" data-glow="flare" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" display="none">
+<rect x="97" y="117" width="62" height="60" rx="3" fill="#fff6d8" fill-opacity="0.85" stroke="none"/>
+</g>
+<!-- and while they stand open -->
+<g id="vent-2" data-glow="open" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" display="none">
+<circle cx="128" cy="137.6" r="19.6" fill="#ffffff" fill-opacity="0.6" stroke="none"/>
+<circle cx="128" cy="137.6" r="11.6" fill="#ffffff" stroke="none"/>
+</g>
+<!-- the left door of the furnace: ajar in its second half, thrown open by the flare -->
+<g id="door-1" data-flare="0 -5 0" data-open="0 -21 0" data-half="0 -2.6 0" data-flame="0 -1.4 0" data-flame-beat="0 -1 0" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M96.8 115.8 L128 115.8 128 177.8 96.8 177.8 Z" fill="url(#dark)" stroke-width="2.2"/>
+<rect x="99.8" y="119.8" width="24.6" height="10.8" fill="url(#accent-fill)" stroke-width="2.4"/>
+<rect x="99.8" y="141.2" width="24.6" height="10.8" fill="url(#accent-fill)" stroke-width="2.4"/>
+<rect x="99.8" y="162.6" width="24.6" height="10.8" fill="url(#accent-fill)" stroke-width="2.4"/>
+<path d="M106 120 L106 130.4 M112.2 120 L112.2 130.4 M118.4 120 L118.4 130.4 M106 141.4 L106 151.8 M112.2 141.4 L112.2 151.8 M118.4 141.4 L118.4 151.8 M106 162.8 L106 173.2 M112.2 162.8 L112.2 173.2 M118.4 162.8 L118.4 173.2" fill="none" stroke-width="2"/>
+<path d="M101.4 122.2 L122.8 122.2 M101.4 143.6 L122.8 143.6 M101.4 165 L122.8 165" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-opacity="0.55"/>
+<path d="M98.6 135.8 L126 135.8 M98.6 157.2 L126 157.2" fill="none" stroke="#6a5f58" stroke-width="1.2"/>
+</g>
+<!-- the right door of the furnace: ajar in its second half, thrown open by the flare -->
+<g id="door-2" data-flare="0 5 0" data-open="0 21 0" data-half="0 2.6 0" data-flame="0 1.4 0" data-flame-beat="0 1 0" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M159.2 115.8 L128 115.8 128 177.8 159.2 177.8 Z" fill="url(#dark)" stroke-width="2.2"/>
+<rect x="131.6" y="119.8" width="24.6" height="10.8" fill="url(#accent-fill)" stroke-width="2.4"/>
+<rect x="131.6" y="141.2" width="24.6" height="10.8" fill="url(#accent-fill)" stroke-width="2.4"/>
+<rect x="131.6" y="162.6" width="24.6" height="10.8" fill="url(#accent-fill)" stroke-width="2.4"/>
+<path d="M150 120 L150 130.4 M143.8 120 L143.8 130.4 M137.6 120 L137.6 130.4 M150 141.4 L150 151.8 M143.8 141.4 L143.8 151.8 M137.6 141.4 L137.6 151.8 M150 162.8 L150 173.2 M143.8 162.8 L143.8 173.2 M137.6 162.8 L137.6 173.2" fill="none" stroke-width="2"/>
+<path d="M154.6 122.2 L133.2 122.2 M154.6 143.6 L133.2 143.6 M154.6 165 L133.2 165" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-opacity="0.55"/>
+<path d="M157.4 135.8 L130 135.8 M157.4 157.2 L130 157.2" fill="none" stroke="#6a5f58" stroke-width="1.2"/>
+</g>
+<!-- the left upper gill of the boiler -->
+<g id="flap-1" data-hinge="81 85" data-flame="7" data-flame-beat="3.4" data-flare="12" data-open="24" data-half="6" data-breath="1.4" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M80.4 84.4 L92.2 84.4 86.4 110.6 72.6 110.6 Z" fill="url(#plate)" stroke-width="2.2"/>
+<path d="M80 91 L89 91 M77.8 98 L87.4 98 M75.8 105 L85.8 105" fill="none" stroke="#3b3431" stroke-width="1.5"/>
+<path d="M81.6 86.4 L91 86.4" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.4"/>
+</g>
+<!-- the right upper gill of the boiler -->
+<g id="flap-2" data-hinge="175 85" data-flame="-7" data-flame-beat="-3.4" data-flare="-12" data-open="-24" data-half="-6" data-breath="-1.4" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M175.6 84.4 L163.8 84.4 169.6 110.6 183.4 110.6 Z" fill="url(#plate)" stroke-width="2.2"/>
+<path d="M176 91 L167 91 M178.2 98 L168.6 98 M180.2 105 L170.2 105" fill="none" stroke="#3b3431" stroke-width="1.5"/>
+<path d="M174.4 86.4 L165 86.4" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.4"/>
+</g>
+<!-- the left lower gill -->
+<g id="flap-3" data-hinge="59.4 158.4" data-flame="5" data-flame-beat="2.6" data-flare="9" data-open="19" data-half="4.6" data-breath="1.2" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M58.8 157.6 L75.4 157.6 75.4 185.8 56.6 185.8 Z" fill="url(#plate)" stroke-width="2.2"/>
+<path d="M60.2 163.6 L73.6 163.6 M59.6 171.6 L73.6 171.6 M59.2 179.6 L73.6 179.6" fill="none" stroke="#3b3431" stroke-width="1.5"/>
+<path d="M60.2 159.6 L74 159.6" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.4"/>
+</g>
+<!-- the right lower gill -->
+<g id="flap-4" data-hinge="196.6 158.4" data-flame="-5" data-flame-beat="-2.6" data-flare="-9" data-open="-19" data-half="-4.6" data-breath="-1.2" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M197.2 157.6 L180.6 157.6 180.6 185.8 199.4 185.8 Z" fill="url(#plate)" stroke-width="2.2"/>
+<path d="M195.8 163.6 L182.4 163.6 M196.4 171.6 L182.4 171.6 M196.8 179.6 L182.4 179.6" fill="none" stroke="#3b3431" stroke-width="1.5"/>
+<path d="M195.8 159.6 L182 159.6" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.4"/>
+</g>
+<!-- its seams and its cooling fins, red-hot in the second half -->
+<g id="vent-3" data-glow="half" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" display="none">
+<path d="M62 214.4 L62 225.4 M69 214.4 L69 225.4 M76 214.4 L76 225.4 M83 214.4 L83 225.4 M90 214.4 L90 225.4 M97 214.4 L97 225.4 M104 214.4 L104 225.4 M111 214.4 L111 225.4 M145 214.4 L145 225.4 M152 214.4 L152 225.4 M159 214.4 L159 225.4 M166 214.4 L166 225.4 M173 214.4 L173 225.4 M180 214.4 L180 225.4 M187 214.4 L187 225.4 M194 214.4 L194 225.4 M79.6 196.83 L176.4 196.83 M93.4 95.74 L104 95.74 M152 95.74 L162.6 95.74 M112.4 79.6 L101.6 92.6 M143.6 79.6 L154.4 92.6" fill="none" stroke="#ff5a1e" stroke-opacity="0.45" stroke-width="4.56"/>
+<path d="M62 214.4 L62 225.4 M69 214.4 L69 225.4 M76 214.4 L76 225.4 M83 214.4 L83 225.4 M90 214.4 L90 225.4 M97 214.4 L97 225.4 M104 214.4 L104 225.4 M111 214.4 L111 225.4 M145 214.4 L145 225.4 M152 214.4 L152 225.4 M159 214.4 L159 225.4 M166 214.4 L166 225.4 M173 214.4 L173 225.4 M180 214.4 L180 225.4 M187 214.4 L187 225.4 M194 214.4 L194 225.4 M79.6 196.83 L176.4 196.83 M93.4 95.74 L104 95.74 M152 95.74 L162.6 95.74 M112.4 79.6 L101.6 92.6 M143.6 79.6 L154.4 92.6" fill="none" stroke="#ffc58a" stroke-width="1.52"/>
+</g>
+<!-- the fire in the burner's slot -->
+<g id="vent-4" data-glow="flame" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" display="none">
+<path d="M95.4 107.4 A38.75 38.75 0 0 1 160.6 107.4" fill="none" stroke="#ff6a2a" stroke-opacity="0.45" stroke-width="8.64"/>
+<path d="M95.4 107.4 A38.75 38.75 0 0 1 160.6 107.4" fill="none" stroke="#fff1c4" stroke-width="2.88"/>
+</g>
+<!-- the burner: along its slot with the flame, and after you while there is none -->
+<g id="ring-1" data-hinge="128 128" data-wheel="1" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M117.4 97.6 L117.4 88.4 121.6 83.6 134.4 83.6 138.6 88.4 138.6 97.6 Z" fill="url(#iron)" stroke-width="2.4"/>
+<path d="M122.4 84.8 L133.6 84.8 132 79.6 124 79.6 Z" fill="url(#dark)" stroke-width="2"/>
+<path d="M124.6 81.8 L131.4 81.8" fill="none" stroke="url(#accent-fill)" stroke-width="2.4"/>
+<path d="M121 91.4 L135 91.4 M121 94.6 L135 94.6" fill="none" stroke="#110e0d" stroke-width="1.5"/>
+<path d="M119.4 89.4 L122.6 85.8" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.6"/>
+</g>
+<!-- the ash drawer: out for the embers of the mortar -->
+<g id="panel-1" data-hinge="128 203" data-mortar="0 0 7.6" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<rect x="112" y="199.6" width="32" height="7.2" fill="url(#dark)" rx="1.6" stroke-width="1.8"/>
+<path d="M121 203.2 L135 203.2" fill="none" stroke="#b5aaa2" stroke-width="1.4"/>
+</g>
+<!-- the ember in the mortar's mouth -->
+<g id="vent-5" data-glow="mortar" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" display="none">
+<g fill="#ff7a2a" fill-opacity="1" stroke="none"><circle cx="128" cy="46.4" r="6.4"/></g>
+<g fill="#fff1c4" fill-opacity="1" stroke="none"><circle cx="128" cy="46.4" r="3.6"/></g>
+</g>
+<!-- the left lid of the ember mortar -->
+<g id="lid-1" data-mortar="0 -6.8 0" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M128 38 Q119.6 38.4 119.6 46.4 Q119.6 54.4 128 54.8 Z" fill="url(#iron)" stroke-width="2"/>
+<path d="M125 42.4 Q123 43.6 123 46.4 Q123 49.2 125 50.4" fill="none" stroke="#8d8178" stroke-width="1.2"/>
+</g>
+<!-- the right lid of the ember mortar -->
+<g id="lid-2" data-mortar="0 6.8 0" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M128 38 Q136.4 38.4 136.4 46.4 Q136.4 54.4 128 54.8 Z" fill="url(#iron)" stroke-width="2"/>
+<path d="M131 42.4 Q133 43.6 133 46.4 Q133 49.2 131 50.4" fill="none" stroke="#8d8178" stroke-width="1.2"/>
+</g>
+<!-- the lid of the tube its missiles leave -->
+<g id="lid-3" data-hinge="81.4 121.8" data-salvo="-8 -10 0" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M75.9 115.3 L86.9 115.3 86.9 128.3 75.9 128.3 Z" fill="url(#plate)" stroke-width="1.8"/>
+<path d="M78.65 123.2 L84.15 123.2" fill="none" stroke="#3b3226" stroke-width="1.4"/>
+<path d="M77.5 117.3 L85.3 117.3" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.6"/>
+</g>
+<!-- steam off its valves before the flare -->
+<g id="vent-6" data-glow="flare" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" display="none">
+<g fill="#ffffff" fill-opacity="0.55" stroke="none"><circle cx="79" cy="50.4" r="5"/><circle cx="72.6" cy="44.6" r="7"/><circle cx="64" cy="41" r="5.6"/><circle cx="177" cy="50.4" r="5"/><circle cx="183.4" cy="44.6" r="7"/><circle cx="192" cy="41" r="5.6"/></g>
+</g>
+<g id="anchors"><line id="flame-main-1" data-on="nozzle-1" x1="98.96" y1="242" x2="98.96" y2="274.26" stroke="#ff0000" stroke-width="19.36" /><line id="flame-main-2" data-on="nozzle-2" x1="128" y1="242" x2="128" y2="274.26" stroke="#ff0000" stroke-width="19.36" /><line id="flame-main-3" data-on="nozzle-3" x1="157.04" y1="242" x2="157.04" y2="274.26" stroke="#ff0000" stroke-width="19.36" /></g>
 </svg>

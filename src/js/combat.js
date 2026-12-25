@@ -18,6 +18,7 @@ function base_reset_run(resume = false)
     freeze = 0;
     victory_timer = 0;
     enemies = [];
+    hull_dying = [];
     bullets = [];
     hostile = [];
     particles = [];

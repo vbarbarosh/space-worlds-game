@@ -1,29 +1,212 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-<defs><radialGradient id="glass" cx="0.35" cy="0.28" r="0.85"><stop offset="0" stop-color="#8fd0f0"/><stop offset="0.35" stop-color="#2f6a92"/><stop offset="1" stop-color="#0b1824"/></radialGradient><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.16"/><stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#05080c" stop-opacity="0.38"/></linearGradient><radialGradient id="nozzle" cx="0.5" cy="0.25" r="0.9"><stop offset="0" stop-color="#ffd59a"/><stop offset="0.4" stop-color="#e2742f"/><stop offset="1" stop-color="#2a1a14"/></radialGradient><linearGradient id="l444a62" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#8b8f9e"/><stop offset="0.45" stop-color="#444a62"/><stop offset="1" stop-color="#232633"/></linearGradient><radialGradient id="r7e86a3" cx="0.35" cy="0.32" r="0.8"><stop offset="0" stop-color="#b8bccc"/><stop offset="0.5" stop-color="#7e86a3"/><stop offset="1" stop-color="#3f4352"/></radialGradient><radialGradient id="r444a62" cx="0.35" cy="0.32" r="0.8"><stop offset="0" stop-color="#989ba9"/><stop offset="0.5" stop-color="#444a62"/><stop offset="1" stop-color="#222531"/></radialGradient><linearGradient id="l7e86a3" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#afb4c6"/><stop offset="0.45" stop-color="#7e86a3"/><stop offset="1" stop-color="#424655"/></linearGradient><radialGradient id="rb7bdd0" cx="0.35" cy="0.32" r="0.8"><stop offset="0" stop-color="#d7dbe5"/><stop offset="0.5" stop-color="#b7bdd0"/><stop offset="1" stop-color="#5c5e68"/></radialGradient><linearGradient id="accent-fill" x1="0" y1="0" x2="1" y2="1"><stop id="accent-light" offset="0" stop-color="#c0c9ff"/><stop id="accent-base" offset="0.5" stop-color="#8d9cff"/><stop id="accent-dark" offset="1" stop-color="#555e99"/></linearGradient></defs>
-<g id="hull" stroke="#141a22" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><rect x="98.44" y="218.78" width="21.11" height="23.22" fill="url(#l444a62)" />
-<rect x="136.44" y="218.78" width="21.11" height="23.22" fill="url(#l444a62)" />
-<path d="M113.22 62.56 L117.44 26.67 L128 14 L138.56 26.67 L142.78 62.56 Z" fill="url(#l444a62)" />
-<circle cx="128" cy="142.78" r="88.67" fill="url(#r7e86a3)" />
-<circle cx="128" cy="142.78" r="88.67" fill="url(#shade)" stroke="none" /><circle cx="128" cy="142.78" r="61.22" fill="url(#r444a62)" stroke-width="3.5" />
-<rect x="120.61" y="83.67" width="14.78" height="118.22" fill="url(#l7e86a3)" stroke-width="2.8" />
-<rect x="68.89" y="135.39" width="118.22" height="14.78" fill="url(#l7e86a3)" stroke-width="2.8" />
-<circle cx="128" cy="142.78" r="27.44" fill="url(#rb7bdd0)" stroke-width="3.5" />
-<circle cx="75.22" cy="90" r="14.78" fill="url(#rb7bdd0)" stroke-width="3.5" />
-<circle cx="180.78" cy="90" r="14.78" fill="url(#rb7bdd0)" stroke-width="3.5" />
-<circle cx="75.22" cy="195.56" r="14.78" fill="url(#rb7bdd0)" stroke-width="3.5" />
-<circle cx="180.78" cy="195.56" r="14.78" fill="url(#rb7bdd0)" stroke-width="3.5" />
-<path d="M56.22 113.22 A76 76 0 0 1 98.44 68.89 L100.56 75.22 A69.67 69.67 0 0 0 62.56 115.33 Z" fill="#ffffff" fill-opacity="0.45" stroke="none" />
-<path d="M54.11 176.56 L68.89 172.33 M201.89 176.56 L187.11 172.33 M96.33 214.56 L102.67 201.89 M159.67 214.56 L153.33 201.89" fill="none" stroke="#3b4652" stroke-width="2.5" />
-<ellipse cx="109" cy="238.5" rx="6.42" ry="3.2" fill="url(#nozzle)" stroke="none" /><ellipse cx="147" cy="238.5" rx="6.42" ry="3.2" fill="url(#nozzle)" stroke="none" /></g>
-<g id="accent" stroke="#141a22" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><circle cx="128" cy="142.78" r="12.67" stroke-width="2.8" fill="url(#accent-fill)" />
-<circle cx="75.22" cy="90" r="6.33" stroke-width="2.5" fill="url(#accent-fill)" />
-<circle cx="180.78" cy="90" r="6.33" stroke-width="2.5" fill="url(#accent-fill)" />
-<circle cx="75.22" cy="195.56" r="6.33" stroke-width="2.5" fill="url(#accent-fill)" />
-<circle cx="180.78" cy="195.56" r="6.33" stroke-width="2.5" fill="url(#accent-fill)" />
-<path d="M117.44 26.67 L128 14 L138.56 26.67 Z" fill="url(#accent-fill)" />
-<rect x="43.56" y="136.44" width="19" height="12.67" fill="url(#accent-fill)" />
-<rect x="193.44" y="136.44" width="19" height="12.67" fill="url(#accent-fill)" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 14.78 256 256">
+<defs>
+<radialGradient id="rim" cx="0.35" cy="0.32" r="0.8"><stop offset="0" stop-color="#c3c8d8"/><stop offset="0.5" stop-color="#838ba8"/><stop offset="1" stop-color="#3c4052"/></radialGradient>
+<radialGradient id="well" cx="0.35" cy="0.32" r="0.8"><stop offset="0" stop-color="#868aa0"/><stop offset="0.5" stop-color="#3c4159"/><stop offset="1" stop-color="#1b1d29"/></radialGradient>
+<linearGradient id="plate" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#d6dae6"/><stop offset="0.5" stop-color="#9ca3bc"/><stop offset="1" stop-color="#4a4f63"/>
+</linearGradient>
+<radialGradient id="dome" cx="0.35" cy="0.32" r="0.8"><stop offset="0" stop-color="#e4e7ef"/><stop offset="0.5" stop-color="#b4bacd"/><stop offset="1" stop-color="#55586a"/></radialGradient>
+<linearGradient id="dark" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#5b6078"/><stop offset="0.5" stop-color="#363a4c"/><stop offset="1" stop-color="#171923"/>
+</linearGradient>
+<linearGradient id="shadeV" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#ffffff" stop-opacity="0.16"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#05080c" stop-opacity="0.45"/>
+</linearGradient>
+<linearGradient id="bell" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#474e58"/><stop offset="0.55" stop-color="#6a5445"/><stop offset="1" stop-color="#2a1a14"/>
+</linearGradient>
+<radialGradient id="nozzle" cx="0.5" cy="0.3" r="0.8"><stop offset="0" stop-color="#fff1cf"/><stop offset="0.4" stop-color="#ffab52"/><stop offset="1" stop-color="#b3431c"/></radialGradient>
+<linearGradient id="accent-fill" x1="0" y1="0" x2="1" y2="1">
+<stop id="accent-light" offset="0" stop-color="#c0c9ff"/><stop id="accent-base" offset="0.5" stop-color="#8d9cff"/><stop id="accent-dark" offset="1" stop-color="#555e99"/>
+</linearGradient>
+<radialGradient id="lamp-red" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffd6d0"/><stop offset="0.35" stop-color="#ff4a3d"/><stop offset="1" stop-color="#ff4a3d" stop-opacity="0"/></radialGradient>
+<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+<!-- an engine's bell, its collar under the housing -->
+<g id="nozzle-1" data-hinge="109 227" data-left="9" data-right="-9" data-thrust="0 0 1.6" data-turbo="0 0 1.6" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M102.12 224 L115.88 224 L116.912 232.5 L101.088 232.5 Z" fill="url(#dark)" stroke-width="2"/>
+<path d="M100.4 230 L117.6 230 115.4 242 102.6 242 Z" fill="url(#bell)" stroke-width="2.4"/>
+<ellipse cx="109" cy="239.3" rx="5.2" ry="2.3" fill="url(#nozzle)" stroke="none"/>
 </g>
-<g id="anchors"><line id="flame-main-1" x1="109" y1="242" x2="109" y2="273.67" stroke="#ff0000" stroke-width="16.89" /><line id="flame-main-2" x1="147" y1="242" x2="147" y2="273.67" stroke="#ff0000" stroke-width="16.89" /></g>
+<!-- an engine's bell, its collar under the housing -->
+<g id="nozzle-2" data-hinge="147 227" data-left="9" data-right="-9" data-thrust="0 0 1.6" data-turbo="0 0 1.6" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M140.12 224 L153.88 224 L154.912 232.5 L139.088 232.5 Z" fill="url(#dark)" stroke-width="2"/>
+<path d="M155.6 230 L138.4 230 140.6 242 153.4 242 Z" fill="url(#bell)" stroke-width="2.4"/>
+<ellipse cx="147" cy="239.3" rx="5.2" ry="2.3" fill="url(#nozzle)" stroke="none"/>
+</g>
+<g id="hull" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<!-- the two engines under the ring: a housing, a bell, the fire in it -->
+<path d="M98.4 218.8 L119.6 218.8 119.6 231 98.4 231 Z" fill="url(#dark)" stroke-width="2.6"/>
+<path d="M157.6 218.8 L136.4 218.8 136.4 231 157.6 231 Z" fill="url(#dark)" stroke-width="2.6"/>
+<!-- the prow: a mast with its aerials, a sensor window, seams -->
+<path d="M119.6 51 L112.6 36.6 M136.4 51 L143.4 36.6" fill="none" stroke="#10151c" stroke-width="1.8"/>
+<path d="M113.8 62.56 L117.6 40.6 128 28.4 138.4 40.6 142.2 62.56 Z" fill="url(#dark)"/>
+<path d="M119.6 42.4 L117.4 54" fill="none" stroke="#ffffff" stroke-width="1.3" stroke-opacity="0.35"/>
+<path d="M116.8 46 L139.2 46" fill="none" stroke="#10151c" stroke-width="1.6"/>
+<!-- the conductor studs round the ring, the ring -->
+<path d="M208.3 170.6 L214.5 175.1 212.1 181.1 204.5 179.9 Z M165.1 219.2 L166.3 226.9 160.4 229.3 155.8 223.1 Z M100.2 223.1 L95.6 229.3 89.7 226.9 90.9 219.2 Z M51.5 179.9 L43.9 181.1 41.5 175.1 47.7 170.6 Z M47.7 115 L41.5 110.4 43.9 104.5 51.5 105.7 Z M90.9 66.3 L89.7 58.7 95.6 56.2 100.2 62.5 Z M155.8 62.5 L160.4 56.2 166.3 58.7 165.1 66.3 Z M204.5 105.7 L212.1 104.5 214.5 110.4 208.3 115 Z" fill="#8a91ab" stroke-width="2"/>
+<circle cx="128" cy="142.78" r="88.67" fill="url(#rim)"/>
+<circle cx="128" cy="142.78" r="88.67" fill="url(#shadeV)" stroke="none"/>
+<path d="M56.22 113.22 A76 76 0 0 1 98.44 68.89 L100.56 75.22 A69.67 69.67 0 0 0 62.56 115.33 Z" fill="#ffffff" fill-opacity="0.4" stroke="none"/>
+<!-- its eight plates: the seams between them, their bolts, a groove round the well -->
+<path d="M186.6 167 L208.2 176 M152.3 201.4 L161.2 223 M103.7 201.4 L94.8 223 M69.4 167 L47.8 176 M69.4 118.5 L47.8 109.6 M103.7 84.2 L94.8 62.6 M152.3 84.2 L161.2 62.6 M186.6 118.5 L208.2 109.6" fill="none" stroke="#3b4063" stroke-width="1.6"/>
+<path d="M104.6 203 L96.2 223.3 M70 168.4 L49.6 176.8 M70 119.4 L49.6 111 M104.6 84.8 L96.2 64.4" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.45"/>
+<g fill="#2e3247" stroke="none">
+<circle cx="206.536" cy="164.56" r="1.3"/><circle cx="198.934" cy="182.913" r="1.3"/><circle cx="168.133" cy="213.714" r="1.3"/><circle cx="149.78" cy="221.316" r="1.3"/><circle cx="106.22" cy="221.316" r="1.3"/><circle cx="87.867" cy="213.714" r="1.3"/><circle cx="57.066" cy="182.913" r="1.3"/><circle cx="49.464" cy="164.56" r="1.3"/><circle cx="49.464" cy="121" r="1.3"/><circle cx="57.066" cy="102.647" r="1.3"/><circle cx="87.867" cy="71.846" r="1.3"/><circle cx="106.22" cy="64.244" r="1.3"/><circle cx="149.78" cy="64.244" r="1.3"/><circle cx="168.133" cy="71.846" r="1.3"/><circle cx="198.934" cy="102.647" r="1.3"/><circle cx="206.536" cy="121" r="1.3"/>
+</g>
+<circle cx="128" cy="142.78" r="66.4" fill="none" stroke="#3b4063" stroke-width="1.5"/>
+<path d="M197.4 162 A72 72 0 0 1 190.7 178.2 M163.5 205.4 A72 72 0 0 1 147.2 212.2 M108.8 212.2 A72 72 0 0 1 92.5 205.4 M65.3 178.2 A72 72 0 0 1 58.6 162 M58.6 123.5 A72 72 0 0 1 65.3 107.3 M92.5 80.1 A72 72 0 0 1 108.8 73.4 M147.2 73.4 A72 72 0 0 1 163.5 80.1 M190.7 107.3 A72 72 0 0 1 197.4 123.5" fill="none" stroke="#10151c" stroke-width="3.4"/>
+<path d="M197.4 162 A72 72 0 0 1 190.7 178.2 M163.5 205.4 A72 72 0 0 1 147.2 212.2 M108.8 212.2 A72 72 0 0 1 92.5 205.4 M65.3 178.2 A72 72 0 0 1 58.6 162 M58.6 123.5 A72 72 0 0 1 65.3 107.3 M92.5 80.1 A72 72 0 0 1 108.8 73.4 M147.2 73.4 A72 72 0 0 1 163.5 80.1 M190.7 107.3 A72 72 0 0 1 197.4 123.5" fill="none" stroke="#aab0c6" stroke-width="1.2"/>
+<path d="M69.3 176.7 A67.8 67.8 0 0 1 118.6 75.6" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.4"/>
+<!-- the mast's foot and the engine block on the ring, the housings of the two side lights -->
+<rect x="115.6" y="57" width="24.8" height="19" fill="url(#dark)" rx="3" stroke-width="2.2"/>
+<path d="M120 62.6 L136 62.6 M120 67 L136 67 M120 71.4 L136 71.4" fill="none" stroke="#0b0d14" stroke-width="1.5"/>
+<rect x="108" y="208.6" width="40" height="18.4" fill="url(#dark)" rx="3" stroke-width="2.2"/>
+<path d="M113 214 L143 214 M113 218.4 L143 218.4 M113 222.8 L143 222.8" fill="none" stroke="#0b0d14" stroke-width="1.6"/>
+<g fill="#8a91ab" stroke="none">
+<circle cx="110.6" cy="211.2" r="1"/><circle cx="145.4" cy="211.2" r="1"/><circle cx="118" cy="59.6" r="1"/><circle cx="138" cy="59.6" r="1"/>
+</g>
+<path d="M41.4 133.6 L64.8 133.6 64.8 152 41.4 152 Z" fill="#171923" stroke-width="2"/>
+<path d="M214.6 133.6 L191.2 133.6 191.2 152 214.6 152 Z" fill="#171923" stroke-width="2"/>
+<!-- the clamps that hold the pods, the well -->
+<path d="M68 102.9 L62.4 97.2 59 100.6 64.6 106.3 Z M88.1 82.8 L82.4 77.1 85.8 73.7 91.5 79.4 Z M88.1 202.8 L82.4 208.4 85.8 211.8 91.5 206.2 Z M68 182.7 L62.4 188.3 59 185 64.6 179.3 Z M188 102.9 L193.6 97.2 197 100.6 191.4 106.3 Z M167.9 82.8 L173.6 77.1 170.2 73.7 164.5 79.4 Z M167.9 202.8 L173.6 208.4 170.2 211.8 164.5 206.2 Z M188 182.7 L193.6 188.3 197 185 191.4 179.3 Z" fill="url(#dark)" stroke-width="1.6"/>
+<circle cx="128" cy="142.78" r="61.22" fill="url(#well)" stroke-width="2.8"/>
+<path d="M73 133.1 A55.8 55.8 0 0 1 120.2 87.5" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-opacity="0.25"/>
+<g fill="#0f1119" stroke="none">
+<circle cx="182.69" cy="162.686" r="1.1"/><circle cx="169.154" cy="183.934" r="1.1"/><circle cx="147.906" cy="197.47" r="1.1"/><circle cx="108.094" cy="197.47" r="1.1"/><circle cx="86.846" cy="183.934" r="1.1"/><circle cx="73.31" cy="162.686" r="1.1"/><circle cx="73.31" cy="122.874" r="1.1"/><circle cx="86.846" cy="101.626" r="1.1"/><circle cx="108.094" cy="88.09" r="1.1"/><circle cx="147.906" cy="88.09" r="1.1"/><circle cx="169.154" cy="101.626" r="1.1"/><circle cx="182.69" cy="122.874" r="1.1"/>
+</g>
+<!-- the coil banks in the well, their ribs -->
+<path d="M74.4 128.4 A55.5 55.5 0 0 1 113.6 89.2 L118.9 109 A35 35 0 0 0 94.2 133.7 Z" fill="#8f96b2" fill-opacity="0.5" stroke-width="2"/>
+<path d="M142.4 89.2 A55.5 55.5 0 0 1 181.6 128.4 L161.8 133.7 A35 35 0 0 0 137.1 109 Z" fill="#8f96b2" fill-opacity="0.5" stroke-width="2"/>
+<path d="M181.6 157.1 A55.5 55.5 0 0 1 142.4 196.4 L137.1 176.6 A35 35 0 0 0 161.8 151.8 Z" fill="#8f96b2" fill-opacity="0.5" stroke-width="2"/>
+<path d="M113.6 196.4 A55.5 55.5 0 0 1 74.4 157.1 L94.2 151.8 A35 35 0 0 0 118.9 176.6 Z" fill="#8f96b2" fill-opacity="0.5" stroke-width="2"/>
+<path d="M96 124.3 L81.7 116 M101.8 116.6 L90.2 104.9 M109.5 110.7 L101.2 96.4 M146.5 110.7 L154.8 96.4 M154.2 116.6 L165.8 104.9 M160 124.3 L174.3 116 M160 161.3 L174.3 169.5 M154.2 168.9 L165.8 180.6 M146.5 174.8 L154.8 189.1 M109.5 174.8 L101.3 189.1 M101.8 168.9 L90.2 180.6 M96 161.3 L81.7 169.5" fill="none" stroke="#1b1d29" stroke-width="1.5"/>
+<path d="M78 126.5 A52.6 52.6 0 0 1 111.7 92.8 M144.3 92.8 A52.6 52.6 0 0 1 178 126.5" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.35"/>
+<circle cx="75.22" cy="90" r="12.6" fill="#171923" stroke-width="2.4"/><circle cx="75.22" cy="90" r="6.4" fill="#0b0d14" stroke="#6d7490" stroke-width="1.6"/><path d="M64.82 90 L67.62 90 M82.82 90 L85.62 90" fill="none" stroke="#6d7490" stroke-width="1.6"/>
+<circle cx="75.22" cy="195.56" r="12.6" fill="#171923" stroke-width="2.4"/><circle cx="75.22" cy="195.56" r="6.4" fill="#0b0d14" stroke="#6d7490" stroke-width="1.6"/><path d="M64.82 195.56 L67.62 195.56 M82.82 195.56 L85.62 195.56" fill="none" stroke="#6d7490" stroke-width="1.6"/>
+<circle cx="180.78" cy="90" r="12.6" fill="#171923" stroke-width="2.4"/><circle cx="180.78" cy="90" r="6.4" fill="#0b0d14" stroke="#6d7490" stroke-width="1.6"/><path d="M170.38 90 L173.18 90 M188.38 90 L191.18 90" fill="none" stroke="#6d7490" stroke-width="1.6"/>
+<circle cx="180.78" cy="195.56" r="12.6" fill="#171923" stroke-width="2.4"/><circle cx="180.78" cy="195.56" r="6.4" fill="#0b0d14" stroke="#6d7490" stroke-width="1.6"/><path d="M170.38 195.56 L173.18 195.56 M188.38 195.56 L191.18 195.56" fill="none" stroke="#6d7490" stroke-width="1.6"/>
+</g>
+<g id="accent" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round">
+<!-- the hub's core, the pods' cores, the mast's tip, the two side lights -->
+<path d="M117.6 40.6 L128 28.4 138.4 40.6 Z" fill="url(#accent-fill)"/>
+<path d="M43.56 136.44 L62.56 136.44 62.56 149.11 43.56 149.11 Z" fill="url(#accent-fill)" stroke-width="2.4"/>
+<path d="M212.44 136.44 L193.44 136.44 193.44 149.11 212.44 149.11 Z" fill="url(#accent-fill)" stroke-width="2.4"/>
+<path d="M45.6 139 L60.4 139" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-opacity="0.6"/>
+</g>
+<g id="lamps">
+<circle cx="128" cy="50" r="3.4" fill="url(#lamp-red)"/>
+<circle cx="58.709" cy="114.079" r="3.6" fill="url(#lamp-red)"/>
+<circle cx="197.291" cy="114.079" r="3.6" fill="url(#lamp-red)"/>
+<circle cx="58.709" cy="171.481" r="3.6" fill="url(#lamp-red)"/>
+<circle cx="197.291" cy="171.481" r="3.6" fill="url(#lamp-red)"/>
+</g>
+<!-- the coils in its well, red hot while the hub stands open -->
+<g id="vent-1" data-glow="open" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" display="none">
+<path d="M74.4 128.4 A55.5 55.5 0 0 1 113.6 89.2 L118.9 109 A35 35 0 0 0 94.2 133.7 Z" fill="#ff5a24" fill-opacity="0.82" stroke="none"/>
+<path d="M142.4 89.2 A55.5 55.5 0 0 1 181.6 128.4 L161.8 133.7 A35 35 0 0 0 137.1 109 Z" fill="#ff5a24" fill-opacity="0.82" stroke="none"/>
+<path d="M181.6 157.1 A55.5 55.5 0 0 1 142.4 196.4 L137.1 176.6 A35 35 0 0 0 161.8 151.8 Z" fill="#ff5a24" fill-opacity="0.82" stroke="none"/>
+<path d="M113.6 196.4 A55.5 55.5 0 0 1 74.4 157.1 L94.2 151.8 A35 35 0 0 0 118.9 176.6 Z" fill="#ff5a24" fill-opacity="0.82" stroke="none"/>
+<path d="M96 124.3 L81.7 116 M101.8 116.6 L90.2 104.9 M109.5 110.7 L101.2 96.4 M146.5 110.7 L154.8 96.4 M154.2 116.6 L165.8 104.9 M160 124.3 L174.3 116 M160 161.3 L174.3 169.5 M154.2 168.9 L165.8 180.6 M146.5 174.8 L154.8 189.1 M109.5 174.8 L101.3 189.1 M101.8 168.9 L90.2 180.6 M96 161.3 L81.7 169.5" fill="none" stroke="#ff8a3a" stroke-opacity="0.45" stroke-width="5.76"/>
+<path d="M96 124.3 L81.7 116 M101.8 116.6 L90.2 104.9 M109.5 110.7 L101.2 96.4 M146.5 110.7 L154.8 96.4 M154.2 116.6 L165.8 104.9 M160 124.3 L174.3 116 M160 161.3 L174.3 169.5 M154.2 168.9 L165.8 180.6 M146.5 174.8 L154.8 189.1 M109.5 174.8 L101.3 189.1 M101.8 168.9 L90.2 180.6 M96 161.3 L81.7 169.5" fill="none" stroke="#fff0c2" stroke-width="1.92"/>
+</g>
+<!-- the conductors round its rim, lit before it jumps -->
+<g id="vent-2" data-glow="blink" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" display="none">
+<path d="M197.4 162 A72 72 0 0 1 190.7 178.2 M163.5 205.4 A72 72 0 0 1 147.2 212.2 M108.8 212.2 A72 72 0 0 1 92.5 205.4 M65.3 178.2 A72 72 0 0 1 58.6 162 M58.6 123.5 A72 72 0 0 1 65.3 107.3 M92.5 80.1 A72 72 0 0 1 108.8 73.4 M147.2 73.4 A72 72 0 0 1 163.5 80.1 M190.7 107.3 A72 72 0 0 1 197.4 123.5" fill="none" stroke="#8d9cff" stroke-opacity="0.45" stroke-width="7.68"/>
+<path d="M197.4 162 A72 72 0 0 1 190.7 178.2 M163.5 205.4 A72 72 0 0 1 147.2 212.2 M108.8 212.2 A72 72 0 0 1 92.5 205.4 M65.3 178.2 A72 72 0 0 1 58.6 162 M58.6 123.5 A72 72 0 0 1 65.3 107.3 M92.5 80.1 A72 72 0 0 1 108.8 73.4 M147.2 73.4 A72 72 0 0 1 163.5 80.1 M190.7 107.3 A72 72 0 0 1 197.4 123.5" fill="none" stroke="#ffffff" stroke-width="2.56"/>
+</g>
+<!-- the cross of its four spokes, a gun's seat at the end of each: turns with its shots, and along its beams -->
+<g id="ring-1" data-hinge="128 142.78" data-wheel="1" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<rect x="120.61" y="83.67" width="14.78" height="118.22" fill="url(#plate)" stroke-width="2.4"/>
+<rect x="68.89" y="135.39" width="118.22" height="14.78" fill="url(#plate)" stroke-width="2.4"/>
+<path d="M128 86 L128 114 M128 171.6 L128 199.6 M71.2 142.78 L99.2 142.78 M156.8 142.78 L184.8 142.78" fill="none" stroke="#3b4063" stroke-width="1.6"/>
+<path d="M129.3 86 L129.3 114 M71.2 144.2 L99.2 144.2" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.5"/>
+<path d="M119.4 107.4 L136.6 107.4 136.6 110.8 119.4 110.8 Z M119.4 174.8 L136.6 174.8 136.6 178.2 119.4 178.2 Z M92.6 134.2 L96 134.2 96 151.4 92.6 151.4 Z M160 134.2 L163.4 134.2 163.4 151.4 160 151.4 Z" fill="#d6dae6" stroke-width="1.4"/>
+<g fill="#2e3247" stroke="none">
+<circle cx="124" cy="92.6" r="1.1"/><circle cx="132" cy="92.6" r="1.1"/><circle cx="124" cy="193" r="1.1"/><circle cx="132" cy="193" r="1.1"/><circle cx="77.8" cy="138.8" r="1.1"/><circle cx="77.8" cy="146.8" r="1.1"/><circle cx="178.2" cy="138.8" r="1.1"/><circle cx="178.2" cy="146.8" r="1.1"/>
+</g>
+<path d="M118.4 82 L137.6 82 137.6 89 118.4 89 Z M118.4 196.6 L137.6 196.6 137.6 203.6 118.4 203.6 Z M67.2 133.2 L74.2 133.2 74.2 152.4 67.2 152.4 Z M181.8 133.2 L188.8 133.2 188.8 152.4 181.8 152.4 Z" fill="url(#dark)" stroke-width="1.8"/>
+<path d="M124.6 97.6 L131.4 97.6 131.4 102 124.6 102 Z M124.6 183.6 L131.4 183.6 131.4 188 124.6 188 Z M82.6 139.4 L87 139.4 87 146.2 82.6 146.2 Z M169 139.4 L173.4 139.4 173.4 146.2 169 146.2 Z" fill="url(#accent-fill)" stroke-width="1.3" stroke-linecap="butt"/>
+<circle cx="128" cy="91.11" r="9.4" fill="url(#plate)" stroke-width="2.4"/>
+<circle cx="128" cy="91.11" r="5.64" fill="#141a21" stroke-width="1.4"/>
+<g fill="#2a313a" stroke="none"><circle cx="133.32" cy="96.43" r="1"/><circle cx="133.32" cy="85.79" r="1"/><circle cx="122.68" cy="96.43" r="1"/><circle cx="122.68" cy="85.79" r="1"/></g>
+<circle cx="179.67" cy="142.78" r="9.4" fill="url(#plate)" stroke-width="2.4"/>
+<circle cx="179.67" cy="142.78" r="5.64" fill="#141a21" stroke-width="1.4"/>
+<g fill="#2a313a" stroke="none"><circle cx="184.99" cy="148.1" r="1"/><circle cx="184.99" cy="137.46" r="1"/><circle cx="174.35" cy="148.1" r="1"/><circle cx="174.35" cy="137.46" r="1"/></g>
+<circle cx="128" cy="194.45" r="9.4" fill="url(#plate)" stroke-width="2.4"/>
+<circle cx="128" cy="194.45" r="5.64" fill="#141a21" stroke-width="1.4"/>
+<g fill="#2a313a" stroke="none"><circle cx="133.32" cy="199.77" r="1"/><circle cx="133.32" cy="189.13" r="1"/><circle cx="122.68" cy="199.77" r="1"/><circle cx="122.68" cy="189.13" r="1"/></g>
+<circle cx="76.33" cy="142.78" r="9.4" fill="url(#plate)" stroke-width="2.4"/>
+<circle cx="76.33" cy="142.78" r="5.64" fill="#141a21" stroke-width="1.4"/>
+<g fill="#2a313a" stroke="none"><circle cx="81.65" cy="148.1" r="1"/><circle cx="81.65" cy="137.46" r="1"/><circle cx="71.01" cy="148.1" r="1"/><circle cx="71.01" cy="137.46" r="1"/></g>
+</g>
+<!-- the hub over the cross, still -->
+<g id="panel-1" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M159 147 A29 29 0 1 1 101 147 29 29 0 1 1 159 147 Z" fill="#05080c" fill-opacity="0.34" stroke="none" filter="url(#soft)"/>
+<circle cx="128" cy="142.78" r="27.44" fill="url(#dome)" stroke-width="2.8"/>
+<circle cx="128" cy="142.78" r="20.4" fill="none" stroke="#3b4063" stroke-width="1.5"/>
+<path d="M107.4 134.6 A22.4 22.4 0 0 1 131.6 120.6" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-opacity="0.6"/>
+<g fill="#2e3247" stroke="none">
+<circle cx="149.988" cy="151.888" r="1.2"/><circle cx="137.108" cy="164.768" r="1.2"/><circle cx="118.892" cy="164.768" r="1.2"/><circle cx="106.012" cy="151.888" r="1.2"/><circle cx="106.012" cy="133.672" r="1.2"/><circle cx="118.892" cy="120.792" r="1.2"/><circle cx="137.108" cy="120.792" r="1.2"/><circle cx="149.988" cy="133.672" r="1.2"/>
+</g>
+<path d="M144.6 142.8 L147.6 142.8 M139.7 154.5 L141.9 156.6 M128 159.4 L128 162.4 M116.3 154.5 L114.1 156.6 M111.4 142.8 L108.4 142.8 M116.3 131 L114.1 128.9 M128 126.2 L128 123.2 M139.7 131 L141.9 128.9" fill="none" stroke="#3b4063" stroke-width="1.5"/>
+<circle cx="128" cy="142.78" r="15.6" fill="#171923" stroke="none"/>
+<circle cx="128" cy="142.78" r="12.67" fill="url(#accent-fill)" stroke-width="2.8"/>
+<path d="M122.4 137.6 A7.6 7.6 0 0 1 128.4 133.4" fill="none" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.8" stroke-linecap="butt"/>
+</g>
+<!-- the conductor down each spoke, lit for the beams -->
+<g id="vent-3" data-on="ring-1" data-glow="spokes" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" display="none">
+<path d="M128 88 L128 112 M128 173.6 L128 197.6 M73.2 142.78 L97.2 142.78 M158.8 142.78 L182.8 142.78" fill="none" stroke="#8d9cff" stroke-opacity="0.45" stroke-width="9.6"/>
+<path d="M128 88 L128 112 M128 173.6 L128 197.6 M73.2 142.78 L97.2 142.78 M158.8 142.78 L182.8 142.78" fill="none" stroke="#ffffff" stroke-width="3.2"/>
+</g>
+<!-- the left pod at the bow: off its socket and away with the pods -->
+<g id="pod-1" data-pods="0 -15 -15" data-gone="pods" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M93.5 93.5 A16 16 0 1 1 61.5 93.5 16 16 0 1 1 93.5 93.5 Z" fill="#05080c" fill-opacity="0.34" stroke="none" filter="url(#soft)"/>
+<circle cx="75.22" cy="90" r="14.78" fill="url(#plate)" stroke-width="2.8"/>
+<circle cx="75.22" cy="90" r="10.4" fill="url(#dome)" stroke-width="2"/>
+<path d="M63.52 85.8 A12.4 12.4 0 0 1 77.22 77.8" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-opacity="0.6"/>
+<g fill="#2e3247" stroke="none"><circle cx="75.22" cy="102.5" r="1"/></g>
+<g fill="#2e3247" stroke="none"><circle cx="64.395" cy="83.75" r="1"/></g>
+<g fill="#2e3247" stroke="none"><circle cx="86.045" cy="83.75" r="1"/></g>
+<circle cx="75.22" cy="90" r="6.33" fill="url(#accent-fill)" stroke-width="2.5"/>
+</g>
+<!-- the right pod at the bow: off its socket and away with the pods -->
+<g id="pod-2" data-pods="0 15 -15" data-gone="pods" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M199 93.5 A16 16 0 1 1 167 93.5 16 16 0 1 1 199 93.5 Z" fill="#05080c" fill-opacity="0.34" stroke="none" filter="url(#soft)"/>
+<circle cx="180.78" cy="90" r="14.78" fill="url(#plate)" stroke-width="2.8"/>
+<circle cx="180.78" cy="90" r="10.4" fill="url(#dome)" stroke-width="2"/>
+<path d="M169.08 85.8 A12.4 12.4 0 0 1 182.78 77.8" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-opacity="0.6"/>
+<g fill="#2e3247" stroke="none"><circle cx="180.78" cy="102.5" r="1"/></g>
+<g fill="#2e3247" stroke="none"><circle cx="169.955" cy="83.75" r="1"/></g>
+<g fill="#2e3247" stroke="none"><circle cx="191.605" cy="83.75" r="1"/></g>
+<circle cx="180.78" cy="90" r="6.33" fill="url(#accent-fill)" stroke-width="2.5"/>
+</g>
+<!-- the left pod at the stern: off its socket and away with the pods -->
+<g id="pod-3" data-pods="0 -15 15" data-gone="pods" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M93.5 199 A16 16 0 1 1 61.5 199 16 16 0 1 1 93.5 199 Z" fill="#05080c" fill-opacity="0.34" stroke="none" filter="url(#soft)"/>
+<circle cx="75.22" cy="195.56" r="14.78" fill="url(#plate)" stroke-width="2.8"/>
+<circle cx="75.22" cy="195.56" r="10.4" fill="url(#dome)" stroke-width="2"/>
+<path d="M63.52 191.36 A12.4 12.4 0 0 1 77.22 183.36" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-opacity="0.6"/>
+<g fill="#2e3247" stroke="none"><circle cx="75.22" cy="208.06" r="1"/></g>
+<g fill="#2e3247" stroke="none"><circle cx="64.395" cy="189.31" r="1"/></g>
+<g fill="#2e3247" stroke="none"><circle cx="86.045" cy="189.31" r="1"/></g>
+<circle cx="75.22" cy="195.56" r="6.33" fill="url(#accent-fill)" stroke-width="2.5"/>
+</g>
+<!-- the right pod at the stern: off its socket and away with the pods -->
+<g id="pod-4" data-pods="0 15 15" data-gone="pods" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M199 199 A16 16 0 1 1 167 199 16 16 0 1 1 199 199 Z" fill="#05080c" fill-opacity="0.34" stroke="none" filter="url(#soft)"/>
+<circle cx="180.78" cy="195.56" r="14.78" fill="url(#plate)" stroke-width="2.8"/>
+<circle cx="180.78" cy="195.56" r="10.4" fill="url(#dome)" stroke-width="2"/>
+<path d="M169.08 191.36 A12.4 12.4 0 0 1 182.78 183.36" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-opacity="0.6"/>
+<g fill="#2e3247" stroke="none"><circle cx="180.78" cy="208.06" r="1"/></g>
+<g fill="#2e3247" stroke="none"><circle cx="169.955" cy="189.31" r="1"/></g>
+<g fill="#2e3247" stroke="none"><circle cx="191.605" cy="189.31" r="1"/></g>
+<circle cx="180.78" cy="195.56" r="6.33" fill="url(#accent-fill)" stroke-width="2.5"/>
+</g>
+<!-- the pods' cores, bright before they go -->
+<g id="vent-4" data-glow="spokes" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" display="none">
+<g fill="#ffffff" fill-opacity="0.9" stroke="none"><circle cx="75.22" cy="90" r="7.6"/><circle cx="75.22" cy="195.56" r="7.6"/><circle cx="180.78" cy="90" r="7.6"/><circle cx="180.78" cy="195.56" r="7.6"/></g>
+</g>
+<g id="anchors"><line id="flame-main-1" data-on="nozzle-1" x1="109" y1="242" x2="109" y2="273.67" stroke="#ff0000" stroke-width="16.89" /><line id="flame-main-2" data-on="nozzle-2" x1="147" y1="242" x2="147" y2="273.67" stroke="#ff0000" stroke-width="16.89" /></g>
 </svg>

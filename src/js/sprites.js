@@ -17,15 +17,20 @@ const sprite_sizes = {
     pickup: 15,
 };
 const sprite_span = 228;
-// The top-level groups of a drawing that move by themselves, by name: `spin` turns (a station's ring), a `barrel`
-// kicks back at its shot or is a missile that leaves its cell, a `charge` lights as a gun reloads, `heat` glows after
-// a shot (js/turrets.js), a `gun` is a barrel built into a raider's hull (js/raider_guns.js). The rest are a hull's and
-// follow its flight (js/hull_pose.js): wing, fin, flap, cowl, panel and nozzle move, a `vent` lights up, a `dish` turns
-// all the time, a `drill` turns in steps drawn one by one, an `ore` is a lump of what the hold holds. A drawing may
+// The top-level groups of a drawing that move by themselves, by name: `spin` turns (a station's ring), a `barrel` kicks
+// back at its shot or is a missile that leaves its cell, a `charge` lights as a gun reloads, `heat` glows after a shot
+// (js/turrets.js), a `gun` is a barrel built into a raider's hull (js/raider_guns.js). The rest are a hull's and follow
+// its flight (js/hull_pose.js): wing, fin, flap, cowl, panel and nozzle move, a `vent` lights up, a `dish` turns all
+// the time, a `drill` turns in steps drawn one by one, an `ore` is a lump of what the hold holds. A flagship's follow
+// its fight too (js/boss_look.js): a tooth, a lid, a door, a blade, a ring, an arm, a jaw, a head, a pod. A drawing may
 // number them: barrel-1, charge-2, heat-1. Each is a raster of its own, that group alone; every other top-level group
 // (base, hull, accent, and whatever a drawing adds) stays in the `body` raster. A new kind of moving layer is one more
 // name here.
-const sprite_part_names = ['spin', 'barrel', 'charge', 'heat', 'gun', 'wing', 'fin', 'flap', 'cowl', 'panel', 'nozzle', 'vent', 'dish', 'drill', 'ore'];
+const sprite_part_names = [
+    'spin', 'barrel', 'charge', 'heat', 'gun',
+    'wing', 'fin', 'flap', 'cowl', 'panel', 'nozzle', 'vent', 'dish', 'drill', 'ore',
+    'tooth', 'lid', 'door', 'blade', 'ring', 'arm', 'jaw', 'head', 'pod',
+];
 // The states of a flight that a hull's part has moves for, each 0 to 1 in a pose (js/hull_pose.js), and the pose at full
 // turbo, for a hull drawn as one picture
 const sprite_part_states = ['turbo', 'left', 'right', 'brake', 'thrust', 'fight'];
@@ -120,23 +125,22 @@ function sprite(name)
 // The parts that a pose moves, lights or picks: a hull's
 const sprite_pose_names = new Set(sprite_part_names.filter(v => !['spin', 'barrel', 'charge', 'heat'].includes(v)));
 
-// What a part's drawing says of its moves, in its data attributes: `on`, the part it sits on; `hinge`, the point it turns
-// about; for each state (sprite_part_states) the degrees it turns by, clockwise, and its shift right and down in the
-// drawing's units; `glow`, the state it is as bright as; `spin`, its turns a minute. `at` turns a point of the drawing
-// into the game's frame.
+// What a part's drawing says of its moves, in its data attributes: `on`, the part it sits on; `hinge`, the point it
+// turns about; `glow`, the state it is as bright as, `gone`, the state in which it is not there; `spin`, its turns a
+// minute, and `wheel`, its turns for one of the pose's wheel. Every other one is a state (of a flight:
+// sprite_part_states; of a flagship's fight: js/boss_look.js): the degrees it turns by, clockwise, and its shift right
+// and down in the drawing's units. `at` turns a point of the drawing into the game's frame.
 function sprite_part_moves(child, at)
 {
-    const {on = null, hinge = '0 0', glow = null, spin = 0} = child.dataset;
+    const {on = null, hinge = '0 0', glow = null, gone = null, spin = 0, wheel = 0, ...states} = child.dataset;
     const zero = at(0, 0);
     const moves = [];
-    for (const state of sprite_part_states) {
-        if (child.dataset[state]) {
-            const [turn, right = 0, down = 0] = child.dataset[state].split(' ').map(Number);
-            const p = at(right, down);
-            moves.push({state, turn: (turn*Math.PI)/180, x: p.x - zero.x, y: p.y - zero.y});
-        }
+    for (const [state, value] of Object.entries(states)) {
+        const [turn, right = 0, down = 0] = value.split(' ').map(Number);
+        const p = at(right, down);
+        moves.push({state, turn: (turn*Math.PI)/180, x: p.x - zero.x, y: p.y - zero.y});
     }
-    return {on, hinge: at(...hinge.split(' ').map(Number)), glow, spin: Number(spin), moves};
+    return {on, hinge: at(...hinge.split(' ').map(Number)), glow, gone, spin: Number(spin), wheel: Number(wheel), moves};
 }
 
 // Whether a top-level element of a drawing is a moving part: a group named as sprite_part_names lists, alone or
@@ -189,7 +193,7 @@ function sprite_mark_place(v, mark, pose)
 function sprite_part_place(v, part, pose)
 {
     const {hinge} = part;
-    let turn = part.spin ? (clock*part.spin*Math.PI*2)/60 : 0;
+    let turn = (part.spin ? (clock*part.spin*Math.PI*2)/60 : 0) + part.wheel*(pose.wheel || 0);
     let {x, y} = hinge;
     for (const move of part.moves) {
         const k = pose[move.state] || 0;
@@ -214,12 +218,15 @@ function sprite_part_place(v, part, pose)
     };
 }
 
-// How much of a part a pose shows, 0 to 1: a vent as bright as its state, one step of the drill at a time, as many lumps
-// of ore as the hold is full
+// How much of a part a pose shows, 0 to 1: a vent as bright as its state, a pod while it is not away, one step of the
+// drill at a time, as many lumps of ore as the hold is full
 function sprite_part_shown(part, pose)
 {
     if (part.glow) {
         return pose[part.glow] || 0;
+    }
+    if (part.gone) {
+        return 1 - (pose[part.gone] || 0);
     }
     if (part.name === 'drill') {
         return (Math.floor((pose.drill || 0)*4) % 4 === part.n - 1) ? 1 : 0;

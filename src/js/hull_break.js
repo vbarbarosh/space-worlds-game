@@ -9,6 +9,12 @@
 let hull_pieces = [];
 const hull_piece_limit = 24;
 const rock_piece_limit = 8;
+// A flagship stays whole through the chain of blasts across it (explode_flagship) and breaks with the last one: here it
+// is until then (hull_break_flagship). It slides to a stop: at its speed for so many seconds, no farther than this. A
+// blast by it throws it off by so much and turns it by so much, over about so long, and whitens it a moment.
+let hull_dying = [];
+const hull_dying_slide = {time: 0.15, most: 30};
+const hull_dying_jolt = {off: 6, turn: 0.05, time: 0.08, white: 0.05};
 
 // A raster with `color` laid over its drawn pixels, `amount` of the way (a burnt hull, a dark far rock, a hull lit by
 // a blast): made once per raster, colour and amount, and dropped with the rest past 96
@@ -17,6 +23,7 @@ pictures_keep(function () {
     sprite_tints.clear();
     // (a piece in flight holds its own two)
     hull_pieces = [];
+    hull_dying = [];
 });
 
 function sprite_tint(raster, color, amount)
@@ -44,18 +51,51 @@ function sprite_tint(raster, color, amount)
     return out;
 }
 
-// A raider killed (kill in combat.js): its hull in pieces where it was, going the way it flew; a flagship's when its
-// last blast goes off (explode_flagship)
+// A raider killed (kill in combat.js): its hull in pieces where it was, going the way it flew
 function hull_break_enemy(enemy)
 {
+    if (enemy.type === 'boss') {
+        hull_break_flagship(enemy);
+        return;
+    }
     const art = enemy_sprite(enemy);
-    const boss = enemy.type === 'boss';
     const drift = raider_trail_velocity(enemy);
-    const count = boss ? 5 : (enemy.type === 'tank') ? 3 : (enemy.type === 'shard') ? 2 : 2 + Math.floor(explosion_random()*2);
-    hull_break_add(art.name, enemy.color || pink, art.length, enemy.x, enemy.y, raider_draw_angle(enemy), drift, count, boss ? 1.25 : 0);
+    const count = (enemy.type === 'tank') ? 3 : (enemy.type === 'shard') ? 2 : 2 + Math.floor(explosion_random()*2);
+    hull_break_add(art.name, enemy.color || pink, art.length, enemy.x, enemy.y, raider_draw_angle(enemy), drift, count, 0);
     const {gun} = enemy;
     if (gun && !gun.hull) {
         hull_break_gun(gun.weapon, gun.box, enemy, raider_gun_point(enemy, gun, {x: 0, y: 0}), gun.a, drift, 0);
+    }
+}
+
+// A flagship killed: whole until the last blast of its chain, then in pieces where it came to a stop. What crushes it
+// (`crushed`: jaws, all the iron of a world) breaks it there and then. One that its world's task draws (arcade_tasks)
+// comes apart by the task's own drawing.
+function hull_break_flagship(enemy)
+{
+    if (enemy.task || !full_fx) {
+        return;
+    }
+    const drift = raider_trail_velocity(enemy);
+    if (enemy.crushed) {
+        hull_break_whole(enemy, drift);
+        return;
+    }
+    const speed = Math.hypot(drift.x, drift.y);
+    const slide = speed ? Math.min(speed*hull_dying_slide.time, hull_dying_slide.most)/speed : 0;
+    // a stand-in of its own: the game may do as it likes with the one that is dead
+    const body = {...enemy, x: enemy.x + drift.x*slide, y: enemy.y + drift.y*slide};
+    boss_look_copy(enemy, body);
+    hull_dying.push({body, from: {x: enemy.x - body.x, y: enemy.y - body.y}, t: 0, jolt: {x: 0, y: 0, turn: 0, t: 9}});
+}
+
+// A flagship's hull in pieces, going the way `drift`, its guns thrown off with them
+function hull_break_whole(enemy, drift)
+{
+    const art = enemy_sprite(enemy);
+    hull_break_add(art.name, enemy.color || pink, art.length, enemy.x, enemy.y, enemy.angle, drift, 5, 0);
+    for (const {gun, x, y} of boss_guns_out(enemy)) {
+        hull_break_gun(gun.weapon, gun.box, enemy, {x, y}, gun.a, drift, 0);
     }
 }
 
@@ -192,12 +232,14 @@ function hull_break_add(name, color, length, x, y, angle, drift, count, delay, c
             t: -delay,
             duration: big ? 3.2 : 1.3 + explosion_random()*0.5,
             cold,
+            big,
         });
     }
     hull_pieces_trim();
 }
 
-// The oldest hull pieces go past their limit; the rocks' are held to theirs before they are made (rock_break)
+// The oldest hull pieces go past their limit, but for the big ones, a flagship's five; the rocks' are held to theirs
+// before they are made (rock_break)
 function hull_pieces_trim()
 {
     let over = -hull_piece_limit;
@@ -205,7 +247,7 @@ function hull_pieces_trim()
         over += v.cold ? 0 : 1;
     }
     if (over > 0) {
-        hull_pieces = hull_pieces.filter(v => v.cold || (over-- <= 0));
+        hull_pieces = hull_pieces.filter(v => v.cold || v.big || (over-- <= 0));
     }
 }
 
@@ -281,6 +323,53 @@ function hull_piece_path(points)
         }
     }
     ctx.closePath();
+}
+
+// The flagships going down, a frame on: each blast that goes off by one jolts it, away from the blast, and the last
+// breaks it
+function update_hull_dying(dt)
+{
+    if (!hull_dying.length) {
+        return;
+    }
+    for (const v of hull_dying) {
+        const {body} = v;
+        v.t += dt;
+        v.jolt.t += dt;
+        for (const blast of explosions) {
+            if ((blast.kind === 'blast') && (blast.t > 0) && (blast.t <= dt) && (distance(blast, body) < body.r*1.5)) {
+                const a = Math.atan2(body.y - blast.y, body.x - blast.x);
+                v.jolt = {x: Math.cos(a), y: Math.sin(a), turn: Math.sin(a - body.angle), t: 0};
+            }
+        }
+        boss_look_down(body, dt);
+        if (v.t >= explosion_flagship.last) {
+            hull_break_whole(body, {x: 0, y: 0});
+        }
+    }
+    hull_dying = hull_dying.filter(v => v.t < explosion_flagship.last);
+}
+
+// Drawn in world units, under the raiders (render_enemies): the hull and its guns, without its engines' flames
+function render_hull_dying()
+{
+    for (const {body, from, t, jolt} of hull_dying) {
+        if (!enemy_in_view(body)) {
+            continue;
+        }
+        const art = enemy_sprite(body);
+        const slid = Math.exp(-t/hull_dying_slide.time);
+        const shaken = Math.exp(-jolt.t/hull_dying_jolt.time);
+        const hit = jolt.t < hull_dying_jolt.white;
+        ctx.save();
+        ctx.translate(body.x + from.x*slid + jolt.x*hull_dying_jolt.off*shaken, body.y + from.y*slid + jolt.y*hull_dying_jolt.off*shaken);
+        ctx.rotate(jolt.turn*hull_dying_jolt.turn*shaken);
+        ctx.translate(-body.x, -body.y);
+        const color = surface_ship_tint({sprite: art, color: body.color || pink, hit});
+        sprite_draw(art.name, color, art.length, body.x, body.y, body.angle, 1, boss_look_pose(body));
+        boss_guns_draw(body);
+        ctx.restore();
+    }
 }
 
 function update_hull_breaks(dt)

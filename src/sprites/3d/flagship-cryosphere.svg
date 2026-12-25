@@ -1,31 +1,265 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-<defs><radialGradient id="glass" cx="0.35" cy="0.28" r="0.85"><stop offset="0" stop-color="#8fd0f0"/><stop offset="0.35" stop-color="#2f6a92"/><stop offset="1" stop-color="#0b1824"/></radialGradient><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.16"/><stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#05080c" stop-opacity="0.38"/></linearGradient><radialGradient id="nozzle" cx="0.5" cy="0.25" r="0.9"><stop offset="0" stop-color="#ffd59a"/><stop offset="0.4" stop-color="#e2742f"/><stop offset="1" stop-color="#2a1a14"/></radialGradient><linearGradient id="l5f7a8e" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#9cadb9"/><stop offset="0.45" stop-color="#5f7a8e"/><stop offset="1" stop-color="#313f4a"/></linearGradient><linearGradient id="ldde8f0" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#eaf1f6"/><stop offset="0.45" stop-color="#dde8f0"/><stop offset="1" stop-color="#73797d"/></linearGradient><linearGradient id="la9bfcf" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#cad7e1"/><stop offset="0.45" stop-color="#a9bfcf"/><stop offset="1" stop-color="#58636c"/></linearGradient><linearGradient id="accent-fill" x1="0" y1="0" x2="1" y2="1"><stop id="accent-light" offset="0" stop-color="#bff3ff"/><stop id="accent-base" offset="0.5" stop-color="#8be9ff"/><stop id="accent-dark" offset="1" stop-color="#538c99"/></linearGradient></defs>
-<g id="hull" stroke="#141a22" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><rect x="65.1" y="200.72" width="15.72" height="15.72" fill="url(#l5f7a8e)" />
-<rect x="175.17" y="200.72" width="15.72" height="15.72" fill="url(#l5f7a8e)" />
-<rect x="121.12" y="228.24" width="13.76" height="13.76" fill="url(#l5f7a8e)" />
-<path d="M104.41 84.76 L45.45 63.14 L61.17 126.03 L104.41 143.72 Z" fill="url(#ldde8f0)" />
-<path d="M45.45 63.14 L61.17 126.03 L104.41 143.72 L104.41 114.24 Z" fill="url(#la9bfcf)" stroke="none" />
-<path d="M151.59 84.76 L210.55 63.14 L194.83 126.03 L151.59 143.72 Z" fill="url(#ldde8f0)" />
-<path d="M210.55 63.14 L194.83 126.03 L151.59 143.72 L151.59 114.24 Z" fill="url(#la9bfcf)" stroke="none" />
-<path d="M104.41 153.55 L31.69 175.17 L59.21 214.48 L104.41 192.86 Z" fill="url(#ldde8f0)" />
-<path d="M31.69 175.17 L59.21 214.48 L104.41 192.86 L104.41 175.17 Z" fill="url(#la9bfcf)" stroke="none" />
-<path d="M151.59 153.55 L224.31 175.17 L196.79 214.48 L151.59 192.86 Z" fill="url(#ldde8f0)" />
-<path d="M224.31 175.17 L196.79 214.48 L151.59 192.86 L151.59 175.17 Z" fill="url(#la9bfcf)" stroke="none" />
-<path d="M104.41 84.76 L45.45 63.14 L61.17 126.03 L104.41 143.72 Z M151.59 84.76 L210.55 63.14 L194.83 126.03 L151.59 143.72 Z M104.41 153.55 L31.69 175.17 L59.21 214.48 L104.41 192.86 Z M151.59 153.55 L224.31 175.17 L196.79 214.48 L151.59 192.86 Z" fill="none" />
-<path d="M128 14 L151.59 45.45 L151.59 202.69 L128 238.07 L104.41 202.69 L104.41 45.45 Z" fill="url(#ldde8f0)" />
-<path d="M128 14 L151.59 45.45 L151.59 202.69 L128 238.07 L104.41 202.69 L104.41 45.45 Z" fill="url(#shade)" stroke="none" /><path d="M128 36.41 L130.5 114.83 L129.3 206.7 L126.7 206.7 L125.5 114.83 Z" fill="#ffffff" fill-opacity="0.45" stroke="none" /><path d="M128 14 L151.59 45.45 L151.59 202.69 L128 238.07 Z" fill="url(#la9bfcf)" stroke="none" />
-<path d="M128 14 L151.59 45.45 L151.59 202.69 L128 238.07 L104.41 202.69 L104.41 45.45 Z" fill="none" />
-<path d="M104.41 45.45 L128 14 L128 25.79 L109.33 50.36 Z" fill="#ffffff" fill-opacity="0.45" stroke="none" />
-<path d="M104.41 84.76 L45.45 63.14 L51.34 69.03 L104.41 90.66 Z" fill="#ffffff" fill-opacity="0.45" stroke="none" />
-<path d="M104.41 153.55 L31.69 175.17 L38.57 176.16 L104.41 159.45 Z" fill="#ffffff" fill-opacity="0.45" stroke="none" />
-<ellipse cx="128" cy="238.5" rx="4.48" ry="3.2" fill="url(#nozzle)" stroke="none" /><ellipse cx="72.97" cy="212.95" rx="5.23" ry="3.2" fill="url(#nozzle)" stroke="none" /><ellipse cx="183.03" cy="212.95" rx="5.23" ry="3.2" fill="url(#nozzle)" stroke="none" /></g>
-<g id="accent" stroke="#141a22" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M128 96.55 L143.72 124.07 L128 151.59 L112.28 124.07 Z" fill="url(#accent-fill)" />
-<path d="M128 14 L139.79 29.72 L116.21 29.72 Z" fill="url(#accent-fill)" />
-<path d="M45.45 63.14 L61.17 69.03 L49.38 78.86 Z" fill="url(#accent-fill)" />
-<path d="M210.55 63.14 L194.83 69.03 L206.62 78.86 Z" fill="url(#accent-fill)" />
-<path d="M31.69 175.17 L47.41 170.26 L39.55 185.98 Z" fill="url(#accent-fill)" />
-<path d="M224.31 175.17 L208.59 170.26 L216.45 185.98 Z" fill="url(#accent-fill)" />
+<defs>
+<linearGradient id="iceA" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#e6eff6"/><stop offset="1" stop-color="#bfd0dc"/>
+</linearGradient>
+<linearGradient id="iceB" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#d9e5ee"/><stop offset="1" stop-color="#a3b9c9"/>
+</linearGradient>
+<linearGradient id="iceC" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#aec3d2"/><stop offset="1" stop-color="#718a9d"/>
+</linearGradient>
+<linearGradient id="iceD" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#8199ab"/><stop offset="1" stop-color="#4b6377"/>
+</linearGradient>
+<linearGradient id="dark" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#62778a"/><stop offset="0.5" stop-color="#3a4a58"/><stop offset="1" stop-color="#161f29"/>
+</linearGradient>
+<linearGradient id="shadeV" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#ffffff" stop-opacity="0.16"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#05080c" stop-opacity="0.45"/>
+</linearGradient>
+<linearGradient id="bell" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#474e58"/><stop offset="0.55" stop-color="#6a5445"/><stop offset="1" stop-color="#2a1a14"/>
+</linearGradient>
+<radialGradient id="nozzle" cx="0.5" cy="0.3" r="0.8"><stop offset="0" stop-color="#fff1cf"/><stop offset="0.4" stop-color="#ffab52"/><stop offset="1" stop-color="#b3431c"/></radialGradient>
+<linearGradient id="accent-fill" x1="0" y1="0" x2="1" y2="1">
+<stop id="accent-light" offset="0" stop-color="#bff3ff"/><stop id="accent-base" offset="0.5" stop-color="#8be9ff"/><stop id="accent-dark" offset="1" stop-color="#538c99"/>
+</linearGradient>
+<radialGradient id="lamp-red" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffd6d0"/><stop offset="0.35" stop-color="#ff4a3d"/><stop offset="1" stop-color="#ff4a3d" stop-opacity="0"/></radialGradient>
+<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+<!-- an engine's bell, its collar under the housing -->
+<g id="nozzle-1" data-hinge="128 228" data-left="9" data-right="-9" data-thrust="0 0 1.6" data-turbo="0 0 1.6" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M123.04 225 L132.96 225 L133.704 233.5 L122.296 233.5 Z" fill="url(#dark)" stroke-width="2"/>
+<path d="M122 232 L134 232 132.6 242 123.4 242 Z" fill="url(#bell)" stroke-width="2.2"/>
+<ellipse cx="128" cy="239.4" rx="3.7" ry="2" fill="url(#nozzle)" stroke="none"/>
 </g>
-<g id="anchors"><line id="flame-main-1" x1="128" y1="242" x2="128" y2="269.52" stroke="#ff0000" stroke-width="11.79" /><line id="flame-main-2" x1="72.97" y1="216.45" x2="72.97" y2="242" stroke="#ff0000" stroke-width="13.76" /><line id="flame-main-3" x1="183.03" y1="216.45" x2="183.03" y2="242" stroke="#ff0000" stroke-width="13.76" /></g>
+<!-- an engine's bell, its collar under the housing -->
+<g id="nozzle-2" data-on="wing-3" data-hinge="72.97 204.4" data-left="9" data-right="-9" data-thrust="0 0 1.6" data-turbo="0 0 1.6" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M67.53 201.4 L78.41 201.4 L79.226 209.9 L66.714 209.9 Z" fill="url(#dark)" stroke-width="2"/>
+<path d="M66.4 208.4 L79.6 208.4 78 216.4 68 216.4 Z" fill="url(#bell)" stroke-width="2.2"/>
+<ellipse cx="72.97" cy="213.8" rx="4.2" ry="2" fill="url(#nozzle)" stroke="none"/>
+</g>
+<!-- an engine's bell, its collar under the housing -->
+<g id="nozzle-3" data-on="wing-4" data-hinge="183.03 204.4" data-left="9" data-right="-9" data-thrust="0 0 1.6" data-turbo="0 0 1.6" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M177.59 201.4 L188.47 201.4 L189.286 209.9 L176.774 209.9 Z" fill="url(#dark)" stroke-width="2"/>
+<path d="M189.6 208.4 L176.4 208.4 178 216.4 188 216.4 Z" fill="url(#bell)" stroke-width="2.2"/>
+<ellipse cx="183.03" cy="213.8" rx="4.2" ry="2" fill="url(#nozzle)" stroke="none"/>
+</g>
+<!-- the small shard at the left shoulder: longer in the second half -->
+<g id="fin-1" data-hinge="104.4 62" data-half="6 -5 -7" data-nova="0 7 3" data-open="-14" data-breath="2" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M103.4 49 L116 58 116 82 103.4 75.4 Z" fill="url(#iceB)" stroke-width="2.4"/>
+<path d="M104.4 49 L88.6 40 97 62 104.4 76 Z" fill="url(#iceA)" stroke-width="2.4"/>
+<path d="M104.4 62 L88.6 40 97 62 Z" fill="url(#iceB)" stroke="none"/>
+<path d="M104.4 62 L97 62 104.4 76 Z" fill="url(#iceC)" stroke="none"/>
+<path d="M104.4 49 L88.6 40 97 62 104.4 76 Z" fill="none" stroke-width="2.4"/>
+<path d="M103 52 L93 46.2" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.8"/>
+</g>
+<!-- the small shard at the right shoulder: longer in the second half -->
+<g id="fin-2" data-hinge="151.6 62" data-half="-6 5 -7" data-nova="0 -7 3" data-open="14" data-breath="-2" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M152.6 49 L140 58 140 82 152.6 75.4 Z" fill="url(#iceB)" stroke-width="2.4"/>
+<path d="M151.6 49 L167.4 40 159 62 151.6 76 Z" fill="url(#iceB)" stroke-width="2.4"/>
+<path d="M151.6 62 L167.4 40 159 62 Z" fill="url(#iceC)" stroke="none"/>
+<path d="M151.6 62 L159 62 151.6 76 Z" fill="url(#iceD)" stroke="none"/>
+<path d="M151.6 49 L167.4 40 159 62 151.6 76 Z" fill="none" stroke-width="2.4"/>
+<path d="M153 52 L163 46.2" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.8"/>
+</g>
+<!-- the small shard at the left waist -->
+<g id="fin-3" data-hinge="104.4 149" data-half="0 -9 0" data-nova="0 12 0" data-open="0 -4 0" data-breath="0 -1.6 0" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M104.4 143 L83.6 149.4 92 152.6 104.4 155 Z" fill="url(#iceA)" stroke-width="2.2"/>
+<path d="M104.4 149.4 L83.6 149.4 92 152.6 Z" fill="url(#iceB)" stroke="none"/>
+<path d="M104.4 149.4 L92 152.6 104.4 155 Z" fill="url(#iceC)" stroke="none"/>
+<path d="M104.4 143 L83.6 149.4 92 152.6 104.4 155 Z" fill="none" stroke-width="2.2"/>
+</g>
+<!-- the small shard at the right waist -->
+<g id="fin-4" data-hinge="151.6 149" data-half="0 9 0" data-nova="0 -12 0" data-open="0 4 0" data-breath="0 1.6 0" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M151.6 143 L172.4 149.4 164 152.6 151.6 155 Z" fill="url(#iceB)" stroke-width="2.2"/>
+<path d="M151.6 149.4 L172.4 149.4 164 152.6 Z" fill="url(#iceC)" stroke="none"/>
+<path d="M151.6 149.4 L164 152.6 151.6 155 Z" fill="url(#iceD)" stroke="none"/>
+<path d="M151.6 143 L172.4 149.4 164 152.6 151.6 155 Z" fill="none" stroke-width="2.2"/>
+</g>
+<!-- the left shard of the stern, a rudder -->
+<g id="fin-5" data-hinge="110 209" data-left="10" data-right="-6" data-half="8 -2 2" data-nova="-10 3 -4" data-open="10" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M105.6 204.6 L95.4 229 106 222.6 114.6 218 Z" fill="url(#iceB)" stroke-width="2.4"/>
+<path d="M110 211.4 L95.4 229 106 222.6 Z" fill="url(#iceC)" stroke="none"/>
+<path d="M110 211.4 L106 222.6 114.6 218 Z" fill="url(#iceC)" stroke="none"/>
+<path d="M105.6 204.6 L95.4 229 106 222.6 114.6 218 Z" fill="none" stroke-width="2.4"/>
+</g>
+<!-- the right shard of the stern, a rudder -->
+<g id="fin-6" data-hinge="146 209" data-right="-10" data-left="6" data-half="-8 2 2" data-nova="10 -3 -4" data-open="-10" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M150.4 204.6 L160.6 229 150 222.6 141.4 218 Z" fill="url(#iceC)" stroke-width="2.4"/>
+<path d="M146 211.4 L160.6 229 150 222.6 Z" fill="url(#iceD)" stroke="none"/>
+<path d="M146 211.4 L150 222.6 141.4 218 Z" fill="url(#iceD)" stroke="none"/>
+<path d="M150.4 204.6 L160.6 229 150 222.6 141.4 218 Z" fill="none" stroke-width="2.4"/>
+</g>
+<!-- the icicles under the left front shard: they fall as the icicles come, and grow again -->
+<g id="tooth-1" data-on="wing-1" data-hinge="76 130" data-icicles="0 0 20" data-gone="icicles" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M68.6 128.6 L72 143.6 76.4 131.8 Z" fill="url(#iceB)" stroke-width="2"/>
+<path d="M80.6 133.6 L84.6 148 88.6 136.8 Z" fill="url(#iceB)" stroke-width="2"/>
+</g>
+<!-- the icicles under the right front shard: they fall as the icicles come, and grow again -->
+<g id="tooth-2" data-on="wing-2" data-hinge="180 130" data-icicles="0 0 20" data-gone="icicles" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M187.4 128.6 L184 143.6 179.6 131.8 Z" fill="url(#iceC)" stroke-width="2"/>
+<path d="M175.4 133.6 L171.4 148 167.4 136.8 Z" fill="url(#iceC)" stroke-width="2"/>
+</g>
+<!-- the icicles under the left rear shard -->
+<g id="tooth-3" data-on="wing-3" data-hinge="88 200" data-icicles="0 0 20" data-gone="icicles" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M82.6 203.4 L86.4 217.6 90.4 199.6 Z" fill="url(#iceB)" stroke-width="2"/>
+<path d="M90.6 199.6 L93.8 210.6 96.6 196.8 Z" fill="url(#iceB)" stroke-width="2"/>
+</g>
+<!-- the icicles under the right rear shard -->
+<g id="tooth-4" data-on="wing-4" data-hinge="168 200" data-icicles="0 0 20" data-gone="icicles" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M173.4 203.4 L169.6 217.6 165.6 199.6 Z" fill="url(#iceC)" stroke-width="2"/>
+<path d="M165.4 199.6 L162.2 210.6 159.4 196.8 Z" fill="url(#iceC)" stroke-width="2"/>
+</g>
+<!-- the left front shard: turned like a mill's sail for the spiral, drawn in before the nova and thrown out by it -->
+<g id="wing-1" data-hinge="102 114" data-shards="13" data-nova="-13 21 5" data-open="11 -7 -2" data-turbo="-24" data-left="-9" data-right="5" data-half="3 -2.5 0" data-breath="1.6" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M104.4 84.8 L45.4 63.1 61.2 126 104.4 143.7 Z" fill="url(#iceA)"/>
+<path d="M104.4 114.2 L45.4 63.1 61.2 126 Z" fill="url(#iceB)" stroke="none"/>
+<path d="M104.4 114.2 L61.2 126 104.4 143.7 Z" fill="url(#iceC)" stroke="none"/>
+<path d="M104.4 84.8 L45.4 63.1 61.2 126 104.4 143.7 Z" fill="none"/>
+<path d="M100.9 111.2 L51.3 68.2" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-opacity="0.8"/>
+<path d="M101 115.2 L64.6 125.1" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-opacity="0.45"/>
+<path d="M99.7 85.8 L57.3 70.2" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.9"/>
+<path d="M77.9 91.2 L67.9 71.4" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.35"/>
+<path d="M80.6 120.7 L82.8 134.9" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.35"/>
+<path d="M95.2 87.8 L65.7 77" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.5"/>
+<path d="M76 92 L77.288 95.312 80.6 96.6 77.288 97.888 76 101.2 74.712 97.888 71.4 96.6 74.712 95.312 Z" fill="#ffffff" fill-opacity="0.9" stroke="none"/>
+<path d="M66 78 L92 87.6" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-opacity="0.45"/>
+<path d="M45.45 63.14 L61.17 69.03 49.38 78.86 Z" fill="url(#accent-fill)" stroke-linecap="butt"/>
+</g>
+<!-- the right front shard: turned like a mill's sail for the spiral, drawn in before the nova and thrown out by it -->
+<g id="wing-2" data-hinge="154 114" data-shards="13" data-nova="13 -21 5" data-open="-11 7 -2" data-turbo="24" data-right="9" data-left="-5" data-half="-3 2.5 0" data-breath="-1.6" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M151.6 84.8 L210.6 63.1 194.8 126 151.6 143.7 Z" fill="url(#iceB)"/>
+<path d="M151.6 114.2 L210.6 63.1 194.8 126 Z" fill="url(#iceC)" stroke="none"/>
+<path d="M151.6 114.2 L194.8 126 151.6 143.7 Z" fill="url(#iceD)" stroke="none"/>
+<path d="M151.6 84.8 L210.6 63.1 194.8 126 151.6 143.7 Z" fill="none"/>
+<path d="M155.1 111.2 L204.7 68.2" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-opacity="0.8"/>
+<path d="M155 115.2 L191.4 125.1" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-opacity="0.45"/>
+<path d="M178.1 91.2 L188.1 71.4" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.35"/>
+<path d="M175.4 120.7 L173.2 134.9" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.35"/>
+<path d="M210.55 63.14 L194.83 69.03 206.62 78.86 Z" fill="url(#accent-fill)" stroke-linecap="butt"/>
+</g>
+<!-- the left rear shard, its engine under it -->
+<g id="wing-3" data-hinge="102 175" data-shards="13" data-nova="9 21 -4" data-open="-10 -7 3" data-turbo="-15" data-left="-6" data-right="4" data-half="-3 -2.5 0" data-breath="-1.2" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M65.4 197 L80.6 197 80.6 209.4 65.4 209.4 Z" fill="url(#dark)" stroke-width="2.4"/>
+<path d="M104.4 153.6 L31.7 175.2 59.2 214.5 104.4 192.9 Z" fill="url(#iceA)"/>
+<path d="M104.4 175.2 L31.7 175.2 59.2 214.5 Z" fill="url(#iceB)" stroke="none"/>
+<path d="M104.4 175.2 L59.2 214.5 104.4 192.9 Z" fill="url(#iceC)" stroke="none"/>
+<path d="M104.4 153.6 L31.7 175.2 59.2 214.5 104.4 192.9 Z" fill="none"/>
+<path d="M100 175.2 L39 175.2" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-opacity="0.8"/>
+<path d="M100.8 178.3 L62.8 211.3" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-opacity="0.45"/>
+<path d="M98.3 158.9 L46 174.5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.9"/>
+<path d="M71.7 175.2 L59.3 167" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.35"/>
+<path d="M79.5 196.8 L81.8 203.7" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.35"/>
+<path d="M92.5 165.3 L56.1 176.1" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.5"/>
+<path d="M58.6 186.6 L59.72 189.48 62.6 190.6 59.72 191.72 58.6 194.6 57.48 191.72 54.6 190.6 57.48 189.48 Z" fill="#ffffff" fill-opacity="0.9" stroke="none"/>
+<path d="M54 177 L92 166" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-opacity="0.45"/>
+<path d="M31.69 175.17 L47.41 170.26 39.55 185.98 Z" fill="url(#accent-fill)" stroke-linecap="butt"/>
+</g>
+<!-- the right rear shard, its engine under it -->
+<g id="wing-4" data-hinge="154 175" data-shards="13" data-nova="-9 -21 -4" data-open="10 7 3" data-turbo="15" data-right="6" data-left="-4" data-half="3 2.5 0" data-breath="1.2" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M190.6 197 L175.4 197 175.4 209.4 190.6 209.4 Z" fill="url(#dark)" stroke-width="2.4"/>
+<path d="M151.6 153.6 L224.3 175.2 196.8 214.5 151.6 192.9 Z" fill="url(#iceB)"/>
+<path d="M151.6 175.2 L224.3 175.2 196.8 214.5 Z" fill="url(#iceC)" stroke="none"/>
+<path d="M151.6 175.2 L196.8 214.5 151.6 192.9 Z" fill="url(#iceD)" stroke="none"/>
+<path d="M151.6 153.6 L224.3 175.2 196.8 214.5 151.6 192.9 Z" fill="none"/>
+<path d="M156 175.2 L217 175.2" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-opacity="0.8"/>
+<path d="M155.2 178.3 L193.2 211.3" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-opacity="0.45"/>
+<path d="M184.3 175.2 L196.7 167" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.35"/>
+<path d="M176.5 196.8 L174.2 203.7" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.35"/>
+<path d="M224.31 175.17 L208.59 170.26 216.45 185.98 Z" fill="url(#accent-fill)" stroke-linecap="butt"/>
+</g>
+<g id="hull" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<!-- the side engines and the stern one: a housing, a bell, the fire in it -->
+<path d="M121.2 226 L134.8 226 134.8 233 121.2 233 Z" fill="url(#dark)" stroke-width="2.4"/>
+<!-- the four great shards: each a lit face above its ridge, two faces in shade below -->
+<path d="M117.4 68 L118.408 70.592 121 71.6 118.408 72.608 117.4 75.2 116.392 72.608 113.8 71.6 116.392 70.592 Z" fill="#ffffff" fill-opacity="0.9" stroke="none"/>
+<!-- the steel sockets the shards are set in, their bolts -->
+<path d="M104.4 83.2 L96.6 80.7 96.6 141.7 104.4 145.3 Z M104.4 152 L96.6 154.6 96.6 197.4 104.4 194.5 Z M151.6 83.2 L159.4 80.7 159.4 141.7 151.6 145.3 Z M151.6 152 L159.4 154.6 159.4 197.4 151.6 194.5 Z" fill="url(#dark)" stroke-width="2"/>
+<path d="M98.6 85 L98.6 138.6 M98.6 159 L98.6 193.6" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.3"/>
+<path d="M97.4 98.6 L103.6 98.6 M97.4 107.4 L103.6 107.4 M97.4 121 L103.6 121 M97.4 129.6 L103.6 129.6 M97.4 170 L103.6 170 M97.4 181.6 L103.6 181.6 M158.6 98.6 L152.4 98.6 M158.6 107.4 L152.4 107.4 M158.6 121 L152.4 121 M158.6 129.6 L152.4 129.6 M158.6 170 L152.4 170 M158.6 181.6 L152.4 181.6" fill="none" stroke="#0f151c" stroke-width="1.4"/>
+<g fill="#0f151c" stroke="none">
+<circle cx="100.6" cy="92" r="1.2"/><circle cx="100.6" cy="114.2" r="1.2"/><circle cx="100.6" cy="135.6" r="1.2"/><circle cx="100.6" cy="163.6" r="1.2"/><circle cx="100.6" cy="188" r="1.2"/><circle cx="155.4" cy="92" r="1.2"/><circle cx="155.4" cy="114.2" r="1.2"/><circle cx="155.4" cy="135.6" r="1.2"/><circle cx="155.4" cy="163.6" r="1.2"/><circle cx="155.4" cy="188" r="1.2"/>
+</g>
+<!-- the crystal's shadow on the shards -->
+<path d="M106 78 L92 84 92 198 106 204 Z M150 78 L164 84 164 198 150 204 Z" fill="#05080c" fill-opacity="0.3" stroke="none" filter="url(#soft)"/>
+<!-- the crystal: its lit face left of the ridge, its face in shade right of it -->
+<path d="M128 14 L151.59 45.45 151.59 202.69 128 238.07 104.41 202.69 104.41 45.45 Z" fill="url(#iceA)"/>
+<path d="M128 14 L151.59 45.45 151.59 202.69 128 238.07 Z" fill="url(#iceC)" stroke="none"/>
+<!-- the bow's and the stern's faces, a bevel down each edge -->
+<path d="M128 14 L104.41 45.45 128 54 Z" fill="url(#iceB)" stroke="none"/>
+<path d="M128 14 L151.59 45.45 128 54 Z" fill="url(#iceD)" stroke="none"/>
+<path d="M104.41 202.69 L128 194 128 238.07 Z" fill="url(#iceB)" stroke="none"/>
+<path d="M151.59 202.69 L128 194 128 238.07 Z" fill="url(#iceD)" stroke="none"/>
+<path d="M104.41 45.45 L110.4 47.6 110.4 200.5 104.41 202.69 Z" fill="url(#iceB)" stroke="none"/>
+<path d="M151.59 45.45 L145.6 47.6 145.6 200.5 151.59 202.69 Z" fill="url(#iceD)" stroke="none"/>
+<path d="M128 14 L151.59 45.45 151.59 202.69 128 238.07 104.41 202.69 104.41 45.45 Z" fill="url(#shadeV)" stroke="none"/>
+<path d="M128 14 L151.59 45.45 151.59 202.69 128 238.07 104.41 202.69 104.41 45.45 Z" fill="none"/>
+<!-- the ridge's light, the light on the edges, frost lines across the lit face -->
+<path d="M128 31 L128 90 M128 158 L128 234" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-opacity="0.85"/>
+<path d="M107 46.6 L126.6 20 M110.4 49 L110.4 199" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.7"/>
+<path d="M145.6 49 L145.6 199" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.25"/>
+<path d="M112.6 78 L125.6 70 M112.6 86 L120 81.4 M112.6 172 L125.6 164 M112.6 180 L120 175.4" fill="none" stroke="#8fa9bc" stroke-width="1.3"/>
+<path d="M143.4 78 L130.4 70 M143.4 172 L130.4 164" fill="none" stroke="#3d5568" stroke-width="1.3"/>
+<!-- two steel bands hold the crystal, bolted -->
+<path d="M104.41 47.4 L128 55.4 151.59 47.4 151.59 55 128 63 104.41 55 Z M104.41 193.4 L128 185.4 151.59 193.4 151.59 201 128 193 104.41 201 Z" fill="url(#dark)" stroke-width="2"/>
+<path d="M106 50.6 L127 57.8 M106 196.2 L127 189" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.35"/>
+<g fill="#0f151c" stroke="none">
+<circle cx="108" cy="52.6" r="1.2"/><circle cx="114" cy="54.8" r="1.2"/><circle cx="120.6" cy="57" r="1.2"/><circle cx="108" cy="196" r="1.2"/><circle cx="114" cy="193.8" r="1.2"/><circle cx="120.6" cy="191.6" r="1.2"/><circle cx="148" cy="52.6" r="1.2"/><circle cx="142" cy="54.8" r="1.2"/><circle cx="135.4" cy="57" r="1.2"/><circle cx="148" cy="196" r="1.2"/><circle cx="142" cy="193.8" r="1.2"/><circle cx="135.4" cy="191.6" r="1.2"/>
+</g>
+<!-- the core's bezel: a steel diamond with four claws -->
+<path d="M128 90.6 L147.4 124.07 128 157.6 108.6 124.07 Z" fill="url(#dark)" stroke-width="2.4"/>
+<path d="M125.4 89.6 L130.6 89.6 130.6 96.4 125.4 96.4 Z M125.4 151.8 L130.6 151.8 130.6 158.6 125.4 158.6 Z M107 121.4 L113.4 121.4 113.4 126.8 107 126.8 Z M142.6 121.4 L149 121.4 149 126.8 142.6 126.8 Z" fill="#8fa1b1" stroke-width="1.4"/>
+<g fill="#0f151c" stroke="none">
+<circle cx="118.6" cy="107.4" r="1.1"/><circle cx="137.4" cy="107.4" r="1.1"/><circle cx="118.6" cy="140.8" r="1.1"/><circle cx="137.4" cy="140.8" r="1.1"/>
+</g>
+</g>
+<g id="accent" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round">
+<!-- the diamond core, the crystal's tip, the great shards' tips -->
+<path d="M128 96.55 L143.72 124.07 128 151.59 112.28 124.07 Z" fill="url(#accent-fill)"/>
+<path d="M128 14 L139.79 29.72 116.21 29.72 Z" fill="url(#accent-fill)"/>
+<!-- the cut of the diamond, the light in it -->
+<path d="M128 99.6 L128 148.6 M115.2 124.07 L140.8 124.07" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-opacity="0.55"/>
+<path d="M128 104 L135.4 124.07 128 124.07 Z" fill="#ffffff" fill-opacity="0.3" stroke="none"/>
+<path d="M122.4 112.6 L126 112.6 124 119.6 Z" fill="#ffffff" fill-opacity="0.85" stroke="none"/>
+<!-- a gem on each steel band -->
+<path d="M128 55.6 L131.6 59.2 128 62.8 124.4 59.2 Z M128 185.6 L131.6 189.2 128 192.8 124.4 189.2 Z" fill="url(#accent-fill)" stroke-width="1.3"/>
+</g>
+<g id="lamps">
+<circle cx="100.5" cy="103" r="3.4" fill="url(#lamp-red)"/>
+<circle cx="155.5" cy="103" r="3.4" fill="url(#lamp-red)"/>
+<circle cx="100.5" cy="176" r="3.4" fill="url(#lamp-red)"/>
+<circle cx="155.5" cy="176" r="3.4" fill="url(#lamp-red)"/>
+</g>
+<!-- the sockets, lit as the shards turn -->
+<g id="vent-1" data-glow="shards" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" display="none">
+<path d="M98.6 85 L98.6 138.6 M98.6 159 L98.6 193.6 M157.4 85 L157.4 138.6 M157.4 159 L157.4 193.6" fill="none" stroke="#58c8ff" stroke-opacity="0.45" stroke-width="6.24"/>
+<path d="M98.6 85 L98.6 138.6 M98.6 159 L98.6 193.6 M157.4 85 L157.4 138.6 M157.4 159 L157.4 193.6" fill="none" stroke="#f2fcff" stroke-width="2.08"/>
+</g>
+<!-- the frost in it, lit in the second half -->
+<g id="vent-2" data-glow="half" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" display="none">
+<path d="M112.6 78 L125.6 70 M112.6 86 L120 81.4 M112.6 172 L125.6 164 M112.6 180 L120 175.4 M143.4 78 L130.4 70 M143.4 172 L130.4 164" fill="none" stroke="#58c8ff" stroke-opacity="0.45" stroke-width="4.32"/>
+<path d="M112.6 78 L125.6 70 M112.6 86 L120 81.4 M112.6 172 L125.6 164 M112.6 180 L120 175.4 M143.4 78 L130.4 70 M143.4 172 L130.4 164" fill="none" stroke="#f2fcff" stroke-width="1.44"/>
+</g>
+<!-- the whole of it, filled with light before the nova -->
+<g id="vent-3" data-glow="nova" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" display="none">
+<path d="M128 14 L151.59 45.45 151.59 202.69 128 238.07 104.41 202.69 104.41 45.45 Z" fill="#c9f3ff" fill-opacity="0.5" stroke="none"/>
+<path d="M128 24 L128 90 M128 158 L128 230 M110.4 52 L110.4 199 M145.6 52 L145.6 199" fill="none" stroke="#58c8ff" stroke-opacity="0.45" stroke-width="5.76"/>
+<path d="M128 24 L128 90 M128 158 L128 230 M110.4 52 L110.4 199 M145.6 52 L145.6 199" fill="none" stroke="#ffffff" stroke-width="1.92"/>
+</g>
+<!-- its core laid bare, and the cracks from it -->
+<g id="vent-4" data-glow="open" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" display="none">
+<path d="M128 96.55 L143.72 124.07 128 151.59 112.28 124.07 Z" fill="#ffffff" fill-opacity="0.92" stroke="#58c8ff" stroke-width="3"/>
+<path d="M128 95 L122 84 L127 76 L118 66 L121 60 M121.8 84 L114 80 M128 153 L134 164 L129 172 L137 184 L133 192 M133.8 164 L142 168 M111 124 L105.6 116 M145 124 L150.4 133" fill="none" stroke="#58c8ff" stroke-opacity="0.45" stroke-width="4.56"/>
+<path d="M128 95 L122 84 L127 76 L118 66 L121 60 M121.8 84 L114 80 M128 153 L134 164 L129 172 L137 184 L133 192 M133.8 164 L142 168 M111 124 L105.6 116 M145 124 L150.4 133" fill="none" stroke="#ffffff" stroke-width="1.52"/>
+</g>
+<!-- the ring its own gun stands on -->
+<g id="panel-1" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="128" cy="128" r="11" fill="url(#plate)" stroke-width="2.4"/>
+<circle cx="128" cy="128" r="6.6" fill="#141a21" stroke-width="1.4"/>
+<g fill="#2a313a" stroke="none"><circle cx="134.22" cy="134.22" r="1"/><circle cx="134.22" cy="121.78" r="1"/><circle cx="121.78" cy="134.22" r="1"/><circle cx="121.78" cy="121.78" r="1"/></g>
+</g>
+<g id="anchors"><line id="flame-main-1" data-on="nozzle-1" x1="128" y1="242" x2="128" y2="269.52" stroke="#ff0000" stroke-width="11.79" /><line id="flame-main-2" data-on="nozzle-2" x1="72.97" y1="216.45" x2="72.97" y2="242" stroke="#ff0000" stroke-width="13.76" /><line id="flame-main-3" data-on="nozzle-3" x1="183.03" y1="216.45" x2="183.03" y2="242" stroke="#ff0000" stroke-width="13.76" /></g>
 </svg>

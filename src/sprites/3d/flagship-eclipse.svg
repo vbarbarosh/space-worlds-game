@@ -1,20 +1,321 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-<defs><radialGradient id="glass" cx="0.35" cy="0.28" r="0.85"><stop offset="0" stop-color="#8fd0f0"/><stop offset="0.35" stop-color="#2f6a92"/><stop offset="1" stop-color="#0b1824"/></radialGradient><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.16"/><stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#05080c" stop-opacity="0.38"/></linearGradient><radialGradient id="nozzle" cx="0.5" cy="0.25" r="0.9"><stop offset="0" stop-color="#ffd59a"/><stop offset="0.4" stop-color="#e2742f"/><stop offset="1" stop-color="#2a1a14"/></radialGradient><linearGradient id="l4f4568" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#928ca1"/><stop offset="0.45" stop-color="#4f4568"/><stop offset="1" stop-color="#292436"/></linearGradient><linearGradient id="l73668f" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#a8a0ba"/><stop offset="0.45" stop-color="#73668f"/><stop offset="1" stop-color="#3c354a"/></linearGradient><radialGradient id="r2e2840" cx="0.35" cy="0.32" r="0.8"><stop offset="0" stop-color="#8c8996"/><stop offset="0.5" stop-color="#2e2840"/><stop offset="1" stop-color="#171420"/></radialGradient><radialGradient id="r4f4568" cx="0.35" cy="0.32" r="0.8"><stop offset="0" stop-color="#9e99ac"/><stop offset="0.5" stop-color="#4f4568"/><stop offset="1" stop-color="#282234"/></radialGradient><linearGradient id="accent-fill" x1="0" y1="0" x2="1" y2="1"><stop id="accent-light" offset="0" stop-color="#ffa5d3"/><stop id="accent-base" offset="0.5" stop-color="#ff5baf"/><stop id="accent-dark" offset="1" stop-color="#993769"/></linearGradient></defs>
-<g id="hull" stroke="#141a22" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><rect x="41.44" y="193.44" width="16.89" height="16.89" fill="url(#l4f4568)" />
-<rect x="197.67" y="193.44" width="16.89" height="16.89" fill="url(#l4f4568)" />
-<rect x="109" y="223" width="16.89" height="19" fill="url(#l4f4568)" />
-<rect x="130.11" y="223" width="16.89" height="19" fill="url(#l4f4568)" />
-<path d="M117.44 43.56 L128 14 L138.56 43.56 Z" fill="url(#l4f4568)" />
-<path d="M50.58 199.7 A101.33 101.33 0 1 1 205.43 199.7 A84.44 84.44 0 1 0 50.58 199.7 Z" fill="url(#l73668f)" />
-<circle cx="128" cy="166" r="63.33" fill="url(#r2e2840)" stroke-width="3.5" />
-<circle cx="128" cy="166" r="63.33" fill="url(#shade)" stroke="none" /><circle cx="128" cy="166" r="25.33" fill="url(#r4f4568)" stroke-width="3.5" />
-<path d="M35.11 134.33 A92.89 92.89 0 0 1 98.44 46.3 L100.56 52.21 A86.56 86.56 0 0 0 41.44 134.33 Z" fill="#ffffff" fill-opacity="0.45" stroke="none" />
-<ellipse cx="117.44" cy="238.5" rx="5.62" ry="3.2" fill="url(#nozzle)" stroke="none" /><ellipse cx="138.56" cy="238.5" rx="5.62" ry="3.2" fill="url(#nozzle)" stroke="none" /><ellipse cx="49.89" cy="206.83" rx="4.81" ry="3.2" fill="url(#nozzle)" stroke="none" /><ellipse cx="206.11" cy="206.83" rx="4.81" ry="3.2" fill="url(#nozzle)" stroke="none" /></g>
-<g id="accent" stroke="#141a22" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M54.11 166 A73.89 73.89 0 1 0 201.89 166 A73.89 73.89 0 1 0 54.11 166 Z M64.67 166 A63.33 63.33 0 1 0 191.33 166 A63.33 63.33 0 1 0 64.67 166 Z" fill-rule="evenodd" stroke-width="2.8" fill="url(#accent-fill)" />
-<path d="M121.67 30.89 L128 14 L134.33 30.89 Z" fill="url(#accent-fill)" />
-<circle cx="60.44" cy="87.89" r="7.39" fill="url(#accent-fill)" />
-<circle cx="195.56" cy="87.89" r="7.39" fill="url(#accent-fill)" />
+<defs>
+<linearGradient id="body" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#aca3c1"/><stop offset="0.4" stop-color="#796c97"/><stop offset="0.75" stop-color="#473d5f"/><stop offset="1" stop-color="#221b31"/>
+</linearGradient>
+<linearGradient id="lip" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#8d82a8"/><stop offset="0.5" stop-color="#554b71"/><stop offset="1" stop-color="#231d33"/>
+</linearGradient>
+<linearGradient id="plate" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#d1cadf"/><stop offset="0.5" stop-color="#968cb1"/><stop offset="1" stop-color="#463d5e"/>
+</linearGradient>
+<radialGradient id="eye" cx="0.35" cy="0.32" r="0.8"><stop offset="0" stop-color="#6f6985"/><stop offset="0.5" stop-color="#2e2840"/><stop offset="1" stop-color="#130f1c"/></radialGradient>
+<radialGradient id="dome" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#c3bcd6"/><stop offset="0.45" stop-color="#62577f"/><stop offset="1" stop-color="#221b33"/></radialGradient>
+<linearGradient id="dark" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#5a5073"/><stop offset="0.5" stop-color="#352d49"/><stop offset="1" stop-color="#15111f"/>
+</linearGradient>
+<linearGradient id="shadeV" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#ffffff" stop-opacity="0.16"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#05080c" stop-opacity="0.45"/>
+</linearGradient>
+<linearGradient id="bell" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#474e58"/><stop offset="0.55" stop-color="#6a5445"/><stop offset="1" stop-color="#2a1a14"/>
+</linearGradient>
+<radialGradient id="nozzle" cx="0.5" cy="0.3" r="0.8"><stop offset="0" stop-color="#fff1cf"/><stop offset="0.4" stop-color="#ffab52"/><stop offset="1" stop-color="#b3431c"/></radialGradient>
+<linearGradient id="accent-fill" x1="0" y1="0" x2="1" y2="1">
+<stop id="accent-light" offset="0" stop-color="#ffa5d3"/><stop id="accent-base" offset="0.5" stop-color="#ff5baf"/><stop id="accent-dark" offset="1" stop-color="#993769"/>
+</linearGradient>
+<radialGradient id="lamp-red" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffd6d0"/><stop offset="0.35" stop-color="#ff4a3d"/><stop offset="1" stop-color="#ff4a3d" stop-opacity="0"/></radialGradient>
+<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
+<linearGradient id="claw" gradientUnits="userSpaceOnUse" x1="26" y1="0" x2="230" y2="0"><stop offset="0" stop-color="#aca3c1"/><stop offset="0.4" stop-color="#796c97"/><stop offset="0.75" stop-color="#473d5f"/><stop offset="1" stop-color="#221b31"/></linearGradient>
+<radialGradient id="dome-half" gradientUnits="userSpaceOnUse" cx="120.4" cy="155.9" r="40.5"><stop offset="0" stop-color="#c3bcd6"/><stop offset="0.45" stop-color="#62577f"/><stop offset="1" stop-color="#221b33"/></radialGradient>
+<radialGradient id="eye-blade" gradientUnits="userSpaceOnUse" cx="110" cy="146" r="92"><stop offset="0" stop-color="#7d7696"/><stop offset="0.5" stop-color="#3a3350"/><stop offset="1" stop-color="#17121f"/></radialGradient>
+</defs>
+<!-- an engine's bell, its collar under the housing -->
+<g id="nozzle-1" data-hinge="117.44 222" data-left="9" data-right="-9" data-thrust="0 0 1.6" data-turbo="0 0 1.6" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M111.52 219 L123.36 219 L124.248 227.5 L110.632 227.5 Z" fill="url(#dark)" stroke-width="2"/>
+<path d="M110 226 L124.9 226 123.6 242 111.3 242 Z" fill="url(#bell)" stroke-width="2.4"/>
 </g>
-<g id="anchors"><line id="flame-main-1" x1="117.44" y1="242" x2="117.44" y2="273.67" stroke="#ff0000" stroke-width="14.78" /><line id="flame-main-2" x1="138.56" y1="242" x2="138.56" y2="273.67" stroke="#ff0000" stroke-width="14.78" /><line id="flame-main-3" x1="49.89" y1="210.33" x2="49.89" y2="235.67" stroke="#ff0000" stroke-width="12.67" /><line id="flame-main-4" x1="206.11" y1="210.33" x2="206.11" y2="235.67" stroke="#ff0000" stroke-width="12.67" /></g>
+<!-- an engine's bell, its collar under the housing -->
+<g id="nozzle-2" data-hinge="138.56 222" data-left="9" data-right="-9" data-thrust="0 0 1.6" data-turbo="0 0 1.6" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M132.64 219 L144.48 219 L145.368 227.5 L131.752 227.5 Z" fill="url(#dark)" stroke-width="2"/>
+<path d="M146 226 L131.1 226 132.4 242 144.7 242 Z" fill="url(#bell)" stroke-width="2.4"/>
+</g>
+<!-- the left strut between the claw and the eye, and the thruster's housing under the claw's point -->
+<g id="arm-1" data-on="wing-1" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M84.6 137.9 L63 121 69 113.3 90.6 130.2 Z" fill="url(#dark)" stroke-width="2"/>
+<path d="M41.44 192 L58.33 192 58.33 203 41.44 203 Z" fill="url(#dark)" stroke-width="2.4"/>
+<path d="M42.4 197.4 L57.4 197.4" fill="none" stroke="#0f0b17" stroke-width="1.5"/>
+<path d="M67.7 125.2 L56.8 116.7 63 108.9 73.9 117.4 Z" fill="url(#plate)" stroke-width="2"/>
+<path d="M69.2 120.1 L61.5 114" fill="none" stroke="#463d5e" stroke-width="1.5"/>
+<path d="M65.5 120 L62.3 117.5 65.1 114 68.2 116.5 Z" fill="url(#accent-fill)" stroke-width="1.1" stroke-linecap="butt"/>
+</g>
+<!-- the right strut between the claw and the eye, and the thruster's housing under the claw's point -->
+<g id="arm-2" data-on="wing-2" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M171.4 137.9 L193 121 187 113.3 165.4 130.2 Z" fill="url(#dark)" stroke-width="2"/>
+<path d="M214.56 192 L197.67 192 197.67 203 214.56 203 Z" fill="url(#dark)" stroke-width="2.4"/>
+<path d="M213.6 197.4 L198.6 197.4" fill="none" stroke="#0f0b17" stroke-width="1.5"/>
+<path d="M182.1 117.4 L193 108.9 199.2 116.7 188.3 125.2 Z" fill="url(#plate)" stroke-width="2"/>
+<path d="M186.8 120.1 L194.5 114" fill="none" stroke="#463d5e" stroke-width="1.5"/>
+<path d="M187.8 116.5 L190.9 114 193.7 117.5 190.5 120 Z" fill="url(#accent-fill)" stroke-width="1.1" stroke-linecap="butt"/>
+</g>
+<!-- an engine's bell, its collar under the housing -->
+<g id="nozzle-3" data-on="wing-1" data-hinge="49.89 198" data-left="9" data-right="-9" data-thrust="0 0 1.6" data-turbo="0 0 1.6" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M44.37 195 L55.41 195 L56.238 203.5 L43.542 203.5 Z" fill="url(#dark)" stroke-width="2"/>
+<path d="M43 202 L56.8 202 55 210.3 44.8 210.3 Z" fill="url(#bell)" stroke-width="2.2"/>
+<ellipse cx="49.89" cy="207.8" rx="4" ry="1.9" fill="url(#nozzle)" stroke="none"/>
+</g>
+<!-- an engine's bell, its collar under the housing -->
+<g id="nozzle-4" data-on="wing-2" data-hinge="206.11 198" data-left="9" data-right="-9" data-thrust="0 0 1.6" data-turbo="0 0 1.6" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M200.59 195 L211.63 195 L212.458 203.5 L199.762 203.5 Z" fill="url(#dark)" stroke-width="2"/>
+<path d="M213 202 L199.2 202 201 210.3 211.2 210.3 Z" fill="url(#bell)" stroke-width="2.2"/>
+<ellipse cx="206.11" cy="207.8" rx="4" ry="1.9" fill="url(#nozzle)" stroke="none"/>
+</g>
+<!-- the left lesser horn: spread for a fan, drawn in before a jump -->
+<g id="fin-1" data-hinge="114 43" data-fan="-15 0 -2" data-half="-8" data-blink="4 1 11" data-open="-10" data-eye="-5" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M108.6 44 L112.6 24.6 119 41 Z" fill="url(#dark)" stroke-width="2.4"/>
+<path d="M112.4 29.6 L110.6 40.6" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.35"/>
+<circle cx="112.6" cy="27" r="3.4" fill="url(#lamp-red)" stroke="none"/>
+</g>
+<!-- the right lesser horn: spread for a fan, drawn in before a jump -->
+<g id="fin-2" data-hinge="142 43" data-fan="15 0 -2" data-half="8" data-blink="-4 -1 11" data-open="10" data-eye="5" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M147.4 44 L143.4 24.6 137 41 Z" fill="url(#dark)" stroke-width="2.4"/>
+<circle cx="143.4" cy="27" r="3.4" fill="url(#lamp-red)" stroke="none"/>
+</g>
+<!-- the corona's spikes on the left claw: longer in the second half, drawn in before a jump -->
+<g id="fin-3" data-on="wing-1" data-hinge="60 120" data-half="0 -5 -2.6" data-blink="0 7 3.6" data-singularity="0 -2 -1" data-breath="0 -1 -0.5" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M30.8 155.1 L23.4 149.4 29.2 145.7 Z M29.2 123.2 L24 115.3 30.9 113.1 Z M38.9 90.2 L36.7 80.9 44.4 80.6 Z M62.5 59.6 L63.8 50.1 71.7 52.5 Z" fill="url(#lip)" stroke-width="2"/>
+</g>
+<!-- the corona's spikes on the right claw: longer in the second half, drawn in before a jump -->
+<g id="fin-4" data-on="wing-2" data-hinge="196 120" data-half="0 5 -2.6" data-blink="0 -7 3.6" data-singularity="0 2 -1" data-breath="0 1 -0.5" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M184.3 52.5 L192.2 50.1 193.5 59.6 Z M211.6 80.6 L219.3 80.9 217.1 90.2 Z M225.1 113.1 L232 115.3 226.8 123.2 Z M226.8 145.7 L232.6 149.4 225.2 155.1 Z" fill="url(#lip)" stroke-width="2"/>
+</g>
+<!-- the left half of the crescent, a claw on the hinge under the horn: shut round the eye before a jump, flung open while the dome is -->
+<g id="wing-1" data-hinge="128 60" data-eye="1.6" data-blink="-5" data-fan="2.2" data-singularity="-3.4" data-open="7" data-half="2.4" data-breath="0.7" data-left="1.6" data-right="-1.6" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M50.58 199.7 A101.33 101.33 0 0 1 128 33 L128 81.56 A84.44 84.44 0 0 0 50.58 199.7 Z" fill="url(#claw)"/>
+<path d="M39.1 182.96 A90.5 90.5 0 0 1 128 75.5 L128 81.56 A84.44 84.44 0 0 0 50.58 199.7 101.33 101.33 0 0 1 39.1 182.96 Z" fill="url(#lip)" stroke-width="2"/>
+<path d="M50.58 199.7 A101.33 101.33 0 0 1 128 33 L128 81.56 A84.44 84.44 0 0 0 50.58 199.7 Z" fill="url(#shadeV)" stroke="none"/>
+<path d="M34.45 116.15 A106 106 0 0 1 62.74 82.47" fill="none" stroke="#2d2542" stroke-width="1.6"/>
+<path d="M42.4 165.6 L38.4 165.5 38.5 160.3 42.5 160.4 Z M45.8 142 L42 140.8 43.6 135.8 47.4 137.1 Z M82.9 93.2 L80.9 89.7 85.5 87.1 87.5 90.6 Z" fill="#968cb1" stroke-width="1.3"/>
+<path d="M35.11 134.33 A92.89 92.89 0 0 1 98.44 46.3 L100.56 52.21 A86.56 86.56 0 0 0 41.44 134.33 Z" fill="#ffffff" fill-opacity="0.4" stroke="none"/>
+<path d="M41.9 134.7 L27.9 129.6" fill="none" stroke="#2d2542" stroke-width="1.6"/>
+<path d="M63.2 101.2 L53.6 91.6" fill="none" stroke="#2d2542" stroke-width="1.6"/>
+<path d="M96.7 79.9 L92 67.1" fill="none" stroke="#2d2542" stroke-width="1.6"/>
+<path d="M37.4 109.4 L31.9 106" fill="none" stroke="#2d2542" stroke-width="1.6"/>
+<path d="M69.8 76.4 L59.8 61" fill="none" stroke="#2d2542" stroke-width="1.6"/>
+<path d="M111.3 60.5 L107.5 36.3" fill="none" stroke="#2d2542" stroke-width="1.6"/>
+<g fill="#2d2542" stroke="none"><circle cx="33.286" cy="117.741" r="1.3"/><circle cx="38.727" cy="98.728" r="1.3"/><circle cx="54.741" cy="72.232" r="1.3"/><circle cx="70.351" cy="57.577" r="1.3"/><circle cx="97.429" cy="43.385" r="1.3"/><circle cx="119.106" cy="38.812" r="1.3"/><circle cx="50.323" cy="100.821" r="1.3"/><circle cx="62.821" cy="88.323" r="1.3"/><circle cx="85.147" cy="74.1" r="1.3"/><circle cx="101.756" cy="68.055" r="1.3"/></g>
+<path d="M41.9 116.1 L36.3 112.6 39.8 107 45.4 110.5 Z M66 72.9 L62.5 67.3 68.1 63.9 71.6 69.4 Z" fill="#0f0b17" stroke-width="1.6"/>
+<circle cx="60.44" cy="87.89" r="10.6" fill="url(#dark)" stroke-width="2.2"/>
+<path d="M36.6 141 L44.6 139.6 45.4 154.6 38 156.4 Z" fill="#15111f" stroke-width="1.6"/>
+<path d="M39 144.6 L43.4 143.8 M39.4 148.6 L43.8 147.8 M39.8 152.6 L44.2 151.8" fill="none" stroke="#7c7197" stroke-width="1.2"/>
+<circle cx="60.44" cy="87.89" r="7.39" fill="url(#accent-fill)"/>
+<path d="M56.4 84.6 L59.6 82.6 60.4 86.6 57.6 88 Z" fill="#ffffff" fill-opacity="0.7" stroke="none" stroke-linecap="butt"/>
+<circle cx="41" cy="147.6" r="3.4" fill="url(#lamp-red)" stroke="none"/>
+<path d="M71.43 80.53 A102.5 102.5 0 0 1 119.96 63.82 L119.41 56.84 A109.5 109.5 0 0 0 67.56 74.69 Z" fill="#0f0b17" stroke-width="2"/>
+<path d="M71.83 76.11 A106 106 0 0 1 116.92 60.58" fill="none" stroke="#7c7197" stroke-width="1.2" stroke-dasharray="1.4 6"/>
+</g>
+<!-- the right half of the crescent, a claw on the hinge under the horn: shut round the eye before a jump, flung open while the dome is -->
+<g id="wing-2" data-hinge="128 60" data-eye="-1.6" data-blink="5" data-fan="-2.2" data-singularity="3.4" data-open="-7" data-half="-2.4" data-breath="-0.7" data-right="-1.6" data-left="1.6" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M205.42 199.7 A101.33 101.33 0 0 0 128 33 L128 81.56 A84.44 84.44 0 0 1 205.42 199.7 Z" fill="url(#claw)"/>
+<path d="M216.9 182.96 A90.5 90.5 0 0 0 128 75.5 L128 81.56 A84.44 84.44 0 0 1 205.42 199.7 101.33 101.33 0 0 0 216.9 182.96 Z" fill="url(#lip)" stroke-width="2"/>
+<path d="M205.42 199.7 A101.33 101.33 0 0 0 128 33 L128 81.56 A84.44 84.44 0 0 1 205.42 199.7 Z" fill="url(#shadeV)" stroke="none"/>
+<path d="M221.55 116.15 A106 106 0 0 0 193.26 82.47" fill="none" stroke="#2d2542" stroke-width="1.6"/>
+<path d="M168.5 90.6 L170.5 87.1 175.1 89.7 173.1 93.2 Z M208.6 137.1 L212.4 135.8 214 140.8 210.2 142 Z M213.5 160.4 L217.5 160.3 217.6 165.5 213.6 165.6 Z" fill="#968cb1" stroke-width="1.3"/>
+<path d="M159.3 79.9 L164 67.1" fill="none" stroke="#2d2542" stroke-width="1.6"/>
+<path d="M192.8 101.2 L202.4 91.6" fill="none" stroke="#2d2542" stroke-width="1.6"/>
+<path d="M214.1 134.7 L228.1 129.6" fill="none" stroke="#2d2542" stroke-width="1.6"/>
+<path d="M144.7 60.5 L148.5 36.3" fill="none" stroke="#2d2542" stroke-width="1.6"/>
+<path d="M186.2 76.4 L196.2 61" fill="none" stroke="#2d2542" stroke-width="1.6"/>
+<path d="M218.6 109.4 L224.1 106" fill="none" stroke="#2d2542" stroke-width="1.6"/>
+<g fill="#2d2542" stroke="none"><circle cx="136.894" cy="38.812" r="1.3"/><circle cx="158.571" cy="43.385" r="1.3"/><circle cx="185.649" cy="57.577" r="1.3"/><circle cx="201.259" cy="72.232" r="1.3"/><circle cx="217.273" cy="98.728" r="1.3"/><circle cx="222.714" cy="117.741" r="1.3"/><circle cx="154.244" cy="68.055" r="1.3"/><circle cx="170.853" cy="74.1" r="1.3"/><circle cx="193.179" cy="88.323" r="1.3"/><circle cx="205.677" cy="100.821" r="1.3"/></g>
+<path d="M184.4 69.4 L187.9 63.9 193.5 67.3 190 72.9 Z M210.6 110.5 L216.2 107 219.7 112.6 214.1 116.1 Z" fill="#0f0b17" stroke-width="1.6"/>
+<circle cx="195.56" cy="87.89" r="10.6" fill="url(#dark)" stroke-width="2.2"/>
+<path d="M219.4 141 L211.4 139.6 210.6 154.6 218 156.4 Z" fill="#15111f" stroke-width="1.6"/>
+<path d="M217 144.6 L212.6 143.8 M216.6 148.6 L212.2 147.8 M216.2 152.6 L211.8 151.8" fill="none" stroke="#7c7197" stroke-width="1.2"/>
+<circle cx="195.56" cy="87.89" r="7.39" fill="url(#accent-fill)"/>
+<path d="M191.5 84.6 L194.7 82.6 195.5 86.6 192.7 88 Z" fill="#ffffff" fill-opacity="0.7" stroke="none" stroke-linecap="butt"/>
+<circle cx="215" cy="147.6" r="3.4" fill="url(#lamp-red)" stroke="none"/>
+<path d="M184.57 80.53 A102.5 102.5 0 0 0 136.04 63.82 L136.59 56.84 A109.5 109.5 0 0 1 188.44 74.69 Z" fill="#0f0b17" stroke-width="2"/>
+<path d="M184.17 76.11 A106 106 0 0 0 139.08 60.58" fill="none" stroke="#7c7197" stroke-width="1.2" stroke-dasharray="1.4 6"/>
+</g>
+<!-- the rails in the left slot, lit for a fan -->
+<g id="vent-1" data-on="wing-1" data-glow="fan" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" display="none">
+<path d="M71.83 76.11 A106 106 0 0 1 116.92 60.58" fill="none" stroke="#ff3d9a" stroke-opacity="0.45" stroke-width="7.2"/>
+<path d="M71.83 76.11 A106 106 0 0 1 116.92 60.58" fill="none" stroke="#fff0f8" stroke-width="2.4"/>
+</g>
+<!-- the rails in the right slot, lit for a fan -->
+<g id="vent-2" data-on="wing-2" data-glow="fan" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" display="none">
+<path d="M184.17 76.11 A106 106 0 0 0 139.08 60.58" fill="none" stroke="#ff3d9a" stroke-opacity="0.45" stroke-width="7.2"/>
+<path d="M184.17 76.11 A106 106 0 0 0 139.08 60.58" fill="none" stroke="#fff0f8" stroke-width="2.4"/>
+</g>
+<!-- the left claw's inner edge, lit in the second half -->
+<g id="vent-3" data-on="wing-1" data-glow="half" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" display="none">
+<path d="M44.88 193.01 A87.4 87.4 0 0 1 115.84 79.45" fill="none" stroke="#ff3d9a" stroke-opacity="0.45" stroke-width="4.56"/>
+<path d="M44.88 193.01 A87.4 87.4 0 0 1 115.84 79.45" fill="none" stroke="#ffd3ea" stroke-width="1.52"/>
+</g>
+<!-- the right claw's inner edge, lit in the second half -->
+<g id="vent-4" data-on="wing-2" data-glow="half" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" display="none">
+<path d="M211.12 193.01 A87.4 87.4 0 0 0 140.16 79.45" fill="none" stroke="#ff3d9a" stroke-opacity="0.45" stroke-width="4.56"/>
+<path d="M211.12 193.01 A87.4 87.4 0 0 0 140.16 79.45" fill="none" stroke="#ffd3ea" stroke-width="1.52"/>
+</g>
+<!-- the left shutter over the rails of its fan -->
+<g id="lid-1" data-on="wing-1" data-fan="0 -2.8 -8.2" data-half="0 -0.7 -2" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M70.87 83.19 A100.6 100.6 0 0 1 121.68 65.6 L121.01 54.82 A111.4 111.4 0 0 0 64.74 74.3 Z" fill="url(#plate)" stroke-width="2"/>
+<path d="M79.49 76.28 L75.68 69.24 M89.46 71.56 L86.44 64.15 M99.88 67.95 L97.68 60.26 M110.64 65.49 L109.28 57.61" fill="none" stroke="#463d5e" stroke-width="1.4"/>
+<path d="M68.31 74.08 A109.6 109.6 0 0 1 90.51 63.01" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.6"/>
+</g>
+<!-- the right shutter over the rails of its fan -->
+<g id="lid-2" data-on="wing-2" data-fan="0 2.8 -8.2" data-half="0 0.7 -2" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M185.13 83.19 A100.6 100.6 0 0 0 134.32 65.6 L134.99 54.82 A111.4 111.4 0 0 1 191.26 74.3 Z" fill="url(#plate)" stroke-width="2"/>
+<path d="M176.51 76.28 L180.32 69.24 M166.54 71.56 L169.56 64.15 M156.12 67.95 L158.32 60.26 M145.36 65.49 L146.72 57.61" fill="none" stroke="#463d5e" stroke-width="1.4"/>
+<path d="M187.69 74.08 A109.6 109.6 0 0 0 165.49 63.01" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.6"/>
+</g>
+<!-- what is behind the iris: the dark, and what turns in it -->
+<g id="panel-1" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="128" cy="166" r="54" fill="#07050d" stroke="none"/>
+</g>
+<!-- the light that turns behind the iris -->
+<g id="ring-3" data-hinge="128 166" data-spin="40" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M128 125 A41 41 0 0 1 167.41 154.7 M163.51 186.5 A41 41 0 0 1 118.08 205.78 M92.49 186.5 A41 41 0 0 1 98.51 137.52" fill="none" stroke="url(#accent-fill)" stroke-width="6"/>
+<path d="M148.5 130.49 A41 41 0 0 1 166.99 153.33 M148.5 201.51 A41 41 0 0 1 119.48 206.1 M87 166 A41 41 0 0 1 97.53 138.57" fill="none" stroke="#fff0f8" stroke-width="2"/>
+<path d="M164.77 135.15 A48 48 0 0 1 169.57 190 M136.34 213.27 A48 48 0 0 1 86.43 190 M82.89 149.58 A48 48 0 0 1 128 118" fill="none" stroke="url(#accent-fill)" stroke-width="3"/>
+</g>
+<!-- a blade of the iris: aside for the beam, wide open for the singularity -->
+<g id="blade-1" data-hinge="181.97 167.88" data-eye="15" data-eye-beat="2" data-singularity="22" data-open="23" data-half="6" data-breath="2" data-blink="-3" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M128 136 L136.27 137.16 L143.9 140.56 L150.29 145.93 L154.96 152.85 L180.97 164.15 178.41 149.62 171.94 136.36 162.07 125.4 149.56 117.58 Z" fill="url(#eye-blade)" stroke-width="2"/>
+<path d="M130.2 134.58 L151.15 120.56" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.3"/>
+<circle cx="174.95" cy="156.02" r="1.6" fill="#0b0812" stroke="none"/>
+</g>
+<!-- a blade of the iris: aside for the beam, wide open for the singularity -->
+<g id="blade-2" data-hinge="153.35 213.68" data-eye="15" data-eye-beat="2" data-singularity="22" data-open="23" data-half="6" data-breath="2" data-blink="-3" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M153.98 151 L157.11 158.74 L157.98 167.05 L156.53 175.27 L152.87 182.78 L156.09 210.95 167.39 201.46 175.64 189.23 180.19 175.2 180.71 160.46 Z" fill="url(#eye-blade)" stroke-width="2"/>
+<path d="M156.31 152.19 L178.93 163.33" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.3"/>
+<circle cx="160.12" cy="201.67" r="1.6" fill="#0b0812" stroke="none"/>
+</g>
+<!-- a blade of the iris: aside for the beam, wide open for the singularity -->
+<g id="blade-3" data-hinge="99.38 211.79" data-eye="15" data-eye-beat="2" data-singularity="22" data-open="23" data-half="6" data-breath="2" data-blink="-3" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M153.98 181 L148.84 187.58 L142.08 192.49 L134.24 195.34 L125.91 195.93 L103.12 212.8 116.98 217.84 131.7 218.87 146.13 215.8 159.15 208.88 Z" fill="url(#eye-blade)" stroke-width="2"/>
+<path d="M154.11 183.61 L155.78 208.77" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.3"/>
+<circle cx="113.17" cy="211.65" r="1.6" fill="#0b0812" stroke="none"/>
+</g>
+<!-- a blade of the iris: aside for the beam, wide open for the singularity -->
+<g id="blade-4" data-hinge="74.03 164.12" data-eye="15" data-eye-beat="2" data-singularity="22" data-open="23" data-half="6" data-breath="2" data-blink="-3" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M128 196 L119.73 194.84 L112.1 191.44 L105.71 186.07 L101.04 179.15 L75.03 167.85 77.59 182.38 84.06 195.64 93.93 206.6 106.44 214.42 Z" fill="url(#eye-blade)" stroke-width="2"/>
+<path d="M125.8 197.42 L104.85 211.44" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.3"/>
+<circle cx="81.05" cy="175.98" r="1.6" fill="#0b0812" stroke="none"/>
+</g>
+<!-- a blade of the iris: aside for the beam, wide open for the singularity -->
+<g id="blade-5" data-hinge="102.65 118.32" data-eye="15" data-eye-beat="2" data-singularity="22" data-open="23" data-half="6" data-breath="2" data-blink="-3" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M102.02 181 L98.89 173.26 L98.02 164.95 L99.47 156.73 L103.13 149.22 L99.91 121.05 88.61 130.54 80.36 142.77 75.81 156.8 75.29 171.54 Z" fill="url(#eye-blade)" stroke-width="2"/>
+<path d="M99.69 179.81 L77.07 168.67" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.3"/>
+<circle cx="95.88" cy="130.33" r="1.6" fill="#0b0812" stroke="none"/>
+</g>
+<!-- a blade of the iris: aside for the beam, wide open for the singularity -->
+<g id="blade-6" data-hinge="156.62 120.21" data-eye="15" data-eye-beat="2" data-singularity="22" data-open="23" data-half="6" data-breath="2" data-blink="-3" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M102.02 151 L107.16 144.42 L113.92 139.51 L121.76 136.66 L130.09 136.07 L152.88 119.2 139.02 114.16 124.3 113.13 109.87 116.2 96.85 123.12 Z" fill="url(#eye-blade)" stroke-width="2"/>
+<path d="M101.89 148.39 L100.22 123.23" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.3"/>
+<circle cx="142.83" cy="120.35" r="1.6" fill="#0b0812" stroke="none"/>
+</g>
+<g id="hull" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M114.6 46 L141.4 46 137.4 82 118.6 82 Z" fill="url(#plate)" stroke-width="2.2"/>
+<circle cx="128" cy="61.4" r="6.4" fill="url(#dark)" stroke-width="2"/>
+<circle cx="128" cy="61.4" r="2.6" fill="#968cb1" stroke-width="1"/>
+<path d="M121 74.4 L135 74.4" fill="none" stroke="#463d5e" stroke-width="1.5"/>
+<!-- the horn and the two lesser horns beside it -->
+<path d="M117.44 43.56 L128 14 138.56 43.56 Z" fill="url(#dark)"/>
+<path d="M124.4 29 L120.6 41.6" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.35"/>
+<!-- the struts that hold the eye in the crescent, a rod down each; the corona's spikes round the crescent's back -->
+<path d="M123 93.4 L123 79.6 133 79.6 133 93.4 Z" fill="url(#plate)" stroke-width="2"/>
+<path d="M128 91.4 L128 81.6" fill="none" stroke="#463d5e" stroke-width="1.5"/>
+<!-- its plates: the seams between them, their bolts, the horn's collar -->
+<path d="M113.6 40.6 L142.4 40.6 144.6 52 111.4 52 Z" fill="url(#dark)" stroke-width="2.2"/>
+<path d="M117 46.4 L139 46.4" fill="none" stroke="#0f0b17" stroke-width="1.6"/>
+<g fill="#968cb1" stroke="none">
+<circle cx="115.4" cy="43.6" r="1"/><circle cx="140.6" cy="43.6" r="1"/>
+</g>
+<!-- the eye: its dark disc, the blades of its iris -->
+<path d="M64.67 166 A63.33 63.33 0 1 0 191.33 166 63.33 63.33 0 1 0 64.67 166 Z M77.4 166 A50.6 50.6 0 1 0 178.6 166 50.6 50.6 0 1 0 77.4 166 Z" fill="url(#eye)" fill-rule="evenodd" stroke-width="2.4"/>
+<circle cx="128" cy="166" r="59.6" fill="none" stroke="#4a4064" stroke-width="1.6"/>
+<g fill="#0b0812" stroke="none">
+<circle cx="143.27" cy="112.746" r="1.1"/><circle cx="171.656" cy="131.892" r="1.1"/><circle cx="183.366" cy="164.067" r="1.1"/><circle cx="173.929" cy="196.979" r="1.1"/><circle cx="146.948" cy="218.059" r="1.1"/><circle cx="112.73" cy="219.254" r="1.1"/><circle cx="84.344" cy="200.108" r="1.1"/><circle cx="72.634" cy="167.933" r="1.1"/><circle cx="82.071" cy="135.021" r="1.1"/><circle cx="109.052" cy="113.941" r="1.1"/>
+</g>
+<!-- the dome's shadow on the iris, the dome on its bolted collar -->
+<circle cx="128" cy="166" r="31.4" fill="url(#dark)" stroke-width="2.2"/>
+<g fill="#0b0812" stroke="none">
+<circle cx="136.776" cy="138.99" r="1.1"/><circle cx="153.305" cy="153.107" r="1.1"/><circle cx="155.01" cy="174.776" r="1.1"/><circle cx="140.893" cy="191.305" r="1.1"/><circle cx="119.224" cy="193.01" r="1.1"/><circle cx="102.695" cy="178.893" r="1.1"/><circle cx="100.99" cy="157.224" r="1.1"/><circle cx="115.107" cy="140.695" r="1.1"/>
+</g>
+<circle cx="128" cy="166" r="24.4" fill="#07050d" stroke-width="2"/>
+<circle cx="128" cy="166" r="21.6" fill="url(#accent-fill)" stroke="none"/>
+<circle cx="128" cy="166" r="14" fill="#ffe3f1" stroke="none"/>
+</g>
+<g id="accent" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round">
+<!-- the lit ring round the eye, the horn's tip, the two lesser eyes -->
+<path d="M54.11 166 A73.89 73.89 0 1 0 201.89 166 73.89 73.89 0 1 0 54.11 166 Z M64.67 166 A63.33 63.33 0 1 0 191.33 166 63.33 63.33 0 1 0 64.67 166 Z" fill="url(#accent-fill)" fill-rule="evenodd" stroke-width="2.8"/>
+<path d="M121.67 30.89 L128 14 134.33 30.89 Z" fill="url(#accent-fill)"/>
+<!-- the light on the ring and in the lesser eyes, the marks round the ring -->
+<path d="M61.4 152 A68.6 68.6 0 0 1 104 101.4" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-opacity="0.55"/>
+<!-- the pupil's light, a mark on each strut -->
+<path d="M125.8 88.4 L125.8 84.4 130.2 84.4 130.2 88.4 Z" fill="url(#accent-fill)" stroke-width="1.1"/>
+</g>
+<g id="lamps">
+
+</g>
+<!-- the marks round the lit ring: they go round it slowly -->
+<g id="ring-2" data-hinge="128 166" data-spin="2.5" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M160.7 109.4 L163.9 103.8 M193.4 166 L199.8 166 M160.7 222.6 L163.9 228.2 M95.3 222.6 L92.1 228.2 M62.6 166 L56.2 166 M95.3 109.4 L92.1 103.8 M128 97 L128 94 M187.8 131.5 L190.4 130 M187.8 200.5 L190.4 202 M128 235 L128 238 M68.2 200.5 L65.6 202 M68.2 131.5 L65.6 130" fill="none" stroke-width="1.8" stroke-linecap="butt"/>
+</g>
+<!-- the ring round the eye, lit as its beam gathers -->
+<g id="vent-5" data-glow="eye" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" display="none">
+<circle cx="128" cy="166" r="68.6" fill="none" stroke="#ffffff" stroke-opacity="0.75" stroke-width="5"/>
+</g>
+<!-- the light in the dome as it gathers -->
+<g id="vent-6" data-glow="singularity" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" display="none">
+<circle cx="128" cy="166" r="22" fill="#ffffff" fill-opacity="0.8" stroke="none"/>
+</g>
+<!-- the core, laid bare -->
+<g id="vent-7" data-glow="open" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" display="none">
+<circle cx="128" cy="166" r="21" fill="#ffffff" stroke="none"/>
+</g>
+<!-- the left half of the dome: apart while it holds the singularity -->
+<g id="door-1" data-open="0 -15 0" data-singularity="0 -4.6 0" data-half="0 -1.6 0" data-eye="0 -1 0" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M128 140.67 A25.33 25.33 0 0 0 128 191.33 Z" fill="url(#dome-half)" stroke-width="2.6"/>
+<path d="M124.4 144.6 A21.8 21.8 0 0 0 124.4 187.4" fill="none" stroke="#130f1c" stroke-width="1.3"/>
+</g>
+<!-- the right half of the dome: apart while it holds the singularity -->
+<g id="door-2" data-open="0 15 0" data-singularity="0 4.6 0" data-half="0 1.6 0" data-eye="0 1 0" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M128 140.67 A25.33 25.33 0 0 1 128 191.33 Z" fill="url(#dome-half)" stroke-width="2.6"/>
+<path d="M131.6 144.6 A21.8 21.8 0 0 1 131.6 187.4" fill="none" stroke="#130f1c" stroke-width="1.3"/>
+</g>
+<!-- the pupil: it looks along the beam, and at you while there is none -->
+<g id="head-1" data-hinge="128 166" data-wheel="1" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="128" cy="155" r="9.6" fill="#130f1c" stroke-width="1.8"/>
+<path d="M121.8 151.6 Q124 147.6 128 147.4" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-opacity="0.7"/>
+<circle cx="128" cy="154.6" r="4" fill="url(#accent-fill)" stroke-width="1.2"/>
+</g>
+<!-- and its light as the beam gathers -->
+<g id="vent-8" data-on="head-1" data-glow="eye" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" display="none">
+<circle cx="128" cy="154.6" r="7.4" fill="#ff5baf" fill-opacity="0.7" stroke="none"/>
+<circle cx="128" cy="154.6" r="4.4" fill="#ffffff" stroke="none"/>
+</g>
+<!-- the pupil of the left lesser eye -->
+<g id="head-3" data-on="wing-1" data-hinge="60.44 87.89" data-wheel="1" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="60.44" cy="84.8" r="3.2" fill="#130f1c" stroke="none"/>
+</g>
+<!-- the pupil of the right lesser eye -->
+<g id="head-4" data-on="wing-2" data-hinge="195.56 87.89" data-wheel="1" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="195.56" cy="84.8" r="3.2" fill="#130f1c" stroke="none"/>
+</g>
+<!-- the lens its beam leaves: it rides round with it, and after you while there is none -->
+<g id="ring-1" data-hinge="128 128" data-wheel="1" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M116.6 97.4 L118.4 86.2 137.6 86.2 139.4 97.4 Q128 93.6 116.6 97.4 Z" fill="url(#dark)" stroke-width="2.2"/>
+<circle cx="128" cy="88.4" r="8.2" fill="url(#plate)" stroke-width="2.2"/>
+<circle cx="128" cy="88.4" r="5" fill="url(#accent-fill)" stroke-width="1.6"/>
+<path d="M124.8 87.6 Q125.6 84.8 128.2 84.6" fill="none" stroke="#ffffff" stroke-width="1.4"/>
+</g>
+<!-- the lens, lit as the beam gathers -->
+<g id="vent-9" data-on="ring-1" data-glow="eye" stroke="#10151c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" display="none">
+<circle cx="128" cy="88.4" r="6.4" fill="#ffffff" fill-opacity="0.95" stroke="none"/>
+</g>
+<g id="anchors"><line id="flame-main-1" data-on="nozzle-1" x1="117.44" y1="242" x2="117.44" y2="273.67" stroke="#ff0000" stroke-width="14.78" /><line id="flame-main-2" data-on="nozzle-2" x1="138.56" y1="242" x2="138.56" y2="273.67" stroke="#ff0000" stroke-width="14.78" /><line id="flame-main-3" data-on="nozzle-3" x1="49.89" y1="210.33" x2="49.89" y2="235.67" stroke="#ff0000" stroke-width="12.67" /><line id="flame-main-4" data-on="nozzle-4" x1="206.11" y1="210.33" x2="206.11" y2="235.67" stroke="#ff0000" stroke-width="12.67" /></g>
 </svg>

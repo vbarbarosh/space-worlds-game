@@ -100,6 +100,7 @@ const boss_designs = [
         hint: 'SPOKES SWEEP A QUARTER TURN · HIT THE HUB WHEN IT OVERHEATS',
         move: {kind: 'hold', range: 520, spin: 0.7},
         gun: {every: 2.2, weapon: 'ion', speed: 210},
+        gun_box: 0.72,
         gap: 1.1,
         cycles: [
             ['volley', 'spokes', 'blink', 'volley', 'spokes'],
@@ -125,14 +126,14 @@ const boss_designs = [
         gap: 1,
         cycles: [
             ['lances', 'well', 'lances', 'broadside'],
-            ['lances_more', 'wells', 'broadside_twice', 'lances_more', 'broadside'],
+            ['lances_more', 'well_more', 'broadside_twice', 'lances_more', 'broadside'],
         ],
         phase2: {title: 'THE PLANET PULLS', line: 'TWO WELLS AND A DOUBLE BROADSIDE · STAY BETWEEN THE LANES'},
         attacks: {
             lances: {kind: 'lances', mode: 'track', emitters: [[0.7, 0], [0, -0.7], [0, 0.7]], track: 0.9, lock: 0.35, stagger: 0.35, weapon: 'rail'},
             lances_more: {kind: 'lances', mode: 'track', emitters: [[0.7, 0], [0.2, -0.8], [0.2, 0.8], [-0.4, -0.9], [-0.4, 0.9]], track: 0.8, lock: 0.35, stagger: 0.28, weapon: 'rail'},
             well: {kind: 'well', count: 1, tell: 1.2, life: 4, reach: 330, pull: 115, core: 60, damage: 14},
-            wells: {kind: 'well', count: 2, tell: 1.2, life: 4, reach: 300, pull: 110, core: 60, damage: 14},
+            well_more: {kind: 'well', count: 2, tell: 1.2, life: 4, reach: 300, pull: 110, core: 60, damage: 14},
             broadside: {kind: 'lances', mode: 'lanes', count: 6, spacing: 100, tell: 1.4, weapon: 'rail', stall: 2},
             broadside_twice: {kind: 'lances', mode: 'lanes', count: 6, spacing: 100, tell: 1.4, weapon: 'rail', volleys: 2, stall: 2},
         },
@@ -254,12 +255,17 @@ function boss_state_new(enemy)
         mv: {vx: 0, vy: 0, dir: (Math.random() < 0.5) ? -1 : 1, orbit: Math.atan2(enemy.y - player.y, enemy.x - player.x), t: 0, lunge: 0, lunge_angle: 0, lunge_tell: 0, lunge_set: false},
         counts: {},
         duel: null,
+        // what its hull shows of all this (js/boss_look.js)
+        look: null,
     };
     boss_states.set(enemy, out);
     if (flagship && arcade.active) {
         // the arcade's flagship fights its duel (boss_duels.js), and says how it is won
         out.duel = boss_duel_new(enemy, out);
         show_toast(design.name, out.duel ? out.duel.def.line : design.hint, 4.5, 'danger');
+    }
+    if (flagship) {
+        out.look = boss_look_new(enemy, out.design);
     }
     return out;
 }
@@ -289,6 +295,7 @@ function boss_update(v, dt, move, d)
         boss_duel_after(v, s, dt);
     }
     s.face = v.angle;
+    boss_look_update(v, s, dt);
     return 0;
 }
 
@@ -415,6 +422,7 @@ function boss_gun(v, s, dt)
         v.weapon = gun.weapon;
         const angle = raider_aim(v, player, gun.speed);
         v.weapon = keep;
+        v.barrel = boss_gun_fire(s, gun, angle, 1);
         boss_shot(v, angle, gun.weapon, gun.speed, false, null);
     }
 }
@@ -439,12 +447,14 @@ function boss_shot(v, angle, weapon, speed, pattern, from)
         v.x = from.x;
         v.y = from.y;
         v.r = 4;
+        v.barrel = from.barrel || 0;
     }
     enemy_fire(v, angle, speed + ((pattern && (weapon !== 'rail') && (weapon !== 'ion')) ? threat_wave()*2 : 0), pattern);
     v.weapon = keep_weapon;
     v.x = keep_x;
     v.y = keep_y;
     v.r = keep_r;
+    v.barrel = 0;
 }
 
 // A hit from an attack that is not a shot (a beam, a burst, a wave, a well), grown as a raider's hit is
@@ -603,6 +613,7 @@ const boss_attack_kinds = {
                 for (const e of p.emitters) {
                     const from = boss_point(v, e[0], e[1], p.spin ? s.spin : 0);
                     const a = Math.atan2(player.y - from.y, player.x - from.x);
+                    from.barrel = boss_gun_fire(s, e, a, p.count);
                     for (let i = 0; i < p.count; ++i) {
                         const off = (p.count === 1) ? 0 : (i/(p.count - 1) - 0.5)*p.spread*2;
                         boss_shot(v, a + off, p.weapon, p.speed, true, from);
@@ -1013,6 +1024,9 @@ const boss_attack_kinds = {
                 }
                 if (k.t >= aim.at) {
                     aim.fired = true;
+                    if (aim.from) {
+                        from.barrel = boss_gun_fire(s, aim.from, aim.angle, 1);
+                    }
                     boss_shot(v, aim.angle, p.weapon, 210, false, aim.from ? from : null);
                 }
             }
@@ -1239,9 +1253,10 @@ const boss_attack_kinds = {
         },
         draw: function (v, s, k) {
             const f = Math.min(1, k.t/k.p.tell);
+            // where they sit on the rim of its drawing
             for (let i = 0; i < k.p.count; ++i) {
-                const a = s.spin + (i*Math.PI)/2;
-                boss_glow(v.x + Math.cos(a)*v.r*0.8, v.y + Math.sin(a)*v.r*0.8, 6 + f*12, '#8d9cff', 0.4 + f*0.5);
+                const a = v.angle + Math.PI/4 + (i*Math.PI)/2;
+                boss_glow(v.x + Math.cos(a)*v.r*(1.15 + f*0.3), v.y + Math.sin(a)*v.r*(1.15 + f*0.3), 6 + f*12, '#8d9cff', 0.4 + f*0.5);
             }
         },
     },
@@ -1500,7 +1515,7 @@ function boss_render()
         for (const e of s.effects) {
             boss_effect_draw(e);
         }
-        if (s.attack && in_view(v, 1500)) {
+        if (s.attack && !boss_beam_over(v, s) && in_view(v, 1500)) {
             boss_attack_kinds[s.attack.p.kind].draw(v, s, s.attack);
         }
         ctx.globalAlpha = 1;

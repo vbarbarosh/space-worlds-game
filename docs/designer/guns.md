@@ -85,6 +85,29 @@ and the shot is seen from, and `gun-N` for a barrel that kicks. They are
 three have no barrel apart, and a guard and a drone are thrown back whole.
 `sprite_mark_at` in `src/js/sprites.js` says where a mark is in the world.
 
+## On a flagship
+
+A flagship carries the guns of its attacks, the same drawings in its colour:
+one at each point that a fan or a sight that tracks you starts from
+(`emitters` in `boss_designs`, ahead and to the right in radii of its hull), of
+the weapon it fires, and one in the middle for the shots it aims at you
+between attacks (`gun`). They turn to you, or along the sight about to fire;
+their lights fill as the attack winds up; the barrel that fired kicks, and the
+shot is seen from its end on. Where it starts and what it hits stay as the
+design says. A gun that only one half of the fight uses comes and goes with
+it.
+
+A gun is as wide as its hull's radius (`boss_gun_box` in
+`src/js/boss_look.js`), unless the design has a `gun_box`. It stands on the
+point itself, on whatever part is drawn there. One on an arm that swings out
+needs a circle `turret-N` in `anchors`, with the arm it goes with in
+`data-on`, where the gun is while the arm is in: as the attack comes the arm
+has to bring it to the point, within a twentieth of a radius (3 units), and
+then the gun is drawn on the arm all the way.
+
+What has no gun leaves the rim of the hull, as before: a spiral, a ring, a row
+of lanes. Missiles leave their hatches, which are lids of the drawing.
+
 ## The numbers
 
 `turret_moves` in `src/js/turrets.js` has a line a gun: `kick` (units of the
@@ -113,7 +136,7 @@ still.
 - `src/js/render_cache.js`: `render_own_fire`, your shots over your hull;
   `render_raider_fire`, the raiders' over theirs.
 - `src/js/raider_guns.js`: a raider's gun, where it points, where its shots
-  leave.
+  leave. `src/js/boss_look.js`: a flagship's.
 - `bin/play-check guns-move raider-guns world-guns` fires each gun, every
   raider's and the other shooters', and checks all of the above.
   To look: `build/dev.html?world=haven&screen=arcade&ship=gunship&weapon=rail`.

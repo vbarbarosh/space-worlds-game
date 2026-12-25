@@ -420,7 +420,7 @@ ships. "Modes" is arcade, campaign or both.
   on their end: Dustfall's crawlers, haulers and harvester; Haven's gun
   wagons, whose two barrels take turns; Obsidian's guards, thrown back a
   little by their rifles. Verdant's hives have no barrel and spit from their
-  rim; a flagship's shots leave the rim of its hull.
+  rim.
 - When the hull breaks, the gun is thrown off its mount whole, burnt, turning
   over as it goes, and fades with the hull's pieces; so are your guns when
   your ship blows up (Effects on). Where: `src/js/hull_break.js`.
@@ -464,8 +464,16 @@ ships. "Modes" is arcade, campaign or both.
 - Tougher raiders to hunt: elites lead arcade squadrons and are the targets of
   elite stages; a flagship ends each arcade world and each boss stage.
 - Solid, damageable; a flagship's bar is at the top of the screen. Both modes.
+- A flagship's hull shows what is coming: its parts move as an attack winds up
+  (legs draw in, teeth saw, arms swing guns out, a dome opens), and its guns
+  turn to you, fill their lights and kick at each shot, which is seen from
+  their barrels on. Its rings, spirals and rows of lanes leave the rim. What
+  each of the eight does: [designer/hulls.md](designer/hulls.md#the-flagships).
+- Shot down, it stays whole through a chain of blasts, and the last one breaks
+  it and throws its guns off (Effects on).
 - Where: `src/js/arcade.js`; `spawn_operation_enemy` in
-  `src/js/operations.js`.
+  `src/js/operations.js`; the fights in `src/js/bosses.js`, their looks in
+  `src/js/boss_look.js`.
 
 ### The Leviathan
 
