@@ -1187,7 +1187,7 @@ function arcade_depot_fill()
     // the next world, or on a retry this one
     const shown = (next === null) ? here : next;
     document.getElementById('cleared_next_eyebrow').textContent = (next === null) ? 'This world' : 'Next world';
-    document.getElementById('cleared_planet').src = menu_sprite_url(menu_planet_text(shown));
+    document.getElementById('cleared_planet').src = planet_small_url(shown);
     const name = document.getElementById('cleared_next_name');
     name.textContent = worlds[shown].name;
     name.style.color = `var(--w-${world_slug(shown)})`;

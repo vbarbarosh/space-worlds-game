@@ -2254,19 +2254,114 @@ const cases = [
             if (!(past.x > 0) || !(past.x < 200) || !(past.y > 0) || !(past.y < 200)) {
                 out.push(`1000 m of flight move the sky by ${past.x.toFixed(0)} across and ${past.y.toFixed(0)} down, expected it slower than anything in the world`);
             }
-            // held from its first frames on: the sky is painted to its end, then nothing is drawn any more
+            // held from its first frames on: the sky is painted to its end
             await open('dev', 'world=verdant&screen=pause');
             await page.waitForFunction(v => window.__t(v), whole, {timeout: 15000}).catch(() => out.push('in a pause the sky stays half painted'));
-            const frames = await t(`(${page_frames_drawn})(600)`);
-            if (frames > 2) {
-                out.push(`in a pause, its sky painted, ${frames} frames are still drawn in 0.6 seconds`);
-            }
             await open('index');
             for (const world of [0, 5]) {
                 await t(`menu_art_sync(${world}, 'scout')`);
                 await page.waitForFunction(v => window.__t(v), `${whole} && (sky_tile.id === ${world})`, {timeout: 15000})
                     .catch(async () => out.push(`the menu, with world ${world} to go on in, stands before ${await t('sky_tile ? `${worlds[sky_tile.id].name}\'s sky, painted to row ${sky_tile.row}` : \'no sky\'')}`));
             }
+            return out;
+        },
+    },
+    {
+        name: 'planets',
+        about: 'each world\'s painted planet and its outer moon: a solid ball, its air and its ring not cut by the picture\'s edge, its ground no plain disc, darker than what flies before it, no other world\'s; they are painted to their end soon after the world begins, in a pause too, where the drawing then rests; the menu shows the planet of the world you would go on in, large, and each small one is its own world\'s; all of them come back when the browser loses its pictures',
+        page: 'dev',
+        query: 'world=nova-forge&screen=pause',
+        run: async function ({page, t, open}) {
+            const out = [];
+            const whole = 'sky_tile_whole() && [planet_kept.planet, planet_kept.moon].every(v => v && (v.id === campaign.world) && (v.go === planet_goes.length))';
+            // held from its first frames on: painted to the end, then nothing is drawn any more
+            await page.waitForFunction(v => window.__t(v), whole, {timeout: 20000}).catch(() => out.push('in a pause the planet or its moon stays half painted'));
+            const frames = await t(`(${page_frames_drawn})(600)`);
+            if (frames > 2) {
+                out.push(`in a pause, its sky and planets painted, ${frames} frames are still drawn in 0.6 seconds`);
+            }
+            const coarse = await t(`(${page_planet_squares_slowly})()`);
+            if (coarse) {
+                out.push(`in a pause, on a slow machine, ${coarse} squares of the planet stay as they were when a finer picture is there`);
+            }
+            await t('pictures_lose()');
+            await page.waitForFunction(v => window.__t(v), `!pictures_lost && ${whole}`, {timeout: 20000}).catch(() => out.push('the pictures lost in a pause, the planet and its moon are not painted again'));
+            for (const v of (await t(`(${page_planet_squares})()`)).filter(vv => !vv.lit || (vv.off > 2))) {
+                out.push(`at zoom ${v.zoom} ${v.lit ? `the planet, kept in squares, is ${v.off} of 255 off its picture drawn whole, at ${v.at}` : 'there is no planet'}`);
+            }
+            for (const v of await t(`(${page_planets})()`)) {
+                const name = `${v.name}'s ${v.kind}`;
+                if (v.thin < 255) {
+                    out.push(`${name} is seen through: ${v.thin} of 255 at its thinnest`);
+                }
+                if (v.cut > 2) {
+                    out.push(`${name} is cut off by its picture's edge: ${v.cut} of 255 is left there`);
+                }
+                if (!(v.detail > 0.5)) {
+                    out.push(`${name} is a plain disc: its light changes by ${v.detail.toFixed(2)} of 255 from a pixel to the next`);
+                }
+                if (!(v.mean > 8)) {
+                    out.push(`${name} is black, ${v.mean.toFixed(1)} of 255 all over`);
+                }
+                if (!(v.bright < 170)) {
+                    out.push(`${name}: its brightest hundredth is ${v.bright.toFixed(0)} of 255, expected under 170: ships and shots are lost before it`);
+                }
+                if (!(v.nearest.off > 6)) {
+                    out.push(`${name} is all but ${v.nearest.name}'s, ${v.nearest.off.toFixed(1)} of 255 apart`);
+                }
+            }
+            await open('index');
+            for (const world of [0, 6]) {
+                await t(`menu_art_sync(${world}, 'scout')`);
+                const ready = `(planet_kept.planet?.id === ${world}) && (planet_kept.planet.go === planet_goes.length) && planet_small.every(v => v.url)`;
+                await page.waitForFunction(v => window.__t(v), ready, {timeout: 20000}).catch(() => out.push(`the menu, with world ${world} to go on in, does not paint its planets to their end`));
+                out.push(...(await t(`(${page_menu_planets})()`)).map(v => `the menu, with world ${world} to go on in: ${v}`));
+            }
+            await t('pictures_lose(); (planet_kept.planet.lost = true)');
+            await page.waitForFunction(v => window.__t(v), '!pictures_lost && planet_kept.planet && !planet_kept.planet.lost && (planet_kept.planet.go === planet_goes.length)', {timeout: 20000}).catch(() => out.push('the pictures lost in the menu, its planet is not painted again'));
+            out.push(...(await t(`(${page_menu_planets})()`)).map(v => `the menu, its pictures lost: ${v}`));
+            return out;
+        },
+    },
+    {
+        name: 'paint-worker',
+        about: 'the skies and the planets are painted in a worker beside the game: each picture is the page\'s own to the last level of light, and no frame paints a part of one; when the worker breaks down, or the browser has none to give, the page paints them itself, in a pause and in the menu too',
+        page: 'dev',
+        query: 'world=haven&screen=pause',
+        run: async function ({page, t, open}) {
+            const out = [];
+            const whole = '!pictures_lost && !!sky_tile_whole() && [planet_kept.planet, planet_kept.moon].every(v => v && (v.go === planet_goes.length))';
+            await page.waitForFunction(v => window.__t(v), whole, {timeout: 20000}).catch(() => out.push('the sky, the planet or its moon stays half painted'));
+            await t(`(${page_paint_count})()`);
+            await t('pictures_lose()');
+            await page.waitForFunction(v => window.__t(v), whole, {timeout: 20000}).catch(() => out.push('the pictures lost, they are not painted again'));
+            const slices = await t('window.__slices');
+            if (slices) {
+                out.push(`${slices} times a frame painted a part of a picture`);
+            }
+            for (const v of await t(`(${page_paint_jobs})()`)) {
+                out.push(v);
+            }
+            // broken down with a picture on its way and nothing drawn any more
+            await t('paint_worker && (paint_worker.onmessage = () => 0)');
+            await t('pictures_lose()');
+            await page.waitForFunction(v => window.__t(v), 'sky_tile && sky_tile.job', {timeout: 5000}).catch(() => out.push('no sky is asked of the worker'));
+            await page.waitForTimeout(500);
+            await t('paint_worker_lose()');
+            // (an answer that was on its way comes to nobody)
+            await t('paint_worker_answer({data: {number: paint_job_last, w: 1, h: 1, pixels: new ArrayBuffer(4)}})');
+            await page.waitForFunction(v => window.__t(v), whole, {timeout: 30000}).catch(() => out.push('the worker broken down in a pause, the page does not paint by itself to the end'));
+            const frames = await t(`(${page_frames_drawn})(600)`);
+            if (frames > 2) {
+                out.push(`the page painted it all by itself, and ${frames} frames are still drawn in 0.6 seconds`);
+            }
+            await page.addInitScript(() => delete window.Worker);
+            await open('dev', 'world=eclipse&screen=flight');
+            await page.waitForFunction(v => window.__t(v), whole, {timeout: 30000}).catch(() => out.push('in a browser that gives no worker the sky, the planet or its moon stays half painted'));
+            await open('index');
+            const menu = '!!sky_tile_whole() && planet_kept.planet && (planet_kept.planet.go === planet_goes.length) && planet_small.every(v => v.url)';
+            await page.waitForFunction(v => window.__t(v), menu, {timeout: 30000}).catch(() => out.push('in a browser that gives no worker the menu does not paint its planets to their end'));
+            out.push(...(await t(`(${page_menu_planets})()`)).map(v => `the menu, painted by the page: ${v}`));
             return out;
         },
     },
@@ -7154,7 +7249,278 @@ function page_skies()
     };
 }
 
-// skies: how many frames are drawn in the next `ms`
+// planets: each world's planet and its outer moon as they stand in the world: the light of the ball, 0 to 255, on
+// average and at its brightest hundredth, how much it changes from a pixel to the next (`detail`); how thick the ball
+// is at its thinnest, and how much is left at the picture's edge, where it should be clear (`cut`), 0 to 255 each; the
+// world whose planet, or moon, is the nearest to it
+function page_planets()
+{
+    const thumb_side = 24;
+
+    function whole(kind, id) {
+        planet_kept[kind] = null;
+        const planet = planet_of(kind, id);
+        while (planet.go < planet_goes.length) {
+            planet_go_on(planet, Infinity);
+        }
+        const {width: w, height: h} = planet.canvas;
+        return {id, radius: planet.design.radius, w, h, canvas: planet.canvas, data: planet.canvas.getContext('2d').getImageData(0, 0, w, h).data};
+    }
+
+    function look({id, radius, w, h, canvas, data}) {
+        const lights = [];
+        let thin = 255;
+        let cut = 0;
+        let detail = 0;
+        function light(i) {
+            return data[i]*0.2126 + data[i + 1]*0.7152 + data[i + 2]*0.0722;
+        }
+        for (let y = 0, i = 0; y < h; ++y) {
+            for (let x = 0; x < w; ++x, i += 4) {
+                const far = Math.hypot(x + 0.5 - w/2, y + 0.5 - h/2)/radius;
+                if (far < 0.96) {
+                    const v = light(i);
+                    lights.push(v);
+                    thin = Math.min(thin, data[i + 3]);
+                    detail += Math.abs(light(i + 4) - v);
+                }
+                if (!x || !y || (x === w - 1) || (y === h - 1)) {
+                    cut = Math.max(cut, data[i + 3]);
+                }
+            }
+        }
+        lights.sort((a, b) => a - b);
+        // the ball alone, on black
+        const thumb = new OffscreenCanvas(thumb_side, thumb_side).getContext('2d');
+        thumb.imageSmoothingQuality = 'high';
+        thumb.fillRect(0, 0, thumb_side, thumb_side);
+        thumb.drawImage(canvas, w/2 - radius, h/2 - radius, radius*2, radius*2, 0, 0, thumb_side, thumb_side);
+        return {
+            id, thin, cut, detail: detail/lights.length, mean: lights.reduce((a, b) => a + b, 0)/lights.length, bright: lights[Math.floor(lights.length*0.99)],
+            thumb: thumb.getImageData(0, 0, thumb_side, thumb_side).data,
+        };
+    }
+
+    function apart(a, b) {
+        let sum = 0;
+        for (let i = 0; i < a.length; ++i) {
+            sum += Math.abs(a[i] - b[i]);
+        }
+        return sum/(thumb_side*thumb_side*3);
+    }
+
+    const out = [];
+    for (const kind of ['planet', 'moon']) {
+        const all = worlds.map((v, id) => look(whole(kind, id)));
+        for (const v of all) {
+            const others = all.filter(vv => vv !== v).map(vv => ({name: worlds[vv.id].name, off: apart(v.thumb, vv.thumb)}));
+            out.push({name: worlds[v.id].name, kind, thin: v.thin, cut: v.cut, detail: v.detail, mean: v.mean, bright: v.bright, nearest: others.sort((a, b) => a.off - b.off)[0]});
+        }
+    }
+    return out;
+}
+
+// planets: a held scene whose planet has a finer picture, on a clock that passes 3 ms at each look, so that a frame
+// makes one square of it: how many are left behind 0.6 seconds later
+async function page_planet_squares_slowly()
+{
+    const {now} = performance;
+    let passed = 0;
+    performance.now = function () {
+        passed += 3;
+        return now.call(performance) + passed;
+    };
+    const squares = [...planet_kept.planet.shown.squares.values()];
+    for (const v of squares) {
+        v.picture = {};
+    }
+    performance_render_dirty = true;
+    await new Promise(v => setTimeout(v, 600));
+    delete performance.now;
+    return squares.filter(v => v.picture !== planet_kept.planet.canvas).length;
+}
+
+// planets: the planet as it is drawn, out of the squares it is kept in, beside its picture drawn whole, at three zooms,
+// a corner of it in view and all of it: how far the two are apart at most, and where
+function page_planet_squares()
+{
+    const {canvas: picture, design} = planet_kept.planet;
+    const body = world_bodies.find(v => v.primary);
+    const kept = {zoom, x: camera.x, y: camera.y};
+    const {width: w, height: h} = canvas;
+    const out = [];
+    for (const [value, dx, dy] of [[0.5, 0, 0], [1, 0.13, -0.21], [2, 0.6, 0.4]]) {
+        zoom = value;
+        const wide = body.diam*planet_ball*design.ball*design.wide*2*zoom;
+        const high = body.diam*planet_ball*design.ball*design.high*2*zoom;
+        camera.x = body.x + (dx*wide - W/2)/zoom;
+        camera.y = body.y + (dy*high - H/2)/zoom;
+        ctx.setTransform(dpr*scale, 0, 0, dpr*scale, 0, 0);
+        ctx.fillStyle = '#000000';
+        // (drawn over and over until each square is made well)
+        for (let i = 0; (i === 0) || ((i < 500) && [...planet_kept.planet.shown.squares.values()].some(v => v.picture !== picture)); ++i) {
+            ctx.fillRect(0, 0, W, H);
+            render_celestial_body(body);
+        }
+        const drawn = ctx.getImageData(0, 0, w, h).data;
+        const {wide: px, high: py} = planet_kept.planet.shown;
+        const t = ctx.getTransform();
+        const left = Math.round(t.a*(body.x - camera.x)*zoom - px/2);
+        const top = Math.round(t.d*(body.y - camera.y)*zoom - py/2);
+        ctx.fillRect(0, 0, W, H);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(picture, left, top, px, py);
+        const whole = ctx.getImageData(0, 0, w, h).data;
+        let off = 0;
+        let at = 0;
+        let lit = 0;
+        for (let i = 0, end = drawn.length; i < end; ++i) {
+            const d = Math.abs(drawn[i] - whole[i]);
+            if (d > off) {
+                off = d;
+                at = i;
+            }
+            lit += (whole[i] > 60) ? 1 : 0;
+        }
+        out.push({zoom, off, at: `${(at >> 2) % w}, ${Math.floor((at >> 2)/w)}`, lit: lit > w*h*0.1});
+    }
+    ({zoom} = kept);
+    Object.assign(camera, {x: kept.x, y: kept.y});
+    return out;
+}
+
+// planets: what is wrong with the menu's pictures of them: the large one is not the planet of the world you would go on
+// in, as it is painted now; a small one is another world's, or is not there
+async function page_menu_planets()
+{
+    // (the menu draws the last of it in the frame after)
+    for (let i = 0; i < 2; ++i) {
+        await new Promise(requestAnimationFrame);
+    }
+    const out = [];
+    const box = document.getElementById('menu_planet');
+    const {canvas: picture} = planet_kept.planet;
+    // (both on black, brought down alike)
+    const [a, b] = [box, picture].map(function (v) {
+        const draw = new OffscreenCanvas(32, 32).getContext('2d');
+        draw.imageSmoothingQuality = 'high';
+        draw.fillRect(0, 0, 32, 32);
+        draw.drawImage(v, 0, 0, 32, 32);
+        return draw.getImageData(0, 0, 32, 32).data;
+    });
+    const off = a.reduce((sum, v, i) => sum + Math.abs(v - b[i]), 0)/a.length;
+    if (!(off < 3)) {
+        out.push(`the large planet is ${off.toFixed(1)} of 255 apart from ${worlds[planet_kept.planet.id].name}'s`);
+    }
+    if (Math.abs(box.width/box.height - picture.width/picture.height) > 0.02) {
+        out.push(`the large planet is drawn ${box.width} x ${box.height}, out of its shape`);
+    }
+    const images = [...document.querySelectorAll('#intro [data-planet]')];
+    const seen = new Set(images.map(v => Number(v.dataset.planet)));
+    if (seen.size !== worlds.length) {
+        out.push(`only ${seen.size} worlds have a small planet`);
+    }
+    for (const v of images) {
+        await v.decode().catch(() => 0);
+        const {name} = worlds[v.dataset.planet];
+        if (v.src !== planet_small[v.dataset.planet].url) {
+            out.push(`the small planet of ${name} is not its own`);
+        }
+        if (v.naturalWidth !== planet_small_side) {
+            out.push(`the small planet of ${name} is ${v.naturalWidth} px wide`);
+        }
+    }
+    if (new Set(planet_small.map(v => v.url)).size !== worlds.length) {
+        out.push('two worlds have one small planet');
+    }
+    if (document.getElementById('continue_planet').dataset.planet !== String(menu_art.world)) {
+        out.push('the row to go on by shows another world\'s planet');
+    }
+    return out;
+}
+
+// paint-worker: counts from here on how often the page paints a part of a picture by itself; the rough ones it paints
+// whole, at once
+function page_paint_count()
+{
+    window.__slices = 0;
+    const base = {sky_tile_go_on, planet_go_on, planet_small_go_on};
+    sky_tile_go_on = function (...args) {
+        window.__slices++;
+        base.sky_tile_go_on(...args);
+    };
+    planet_go_on = function (planet, ms) {
+        window.__slices += (ms === Infinity) ? 0 : 1;
+        base.planet_go_on(planet, ms);
+    };
+    planet_small_go_on = function (id, ms) {
+        window.__slices += (ms === Infinity) ? 0 : 1;
+        base.planet_small_go_on(id, ms);
+    };
+}
+
+// paint-worker: every sky, planet, moon and small picture out of the worker, beside the same painted by the page in its
+// own way: what is wrong with them
+async function page_paint_jobs()
+{
+    const out = [];
+    // (a new worker, so that what it breaks down of is heard)
+    let broken = '';
+    paint_worker = paint_worker_make();
+    if (paint_worker) {
+        paint_worker.addEventListener('error', v => (broken = v.message));
+    }
+
+    function own({kind, id, go}) {
+        if (kind === 'sky') {
+            const tile = sky_tile_start(id);
+            const {w, h} = sky_tile_pixels;
+            while (tile.row < h) {
+                sky_tile_go_on(tile);
+            }
+            return tile.draw.getImageData(0, 0, w, h);
+        }
+        const sheet = (kind === 'small') ? planet_small_sheet(id) : planet_go_sheet(planet_design(kind, id), id, go);
+        while (!planet_sheet_go_on(sheet, 3)) {
+            // the next rows
+        }
+        return sheet.image;
+    }
+
+    for (const id of worlds.keys()) {
+        for (const job of [{kind: 'sky', id}, {kind: 'planet', id, go: 1}, {kind: 'moon', id, go: 1}, {kind: 'small', id}]) {
+            const name = `${worlds[id].name}'s ${job.kind}`;
+            const image = await new Promise(function (resolve) {
+                if (!paint_beside({job: 0}, job, resolve)) {
+                    resolve(null);
+                    return;
+                }
+                paint_worker.addEventListener('error', () => resolve(null));
+                setTimeout(() => resolve(null), 10000);
+            });
+            if (!image) {
+                out.push(`${name} does not come out of the worker: ${broken || 'it says nothing'}`);
+                return out;
+            }
+            const mine = own(job);
+            if ((image.width !== mine.width) || (image.height !== mine.height)) {
+                out.push(`${name} comes out of the worker ${image.width} x ${image.height}, the page paints it ${mine.width} x ${mine.height}`);
+                continue;
+            }
+            let off = 0;
+            for (let i = 0, end = mine.data.length; i < end; ++i) {
+                off += (image.data[i] === mine.data[i]) ? 0 : 1;
+            }
+            if (off) {
+                out.push(`${name} out of the worker is not the page's: ${off} of its ${mine.data.length} numbers differ`);
+            }
+        }
+    }
+    return out;
+}
+
+// skies, planets, paint-worker: how many frames are drawn in the next `ms`
 async function page_frames_drawn(ms)
 {
     const drawn = render;

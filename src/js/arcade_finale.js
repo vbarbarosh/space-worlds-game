@@ -118,7 +118,7 @@ function finale_build()
         const image = document.createElement('img');
         image.className = 'finale-planet';
         image.alt = '';
-        image.src = menu_sprite_url(menu_planet_text(id));
+        image.src = planet_small_url(id);
         const name = document.createElement('span');
         name.className = 'finale-name';
         name.style.color = world.accent;

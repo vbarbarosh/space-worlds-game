@@ -20,12 +20,12 @@ const arcade_trial_kits = [
 // The panel: a button a world, its planet and its name
 const menu_try_worlds = document.getElementById('menu_try_worlds');
 for (let i = 0; i < worlds.length; ++i) {
-    const slug = world_slug(i);
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'try-world';
     button.title = `Fly ${worlds[i].name} at once, with a kit fit for it; keeps no best`;
-    button.innerHTML = `<img alt="" src="${menu_sprite_url(sprite_svgs.worlds?.[slug]?.[`planet-${slug}`])}"><span>${worlds[i].name}</span>`;
+    button.innerHTML = `<img alt=""><span>${worlds[i].name}</span>`;
+    menu_planet_set(button.querySelector('img'), i);
     button.addEventListener('click', () => menu_launch('trial', i));
     menu_try_worlds.append(button);
 }

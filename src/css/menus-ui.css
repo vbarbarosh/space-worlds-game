@@ -328,7 +328,7 @@ body:not(.in-game) .ui.hud .hud-top .toolbar {
 .ui .scene .tag b { color: var(--text-1); font-weight: 600; }
 
 /* continue: your ship orbiting the world you left */
-.ui .s-continue .planet { position: absolute; left: 360px; top: 330px; width: 330px; transform: translate(-50%, -50%); filter: drop-shadow(0 0 40px rgba(108, 248, 236, 0.15)); }
+.ui .s-continue .planet { position: absolute; left: 360px; top: 330px; transform: translate(-50%, -50%); filter: brightness(1.39); /* without the world's veil (planet_veil) */ }
 .ui .s-continue .ring { position: absolute; left: 360px; top: 330px; border-radius: 50%; transform: translate(-50%, -50%); border: 1px dashed rgba(108, 248, 236, 0.22); }
 .ui .s-continue .orbit { position: absolute; left: 360px; top: 330px; width: 0; height: 0; animation: menu-spin 16s linear infinite; }
 .ui .s-continue .orbit img { position: absolute; left: -36px; top: -266px; width: 72px; transform: rotate(90deg); filter: drop-shadow(0 0 14px rgba(108, 248, 236, 0.35)); }

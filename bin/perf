@@ -63,8 +63,9 @@ const usage = `usage: bin/perf [--dpr=2] [--size=1920x1080] [--difficulty=normal
     on a virtual clock of 60 frames a second and a seeded Math.random. A calm scene is the same on every run; a fight
     or arcade scene is not (one page's fight read 3 to 23 ms a frame over four runs): time those several times, the
     page before a change and the page after it in turn (--page), never side by side.
-    Each scene is fast-forwarded 240 frames and drawn 60 more, then measured. Results go to data/perf/<label>/report.json.
-    Exits 1 when a page throws.
+    Each scene is fast-forwarded 240 frames and drawn 60 more, then measured, with its sky and planets painted to
+    their end, as they are a second or two into a world. Results go to data/perf/<label>/report.json. Exits 1 when a
+    page throws.
 
     modes:
         frames   the main thread's time per frame (update, render, HUD), long frames, GC and allocations
@@ -158,8 +159,12 @@ async function main()
 
 async function scene_measure(page, scene, mode, measured, out_dir)
 {
-    await page.evaluate(() => window.__perf.forward(240));
+    // (the last of the 240 is drawn: what the scene shows of a sky and of planets is begun)
+    await page.evaluate(() => window.__perf.forward(239));
     await page.waitForFunction(() => window.__perf.ff === 0, null, {timeout: 120000, polling: 100});
+    await page.evaluate(() => window.__perf.run(1));
+    await page.waitForFunction(() => window.__perf.left === 0, null, {timeout: 120000, polling: 100});
+    await page.evaluate(v => window.__t(v), `(${page_paint})()`);
     if (mode === 'shots') {
         // rendered frames let the sprites load before the frame that is kept
         await page.evaluate(v => window.__perf.run(v), measured);
@@ -498,6 +503,24 @@ function page_install(options)
         P.calls = {};
         P.left = n;
     };
+}
+
+// Runs inside the game's scope: paints the sky and the planets to their end, without waiting for the worker that does
+// it in play (a page kept from before them has none)
+function page_paint()
+{
+    if ((typeof planet_kept === 'undefined') || !sky_tile || !planet_kept.planet) {
+        return;
+    }
+    while (!sky_tile_whole()) {
+        sky_tile_go_on(sky_tile);
+    }
+    for (const kind of ['planet', 'moon']) {
+        const planet = planet_of(kind, campaign.world);
+        while (planet.go < planet_goes.length) {
+            planet_go_on(planet, Infinity);
+        }
+    }
 }
 
 // Runs inside the game's scope: starts the scene and sets what it does each frame. Calm: a slow circle by the keys.

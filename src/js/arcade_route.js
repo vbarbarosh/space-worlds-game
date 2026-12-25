@@ -126,7 +126,7 @@ function arcade_route_map_html(route, offers, chosen)
         steps.push(`<li class="rt-step ${kind}">${inner}</li>`);
     }
     const ahead = worlds.map((_, i) => i).filter(v => (v !== arcade_worlds - 1) && !route.includes(v) && !offers.includes(v));
-    const pool = ahead.length ? `<p class="rt-pool"><span class="eyebrow eyebrow--muted">Still ahead</span>${ahead.map(v => `<span class="rt-pool-w" style="--world:var(--w-${world_slug(v)})"><img src="${arcade_route_planet(v)}" alt="">${ui_escape(worlds[v].name)}</span>`).join('')}</p>` : '';
+    const pool = ahead.length ? `<p class="rt-pool"><span class="eyebrow eyebrow--muted">Still ahead</span>${ahead.map(v => `<span class="rt-pool-w" style="--world:var(--w-${world_slug(v)})"><img src="${planet_small_url(v)}" alt="">${ui_escape(worlds[v].name)}</span>`).join('')}</p>` : '';
     return `<ol class="rt-strip" aria-label="Your route">${steps.join('')}</ol>${pool}`;
 }
 
@@ -134,14 +134,5 @@ function arcade_route_map_html(route, offers, chosen)
 function arcade_route_node(world, kind)
 {
     const tick = ['flown', 'here'].includes(kind) ? '<i class="rt-tick"></i>' : '';
-    return `<span class="rt-node is-${kind}" style="--world:var(--w-${world_slug(world)})" title="${ui_escape(worlds[world].name)}"><img src="${arcade_route_planet(world)}" alt="">${tick}<b>${ui_escape(worlds[world].name)}</b></span>`;
-}
-
-// A world's planet as an image URL, made once a world
-const arcade_route_planets = {};
-
-function arcade_route_planet(world)
-{
-    arcade_route_planets[world] = arcade_route_planets[world] || menu_sprite_url(menu_planet_text(world));
-    return arcade_route_planets[world];
+    return `<span class="rt-node is-${kind}" style="--world:var(--w-${world_slug(world)})" title="${ui_escape(worlds[world].name)}"><img src="${planet_small_url(world)}" alt="">${tick}<b>${ui_escape(worlds[world].name)}</b></span>`;
 }

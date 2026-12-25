@@ -85,71 +85,24 @@ function show_world_arrival(title)
     show_banner('world', `World ${arcade_level() + 1} · ${task ? worlds[campaign.world].name : 'arrived'}`, task ? task.title : worlds[campaign.world].name, task ? task.line : `${r.name} · ${r.summary}`, 3);
 }
 
+// A world's planet or its outer moon, the picture there is of it yet (js/planet_paint.js)
 function render_celestial_body(body)
 {
-    const px = (body.x - camera.x)*zoom;
-    const py = (body.y - camera.y)*zoom;
-    const diam = body.diam*zoom;
-    const radius = diam*0.437;
-    const id = body.primary ? campaign.world : 2;
-    if ((px + diam < 0) || (px - diam > W) || (py + diam < 0) || (py - diam > H)) {
+    // the moon's picture is painted after the planet's (planet_kept_go_on), or as it comes near
+    if (!body.primary && (planet_kept.moon?.id !== campaign.world) && !in_view(body, body.diam)) {
         return;
     }
-    // Eclipse's crown, round the black disc (create_eclipse_corona)
-    const corona = body.primary && ensure_world_visuals(id).corona;
-    if (corona) {
-        ctx.globalAlpha = 0.8;
-        ctx.drawImage(corona, px - diam, py - diam, diam*2, diam*2);
-        ctx.globalAlpha = 1;
-    }
-    // The designer's planet: its disc as wide as today's, a little see-through so it stays in the background
-    const art = body.primary && world_art(`planet-${world_slug()}`);
-    if (art && sprite_draw_still(art, null, diam*0.913, px, py, 0, 0.85)) {
+    const planet = planet_of(body.primary ? 'planet' : 'moon', campaign.world);
+    const {design} = planet;
+    const radius = body.diam*planet_ball*design.ball*zoom;
+    const w = radius*design.wide*2;
+    const h = radius*design.high*2;
+    const x = (body.x - camera.x)*zoom;
+    const y = (body.y - camera.y)*zoom;
+    if ((x + w/2 < 0) || (x - w/2 > W) || (y + h/2 < 0) || (y - h/2 > H)) {
         return;
     }
-    const sky = ensure_world_visuals(body.texture);
-    ctx.save();
-    if (body.primary && ((id === 1) || (id === 7))) {
-        ctx.translate(px, py);
-        ctx.rotate((id === 1) ? -0.35 : -0.15);
-        ctx.scale(1, 0.32);
-        ctx.strokeStyle = (id === 1) ? '#c0f1a040' : '#c596ee44';
-        ctx.lineWidth = (id === 1) ? 30 : 22;
-        ctx.beginPath();
-        ctx.arc(0, 0, radius*1.42, 0, Math.PI*2);
-        ctx.stroke();
-        ctx.strokeStyle = (id === 1) ? '#8ad39333' : '#ffc2de55';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.arc(0, 0, radius*1.58, 0, Math.PI*2);
-        ctx.stroke();
-        ctx.restore();
-        ctx.save();
-    }
-    if (body.primary && (id === 6)) {
-        const g = ctx.createRadialGradient(px, py, radius*0.85, px, py, radius*1.8);
-        g.addColorStop(0, '#ffac5833');
-        g.addColorStop(0.4, '#ff552b17');
-        g.addColorStop(1, '#ff552b00');
-        // past the gradient's end it is clear: the circle it reaches, not its square (a fifth of a screen less to fill)
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(px, py, radius*1.8, 0, Math.PI*2);
-        ctx.fill();
-        ctx.strokeStyle = '#ffb77018';
-        for (let i = 0; i < 9; ++i) {
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.ellipse(px, py, radius*(1.05 + i*0.065), radius*(1.05 + i*0.025), clock*0.02 + i*0.4, 0, Math.PI*1.3);
-            ctx.stroke();
-        }
-    }
-    const alpha = body.primary ? ((id === 6) ? 0.64 : (id === 7) ? 0.95 : 0.7) : 0.4;
-    if (!image_draw_still(sky.texture, diam, px, py, alpha)) {
-        ctx.globalAlpha = alpha;
-        ctx.drawImage(sky.texture, px - diam/2, py - diam/2, diam, diam);
-    }
-    ctx.restore();
+    planet_draw(planet, x, y, w, h);
 }
 
 function render_world_fields()

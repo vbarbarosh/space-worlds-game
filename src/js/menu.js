@@ -25,7 +25,9 @@ const menu_panel_scenes = ['load', 'settings', 'controls'];
 let menu_row_scene = '';
 let menu_launching = false;
 // the world and ship of the game to continue, and those the menu's art was last drawn for
-const menu_art = {world: 0, ship_id: 'scout', drawn_world: -1, drawn_ship: ''};
+const menu_art = {world: 0, ship_id: 'scout', drawn_world: -1, drawn_ship: '', planet: null};
+// How wide a planet's ball is in the menu's Continue scene, px
+const menu_planet_ball = 314;
 
 // A row opens on a click, or on a keyboard focus
 for (const v of document.querySelectorAll('#menu_modes .mode')) {
@@ -270,17 +272,18 @@ function menu_art_draw()
     }
     menu_art.drawn_world = world;
     menu_art.drawn_ship = ship_name;
-    const planet = menu_sprite_url(menu_planet_text(world));
     const ship = sprite(`3d/${ship_name}`);
     const ship_url = ship ? menu_sprite_url(new XMLSerializer().serializeToString(ship.svg)) : '';
     const station = menu_sprite_url(sprite_svgs.worlds?.[world_slug(world)]?.station);
-    for (const [id, url] of [['continue_planet', planet], ['menu_planet', planet], ['menu_station', station], ['menu_ship', ship_url], ['menu_traveller', ship_url]]) {
+    menu_planet_set(document.getElementById('continue_planet'), world);
+    for (const [id, url] of [['menu_station', station], ['menu_ship', ship_url], ['menu_traveller', ship_url]]) {
         document.getElementById(id).src = url;
     }
     menu_arcade.hero.src = ship_url;
     for (const v of document.querySelectorAll('#intro [data-world]')) {
-        v.src = menu_sprite_url(menu_planet_text(Number(v.dataset.world)));
-        v.style.filter = (Number(v.dataset.world) <= world_tier(world)) ? '' : 'saturate(.35) brightness(.7)';
+        const i = Number(v.dataset.world);
+        menu_planet_set(v, i);
+        v.style.filter = (i <= world_tier(world)) ? '' : 'saturate(.35) brightness(.7)';
     }
     for (const v of document.querySelectorAll('#intro [data-world-name]')) {
         const i = Number(v.dataset.worldName);
@@ -289,10 +292,40 @@ function menu_art_draw()
     }
 }
 
-function menu_planet_text(world)
+// An image of the menu shows a world's planet: now if it is painted, else as soon as it is (menu_planets_draw)
+function menu_planet_set(image, world)
 {
-    const files = sprite_svgs.worlds?.[world_slug(world)] || {};
-    return Object.entries(files).find(v => v[0].startsWith('planet-'))?.[1] || '';
+    image.dataset.planet = world;
+    image.src = planet_small[world].url || planet_small_none;
+}
+
+// Each frame of the menu: the planet of the world you would go on in, large, drawn again as its picture gets finer.
+// While it is not yet fine the small ones are painted, that world's first: the menu's first frame does not wait for
+// eight of them.
+function menu_planets_draw()
+{
+    const {canvas: picture, design, go} = planet_of('planet', menu_art.world);
+    if (menu_art.planet !== picture) {
+        menu_art.planet = picture;
+        const box = document.getElementById('menu_planet');
+        const wide = menu_planet_ball*design.ball*design.wide;
+        const high = menu_planet_ball*design.ball*design.high;
+        const sharp = Math.min(devicePixelRatio, 2);
+        box.style.width = `${wide}px`;
+        box.style.height = `${high}px`;
+        box.width = Math.round(wide*sharp);
+        box.height = Math.round(high*sharp);
+        const draw = box.getContext('2d');
+        draw.imageSmoothingQuality = 'high';
+        draw.drawImage(picture, 0, 0, box.width, box.height);
+    }
+    const next = [menu_art.world, ...worlds.keys()].find(v => !planet_small[v].url);
+    if ((next === undefined) || (go < 2)) {
+        planet_kept_go_on();
+    }
+    else if (!paint_beside(planet_small[next], {kind: 'small', id: next}, v => planet_small_put(next, v))) {
+        planet_small_go_on(next, planet_small_slice_ms);
+    }
 }
 
 function menu_sprite_url(text)
@@ -323,7 +356,7 @@ function menu_slots_render()
         row.style.setProperty('--d', `${0.05 + n*0.08}s`);
         row.innerHTML = '<img alt=""><div><b></b><small></small></div>';
         const world = worlds.findIndex(v => v.name === slot.world);
-        row.querySelector('img').src = menu_sprite_url(menu_planet_text(Math.max(0, world)));
+        menu_planet_set(row.querySelector('img'), Math.max(0, world));
         row.querySelector('b').textContent = slot.arcade ? `Arcade · ${slot.world}` : `${slot.world} · story ${slot.story}`;
         row.querySelector('small').textContent = `Slot ${i + 1} · ${slot.ship} · ${slot.arcade ? `score ${ui_number(slot.arcade.score)}` : `◆ ${ui_number(slot.salvage)}`} · ${save_time(slot.saved_at)}`;
         row.append(ui_button({label: 'Load', size: 'sm', kind: n ? '' : 'primary', disabled: !save_slot_valid(slot), on: () => load_from_slot(i)}));

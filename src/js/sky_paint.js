@@ -7,7 +7,8 @@ const sky_tile_size = {w: 2560, h: 1920};
 const sky_tile_pixels = {w: 640, h: 480};
 // The widest window that sees no part of the tile twice; a wider one gets the tile larger
 const sky_tile_window = {w: 2240, h: 1680};
-// The rough tile a world starts with, so many times smaller, and how long a frame may paint the whole one, ms
+// The rough tile a world starts with, so many times smaller, and how long a frame may paint the whole one, ms (when
+// there is no worker to paint it, js/paint_worker.js)
 const sky_tile_rough = 10;
 const sky_tile_slice_ms = 5;
 // The light (0 to 255) from which on a painter's colours are dimmed
@@ -129,58 +130,77 @@ function sky_fields_ready()
     return sky_fields;
 }
 
-// The painted tile of a world: the one you are in is kept. It starts as a rough one, and its rows are painted a few a
-// frame until all of them are there, so a world's first frame does not wait for its sky.
+// The painted tile of a world: the one you are in is kept. It starts as a rough one, and the whole one is painted
+// beside the game, so a world's first frame does not wait for its sky.
 function sky_tile_of(id)
 {
     if (sky_tile?.id !== id) {
         sky_tile = sky_tile_start(id);
     }
-    if (sky_tile.row < sky_tile_pixels.h) {
-        sky_tile_go_on(sky_tile);
+    const tile = sky_tile;
+    if (!sky_tile_whole() && !paint_beside(tile, {kind: 'sky', id}, v => sky_tile_put(tile, v))) {
+        sky_tile_go_on(tile);
     }
-    return sky_tile;
+    return tile;
+}
+
+function sky_tile_whole()
+{
+    return !!sky_tile && (sky_tile.row >= sky_tile_pixels.h);
 }
 
 function sky_tile_start(id)
 {
     const {w, h} = sky_tile_pixels;
     const paint = sky_painters[id](sky_fields_ready());
-    const random = visual_random_from_seed(7001 + id);
     const canvas = picture_canvas(w, h);
     const draw = canvas.getContext('2d', {alpha: false});
     const rough = picture_canvas(w/sky_tile_rough, h/sky_tile_rough);
     const rough_image = draw.createImageData(rough.width, rough.height);
-    sky_rows_paint(rough_image, paint, random, 0, rough.height);
+    sky_rows_paint(rough_image, paint, sky_tile_grain(id), 0, rough.height);
     rough.getContext('2d', {alpha: false}).putImageData(rough_image, 0, 0);
     draw.drawImage(rough, 0, 0, w, h);
-    return {id, paint, random, canvas, draw, image: draw.createImageData(w, h), row: 0, stars: []};
+    return {id, paint, grain: sky_tile_grain(id), canvas, draw, image: null, row: 0, stars: [], job: 0};
+}
+
+// What makes a world's sky uneven by a level of light (sky_rows_paint): the same each time it is painted
+function sky_tile_grain(id)
+{
+    return visual_random_from_seed(7001 + id);
 }
 
 // The next rows, for as long as a frame may give them
 function sky_tile_go_on(tile)
 {
-    const {h} = sky_tile_pixels;
+    const {w, h} = sky_tile_pixels;
+    tile.image = tile.image || tile.draw.createImageData(w, h);
     const until = performance.now() + sky_tile_slice_ms;
     // (the first of them whatever the time)
     let more = true;
     while (more) {
-        sky_rows_paint(tile.image, tile.paint, tile.random, tile.row, tile.row + 8);
+        sky_rows_paint(tile.image, tile.paint, tile.grain, tile.row, tile.row + 8);
         tile.row += 8;
         more = (tile.row < h) && (performance.now() < until);
     }
     // a scene that is held is drawn until its sky is whole
     performance_render_dirty = true;
     if (tile.row === h) {
-        tile.draw.putImageData(tile.image, 0, 0);
-        tile.stars = sky_tile_stars(tile.id, tile.image.data);
-        tile.image = null;
-        sky_tile_copy = null;
+        sky_tile_put(tile, tile.image);
     }
 }
 
+// The whole of it is painted: `image`
+function sky_tile_put(tile, image)
+{
+    tile.draw.putImageData(image, 0, 0);
+    tile.stars = sky_tile_stars(tile.id, image.data);
+    tile.row = sky_tile_pixels.h;
+    tile.image = null;
+    sky_tile_copy = null;
+}
+
 // Rows `from` to `to` of a picture of the whole tile
-function sky_rows_paint(image, paint, random, from, to)
+function sky_rows_paint(image, paint, random_grain, from, to)
 {
     const {data, width: w, height: h} = image;
     const color = [0, 0, 0];
@@ -189,7 +209,7 @@ function sky_rows_paint(image, paint, random, from, to)
             paint((x + 0.5)/w, (y + 0.5)/h, color);
             sky_dim(color);
             // up to a level of noise, or the dark slopes show as steps
-            const grain = random();
+            const grain = random_grain();
             data[i] = Math.floor(color[0] + grain);
             data[i + 1] = Math.floor(color[1] + grain);
             data[i + 2] = Math.floor(color[2] + grain);

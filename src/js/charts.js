@@ -56,12 +56,9 @@ function render_galaxy_chart(parent, c)
         const status = current ? 'YOU ARE HERE' : locked ? 'UPGRADES REQUIRED' : reached ? 'VISITED' : 'OPEN · NOT VISITED';
         const status_color = current ? cyan : locked ? pink : reached ? '#9dff9b' : '#c9d6e6';
         const ring = current ? cyan : target ? gold : reached ? '#9dff9b' : locked ? '#b0457a' : '#c9d6e6';
-        const art = sprite_svgs.worlds?.[world_slug(i)]?.[`planet-${world_slug(i)}`];
         svg += `<g data-chart-world="${i}" role="button" tabindex="0" aria-label="Set route to ${world.name}" class="chart-node" opacity="${opacity}">`;
         svg += `<circle cx="${p[0]}" cy="${p[1]}" r="31" fill="${world.color}"/>`;
-        if (art) {
-            svg += `<image href="data:image/svg+xml;charset=utf-8,${encodeURIComponent(art)}" x="${p[0] - 31}" y="${p[1] - 31}" width="62" height="62"${locked ? ' opacity="0.5"' : ''}/>`;
-        }
+        svg += `<image href="${planet_small_url(i)}" x="${p[0] - 31}" y="${p[1] - 31}" width="62" height="62"${locked ? ' opacity="0.5"' : ''}/>`;
         svg += `<circle cx="${p[0]}" cy="${p[1]}" r="33" fill="none" stroke="${ring}" stroke-width="3"${(!reached && !current && !locked) ? ' stroke-dasharray="5 5"' : ''}/>`;
         if (current) {
             svg += `<circle cx="${p[0]}" cy="${p[1]}" r="40" stroke="${cyan}" fill="none" opacity=".45"/>`;

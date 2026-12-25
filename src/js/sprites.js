@@ -542,11 +542,11 @@ function sprite_raster_px(v, size, t)
     return Math.min(v.box*2, 1024, Math.max(32, 2**Math.ceil(Math.log2(size*Math.sqrt(t.a*t.a + t.b*t.b)*1.5))));
 }
 
-// A sprite that keeps its turn and size while the camera moves (scenery, a planet, the station's body, a gate's
-// frame), drawn as sprite_draw_box draws it. Turned and scaled once into a copy as the screen shows it, then copied
-// to the nearest device pixel each frame: a turned or scaled copy costs the software canvas 5-15 times an unscaled
-// one. Its spin layer turns, so it is drawn as before. While the zoom moves, the copies would be made every frame,
-// so it is sprite_draw_box.
+// A sprite that keeps its turn and size while the camera moves (scenery, the station's body, a gate's frame), drawn as
+// sprite_draw_box draws it. Turned and scaled once into a copy as the screen shows it, then copied to the nearest
+// device pixel each frame: a turned or scaled copy costs the software canvas 5-15 times an unscaled one. Its spin layer
+// turns, so it is drawn as before. While the zoom moves, the copies would be made every frame, so it is
+// sprite_draw_box.
 function sprite_draw_still(name, color, size, x, y, angle, alpha = 1, spin = 0)
 {
     const v = sprite(name);
@@ -581,9 +581,8 @@ function sprite_draw_still(name, color, size, x, y, angle, alpha = 1, spin = 0)
     return true;
 }
 
-// A square canvas `size` units wide centred at x, y, unturned (the outer moon) or at one of a few turns (Eclipse's
-// shades), through the copies of sprite_draw_still; false while the zoom moves or when it is too big for a copy, and
-// the caller draws it
+// A square canvas `size` units wide centred at x, y, unturned or at one of a few turns (Eclipse's shades), through the
+// copies of sprite_draw_still; false while the zoom moves or when it is too big for a copy, and the caller draws it
 function image_draw_still(image, size, x, y, alpha, angle = 0)
 {
     if (zoom_target !== null) {
@@ -604,8 +603,7 @@ function image_draw_still(image, size, x, y, alpha, angle = 0)
 
 // The copies of sprite_draw_still by raster: each for one turn, size and screen scale, centred on its canvas; all of
 // them within a budget of device pixels (64 MB), the least recently drawn going first. None for a sprite of more than
-// half of it (Nova Forge's planet at zoom 100% is 7.8 million, zoomed in it would be four times that): null, it is
-// drawn as before.
+// half of it: null, it is drawn as before. (A planet, which would be, has a way of its own: planet_draw.)
 const sprite_still_copies = new Map();
 const sprite_still_budget = 16e6;
 let sprite_still_pixels = 0;
