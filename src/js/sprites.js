@@ -31,10 +31,11 @@ const sprite_part_names = [
     'wing', 'fin', 'flap', 'cowl', 'panel', 'nozzle', 'vent', 'dish', 'drill', 'ore',
     'tooth', 'lid', 'door', 'blade', 'ring', 'arm', 'jaw', 'head', 'pod',
 ];
-// The states of a flight that a hull's part has moves for, each 0 to 1 in a pose (js/hull_pose.js), and the pose at full
-// turbo, for a hull drawn as one picture
+// The states of a flight that a hull's part has moves for, each 0 to 1 in a pose (js/hull_pose.js)
 const sprite_part_states = ['turbo', 'left', 'right', 'brake', 'thrust', 'fight'];
-const sprite_pose_turbo = {turbo: 1, thrust: 1};
+// The stances of a hull drawn as one picture (sprite_hull_picture) besides at rest, a pose each: shut at full turbo,
+// and open in a fight, `dark`: without the light of its core, which reaches past the hull
+const sprite_stances = {turbo: {turbo: 1, thrust: 1}, fight: {fight: 1, dark: true}};
 
 // The parsed drawing, its anchors as fractions of the canvas from its centre, and its rasters; null for a name with
 // no file. A plain name is a ship of 3d/; a path (weapons/turret-ion, worlds/haven/station) is that file.
@@ -115,7 +116,7 @@ function sprite(name)
         posed: parts.some(v => sprite_pose_names.has(v.name)),
         rasters: new Map(),
         layers: new Map(),
-        turbo: new Map(),
+        stances: new Map(),
         fills: {},
     };
     sprite_cache.set(name, out);
@@ -223,7 +224,7 @@ function sprite_part_place(v, part, pose)
 function sprite_part_shown(part, pose)
 {
     if (part.glow) {
-        return pose[part.glow] || 0;
+        return pose.dark ? 0 : pose[part.glow] || 0;
     }
     if (part.gone) {
         return 1 - (pose[part.gone] || 0);
@@ -508,31 +509,52 @@ function sprite_part_draw(draw, v, part, size, pose)
     draw.restore();
 }
 
-// The hull as one raster, at the size asked for or, while that is made, at whatever size there is one; for who draws it
-// whole (a ghost of the trail, the light of a blast on it, its wreck): at rest, or at full turbo, its wings swept back;
-// at rest too while its parts load, and for a drawing with none. Null while it is not ready.
-function sprite_hull_raster(name, color, px, turbo)
+// The hull as one picture, {raster, span}, for who draws it whole (a ghost of the trail, the light of a blast on it,
+// its wreck): at rest or in one of sprite_stances, `span` times as wide as the drawing's canvas, since an open hull
+// reaches past that. At the size asked for or, while that is made, at rest at whatever size there is one; at rest too
+// for a drawing with no part that moves so. Null while it is not ready.
+function sprite_hull_picture(name, color, px, stance)
 {
     const v = sprite(name);
-    const rest = sprite_raster(name, color, px) || (v && sprite_raster_kept(v, color, 'rest', ctx));
-    if (!turbo || !v?.parts.some(vv => vv.moves.some(vvv => vvv.state === 'turbo'))) {
-        return rest;
-    }
-    const key = `${color || ''}:${px}`;
-    const found = v.turbo.get(key);
+    const pose = v?.parts.some(vv => vv.moves.some(vvv => vvv.state === stance)) ? sprite_stances[stance] : null;
+    const key = `${stance}:${color || ''}:${px}`;
+    const found = pose ? v.stances.get(key) : null;
     if (found) {
         return found;
     }
-    const layers = sprite_layers(name, color, px);
+    const layers = pose ? sprite_layers(name, color, px) : null;
     if (!layers) {
-        return rest;
+        const raster = sprite_raster(name, color, px) || (v && sprite_raster_kept(v, color, 'rest', ctx));
+        return raster ? {raster, span: 1} : null;
     }
-    const canvas = picture_canvas(px, px);
-    const draw = canvas.getContext('2d');
-    draw.translate(px/2, px/2);
-    sprite_pose_draw(draw, v, layers, px, sprite_pose_turbo);
-    v.turbo.set(key, canvas);
-    return canvas;
+    const {along, across} = sprite_pose_reach(v, layers, pose);
+    const side = 2*Math.ceil(Math.max(0.5, along, across)*px);
+    const raster = picture_canvas(side, side);
+    const draw = raster.getContext('2d');
+    draw.translate(side/2, side/2);
+    sprite_pose_draw(draw, v, layers, px, pose);
+    const out = {raster, span: side/px};
+    v.stances.set(key, out);
+    return out;
+}
+
+// How far a hull in a pose reaches from the canvas's centre, along the ship and across it, in canvases
+function sprite_pose_reach(v, layers, pose)
+{
+    const shown = layers.parts.filter(vv => sprite_part_shown(vv, pose) > 0.01);
+    const out = {along: 0, across: 0};
+    for (const part of [null, ...shown]) {
+        // the body stands as it is drawn
+        const {x, y, cos, sin} = part ? sprite_part_place(v, part, pose) : {x: 0, y: 0, cos: 1, sin: 0};
+        const {left, top, wide, high} = v.fills[part ? part.id : 'body'];
+        for (const px of [left - 0.5, left + wide - 0.5]) {
+            for (const py of [top - 0.5, top + high - 0.5]) {
+                out.along = Math.max(out.along, Math.abs(x + px*cos - py*sin));
+                out.across = Math.max(out.across, Math.abs(y + px*sin + py*cos));
+            }
+        }
+    }
+    return out;
 }
 
 // The raster's side for a sprite drawn `size` game units wide under the transform t: a power of two half again as
@@ -688,14 +710,14 @@ pictures_keep(function () {
     for (const v of sprite_cache.values()) {
         v?.rasters.clear();
         v?.layers.clear();
-        v?.turbo.clear();
+        v?.stances.clear();
     }
     sprite_still_copies.clear();
     sprite_still_pixels = 0;
     sprite_ghost_pool.length = 0;
 });
 
-function sprite_draw_ghost(name, color, length, x, y, angle, alpha, turbo = false)
+function sprite_draw_ghost(name, color, length, x, y, angle, alpha, stance = 'rest')
 {
     const v = sprite(name);
     if (!v || v.spin || (zoom_target !== null)) {
@@ -703,8 +725,8 @@ function sprite_draw_ghost(name, color, length, x, y, angle, alpha, turbo = fals
     }
     const size = (length*256)/sprite_span;
     const t = ctx.getTransform();
-    const raster = sprite_hull_raster(name, color, sprite_raster_px(v, size, t), turbo);
-    const copy = raster ? sprite_ghost_copy(raster, size, angle, t) : null;
+    const picture = sprite_hull_picture(name, color, sprite_raster_px(v, size, t), stance);
+    const copy = picture ? sprite_ghost_copy(picture.raster, size*picture.span, angle, t) : null;
     if (!copy) {
         return false;
     }
@@ -825,7 +847,7 @@ function world_slug(id = campaign.world)
 // The sprite of a player ship class, and its length: the size follows the class's radius
 function ship_sprite(v)
 {
-    return {name: ship_look_drawing(v.id), length: sprite_sizes.ships[v.id] || v.radius*2.8};
+    return {name: `ship-${v.id}`, length: sprite_sizes.ships[v.id] || v.radius*2.8};
 }
 
 // The sprite of a raider: its type, elite or not; the flagship of the world it serves

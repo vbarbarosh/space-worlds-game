@@ -84,16 +84,20 @@ function hangar_preview_state(canvas)
 // purchase draws the hangar again, with new cards). Null while the art loads.
 function hangar_preview_layout(preview, h)
 {
-    const art = ship_sprite(preview.ship);
-    if ((preview.layout?.h === h) && (preview.layout.art.name === art.name)) {
+    if (preview.layout?.h === h) {
         return preview.layout;
     }
-    if (!sprite(art.name)) {
+    const art = ship_sprite(preview.ship);
+    const drawing = sprite(art.name);
+    // The ship's box: the longest fills the height, the smallest a bit less; a wide one is drawn smaller, so that at
+    // rest it stays clear of the hint under it. Then the card holds it as it opens to fire too.
+    const longest = Math.max(...ship_catalog.map(v => ship_sprite(v).length));
+    const most = h*(0.65 + (0.35*art.length)/longest);
+    const layers = drawing && sprite_layers(art.name, null, sprite_raster_px(drawing, most, {a: resolution_screen_dpr(), b: 0}));
+    if (!layers) {
         return null;
     }
-    // The ship's box as in the static card: the cruiser fills the height, the smallest ships a bit less
-    const longest = Math.max(...ship_catalog.map(v => ship_sprite(v).length));
-    const size = h*(0.65 + (0.35*art.length)/longest);
+    const size = Math.min(most, (h*0.385)/sprite_pose_reach(drawing, layers, hull_pose_new()).across);
     // each mount with the gun the ship would carry, at its mount's size; an empty arcade mount neither fires nor shows
     const loadout = ship_loadout(preview.ship).map(weapon_by_id);
     preview.layout = {

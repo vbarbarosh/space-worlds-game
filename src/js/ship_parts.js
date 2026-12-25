@@ -26,7 +26,7 @@ function ship_parts_loadout(levels = upgrades)
 // part of the hull that one sits on and goes with
 function ship_parts_layout(ship_id, loadout)
 {
-    const text = sprite_svgs['3d']?.[ship_look_name(ship_id)] || '';
+    const text = sprite_svgs['3d']?.[`ship-${ship_id}`] || '';
     const a = ship_parts_anchors(text);
     const ids = Object.keys(a);
     const out = [];
@@ -110,7 +110,7 @@ function ship_parts_pinned(sprite, x, y, dx, dy, size)
 function ship_parts_player()
 {
     const loadout = ship_parts_loadout();
-    const key = `${ship_look_name(current_ship().id)}:3d:${JSON.stringify(loadout)}`;
+    const key = `${current_ship().id}:3d:${JSON.stringify(loadout)}`;
     if (ship_parts_cache.key !== key) {
         ship_parts_cache = {key, ops: ship_parts_layout(current_ship().id, loadout)};
     }
@@ -184,7 +184,7 @@ function ship_parts_url(path)
 // The ship's drawing without its anchor marks as an image URL
 function ship_parts_hull_url(ship_id)
 {
-    return ship_parts_clean_url(`3d/${ship_look_name(ship_id)}`);
+    return ship_parts_clean_url(`3d/ship-${ship_id}`);
 }
 
 // A drawing without its anchor marks (sprite() strips them) as an image URL: a hull, a turret, a drone; with `view`,

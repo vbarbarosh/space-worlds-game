@@ -107,7 +107,7 @@ function hull_break_player()
     }
     const art = ship_sprite(current_ship());
     const drift = {x: player.vx*0.3, y: player.vy*0.3};
-    hull_break_add(art.name, null, art.length, player.x, player.y, player.angle, drift, 3, 0.3, false, player_pose_turbo());
+    hull_break_add(art.name, null, art.length, player.x, player.y, player.angle, drift, 3, 0.3, false, player_pose_stance());
     const guns = mounted_weapons();
     const points = mount_points();
     for (let i = 0, end = points.length; i < end; ++i) {
@@ -173,20 +173,23 @@ function rock_break(name, color, size, rock)
 
 // `count` pieces of the drawing `name` (its accent `color`) drawn `length` long at x, y turned to angle, flying apart
 // from `delay` seconds on, drifting with `drift` (units a second). Each piece is its outline and its cut edges; a frame
-// draws it from the ship's raster under a clip (hull_piece_cut). cold: a rock's pieces, with no glow.
-function hull_break_add(name, color, length, x, y, angle, drift, count, delay, cold = false, turbo = false)
+// draws it from the ship's raster under a clip (hull_piece_cut). cold: a rock's pieces, with no glow; stance: how the
+// hull stood (sprite_stances).
+function hull_break_add(name, color, length, x, y, angle, drift, count, delay, cold = false, stance = 'rest')
 {
     const s = sprite(name);
     if (!full_fx || !s) {
         return;
     }
-    const size = (length*256)/sprite_span;
-    // the raster the ship is drawn from in the world (render): a kill comes between frames, under the screen's transform
-    const px = Math.min(512, sprite_raster_px(s, size, {a: dpr*scale*zoom, b: 0}));
-    const raster = sprite_hull_raster(name, color, px, turbo);
-    if (!raster) {
+    const canvas_size = (length*256)/sprite_span;
+    // the picture the ship is drawn from in the world (render): a kill comes between frames, under the screen's
+    // transform
+    const px = Math.min(512, sprite_raster_px(s, canvas_size, {a: dpr*scale*zoom, b: 0}));
+    const picture = sprite_hull_picture(name, color, px, stance);
+    if (!picture) {
         return;
     }
+    const size = canvas_size*picture.span;
     const r = length*0.62;
     // the cuts: jagged lines from a point near the middle out past the hull, each shared by the two pieces either side
     const start = explosion_random()*Math.PI*2;
@@ -217,7 +220,7 @@ function hull_break_add(name, color, length, x, y, angle, drift, count, delay, c
         for (let k = two.line.length - 1; k > 0; --k) {
             points.push(two.line[k]);
         }
-        const piece = hull_piece_cut(raster, size, points, [one.line, two.line], cold);
+        const piece = hull_piece_cut(picture.raster, size, points, [one.line, two.line], cold);
         // away from the middle along the piece's own bisector, in the world's frame
         const heading = angle + (a1 + a2)/2;
         const speed = length*(big ? 0.18 + explosion_random()*0.15 : 0.9 + explosion_random()*0.9);

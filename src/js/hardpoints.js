@@ -558,24 +558,29 @@ function render_arsenal_ship(canvas)
 {
     const ship = current_ship();
     const art = ship_sprite(ship);
-    const raster = sprite(art.name) && sprite_raster(art.name, null, 512);
+    const drawing = sprite(art.name);
+    const raster = drawing && sprite_raster(art.name, null, 512);
     const draw = canvas.getContext('2d');
     if (!raster) {
         setTimeout(() => (canvas.isConnected && render_arsenal_ship(canvas)), 120);
         return;
     }
-    // the longest ship's nose and engines are in the picture too
-    const size = canvas.height*1.1;
-    const k = size/((art.length*256)/sprite_span);
+    const guns = mounted_weapons();
+    const points = mount_points(ship);
+    // all of the ship is in the picture: from its nose, or the barrels that reach past it, to its engines
+    const long = (art.length*256)/sprite_span;
+    const {left, wide} = drawing.fills.rest;
+    const back = (0.5 - left)*long;
+    const front = Math.max((left + wide - 0.5)*long, ...points.map(v => v.x + gun_boxes[v.size]/2));
+    const k = (canvas.height*0.97)/(front + back);
+    const size = k*long;
     const cx = canvas.width/2;
-    const cy = canvas.height/2;
+    const cy = canvas.height/2 + ((front - back)*k)/2;
     draw.clearRect(0, 0, canvas.width, canvas.height);
     draw.save();
     draw.translate(cx, cy);
     draw.rotate(-Math.PI/2);
     draw.drawImage(raster, -size/2, -size/2, size, size);
-    const guns = mounted_weapons();
-    const points = mount_points(ship);
     let loading = false;
     for (let i = 0; i < points.length; ++i) {
         draw.save();

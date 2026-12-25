@@ -152,7 +152,7 @@ function ship_surface(shape, color, enemy = false, type = '')
 }
 
 // A ship: yours, or the one a definition tells ({color, enemy, sprite: {name, length}, pose}). ghost: its place in the trail
-// it leaves ({turbo}), drawn as its hull alone
+// it leaves ({stance}), drawn as its hull alone
 function render_surface_ship(x, y, angle, alpha = 1, ghost = null, definition = null)
 {
     const v = definition || current_ship();
@@ -166,11 +166,11 @@ function render_surface_ship(x, y, angle, alpha = 1, ghost = null, definition = 
     if (yours) {
         pose = player_pose;
     }
-    else if (ghost?.turbo) {
-        pose = sprite_pose_turbo;
+    else if (ghost) {
+        pose = sprite_stances[ghost.stance];
     }
     // a ghost of the trail is the sprite alone, through the pool of copies (sprite_draw_ghost)
-    if (art && ((ghost && sprite_draw_ghost(art.name, tint, art.length, x, y, angle, alpha, ghost.turbo)) || sprite_draw(art.name, tint, art.length, x, y, angle, alpha, pose))) {
+    if (art && ((ghost && sprite_draw_ghost(art.name, tint, art.length, x, y, angle, alpha, ghost.stance)) || sprite_draw(art.name, tint, art.length, x, y, angle, alpha, pose))) {
         // the player's ship wears what it bought
         if (yours) {
             ship_parts_draw(art.length, x, y, angle, alpha, pose);

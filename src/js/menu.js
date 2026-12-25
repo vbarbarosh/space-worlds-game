@@ -25,7 +25,7 @@ const menu_panel_scenes = ['load', 'settings', 'controls'];
 let menu_row_scene = '';
 let menu_launching = false;
 // the world and ship of the game to continue, and those the menu's art was last drawn for
-const menu_art = {world: 0, ship_id: 'scout', drawn_world: -1, drawn_ship: '', planet: null};
+const menu_art = {world: 0, ship_id: 'scout', drawn_world: -1, drawn_ship_id: '', planet: null};
 // How wide a planet's ball is in the menu's Continue scene, px
 const menu_planet_ball = 314;
 
@@ -266,13 +266,12 @@ function menu_art_sync(world, ship_id)
 function menu_art_draw()
 {
     const {world, ship_id} = menu_art;
-    const ship_name = ship_look_name(ship_id);
-    if ((world === menu_art.drawn_world) && (ship_name === menu_art.drawn_ship)) {
+    if ((world === menu_art.drawn_world) && (ship_id === menu_art.drawn_ship_id)) {
         return;
     }
     menu_art.drawn_world = world;
-    menu_art.drawn_ship = ship_name;
-    const ship = sprite(`3d/${ship_name}`);
+    menu_art.drawn_ship_id = ship_id;
+    const ship = sprite(`3d/ship-${ship_id}`);
     const ship_url = ship ? menu_sprite_url(new XMLSerializer().serializeToString(ship.svg)) : '';
     const station = menu_sprite_url(sprite_svgs.worlds?.[world_slug(world)]?.station);
     menu_planet_set(document.getElementById('continue_planet'), world);

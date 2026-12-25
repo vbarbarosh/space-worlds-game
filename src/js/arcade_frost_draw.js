@@ -927,20 +927,21 @@ function frost_copies_draw()
     const art = ship_sprite(current_ship());
     const size = art.length*256/sprite_span*1.12;
     const form = sprite(art.name);
-    const raster = form && sprite_hull_raster(art.name, null, sprite_raster_px(form, size, ctx.getTransform()), player_pose_turbo());
+    const picture = form && sprite_hull_picture(art.name, null, sprite_raster_px(form, size, ctx.getTransform()), player_pose_stance());
+    const wide = picture ? size*picture.span : 0;
     for (const v of m.copies) {
         if ((v.up <= 0) || !in_view(v, 80)) {
             continue;
         }
         arcade_glow(v.x, v.y, 74, frost_colors.blue, 0.42 + 0.4*(1 - v.up));
-        if (!raster) {
+        if (!picture) {
             continue;
         }
         ctx.save();
         ctx.translate(v.x, v.y);
         ctx.rotate(v.a);
         ctx.globalAlpha = v.up;
-        ctx.drawImage(sprite_tint(raster, '#dff8ff', 0.62), -size/2, -size/2, size, size);
+        ctx.drawImage(sprite_tint(picture.raster, '#dff8ff', 0.62), -wide/2, -wide/2, wide, wide);
         ctx.restore();
         if ((v.load >= 1) && !z) {
             arcade_glow(v.x + Math.cos(v.a)*20, v.y + Math.sin(v.a)*20, 28, frost_colors.line, 0.65);

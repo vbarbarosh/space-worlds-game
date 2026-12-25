@@ -192,7 +192,6 @@ opens every screen below, the map editor and the sound maker first, in the
 world, ship, difficulty and arcade kind chosen under Scenario, so no URL needs
 remembering. The
 scene lives in the URL, e.g. `dev.html?world=3&ship=gunship&weapon=rail`; a world goes by number or file name (`world=ion-reach`).
-`&look=falcon` (or blade, chariot) flies the Scout in another of its looks.
 `&screen=station-arsenal` (or flight, combat, arcade, crowded, pause, settings, menu,
 map-plan, ...; the list is in src/js/dev/screen.js) opens that screen with the
 panel folded; with `&screen=arcade`, `&wave=2` starts the world at that wave

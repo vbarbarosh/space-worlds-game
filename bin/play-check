@@ -590,8 +590,8 @@ const cases = [
                 out.push(`no voice for ${silent.join(', ')}`);
             }
             const rows = await t('[...document.querySelectorAll(\'#audio_overlay .settings-row > span\')].map(v => v.textContent)');
-            if (rows.join() !== 'Music,Sound,Shots7,Blasts8,Scout9,Effects,Resolution,Fullscreen') {
-                out.push(`the rows of Settings: ${rows.join(', ')} (Music, Sound, Shots 7, Blasts 8, Scout 9, Effects, Resolution, Fullscreen)`);
+            if (rows.join() !== 'Music,Sound,Shots7,Blasts8,Effects,Resolution,Fullscreen') {
+                out.push(`the rows of Settings: ${rows.join(', ')} (Music, Sound, Shots 7, Blasts 8, Effects, Resolution, Fullscreen)`);
             }
             return out;
         },
@@ -665,83 +665,57 @@ const cases = [
         },
     },
     {
-        name: 'ship-looks',
-        about: 'the looks of the Scout: 9 steps them in flight and the news line says which, the one before stays on the screen until the next is loaded, Settings has a button for each, the pick is kept across a load and nonsense reads as the first; each has the marks of the Scout, all on parts it has, and moves in every state its drawing names; a shot of yours opens what opens in a fight and turbo shuts it; another ship keeps its own drawing; the menu shows the look picked',
-        page: 'index',
-        storage: {pulse_drift_ship_look: 'toString'},
-        run: async function ({page, t, open}) {
+        name: 'hull-fight',
+        about: 'each of your six ships in a fight: its drawing has every mark a ship of yours has, all of them on parts it has, and a mount for each of its guns; at turbo it is narrower than at rest and in a fight wider, always inside the ring of its shield, and its core lights up; by keys: half a second of shots opens it, its trail, its wreck and the light of a blast on it open too and without the core\'s light, a card of the hangar holds it open and at rest leaves its hint free, the arsenal\'s picture has all of it and its guns in, turbo shuts it with the guns still going, and five seconds after the trigger is let go it is as at rest',
+        page: 'dev',
+        query: 'world=haven&screen=flight',
+        run: async function ({page, t}) {
             const out = [];
-            const read = '({look: ship_look, drawn: ship_sprite(current_ship()).name, line: hud_news.shown?.title, pressed: [...document.querySelectorAll(\'[data-setting="ship_look"] [aria-pressed="true"]\')].map(v => v.dataset.value).join(\' \')})';
-            const first = await t('ship_look');
-            if (first !== 'classic') {
-                out.push(`stored nonsense reads as ${first} (classic)`);
-            }
-            await t(run_start);
-            // every try to draw your Scout from now on, and whether its drawing was there
-            await t(`window.__scouts = []; {
-                const base = sprite_draw_box;
-                sprite_draw_box = function (name, ...rest) {
-                    const shown = base(name, ...rest);
-                    if (name.startsWith('ship-scout')) {
-                        window.__scouts.push([name, shown]);
-                    }
-                    return shown;
-                };
-            }`);
-            for (let i = 0; (i < 80) && !(await t('window.__scouts.at(-1)?.[1]')); ++i) {
+            // the drawings' rasters load on their own time: asked for until they are there
+            let ships = null;
+            for (let i = 0; (i < 80) && !(ships = await t(`(${page_hull_fight})()`)); ++i) {
                 await page.waitForTimeout(50);
             }
-            const looks = await t('Object.entries(ship_looks).map(([name, v]) => ({name, label: v.label, drawing: ship_look_name(\'scout\', name)}))');
-            for (const {name, label, drawing} of [...looks.slice(1), looks[0]]) {
-                await t('window.__scouts = []');
-                await page.keyboard.press('Digit9');
-                let now = await t(read);
-                for (let i = 0; (i < 80) && (now.drawn !== drawing); ++i) {
-                    await page.waitForTimeout(50);
-                    now = await t(read);
+            if (!ships) {
+                return ['after four seconds the ships\' drawings are not there'];
+            }
+            for (const {id, lacks, loose, guns, mounts, wide, far, ring, askew, cut, lit, lit_whole, fight} of ships) {
+                if (lacks.length || loose.length) {
+                    out.push(`${id}: ${lacks.length ? `without the marks ${lacks.join(', ')}` : ''} ${loose.length ? `on parts it has not: ${loose.join(', ')}` : ''}`);
                 }
-                if ((now.look !== name) || (now.line !== `Scout: ${label}`) || (now.pressed !== name) || (now.drawn !== drawing)) {
-                    out.push(`9 in flight: ${now.look}, drawn ${now.drawn}, the line says ${now.line}, pressed in Settings ${now.pressed} (${name}, ${drawing}, Scout: ${label})`);
+                if (guns !== mounts) {
+                    out.push(`${id}: its guns are ${guns}, its drawing has mounts for ${mounts}`);
                 }
-                const missed = await t('window.__scouts.filter(v => !v[1]).length');
-                if (missed) {
-                    out.push(`${label}: ${missed} frames without a drawing of the ship as the look changed`);
+                if (!(wide.turbo < wide.rest*0.95) || !(wide.fight > wide.rest*1.03)) {
+                    out.push(`${id}: ${wide.turbo.toFixed(1)} m wide at turbo, ${wide.rest.toFixed(1)} at rest, ${wide.fight.toFixed(1)} in a fight (a twentieth less, 3% more)`);
                 }
-                let seen = null;
-                for (let i = 0; (i < 80) && !(seen = await t(`(${page_ship_look})('${drawing}')`)); ++i) {
-                    await page.waitForTimeout(50);
+                const over = Object.entries(far).filter(v => !(v[1] < ring));
+                if (over.length) {
+                    out.push(`${id}: the ring of its shield is ${ring.toFixed(1)} m from its middle, its hull reaches ${over.map(v => `${v[1].toFixed(1)} (${v[0]})`).join(', ')}`);
                 }
-                const {marks, loose, states} = seen;
-                if (marks.length || loose.length) {
-                    out.push(`${label}: ${marks.length ? `without the marks ${marks.join(', ')}` : ''} ${loose.length ? `on parts it has not: ${loose.join(', ')}` : ''}`);
-                }
-                for (const [state, changed] of Object.entries(states)) {
-                    if (!(changed > 0.004)) {
-                        out.push(`${label}: ${state}: its drawing has parts for it, and ${(changed*100).toFixed(2)}% of the hull changed`);
+                for (const [pose, off] of Object.entries(askew)) {
+                    if (!(Math.abs(off) < wide[pose]*0.02)) {
+                        out.push(`${id}: ${pose} it stands ${off.toFixed(1)} m to one side`);
                     }
                 }
-            }
-            const fight = await t(`(${page_ship_look_fight})()`);
-            if (!(fight.shots > 0.9) || !(fight.turbo < 0.2) || !(fight.after < 0.15)) {
-                out.push(`its pose is ${fight.shots.toFixed(2)} in a fight after half a second of shots, ${fight.turbo.toFixed(2)} at turbo with the guns going, ${fight.after.toFixed(2)} three seconds after the last shot (over 0.9, under 0.2, under 0.15)`);
-            }
-            await t('ensure_career().ship_id = \'courier\'');
-            await page.keyboard.press('Digit9');
-            const other = await t(read);
-            await t('ship_look_show(\'blade\')');
-            const other_drawn = await t('[ship_sprite(current_ship()).name, ship_look_name(\'courier\')].join(\' \')');
-            if ((other.look !== 'classic') || (other.line !== 'Only the Scout changes its look') || (other_drawn !== 'ship-courier ship-courier')) {
-                out.push(`9 on a Courier: the look ${other.look}, the line says ${other.line}; with the Scout a Blade the Courier is drawn as ${other_drawn}`);
-            }
-            await t('document.querySelector(\'[data-setting="ship_look"] [data-value="chariot"]\').click()');
-            const picked = await t(`({...${read}, menu: menu_art.drawn_ship})`);
-            if ((picked.look !== 'chariot') || (picked.pressed !== 'chariot') || (picked.menu !== 'ship-scout-chariot')) {
-                out.push(`Settings' button Chariot: the look ${picked.look}, pressed ${picked.pressed}, the menu's ship ${picked.menu}`);
-            }
-            await open('index');
-            const kept = await t('ship_look');
-            if (kept !== 'chariot') {
-                out.push(`after a load of the page the look is ${kept} (chariot)`);
+                if (!(wide.card.rest < 0.79) || !(wide.card.fight < 0.98)) {
+                    out.push(`${id}: on its card in the hangar it takes ${(wide.card.rest*100).toFixed(0)}% of the height at rest and ${(wide.card.fight*100).toFixed(0)}% as it fires (under 79%, under 98%)`);
+                }
+                if (cut) {
+                    out.push(`${id}: in the arsenal\'s picture ${cut} pixels of it stand on the edge`);
+                }
+                if (!(lit > 0.01)) {
+                    out.push(`${id}: in a fight its core lights up ${(lit*100).toFixed(2)}% of the hull`);
+                }
+                if (!(lit_whole > lit*0.7)) {
+                    out.push(`${id}: open in a fight and drawn whole, it has the light of its core in it: ${(lit_whole*100).toFixed(2)}% of the hull is darker than with that light, by its parts ${(lit*100).toFixed(2)}%`);
+                }
+                if (!(Math.abs(wide.whole - wide.fight) < wide.fight*0.02) || (fight?.wreck.join() !== 'fight') || (fight?.light.join() !== 'fight') || (fight?.ghost !== 'fight')) {
+                    out.push(`${id}: open in a fight it is drawn whole ${wide.whole.toFixed(1)} m wide, by its parts ${wide.fight.toFixed(1)}; its wreck is of the hull ${fight?.wreck.join(', ')}, a blast\'s light on it of the hull ${fight?.light.join(', ')}, the last ghost of its trail of the hull ${fight?.ghost} (fight)`);
+                }
+                if (!(fight.shots > 0.9) || !(fight.turbo < 0.2) || !(fight.after < 0.15)) {
+                    out.push(`${id}: its pose is ${fight.shots.toFixed(2)} in a fight after half a second of shots, ${fight.turbo.toFixed(2)} at turbo with the guns going, ${fight.after.toFixed(2)} five seconds after (over 0.9, under 0.2, under 0.15)`);
+                }
             }
             return out;
         },
@@ -6921,61 +6895,200 @@ function page_arcs()
     return out;
 }
 
-// ship-looks: the marks one look lacks that the Scout has, the parts its marks and parts name that it has not, and how much
-// of it changes in each state its drawing has moves or a light for; null while its rasters load
-function page_ship_look(name)
+// hull-fight: each of your ships: the marks its drawing lacks, the parts its marks and parts name that it has not, its
+// guns and its mounts by size; how wide it is drawn in each pose, in metres, its lights out, and how far off to one
+// side; how wide it is open in a fight as one picture, and which part of a hangar card 128 px high it takes; how much
+// of it stands on the edge of the arsenal's picture; how much of it the lights of a fight cover; how far into a fight
+// its hull goes as it is flown, and in which stance it leaves its ghosts, is wrecked and is lit there. Null while the
+// drawings load.
+function page_hull_fight()
 {
     const side = 300;
-    const v = sprite(name);
-    const text = sprite_svgs['3d'][name];
-    const ids = new Set(v.parts.map(vv => vv.id));
-    const loose = [...text.matchAll(/data-on="([^"]+)"/g)].map(vv => vv[1]).filter(vv => !ids.has(vv));
-    const has = ship_parts_anchors(text);
-    const marks = Object.keys(ship_parts_anchors(sprite_svgs['3d']['ship-scout'])).filter(vv => !has[vv]);
-    const {length} = ship_sprite({id: 'scout'});
-    const k = (side*0.7)/length;
-    const states = {};
-    const rest = drawn({});
-    if (!sprite_layers(name, null, sprite_raster_px(v, (length*256)/sprite_span, {a: k, b: 0}))) {
-        return null;
-    }
-    for (const state of sprite_part_states) {
-        if (v.parts.some(vv => (vv.glow === state) || vv.moves.some(vvv => vvv.state === state))) {
-            states[state] = changed(rest, drawn({[state]: 1}));
+    const marks = ['flame-main-1', 'flame-reverse-1', 'flame-reverse-2', 'module-1', 'module-2', 'nose', 'shield', ...[1, 2, 3, 4].map(v => `flame-side-${v}`), ...[1, 2, 3, 4, 5, 6].map(v => `armor-${v}`)];
+    const poses = {turbo: {turbo: 1, thrust: 1}, rest: {}, fight: {fight: 1}};
+    const fleet = ensure_career();
+    const kept = fleet.ship_id;
+    const ships = [];
+    let ready = true;
+    for (const ship of ship_catalog) {
+        const {name, length} = ship_sprite(ship);
+        const v = sprite(name);
+        const text = sprite_svgs['3d'][name];
+        const ids = new Set(v.parts.map(vv => vv.id));
+        const has = ship_parts_anchors(text);
+        const k = (side*0.6)/length;
+        const wide = {};
+        const askew = {};
+        for (const [pose, states] of Object.entries(poses)) {
+            const shown = drawn(name, length, k, states, false);
+            const {rows, off} = shown ? across(shown) : {rows: 0, off: 0};
+            wide[pose] = rows/k;
+            askew[pose] = off/k;
         }
+        const whole = sprite_hull_picture(name, null, 256, 'fight')?.raster;
+        wide.whole = whole ? (across(whole.getContext('2d').getImageData(0, 0, whole.width, whole.height)).rows*length)/sprite_span : 0;
+        const far = Object.fromEntries(Object.keys(poses).map(vv => [vv, (reach(sprite_hull_picture(name, null, 256, vv)?.raster)*length)/sprite_span]));
+        const card = hangar_preview_layout({ship}, 128);
+        wide.card = {rest: (wide.rest*(card?.k || 0))/128, fight: (wide.fight*(card?.k || 0))/128};
+        const dark = drawn(name, length, k, poses.fight, false);
+        const lit = drawn(name, length, k, poses.fight, true);
+        const one = drawn_whole(name, length, k);
+        // (the arsenal's own size)
+        const large = sprite_raster(name, null, 512);
+        ready = Boolean(card && dark && lit && one && large && sprite_layers(name, null, sprite_raster_px(v, (length*256)/sprite_span, {a: k, b: 0}))) && ready;
+        fleet.ship_id = ship.id;
+        ships.push({
+            id: ship.id,
+            lacks: marks.filter(vv => !has[vv]),
+            loose: [...text.matchAll(/data-on="([^"]+)"/g)].map(vv => vv[1]).filter(vv => !ids.has(vv)),
+            // each by its size and its number among those of that size, as the game asks for it
+            guns: ship.mounts.map((vv, i) => `${vv}-${ship.mounts.slice(0, i + 1).filter(vvv => vvv === vv).length}`).sort().join(', '),
+            mounts: Object.keys(has).filter(vv => vv.startsWith('turret-')).map(vv => vv.slice('turret-'.length)).sort().join(', '),
+            wide,
+            far,
+            // the bubble drawn round your ship while its shield holds (render.js)
+            ring: ship_halo() + 3,
+            askew,
+            cut: ready ? on_edge() : 0,
+            lit: ready ? brighter(dark, lit) : 0,
+            lit_whole: ready ? brighter(one, lit) : 0,
+            fight: ready ? flown() : null,
+        });
     }
-    return {marks, loose, states};
+    fleet.ship_id = kept;
+    return ready ? ships : null;
 
-    function drawn(pose) {
+    // the ship alone on black, its nose to the right, with the lights of its state or without; null while it loads
+    function drawn(name, length, k, states, lights) {
+        const base_shown = sprite_part_shown;
+        if (!lights) {
+            sprite_part_shown = function (part, pose) {
+                return part.glow ? 0 : base_shown(part, pose);
+            };
+        }
+        const out = on_black(k, () => sprite_draw(name, null, length, 0, 0, 0, 1, Object.assign(hull_pose_new(), states)));
+        sprite_part_shown = base_shown;
+        return out;
+    }
+    // the same, open in a fight, as the one picture its trail, its wreck and a blast's light on it are drawn from
+    function drawn_whole(name, length, k) {
+        const picture = sprite_hull_picture(name, null, 256, 'fight');
+        const half = (((length*256)/sprite_span)*(picture?.span || 0))/2;
+        return on_black(k, function () {
+            if (picture) {
+                ctx.drawImage(picture.raster, -half, -half, half*2, half*2);
+            }
+            return Boolean(picture);
+        });
+    }
+    // what `paint` draws round the middle of a black square, `k` pixels to a game unit; null when it had nothing to
+    // draw yet
+    function on_black(k, paint) {
         ctx.save();
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.globalAlpha = 1;
         ctx.fillStyle = '#000000';
         ctx.fillRect(0, 0, side, side);
         ctx.setTransform(k, 0, 0, k, side/2, side/2);
-        sprite_draw(name, null, length, 0, 0, 0, 1, Object.assign(hull_pose_new(), pose));
+        const there = paint();
         ctx.restore();
-        return ctx.getImageData(0, 0, side, side).data;
+        return there ? ctx.getImageData(0, 0, side, side) : null;
     }
-    function changed(one, two) {
+    // how many rows of the picture there are from the first the ship is in to the last, and how far their middle is off
+    // the picture's
+    function across({data, width, height}) {
+        const rows = [];
+        for (let y = 0; y < height; ++y) {
+            for (let x = 0; x < width; ++x) {
+                const i = (y*width + x)*4;
+                if ((data[i] + data[i + 1] + data[i + 2])*data[i + 3]/255 > 60) {
+                    rows.push(y);
+                    break;
+                }
+            }
+        }
+        return rows.length ? {rows: rows.at(-1) - rows[0] + 1, off: (rows[0] + rows.at(-1) + 1 - height)/2} : {rows: 0, off: 0};
+    }
+    // how far from the middle of a hull's picture its last solid pixel is
+    function reach(canvas) {
+        if (!canvas) {
+            return Infinity;
+        }
+        const {data, width, height} = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+        let out = 0;
+        for (let y = 0; y < height; ++y) {
+            for (let x = 0; x < width; ++x) {
+                if (data[(y*width + x)*4 + 3] > 100) {
+                    out = Math.max(out, Math.hypot(x + 0.5 - width/2, y + 0.5 - height/2));
+                }
+            }
+        }
+        return out;
+    }
+    // the pixels on the edge of your ship's picture in the arsenal that are not clear
+    function on_edge() {
+        const canvas = picture_canvas(760, 440);
+        render_arsenal_ship(canvas);
+        const {data, width, height} = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+        let pixels = 0;
+        for (let y = 0; y < height; ++y) {
+            for (let x = 0; x < width; x += ((y > 0) && (y < height - 1)) ? width - 1 : 1) {
+                pixels += (data[(y*width + x)*4 + 3] > 40) ? 1 : 0;
+            }
+        }
+        return pixels;
+    }
+    // the share of the hull that is brighter in the second picture
+    function brighter({data: one}, {data: two}) {
         let hull = 0;
-        let off = 0;
+        let lit = 0;
         for (let i = 0; i < one.length; i += 4) {
             hull += (one[i] + one[i + 1] + one[i + 2] > 60) ? 1 : 0;
-            off += (Math.abs(one[i] - two[i]) + Math.abs(one[i + 1] - two[i + 1]) + Math.abs(one[i + 2] - two[i + 2]) > 120) ? 1 : 0;
+            lit += (two[i] + two[i + 1] + two[i + 2] - one[i] - one[i + 1] - one[i + 2] > 120) ? 1 : 0;
         }
-        return off/hull;
+        return lit/hull;
     }
-}
-
-// ship-looks: how far your ship is in a fight after half a second of shots, at turbo with the guns still going, and three
-// seconds after the last shot
-function page_ship_look_fight()
-{
+    // half a second of shots, then turbo with the guns still going, then five seconds without: a beam burns on for a
+    // second after its trigger
+    function flown() {
+        keys.clear();
+        player_pose = hull_pose_new();
+        Object.assign(player, {angle: 0, turbo_fuel: turbo_duration(), dash_cd: 0});
+        trail = [];
+        keys.add('KeyD');
+        const shots = fly(30, true);
+        keys.clear();
+        const ghost = trail.at(-1)?.stance;
+        const wreck = asked(hull_break_player);
+        hull_pieces = [];
+        explosions = [{kind: 'blast', size: explosion_ship_size, x: player.x + 30, y: player.y, t: 0.01, duration: 1}];
+        const light = asked(render_hull_light);
+        explosions = [];
+        keys.add('ShiftLeft');
+        dash();
+        const turbo = fly(40, true);
+        keys.clear();
+        stop_turbo();
+        return {shots, ghost, wreck, light, turbo, after: fly(300, false)};
+    }
+    // the stances of the hulls drawn as one picture while `what` runs, each named once
+    function asked(what) {
+        const base = sprite_hull_picture;
+        const stances = new Set();
+        sprite_hull_picture = function (name, color, px, stance) {
+            stances.add(stance);
+            return base(name, color, px, stance);
+        };
+        what();
+        sprite_hull_picture = base;
+        return [...stances];
+    }
     function fly(frames, fires) {
         for (let i = 0; i < frames; ++i) {
+            // nobody to shoot at, and no rock
             enemies = [];
             hostile = [];
+            ore_nodes = [];
             Object.assign(player, {hp: hull_max(), invincible: 9, energy: 100});
             clock += 1/60;
             update(1/60);
@@ -6985,15 +7098,6 @@ function page_ship_look_fight()
         }
         return player_pose.fight;
     }
-    keys.clear();
-    Object.assign(player, {angle: 0, turbo_fuel: turbo_duration(), dash_cd: 0});
-    const shots = fly(30, true);
-    keys.add('ShiftLeft');
-    dash();
-    const turbo = fly(40, true);
-    keys.clear();
-    stop_turbo();
-    return {shots, turbo, after: fly(180, false)};
 }
 
 // hull-moves: each of your ships with all its gear, drawn alone on black, its nose to the right, in the poses its drawing
@@ -7001,7 +7105,7 @@ function page_ship_look_fight()
 function page_hull_moves(warm)
 {
     const side = 320;
-    const states = {turbo: {turbo: 1, thrust: 1}, left: {left: 1}, right: {right: 1}, brake: {brake: 1}};
+    const states = {turbo: {turbo: 1, thrust: 1}, left: {left: 1}, right: {right: 1}, brake: {brake: 1}, fight: {fight: 1}};
     const fleet = ensure_career();
     const kept = {ship_id: fleet.ship_id, camera: {...camera}, full_fx, cargo: {...campaign.cargo}};
     const rocks = ore_nodes;
@@ -7138,8 +7242,10 @@ function page_hull_moves(warm)
         };
         v.vents = changed(drawn(pose_of(states.turbo)), lit);
         sprite_part_shown = base_shown;
-        // each mark on a part carries something you bought: a booster, a thruster, a plate, a module
-        v.marks = [...drawing.flames, ...Object.values(drawing.points)].filter(vv => vv.on).length;
+        // each mark on a part carries something you bought: a booster, a thruster, a plate, a module; the reverse
+        // thrusters carry nothing, the second module two things, the reactor on its radiator
+        const on_parts = [...drawing.flames.filter(vv => vv.kind !== 'reverse'), ...Object.values(drawing.points)].filter(vv => vv.on);
+        v.marks = on_parts.length + (drawing.points['module-2'].on ? 1 : 0);
         // a part that turns on another keeps its hinge where that one has taken it
         for (const part of drawing.parts.filter(vv => vv.on && vv.moves.every(vvv => !vvv.x && !vvv.y))) {
             const under = drawing.parts.find(vv => vv.id === part.on);
@@ -7154,14 +7260,13 @@ function page_hull_moves(warm)
             }
         }
         v.swept = drawing.parts.some(vv => (vv.name === 'wing') && vv.moves.some(vvv => vvv.state === 'turbo'));
-        const at_rest = sprite_hull_raster(art.name, null, 256, false);
-        const swept = sprite_hull_raster(art.name, null, 256, true);
+        const [at_rest, swept] = ['rest', 'turbo'].map(vv => sprite_hull_picture(art.name, null, 256, vv).raster);
         // turbo by its key's function, its trail and its wreck; then the ship is left alone
-        const base_raster = sprite_hull_raster;
+        const base_picture = sprite_hull_picture;
         let asked = [];
-        sprite_hull_raster = function (name, color, px, turbo) {
-            asked.push(turbo);
-            return base_raster(name, color, px, turbo);
+        sprite_hull_picture = function (name, color, px, stance) {
+            asked.push(stance);
+            return base_picture(name, color, px, stance);
         };
         start(200);
         fly(2, ['KeyD']);
@@ -7171,12 +7276,12 @@ function page_hull_moves(warm)
         zoom_target = null;
         asked = [];
         render();
-        v.trail = (swept !== at_rest) && asked.includes(true);
+        v.trail = (swept !== at_rest) && asked.includes('turbo');
         asked = [];
         hull_break_player();
         hull_pieces = [];
-        v.wreck = asked.length > 0 && asked.every(Boolean);
-        sprite_hull_raster = base_raster;
+        v.wreck = asked.length > 0 && asked.every(vv => vv === 'turbo');
+        sprite_hull_picture = base_picture;
         stop_turbo();
         fly(60, []);
         v.flown.turbo_after = player_pose.turbo;

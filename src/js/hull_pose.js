@@ -1,10 +1,11 @@
-// The moving parts of a hull in flight: the wings sweep back at turbo, the ailerons, the fins and the air brakes open on
-// the inside of a turn and as the ship slows, the nozzles swing to throw the tail round, the vents light up. The drawing
-// says what each part does (docs/designer/hulls.md); here is how far a ship is in each state of a flight, its pose, for
-// your ship and for a race's rivals. All of it is only seen: how a ship flies and where it is hit stay the same.
+// The moving parts of a hull in flight. A hull is a blade: its shells shut at turbo and open in a fight, the one on the
+// inside swings out in a turn and both throw their tails out as the ship slows; the nozzles swing to throw the tail
+// round, the vents and the core light up. The drawing says what each part does (docs/designer/hulls.md); here is how
+// far a ship is in each state of a flight, its pose, for your ship and for a race's rivals. All of it is only seen: how
+// a ship flies and where it is hit stay the same.
 
-// How fast a ship gets into a state and out of it, in parts of what is left a second: the wings are back within a quarter
-// of a second of the turbo, and spread again in half a second
+// How fast a ship gets into a state and out of it, in parts of what is left a second: the shells are shut within a
+// quarter of a second of the turbo and back in half a second; a fight opens them as fast and lets them go slowly
 const hull_pose_rates = {
     turbo: {in: 9, out: 5},
     left: {in: 12, out: 8},
@@ -15,8 +16,8 @@ const hull_pose_rates = {
 };
 // A ship is in a fight for so long after a shot of its own
 const hull_pose_fight = 1.5;
-// the turn that opens an aileron all the way, in radians a second, and the speed at which a ship let run on opens its
-// air brakes as far as it does with no key (hull_pose_drag)
+// the turn that swings the inner shell all the way out, in radians a second, and the speed at which a ship let run on
+// brakes with its hull as far as it does with no key (hull_pose_drag)
 const hull_pose_turn = 2.4;
 const hull_pose_drag = 0.7;
 const hull_pose_drag_speed = 260;
@@ -41,7 +42,7 @@ function hull_pose_new()
 }
 
 // A pose a moment on, toward what the ship does now: turbo, brake, thrust and fight are 0 to 1. Its turn is told by its
-// angle, so a ship that a track or an autopilot turns opens its ailerons as one steered by hand.
+// angle, so the hull of a ship that a track or an autopilot turns opens as that of one steered by hand.
 function hull_pose_follow(pose, {angle, turbo, brake, thrust, fight = 0}, dt)
 {
     const turned = (pose.angle === null) ? 0 : Math.atan2(Math.sin(angle - pose.angle), Math.cos(angle - pose.angle));
@@ -72,10 +73,10 @@ function player_pose_update(dt)
     player_pose.load = arcade.active ? 1 : clamp(cargo_count()/Math.max(1, cargo_capacity()), 0, 1);
 }
 
-// Is your ship nearer to its turbo's pose than to rest? For who draws its hull as one picture (sprite_hull_raster)
-function player_pose_turbo()
+// The stance your ship is nearest to: turbo, fight or rest, for who draws its hull as one picture (sprite_hull_picture)
+function player_pose_stance()
 {
-    return player_pose.turbo > 0.5;
+    return Object.keys(sprite_stances).find(v => player_pose[v] > 0.5) || 'rest';
 }
 
 // The lamps of a ship's drawing `length` long at x, y as they flash: a light over each, on the part it sits on; none with
