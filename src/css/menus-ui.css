@@ -118,7 +118,8 @@ body:not(.in-game) .ui.hud .hud-top .toolbar {
 .ui.overlay.menu-screen {
     padding: 0;
     display: block;
-    background: radial-gradient(1100px 760px at 70% 50%, rgba(18, 48, 90, 0.85) 0%, rgba(10, 27, 56, 0.8) 42%, rgba(5, 11, 24, 0.9) 85%);
+    /* the painted sky (js/sky_paint.js) shows through on the right; the modes on the left stand on the dark */
+    background: linear-gradient(90deg, rgba(5, 11, 24, 0.88) 0%, rgba(5, 11, 24, 0.72) 34%, rgba(5, 11, 24, 0.2) 62%, rgba(5, 11, 24, 0.32) 100%);
     overflow: hidden;
 }
 

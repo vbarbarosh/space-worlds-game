@@ -20,9 +20,6 @@ const world_cryosphere = {
     look: {
         biome: 'FROZEN AURORA',
         description: 'Fractured ice moon, polar light ribbons and drifting crystal fields.',
-        base: '#05151f',
-        cloud: '#266879',
-        second: '#295688',
         star: '#d3fbff',
         material: '#98e5f4',
         station: 'Snowflake research dock',

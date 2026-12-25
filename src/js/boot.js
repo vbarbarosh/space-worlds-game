@@ -37,9 +37,10 @@ function frame(timestamp)
         ui_timer = 0;
     }
     if (!modal || (last_render_state !== state) || performance_render_dirty) {
+        // (what the drawing itself still waits for asks for one more: a sky half painted)
+        performance_render_dirty = false;
         render();
         last_render_state = state;
-        performance_render_dirty = false;
     }
     const work = performance.now() - time0;
     resolution_frame_end(work);

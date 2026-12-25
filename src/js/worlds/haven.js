@@ -20,9 +20,6 @@ const world_haven = {
     look: {
         biome: 'BLUE SHORES',
         description: 'Ocean planet, soft blue nebulae and orbital traffic.',
-        base: '#060e1d',
-        cloud: '#285883',
-        second: '#236465',
         star: '#d7f4ff',
         material: '#6f99ac',
         station: 'Orbital harbor',

@@ -20,9 +20,6 @@ const world_nova_forge = {
     look: {
         biome: 'SOLAR FOUNDRY',
         description: 'Molten planet, a blazing corona, ember trails and volcanic debris.',
-        base: '#1d070b',
-        cloud: '#a12b25',
-        second: '#7c3919',
         star: '#ffc7a3',
         material: '#ec8661',
         station: 'Solar forge',

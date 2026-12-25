@@ -20,9 +20,6 @@ const world_ion_reach = {
     look: {
         biome: 'ELECTRIC STORM',
         description: 'Indigo storm planet, electrical arcs and suspended prisms.',
-        base: '#080c23',
-        cloud: '#3449a0',
-        second: '#25517e',
         star: '#b8cfff',
         material: '#779bfa',
         station: 'Gyroscopic array',

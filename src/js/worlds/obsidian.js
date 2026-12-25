@@ -20,9 +20,6 @@ const world_obsidian = {
     look: {
         biome: 'IRON EXPANSE',
         description: 'Fortified industrial planet, steel wreckage and armored outposts.',
-        base: '#111017',
-        cloud: '#564655',
-        second: '#3b424e',
         star: '#e1d2e2',
         material: '#a3a1b5',
         station: 'Armored bastion',

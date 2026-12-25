@@ -14,17 +14,16 @@ if (dev_resolution_params.has('dpr')) {
 }
 
 // each frame that changed the canvas's size: the ratio, whether the frame drew on the new canvas (its middle not left
-// black, as a canvas made again is) and whether it kept the stars (a step keeps the scene; a new window size makes them
-// again)
+// black, as a canvas made again is) and whether it kept the painted sky (a step keeps the scene)
 const dev_resolution_steps = [];
 
 frame = function (timestamp) {
     const size = canvas.width;
-    const sky = stars;
+    const tile = sky_tile;
     dev_slow_base_frame(timestamp);
     if (canvas.width !== size) {
         const pixel = ctx.getImageData(canvas.width >> 1, canvas.height >> 1, 1, 1).data;
-        dev_resolution_steps.push({dpr, drawn: (pixel[0] + pixel[1] + pixel[2]) > 0, stars_kept: stars === sky});
+        dev_resolution_steps.push({dpr, drawn: (pixel[0] + pixel[1] + pixel[2]) > 0, sky_kept: sky_tile === tile});
     }
     const wait = dev_slow_ms*canvas.width*canvas.height/1e6 + dev_stall_ms;
     if (wait > 0) {

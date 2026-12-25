@@ -14,10 +14,7 @@ function ensure_world_visuals(id)
         return world_visual_cache[id];
     }
     const random = visual_random_from_seed(7813 + id*3989);
-    const out = {clouds: [], motes: [], texture: null};
-    for (let i = 0; i < 9; ++i) {
-        out.clouds.push({x: random()*1.5 - 0.25, y: random()*1.5 - 0.25, r: 0.2 + random()*0.5, phase: random()*6.28});
-    }
+    const out = {motes: [], texture: null};
     for (let i = 0; i < 140; ++i) {
         out.motes.push({x: random(), y: random(), size: 0.5 + random()*2.5, angle: random()*6.28, phase: random()*6.28, speed: 5 + random()*30});
     }
@@ -27,8 +24,8 @@ function ensure_world_visuals(id)
     return out;
 }
 
-// The sky's moving layers, on their own seed so the clouds and the planet stay as they were: two layers of stars
-// behind the play (the farthest are baked into the nebula), a few bright ones with a soft glow, the fine dust that
+// The sky's moving layers, on their own seed so the planet stays as it was: two layers of stars
+// behind the play (the farthest are painted into the sky's tile), a few bright ones with a soft glow, the fine dust that
 // streams past at speed, and the weather of a world that has one
 function sky_create_layers(out, id)
 {
@@ -64,6 +61,7 @@ function sky_create_layers(out, id)
     }
     out.glow = sky_glow_sprite(look.star, true);
     out.flash = (id === 3) ? sky_glow_sprite('#9fc4ff', false) : null;
+    out.flashes = [];
     out.corona = (id === 7) ? create_eclipse_corona() : null;
 }
 
@@ -129,68 +127,6 @@ function create_eclipse_corona()
         draw.fill();
     }
     return canvas;
-}
-
-// Baked into the sky layer under the clouds' glow: filaments of gas in the world's colours and the faint far stars,
-// so the sky has depth at no cost per frame. Every third filament was a dark lane of dust; the layer barely moves, so
-// a lane stayed on the screen wherever the ship flew and read as a smudge on the glass. Its numbers are still drawn,
-// so the gas and the stars keep their places.
-function nebula_bake_detail(draw, id, box)
-{
-    const look = world_looks[id];
-    const random = visual_random_from_seed(5519 + id*7457);
-    const size = Math.max(W, H);
-    const w = box.right - box.left;
-    const h = box.bottom - box.top;
-    const colors = [look.cloud, look.second];
-    const strength = (id === 7) ? '0c' : (id === 6) ? '1e' : '16';
-    // Dustfall's banks lie along its wind; the others' filaments curl any way
-    const banked = (id === 2);
-    for (let i = 0, end = banked ? 7 : 5; i < end; ++i) {
-        const lane = (i % 3 === 2);
-        let x = box.left + random()*w;
-        let y = box.top + random()*h;
-        let angle = banked ? 0.12 + random()*0.2 : random()*6.28;
-        const color = colors[i % 3];
-        for (let j = 0; j < 16; ++j) {
-            const r = size*(banked ? 0.07 + random()*0.08 : 0.035 + random()*0.075);
-            if (!lane) {
-                const g = draw.createRadialGradient(x, y, 0, x, y, r);
-                g.addColorStop(0, `${color}${strength}`);
-                g.addColorStop(1, `${color}00`);
-                draw.fillStyle = g;
-                if (banked) {
-                    draw.save();
-                    draw.translate(x, y);
-                    draw.scale(1.8, 0.6);
-                    draw.translate(-x, -y);
-                    draw.fillRect(x - r, y - r, r*2, r*2);
-                    draw.restore();
-                }
-                else {
-                    draw.fillRect(x - r, y - r, r*2, r*2);
-                }
-            }
-            angle += random()*0.9 - 0.45;
-            x += Math.cos(angle)*r*(banked ? 1.2 : 0.75);
-            y += Math.sin(angle)*r*(banked ? 0.4 : 0.75);
-        }
-    }
-    // Nova Forge: the heat of its sun from below
-    if (id === 6) {
-        const g = draw.createRadialGradient(W*0.5, H*1.25, 0, W*0.5, H*1.25, size*0.9);
-        g.addColorStop(0, '#ff6a2a30');
-        g.addColorStop(0.5, '#c2301818');
-        g.addColorStop(1, '#c2301800');
-        draw.fillStyle = g;
-        draw.fillRect(box.left, box.top, w, h);
-    }
-    draw.fillStyle = look.star;
-    for (let i = 0, end = Math.round(w*h/((id === 7) ? 9000 : 4200)); i < end; ++i) {
-        draw.globalAlpha = 0.12 + random()*random()*0.5;
-        draw.fillRect(box.left + random()*w, box.top + random()*h, 2, 2);
-    }
-    draw.globalAlpha = 1;
 }
 
 function create_world_planet(id)
@@ -402,14 +338,15 @@ function create_world_planet(id)
 
 function draw_background()
 {
+    // behind the menu, the sky of the world you would go on in
     if (state === 'menu') {
-        visual_base_draw_background();
+        sky_tile_draw(menu_art.world);
         return;
     }
     const id = campaign.world;
     const sky = ensure_world_visuals(id);
     ctx.save();
-    render_nebula_layer(id, sky);
+    sky_tile_draw(id);
     if (id === 3) {
         draw_ion_discharges(sky);
     }
@@ -419,28 +356,6 @@ function draw_background()
         render_celestial_body(world_body);
     }
     if (id === 5) {
-        for (let i = 0; i < 3; ++i) {
-            ctx.strokeStyle = (i % 2) ? '#61ffd921' : '#7badff20';
-            ctx.beginPath();
-            for (let j = 0; j <= 18; ++j) {
-                const x = (j/18)*W;
-                const y = H*(0.24 + i*0.09) + Math.sin(j*0.35 + clock*0.05 + i)*H*0.09;
-                if (!j) {
-                    ctx.moveTo(x, y);
-                }
-                else {
-                    ctx.lineTo(x, y);
-                }
-            }
-            // the curtain's soft edge, then its bright core
-            ctx.globalAlpha = 0.45;
-            ctx.lineWidth = 44 - i*8;
-            ctx.stroke();
-            ctx.globalAlpha = 0.85;
-            ctx.lineWidth = 10 - i*2;
-            ctx.stroke();
-        }
-        ctx.globalAlpha = 1;
         draw_ice_glints(sky);
     }
     draw_sky_motes(id, sky);
@@ -551,6 +466,22 @@ function draw_embers(sky)
     ctx.globalAlpha = 1;
 }
 
+// A discharge's place on the endless sky: of six within the window, where the painted thunderheads are thickest
+function ion_flash_place(random, at)
+{
+    const {broad} = sky_fields_ready();
+    let out = null;
+    for (let i = 0; i < 6; ++i) {
+        const x = at.x + random()*W;
+        const y = at.y + random()*H;
+        const mass = sky_field_at(broad, x/(sky_tile_size.w*at.k), y/(sky_tile_size.h*at.k));
+        if (!out || (mass > out.mass)) {
+            out = {x, y, mass};
+        }
+    }
+    return out;
+}
+
 // Ion Reach: now and then a discharge lights a storm cloud from inside, a glow and a short forked arc that flicker
 // out in a third of a second. Behind the full effects only: it is a flash.
 function draw_ion_discharges(sky)
@@ -558,7 +489,7 @@ function draw_ion_discharges(sky)
     if (!full_fx) {
         return;
     }
-    const drift = Math.sin(clock*0.025)*18;
+    const at = sky_tile_at();
     for (let i = 0; i < 3; ++i) {
         const t = clock*0.15 + i*0.37;
         const phase = t % 1;
@@ -566,13 +497,11 @@ function draw_ion_discharges(sky)
             continue;
         }
         const random = visual_random_from_seed(Math.floor(t)*7919 + i*104729);
-        const cloud = sky.clouds[Math.floor(random()*sky.clouds.length)];
-        const r = cloud.r*Math.max(W, H);
-        const x = cloud.x*W + Math.sin(cloud.phase)*35 - camera.x*0.018 + drift + (random() - 0.5)*r*0.6;
-        const y = cloud.y*H - camera.y*0.012 + (random() - 0.5)*r*0.6;
-        if ((x < -200) || (x > W + 200) || (y < -200) || (y > H + 200)) {
-            continue;
+        if (sky.flashes[i]?.n !== Math.floor(t)) {
+            sky.flashes[i] = {n: Math.floor(t), ...ion_flash_place(random, at)};
         }
+        const x = sky.flashes[i].x - at.x;
+        const y = sky.flashes[i].y - at.y;
         // two strokes of light, the second weaker
         const k = (1 - phase/0.05)*((phase < 0.018) || (phase > 0.03) ? 1 : 0.3);
         const glow = 140 + random()*120;

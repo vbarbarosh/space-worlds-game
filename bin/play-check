@@ -2222,6 +2222,54 @@ const cases = [
             return out;
         },
     },
+    {
+        name: 'skies',
+        about: 'each world\'s painted sky repeats without a seam, is no other world\'s, is darker all over than what flies before it, and slides past slower than the world; no window sees a part of it twice; it is whole soon after the world begins, in a pause too, where the drawing then rests; behind the menu is the sky of the world you would go on in',
+        page: 'dev',
+        query: 'world=eclipse&screen=flight',
+        run: async function ({page, t, open}) {
+            const out = [];
+            const whole = 'sky_tile && (sky_tile.row === sky_tile_pixels.h) && !!sky_tile_copy';
+            await page.waitForFunction(v => window.__t(v), whole, {timeout: 15000}).catch(() => out.push('in flight the sky is not whole after 15 seconds'));
+            const {skies, windows, past} = await t(`(${page_skies})()`);
+            for (const v of skies) {
+                for (const [edge, times] of Object.entries(v.seams)) {
+                    if (!(times < 1.5)) {
+                        out.push(`${v.name}: a seam ${edge}: the colours change ${times.toFixed(1)} times as much there as on any line beside it`);
+                    }
+                }
+                if (!(v.most < 150)) {
+                    out.push(`${v.name}: its brightest is ${v.most.toFixed(0)} of 255, expected under 150: ships and shots are lost before it`);
+                }
+                if (!(v.mean > 8)) {
+                    out.push(`${v.name}: black, ${v.mean.toFixed(1)} of 255 all over`);
+                }
+                if (!(v.nearest.off > 9)) {
+                    out.push(`${v.name}: its sky is all but ${v.nearest.name}'s, ${v.nearest.off.toFixed(1)} of 255 apart`);
+                }
+            }
+            for (const v of windows.filter(vv => !vv.once)) {
+                out.push(`a window ${v.w} x ${v.h} sees a part of the sky twice`);
+            }
+            if (!(past.x > 0) || !(past.x < 200) || !(past.y > 0) || !(past.y < 200)) {
+                out.push(`1000 m of flight move the sky by ${past.x.toFixed(0)} across and ${past.y.toFixed(0)} down, expected it slower than anything in the world`);
+            }
+            // held from its first frames on: the sky is painted to its end, then nothing is drawn any more
+            await open('dev', 'world=verdant&screen=pause');
+            await page.waitForFunction(v => window.__t(v), whole, {timeout: 15000}).catch(() => out.push('in a pause the sky stays half painted'));
+            const frames = await t(`(${page_frames_drawn})(600)`);
+            if (frames > 2) {
+                out.push(`in a pause, its sky painted, ${frames} frames are still drawn in 0.6 seconds`);
+            }
+            await open('index');
+            for (const world of [0, 5]) {
+                await t(`menu_art_sync(${world}, 'scout')`);
+                await page.waitForFunction(v => window.__t(v), `${whole} && (sky_tile.id === ${world})`, {timeout: 15000})
+                    .catch(async () => out.push(`the menu, with world ${world} to go on in, stands before ${await t('sky_tile ? `${worlds[sky_tile.id].name}\'s sky, painted to row ${sky_tile.row}` : \'no sky\'')}`));
+            }
+            return out;
+        },
+    },
 ];
 // What a case's own failure says when the browser, not the game, lost the page's storage across a load
 const storage_lost = 'the browser gave the page an empty storage after a load';
@@ -6998,6 +7046,125 @@ function page_hull_moves(warm)
     fleet.ship_id = kept.ship_id;
     full_fx = kept.full_fx;
     return {ships, hold, drill, lamps, card};
+}
+
+// skies: each world's whole sky as it is painted, and the same tile drawn round its own corner: how many times as much
+// the light changes over an edge as over any line near it (`seams`); its light, 0 to 255, on average and at its
+// brightest; the world whose sky is the nearest to it, by a small picture of each. Then windows of any size, and how far
+// a flight of 1000 m moves the sky (`past`)
+function page_skies()
+{
+    const {w, h} = sky_tile_pixels;
+    const small = {w: 16, h: 12};
+
+    function light(data, wide, x, y) {
+        const i = (y*wide + x)*4;
+        return data[i]*0.2126 + data[i + 1]*0.7152 + data[i + 2]*0.0722;
+    }
+
+    // over the line itself, beside the most over any of the six lines to either side of it: the worst stretch of 40
+    // pixels. at(i, j): the light at pixel i along the line, j pixels past it
+    function seam(count, at) {
+        const stretch = 40;
+        let out = 0;
+        for (let from = 0; from < count; from += stretch) {
+            const changes = [];
+            for (let j = -6; j <= 6; ++j) {
+                let sum = 0;
+                for (let i = from; i < from + stretch; ++i) {
+                    sum += Math.abs(at(i, j) - at(i, j - 1));
+                }
+                changes.push(sum);
+            }
+            const [over] = changes.splice(6, 1);
+            // (the grain alone changes by half a level)
+            out = Math.max(out, over/Math.max(...changes, stretch*0.5));
+        }
+        return out;
+    }
+
+    const skies = worlds.map(function ({name}, id) {
+        const tile = sky_tile_start(id);
+        while (tile.row < h) {
+            sky_tile_go_on(tile);
+        }
+        const {data} = tile.draw.getImageData(0, 0, w, h);
+        // the tile's corner in the middle of a picture, a pixel of it to each of the picture's
+        const view = {w: 320, h: 240};
+        const drawn = new OffscreenCanvas(view.w, view.h).getContext('2d');
+        const unit = {x: sky_tile_size.w/w, y: sky_tile_size.h/h};
+        drawn.scale(1/unit.x, 1/unit.y);
+        drawn.translate(-(sky_tile_size.w - view.w*unit.x/2), -(sky_tile_size.h - view.h*unit.y/2));
+        sky_tile_fill(drawn, {...tile, stars: []}, 1, sky_tile_size.w - view.w*unit.x/2, sky_tile_size.h - view.h*unit.y/2, view.w*unit.x, view.h*unit.y);
+        const corner = drawn.getImageData(0, 0, view.w, view.h).data;
+        const thumb = new OffscreenCanvas(small.w, small.h).getContext('2d');
+        thumb.imageSmoothingQuality = 'high';
+        thumb.drawImage(tile.canvas, 0, 0, small.w, small.h);
+        let sum = 0;
+        let most = 0;
+        for (let y = 0; y < h; ++y) {
+            for (let x = 0; x < w; ++x) {
+                const v = light(data, w, x, y);
+                sum += v;
+                most = Math.max(most, v);
+            }
+        }
+        return {
+            name, most, mean: sum/(w*h), thumb: thumb.getImageData(0, 0, small.w, small.h).data,
+            seams: {
+                'at its sides': seam(h, (y, j) => light(data, w, (w + j) % w, y)),
+                'at its top and bottom': seam(w, (x, j) => light(data, w, x, (h + j) % h)),
+                'across, as drawn': seam(view.h, (y, j) => light(corner, view.w, view.w/2 + j, y)),
+                'down, as drawn': seam(view.w, (x, j) => light(corner, view.w, x, view.h/2 + j)),
+            },
+        };
+    });
+
+    function apart(a, b) {
+        let sum = 0;
+        for (let i = 0; i < a.length; ++i) {
+            sum += Math.abs(a[i] - b[i]);
+        }
+        return sum/(small.w*small.h*3);
+    }
+
+    const kept = {W, H, x: camera.x, y: camera.y, full_fx};
+    const windows = [[320, 568], [1366, 768], [1920, 1200], [2560, 1440], [5120, 1440], [1440, 5120]].map(function ([wide, high]) {
+        W = wide;
+        H = high;
+        const {k} = sky_tile_at();
+        return {w: wide, h: high, once: (W <= sky_tile_size.w*k) && (H <= sky_tile_size.h*k)};
+    });
+    ({W, H} = kept);
+    full_fx = false;
+    const from = sky_tile_at();
+    camera.x += 1000;
+    camera.y += 1000;
+    const to = sky_tile_at();
+    Object.assign(camera, {x: kept.x, y: kept.y});
+    ({full_fx} = kept);
+    return {
+        skies: skies.map(function (sky) {
+            const others = skies.filter(v => v !== sky).map(v => ({name: v.name, off: apart(sky.thumb, v.thumb)}));
+            return {name: sky.name, most: sky.most, mean: sky.mean, seams: sky.seams, nearest: others.sort((a, b) => a.off - b.off)[0]};
+        }),
+        windows,
+        past: {x: to.x - from.x, y: to.y - from.y},
+    };
+}
+
+// skies: how many frames are drawn in the next `ms`
+async function page_frames_drawn(ms)
+{
+    const drawn = render;
+    let out = 0;
+    render = function () {
+        out++;
+        drawn();
+    };
+    await new Promise(v => setTimeout(v, ms));
+    render = drawn;
+    return out;
 }
 
 // hull-moves: a quarter of a minute of a race, nobody at your controls: how far each rival's hull went into each state

@@ -226,13 +226,6 @@ function render()
         draw_background();
     }
     if (state === 'menu') {
-        ctx.globalAlpha = 0.25;
-        for (let i = 0; i < 5; ++i) {
-            const x = W*0.76 + Math.cos(clock*0.15 + i*1.256)*W*0.18;
-            const y = H*0.5 + Math.sin(clock*0.15 + i*1.256)*H*0.32;
-            polygon(x, y, 12, 4, clock*0.4, pink);
-        }
-        ctx.globalAlpha = 1;
         ctx.restore();
         return;
     }

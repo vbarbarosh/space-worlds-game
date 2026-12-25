@@ -138,7 +138,6 @@ let rings = [];
 let pickups = [];
 let labels = [];
 let trail = [];
-let stars = [];
 let upgrades = initial_upgrades();
 let salvage = 0;
 let artifacts_count = 0;

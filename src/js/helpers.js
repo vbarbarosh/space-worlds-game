@@ -102,8 +102,8 @@ function resize()
     height = innerHeight;
     // the screen's pixel ratio up to 1.7, or a step under it while the frames fall behind (js/resolution.js)
     dpr = resolution_dpr();
-    // one that leaves the window as it was keeps the canvas (made again, it would be cleared and allocated anew), its
-    // picture and its stars
+    // one that leaves the window as it was keeps the canvas (made again, it would be cleared and allocated anew) and its
+    // picture
     const view = `${width}x${height}`;
     const size = `${view}@${dpr}`;
     if (size === resize_last) {
@@ -114,7 +114,7 @@ function resize()
     canvas.width = Math.round(width*dpr);
     canvas.height = Math.round(height*dpr);
     resolution_hold(performance.now());
-    // a new pixel ratio alone keeps the scene as it was: its camera, its stars
+    // a new pixel ratio alone keeps the scene as it was
     if (same_view) {
         return;
     }
@@ -130,10 +130,6 @@ function resize()
         update_camera(0, true);
     }
     sync_minimap_button();
-    stars = [];
-    for (let i = 0, end = 130; i < end; ++i) {
-        stars.push({x: rand(0, W), y: rand(0, H), z: rand(0.2, 1.2), phase: rand(0, 6.28)});
-    }
 }
 resize();
 addEventListener('resize', resize);

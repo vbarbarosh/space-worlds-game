@@ -20,9 +20,6 @@ const world_verdant = {
     look: {
         biome: 'LIVING VEIL',
         description: 'Emerald gas giant, luminous spores and organic structures.',
-        base: '#05120e',
-        cloud: '#126b46',
-        second: '#3d7b4b',
         star: '#c6ffc4',
         material: '#83c386',
         station: 'Living canopy',

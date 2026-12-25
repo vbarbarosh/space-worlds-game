@@ -53,40 +53,6 @@ function normal_cdf(x)
     return (x >= 0) ? (1 + erf)/2 : (1 - erf)/2;
 }
 
-function visual_base_draw_background()
-{
-    ctx.fillStyle = '#080b17';
-    ctx.fillRect(0, 0, W, H);
-    const gradient = ctx.createRadialGradient(W*0.55, H*0.45, 30, W*0.5, H*0.5, Math.max(W, H)*0.65);
-    gradient.addColorStop(0, (state === 'menu') ? '#152342' : current_sector().color);
-    gradient.addColorStop(0.5, '#0f152b');
-    gradient.addColorStop(1, '#080b17');
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, W, H);
-    const cx = (state === 'menu') ? clock*7 : camera.x;
-    const cy = (state === 'menu') ? clock*7 : camera.y;
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = '#7a9cd212';
-    ctx.beginPath();
-    for (let x = -cx % 80; x < W; x += 80) {
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, H);
-    }
-    for (let y = -cy % 80; y < H; y += 80) {
-        ctx.moveTo(0, y);
-        ctx.lineTo(W, y);
-    }
-    ctx.stroke();
-    for (const star of stars) {
-        ctx.globalAlpha = (0.25 + Math.sin(clock*0.6 + star.phase)*0.15)*star.z;
-        ctx.fillStyle = (star.z > 0.9) ? cyan : '#bccdf8';
-        const x = (((star.x - cx*star.z*0.17) % W) + W) % W;
-        const y = (((star.y - cy*star.z*0.17) % H) + H) % H;
-        ctx.fillRect(x, y, star.z*1.7, star.z*1.7);
-    }
-    ctx.globalAlpha = 1;
-}
-
 function update_camera(dt, snap = false)
 {
     if (!player) {

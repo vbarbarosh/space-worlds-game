@@ -20,9 +20,6 @@ const world_eclipse = {
     look: {
         biome: 'BLACK CROWN',
         description: 'An eclipsed world, violet accretion rings and broken void monuments.',
-        base: '#03040b',
-        cloud: '#311641',
-        second: '#25203c',
         star: '#d3b6ff',
         material: '#9e72c2',
         station: 'Void citadel',

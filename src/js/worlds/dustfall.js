@@ -20,9 +20,6 @@ const world_dustfall = {
     look: {
         biome: 'DUNE BELT',
         description: 'Cratered desert moon, amber dust and a dense asteroid belt.',
-        base: '#170b07',
-        cloud: '#92512c',
-        second: '#5f3929',
         star: '#ffdfaa',
         material: '#bd9469',
         station: 'Mining refinery',
