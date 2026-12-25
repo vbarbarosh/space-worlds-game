@@ -6526,7 +6526,8 @@ function page_flagship_fight(warm)
         for (let i = 0; i < 12; ++i) {
             hull_break_enemy(raider());
         }
-        const kept = {big: hull_pieces.filter(vv => vv.big).length, full: hull_pieces.length === hull_piece_limit};
+        // (without the pieces of a rock that broke near it)
+        const kept = {big: hull_pieces.filter(vv => vv.big).length, full: hull_pieces.filter(vv => !vv.cold).length === hull_piece_limit};
         const second = come();
         boss_state_new(second);
         second.crushed = true;
