@@ -547,6 +547,17 @@ ships. "Modes" is arcade, campaign or both.
 
 ## Background
 
+### Sky
+
+- Each world has its own, painted by the game: Haven's shoals, Verdant's veils,
+  Dustfall's dust, Ion Reach's thunderheads, Obsidian's smoke, Cryosphere's
+  aurora, Nova Forge's fire, Eclipse's light winding into the dark. The menu
+  stands before the sky of the world you would go on in.
+- Background, the farthest of all: it slides past at 0.05 of the world's speed
+  and is nowhere as bright as what flies before it.
+- Where: `src/js/sky_paint.js`, `src/js/sky_painters.js`;
+  [designer/skies.md](designer/skies.md).
+
 ### Planets and moons
 
 - Each world has its planet ("PRIME") and an outer moon, drawn in the sky.
