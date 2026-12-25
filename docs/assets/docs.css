@@ -243,11 +243,11 @@ main { min-width: 0; padding: 40px var(--gutter) 88px; }
 .hero { display: none; }
 body:has(.content > h1#world-explorer-documentation) .hero {
     display: block; height: clamp(150px, 22vw, 300px);
-    background: linear-gradient(180deg, transparent 55%, var(--bg)), url(hero.svg) center 40% / cover no-repeat, #060b15;
+    background: linear-gradient(180deg, transparent 55%, var(--bg)), url(hero.jpg) center 40% / cover no-repeat, #060b15;
     border-bottom: 1px solid var(--line);
 }
 :root[data-theme="light"] body:has(.content > h1#world-explorer-documentation) .hero {
-    background: url(hero.svg) center 40% / cover no-repeat, #060b15;
+    background: url(hero.jpg) center 40% / cover no-repeat, #060b15;
 }
 
 .foot { border-top: 1px solid var(--line); background: var(--bg-2); color: var(--text-3); font-size: 14px; }

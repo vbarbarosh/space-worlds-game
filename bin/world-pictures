@@ -6,6 +6,9 @@ const path = require('node:path');
 const {chromium} = require('playwright');
 
 const data_dir = path.join(__dirname, '..', 'data', 'world-pictures');
+const fonts_dir = path.join(__dirname, '..', 'docs', 'assets', 'fonts');
+const cover_dir = path.join(__dirname, '..', 'img');
+const hero_file = path.join(__dirname, '..', 'docs', 'assets', 'hero.jpg');
 const out_root = path.join(__dirname, '..', 'docs', 'worlds');
 const page_file = path.join(__dirname, '..', 'build', 'dev.html');
 const sprites_dir = path.join(__dirname, '..', 'src', 'sprites', 'worlds');
@@ -90,7 +93,33 @@ const hero_size = [1600, 900];
 const crop = 200;
 const flagship_size = [900, 640];
 const planet_size = 360;
-const usage = `usage: bin/world-pictures [world...]
+// What shows the game as a whole: the README's cover (img/cover.png, img/cover-dark.png) and the picture over the docs'
+// front page. The cover is a page of its own, its words on the left and the game on the right: a fight near Haven's
+// planet, the Gunship's shells open, one raider in its sights; in colours for a light page and for a dark one
+const others = ['cover', 'hero'];
+const cover_size = [1280, 640];
+const cover_game_size = [1180, 666];
+const cover_fight = {ship: 'gunship', zoom: 1.7, angle: -0.2, speed: 150, frames: 110, raiders: [
+    {type: 'chaser', ahead: 175, across: 62, turn: 0.5},
+    {type: 'shooter', ahead: 118, across: 138, turn: -0.5},
+    {type: 'interceptor', ahead: 270, across: 128, turn: 0.2},
+]};
+const cover_looks = {
+    'cover': {page: '#f6f8fb', kind: '#0b8f86', name: '#0a1424', line: '#26364a', edge: '#b9c6d6', shade: '#14223c47'},
+    'cover-dark': {page: '#070e1a', kind: '#6cf8ec', name: '#eef5fb', line: '#c3d1df', edge: '#283c54', shade: '#00000099'},
+};
+// The front page's: your six ships on their way to Haven's planet, each at its size beside the others (px a metre);
+// wide and low, as the page cuts it: what is to be seen on a wide window stands in its middle third
+const front_size = [1440, 408];
+const front_scene = {planet: {x: 1150, y: 190, r: 190}, scale: 1.05, ships: [
+    {id: 'cruiser', x: 300, y: 186, angle: -10},
+    {id: 'gunship', x: 490, y: 146, angle: -8},
+    {id: 'miner', x: 526, y: 245, angle: -12},
+    {id: 'courier', x: 665, y: 184, angle: -10},
+    {id: 'scout', x: 790, y: 130, angle: -6, pose: {left: 0.6}},
+    {id: 'interceptor', x: 815, y: 222, angle: -14, pose: {turbo: 1}},
+]};
+const usage = `usage: bin/world-pictures [world|cover|hero...]
 
     Takes the pictures of each world's page of the docs (docs/worlds/<world>/) from build/dev.html, as the game draws
     them, with no HUD: the world in an arcade fight (world.jpg), its planet in its sky (planet.jpg), its station
@@ -103,7 +132,10 @@ const usage = `usage: bin/world-pictures [world...]
     Crystal, they-aim.jpg, great-clock.jpg, mirror.jpg and only-you-go-on.jpg; and one of Eclipse's search lamps, your
     light through its great glass, its eclipse, its dawn and the black hole of its lane, search-lamp.jpg,
     great-glass.jpg, eclipse.jpg, dawn.jpg and black-hole.jpg); and copies the world's sprites there
-    (src/sprites/worlds/). Run it after bin/build, when a world's look changes. Exits 1 on any failure.
+    (src/sprites/worlds/). Then the two that show the game as a whole: the README's cover, light and dark
+    (img/cover.png, img/cover-dark.png), a fight with the HUD beside its words, and the picture over the docs' front
+    page (docs/assets/hero.jpg), your six ships on their way to a planet. Run it after bin/build, when a world's look
+    changes, or your ships'. Exits 1 on any failure.
 
     worlds: ${worlds.join(', ')}`;
 
@@ -112,11 +144,11 @@ cli(main);
 async function main()
 {
     const names = process.argv.slice(2);
-    if (names.some(v => !worlds.includes(v))) {
+    if (names.some(v => !worlds.includes(v) && !others.includes(v))) {
         console.log(usage);
         process.exit(2);
     }
-    const chosen = names.length ? names : worlds;
+    const chosen = names.length ? names : [...worlds, ...others];
     fs.mkdirSync(data_dir, {recursive: true});
     const html = fs.readFileSync(page_file, 'utf8');
     const at = html.lastIndexOf('})();');
@@ -125,7 +157,7 @@ async function main()
     const errors = [];
     try {
         fs.writeFileSync(hooked, `${html.slice(0, at)}window.__t = function (code) { return eval(code); };\n${html.slice(at)}`);
-        for (const world of chosen) {
+        for (const world of chosen.filter(v => worlds.includes(v))) {
             const out_dir = path.join(out_root, world);
             fs.mkdirSync(out_dir, {recursive: true});
             sprites_copy(world, out_dir);
@@ -137,6 +169,14 @@ async function main()
             const raiders = await world_shots(page, hooked, world, out_dir);
             await context.close();
             console.log(`${world}: ${raiders.join(', ')}`);
+        }
+        if (chosen.includes('cover')) {
+            await cover_shots(browser, hooked, errors);
+            console.log(`cover: ${Object.keys(cover_looks).join(', ')}`);
+        }
+        if (chosen.includes('hero')) {
+            await hero_shot(browser, hooked, errors);
+            console.log(`hero: ${front_scene.ships.map(v => v.id).join(', ')}`);
         }
     }
     finally {
@@ -156,6 +196,70 @@ function sprites_copy(world, out_dir)
             fs.copyFileSync(from, path.join(out_dir, `${name}.svg`));
         }
     }
+}
+
+// The README's cover: the game's picture first, then the page of its words with that picture in it, light and dark
+async function cover_shots(browser, hooked, errors)
+{
+    const game = await haven_page(browser, hooked, cover_game_size, `&ship=${cover_fight.ship}`, '.dev-fps, #dev_open, .dev-panel', errors);
+    await game.evaluate(v => window.__t(v), `(${page_fight})(${JSON.stringify(cover_fight)})`);
+    // the last frame once more, with the pictures the fight's frames asked for: its guns, at this size
+    for (let i = 0; i < 3; ++i) {
+        await game.waitForTimeout(300);
+        await game.evaluate(() => window.__t('render(1/60)'));
+    }
+    const picture = await game.screenshot();
+    await game.close();
+    const page = await browser.newPage({viewport: {width: cover_size[0], height: cover_size[1]}, deviceScaleFactor: 2});
+    for (const [name, look] of Object.entries(cover_looks)) {
+        await page.setContent(render_cover(picture, look));
+        await page.evaluate(() => document.fonts.ready.then(() => null));
+        await page.screenshot({path: path.join(cover_dir, `${name}.png`)});
+    }
+    await page.close();
+}
+
+// The picture over the docs' front page
+async function hero_shot(browser, hooked, errors)
+{
+    const page = await haven_page(browser, hooked, front_size, '', '#hud_root, .vignette, .scanlines, .dev-fps, #dev_open, .dev-panel', errors);
+    await page.evaluate(v => window.__t(v), `(${page_front})(${JSON.stringify(front_scene)})`);
+    // the first frames ask for the ships' pictures, the later ones have them
+    await page.waitForTimeout(1500);
+    await page.screenshot({path: hero_file, type: 'jpeg', quality: 82});
+    await page.close();
+}
+
+// A page of the campaign in Haven, in a window of `size` at two pixels to one, its sky and its planet painted to their
+// end, without what `hidden` names
+async function haven_page(browser, hooked, size, query, hidden, errors)
+{
+    const page = await browser.newPage({viewport: {width: size[0], height: size[1]}, deviceScaleFactor: 2});
+    page.on('pageerror', function (v) {
+        errors.push(`${query || 'hero'}: ${v.message}`);
+    });
+    await page.goto(`file://${hooked}?world=haven&screen=flight${query}`);
+    await page.waitForSelector('#dev_open:not(.hidden)', {state: 'attached', timeout: 20000});
+    await page.addStyleTag({content: `${hidden} { display: none !important; }`});
+    await page.waitForFunction(() => window.__t('sky_tile_whole() && (planet_kept.planet?.go === planet_goes.length)'), null, {timeout: 40000});
+    return page;
+}
+
+function render_cover(picture, look)
+{
+    const [inter, mono] = ['inter-latin-wght-normal.woff2', 'jetbrains-mono-latin-400-normal.woff2'].map(v => fs.readFileSync(path.join(fonts_dir, v)).toString('base64'));
+    return `<!doctype html><style>
+        @font-face { font-family: Inter; font-weight: 100 900; src: url(data:font/woff2;base64,${inter}) format('woff2'); }
+        @font-face { font-family: Mono; src: url(data:font/woff2;base64,${mono}) format('woff2'); }
+        body { position: relative; margin: 0; width: ${cover_size[0]}px; height: ${cover_size[1]}px; overflow: hidden; background: ${look.page}; }
+        div { position: absolute; left: 56px; top: 193px; }
+        b { display: block; font: 400 15px/20px Mono; letter-spacing: 0.16em; color: ${look.kind}; }
+        h1 { margin: 16px 0 0; font: 700 64px/66px Inter; letter-spacing: -0.02em; color: ${look.name}; }
+        p { margin: 17.5px 0 0; font: 400 22px/32px Inter; color: ${look.line}; }
+        img { position: absolute; left: 485px; top: 112px; width: 738px; height: 416px; border-radius: 13px; box-shadow: 0 0 0 1px ${look.edge}, 0 26px 60px ${look.shade}; }
+    </style>
+    <div><b>A BROWSER SPACE GAME</b><h1>World<br>Explorer</h1><p>Fly, fight, trade and explore across<br>eight worlds, offline, with no server.</p></div>
+    <img src="data:image/png;base64,${picture.toString('base64')}">`;
 }
 
 // The shots of one world; the raiders' kinds it took
@@ -354,4 +458,83 @@ function page_raiders(options)
         out.push({name: all[i].name, x: (v.x - camera.x)*zoom, y: (v.y - camera.y)*zoom});
     }
     return out;
+}
+
+// In the page: a fight near the planet, flown by hand a frame at a time. Your ship ends at the planet's edge, on a
+// straight course; the raiders are held where they stand, `ahead` of it and `across`, too tough to fall, so that the
+// guns have them in their sights to the last frame
+function page_fight(options)
+{
+    window.requestAnimationFrame = function () {
+        return 0;
+    };
+    const body = world_bodies.find(v => v.primary);
+    const r = body.diam*planet_ball*planet_kept.planet.design.ball;
+    const cos = Math.cos(options.angle);
+    const sin = Math.sin(options.angle);
+    const end = {x: body.x - r, y: body.y - r*0.72};
+    const step = options.speed/60;
+    full_fx = true;
+    resolution.forced = 2;
+    resize();
+    zoom = options.zoom;
+    enemies = [];
+    ore_nodes = ore_nodes.filter(v => distance(v, end) > 500);
+    drifting_debris = drifting_debris.filter(v => distance(v, end) > 900);
+    Object.assign(player, {x: end.x - cos*step*options.frames, y: end.y - sin*step*options.frames, invincible: 0});
+    const raiders = options.raiders.map(function (v) {
+        const enemy = spawn_enemy(v.type);
+        const place = {x: end.x + cos*v.ahead - sin*v.across, y: end.y + sin*v.ahead + cos*v.across, angle: options.angle + Math.PI + v.turn, vx: 0, vy: 0, max_hp: 9000, hp: 7000, shield: 0};
+        return {enemy, place};
+    });
+    for (let i = 0; i < options.frames; ++i) {
+        for (const [j, {enemy, place}] of raiders.entries()) {
+            // each fires in its turn, twice a second
+            Object.assign(enemy, place, {gun_cd: (i % 26 === j*8) ? 0 : 9});
+        }
+        Object.assign(player, {vx: cos*options.speed, vy: sin*options.speed, angle: options.angle, hp: hull_max(), shield: shield_max(), energy: 90});
+        clock += 1/60;
+        update(1/60);
+        render(1/60);
+    }
+    // the ship left of the middle, what it shoots at right of it
+    camera.x = player.x + 95 - W/zoom/2;
+    camera.y = player.y + 8 - H/zoom/2;
+    score = 48250;
+    // with its time on: a frame of the game's own may still come after this one
+    combo = 6;
+    combo_timer = 4;
+    salvage = 1840;
+    update_hud();
+    render(1/60);
+}
+
+// In the page: the planet at its place and size in the window (px), your ships before it, their engines on
+function page_front(options)
+{
+    const body = world_bodies.find(v => v.primary);
+    dev_time.paused = true;
+    resolution.forced = 2;
+    resize();
+    zoom = options.planet.r/scale/(body.diam*planet_ball*planet_kept.planet.design.ball);
+    camera.x = body.x - options.planet.x/scale/zoom;
+    camera.y = body.y - options.planet.y/scale/zoom;
+    // what drifts far off, at this distance no more than a speck
+    draw_sky_far = function () {};
+    render = function () {
+        ctx.setTransform(dpr*scale, 0, 0, dpr*scale, 0, 0);
+        draw_background();
+        for (const v of options.ships) {
+            const {name, length} = ship_sprite(ship_catalog.find(vv => vv.id === v.id));
+            const angle = v.angle*Math.PI/180;
+            const pose = {...hull_pose_new(), thrust: 1, ...v.pose};
+            ctx.setTransform(dpr*options.scale, 0, 0, dpr*options.scale, v.x*dpr, v.y*dpr);
+            ctx.save();
+            ctx.rotate(angle);
+            ctx.globalCompositeOperation = 'lighter';
+            sprite_flames(ctx, sprite_anchors(name, length, pose).flames.main, 1.7, '#8fc9ff');
+            ctx.restore();
+            sprite_draw(name, null, length, 0, 0, angle, 1, pose);
+        }
+    };
 }

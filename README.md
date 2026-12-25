@@ -98,7 +98,10 @@ Three modes ([docs/modes.md](docs/modes.md) has each in detail):
                      the pictures of the worlds' pages (docs/worlds/), taken
                      from build/dev.html with no HUD: each world in a fight,
                      its station, its raiders, its flagship, its special
-                     thing; and its sprites copied beside them
+                     thing; and its sprites copied beside them; and the two
+                     that show the whole game: `cover`, this page's cover
+                     (img/), and `hero`, the picture over the docs' front
+                     page
     bin/world-music  a world's five-minute track for its page, docs/worlds/
                      <world>/music.mp3 and its waveform music.json: the
                      world's calm theme with an ending, composed with the
