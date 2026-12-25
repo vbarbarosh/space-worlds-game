@@ -2082,6 +2082,30 @@ const cases = [
         },
     },
     {
+        name: 'drawing-kept',
+        about: 'a ship keeps its drawing: hit for the first time, white for a moment, and as the zoom changes, no frame shows a raider of any kind, a flagship, your ship, the patrol or a race\'s rival as the plain outline that stands in while a drawing loads',
+        page: 'dev',
+        query: 'world=obsidian&screen=flight',
+        run: async function ({page, t}) {
+            const out = [];
+            for (const v of await t(`(${page_drawing_kept})()`)) {
+                if (!v.drawn) {
+                    out.push(`${v.name}: after ten seconds some have no drawing yet: ${v.plain.join(', ')}`);
+                }
+                else if (v.plain.length) {
+                    out.push(`${v.name}: drawn as the plain outline: ${v.plain.join(', ')}`);
+                }
+            }
+            await t('menu_open(); race_mode_kind_pick(\'steer\'); race_mode_start(\'normal\', 0)');
+            await page.waitForFunction(() => window.__t('(state === \'playing\') && !!race.course && (race.racers.length > 1)'), null, {timeout: 10000});
+            const rival = await t(`(${page_drawing_kept_rival})()`);
+            if (!rival.drawn || rival.plain) {
+                out.push(`a race's rival as it is hit: ${rival.drawn ? `${rival.plain} frames as the plain outline` : 'no drawing yet after ten seconds'}`);
+            }
+            return out;
+        },
+    },
+    {
         name: 'arcs',
         about: 'what is drawn as arcs of a ring has no spike at their ends, anywhere in a world: a raider\'s ring, a shield that is hit, a shield that breaks, a flagship\'s shell and plates, and the bracket round whom a shot of Cryosphere will hit',
         page: 'dev',
@@ -6039,6 +6063,100 @@ function page_world_guns(id, warm)
         }
     }
     return {kicks: it.kicks, turns: !!it.turns, fan: it.fan, shots};
+}
+
+// drawing-kept: every kind of raider with the flagship and the patrol round you in the running game; then each of them hit
+// for the first time, and the zoom sent to three places. For each: whether all were drawn before it, and who was drawn as
+// the plain outline (ship_surface) in the frames after it
+async function page_drawing_kept()
+{
+    const outline = ship_surface;
+    let plain = new Map();
+    ship_surface = function (shape, color, enemy, type) {
+        const name = enemy ? type || 'another' : 'yours';
+        plain.set(name, (plain.get(name) || 0) + 1);
+        return outline(shape, color, enemy, type);
+    };
+    function frames(n) {
+        return new Promise(function (done) {
+            function step() {
+                if (n-- > 0) {
+                    requestAnimationFrame(step);
+                    return;
+                }
+                done();
+            }
+            step();
+        });
+    }
+    enemies = [];
+    for (const [i, type] of ['chaser', 'shooter', 'tank', 'splitter', 'lancer', 'shard', 'boss'].entries()) {
+        for (const elite of [false, true].slice(0, (type === 'boss') ? 1 : 2)) {
+            const v = spawn_enemy(type);
+            if (elite) {
+                v.elite = true;
+            }
+            Object.assign(v, {x: player.x - 330 + i*110, y: player.y + (elite ? 260 : -260), hp: 1e9, max_hp: 1e9, unarmed: true, speed: 0});
+        }
+    }
+    for (const [i, v] of guards.entries()) {
+        Object.assign(v, {x: player.x - 200 + i*200, y: player.y + 120});
+    }
+    const out = [];
+    async function part(name, act) {
+        let drawn = false;
+        for (let i = 0; (i < 100) && !drawn; ++i) {
+            Object.assign(player, {hp: hull_max(), invincible: 9});
+            plain = new Map();
+            await frames(6);
+            drawn = !plain.size;
+        }
+        if (drawn) {
+            act();
+            await frames(40);
+        }
+        out.push({name, drawn, plain: [...plain].map(v => `${v[0]} in ${v[1]} frames`)});
+    }
+    await part('hit for the first time', function () {
+        for (const v of [...enemies, ...guards]) {
+            v.flash = 0.4;
+        }
+        player.flash = 0.4;
+    });
+    for (const to of [0.6, 1.5, 2.2]) {
+        await part(`the zoom sent to ${to}`, function () {
+            zoom_target = to;
+        });
+    }
+    ship_surface = outline;
+    return out;
+}
+
+// drawing-kept: a race's rival beside you, hit: in how many frames it is the plain outline
+async function page_drawing_kept_rival()
+{
+    const outline = ship_surface;
+    let plain = 0;
+    ship_surface = function (...args) {
+        ++plain;
+        return outline(...args);
+    };
+    const v = race.racers.find(vv => vv.drawing);
+    let drawn = false;
+    for (let i = 0; (i < 100) && !drawn; ++i) {
+        plain = 0;
+        for (let k = 0; k < 6; ++k) {
+            Object.assign(v, {x: player.x + 60, y: player.y, alpha: 1});
+            await new Promise(requestAnimationFrame);
+        }
+        drawn = !plain;
+    }
+    for (let k = 0; k < 30; ++k) {
+        Object.assign(v, {x: player.x + 60, y: player.y, flash: 0.4});
+        await new Promise(requestAnimationFrame);
+    }
+    ship_surface = outline;
+    return {drawn, plain};
 }
 
 // arcs: each kind through its own function of the game at places all over a world, and the same again with the corners of

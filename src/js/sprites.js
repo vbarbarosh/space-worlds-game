@@ -387,6 +387,27 @@ function sprite_layers_kept(v, color)
     return layers_by_px?.size ? [...layers_by_px.values()].at(-1) : null;
 }
 
+// A raster of that colour at whatever size there is one, for the moment the size asked for is made: as the zoom moves,
+// a ship is a little soft for a frame or two, not gone. For the screen only: what is painted once and kept waits.
+function sprite_raster_kept(v, color, part, draw)
+{
+    const raster_by_px = (draw === ctx) ? v.rasters.get(color || '')?.get(part) : null;
+    return raster_by_px ? [...raster_by_px.values()].findLast(vv => vv.ready)?.canvas || null : null;
+}
+
+// Whether a ship's drawing is there in this colour, whole and in its parts, at any size; asks for it at the size it is
+// drawn at now
+function sprite_ready(name, color, length)
+{
+    const v = sprite(name);
+    if (!v) {
+        return false;
+    }
+    const px = sprite_raster_px(v, (length*256)/sprite_span, ctx.getTransform());
+    const whole = sprite_raster(name, color, px) || sprite_raster_kept(v, color, 'rest', ctx);
+    return !!whole && (!v.posed || !!(sprite_layers(name, color, px) || sprite_layers_kept(v, color)));
+}
+
 // A layer of a sprite where the canvas stands, `shift` game units back along +x: only the part of its square that is
 // drawn on
 function sprite_fill_draw(draw, raster, size, fill = sprite_fill_whole, shift = 0)
@@ -423,8 +444,8 @@ function sprite_draw_box(name, color, size, x, y, angle, alpha = 1, spin = 0, dr
     }
     const t = draw.getTransform();
     const px = sprite_raster_px(v, size, t);
-    const raster = sprite_raster(name, color, px);
-    const ring = v.spin ? sprite_raster(name, color, px, 'spin') : null;
+    const raster = sprite_raster(name, color, px) || sprite_raster_kept(v, color, 'rest', draw);
+    const ring = v.spin ? sprite_raster(name, color, px, 'spin') || sprite_raster_kept(v, color, 'spin', draw) : null;
     if (!raster || (v.spin && !ring)) {
         return false;
     }
@@ -480,13 +501,13 @@ function sprite_part_draw(draw, v, part, size, pose)
     draw.restore();
 }
 
-// The hull as one raster, for who draws it whole (a ghost of the trail, the light of a blast on it, its wreck): at rest, or
-// at full turbo, its wings swept back; at rest too while its parts load, and for a drawing with none. Null while it is
-// not ready.
+// The hull as one raster, at the size asked for or, while that is made, at whatever size there is one; for who draws it
+// whole (a ghost of the trail, the light of a blast on it, its wreck): at rest, or at full turbo, its wings swept back;
+// at rest too while its parts load, and for a drawing with none. Null while it is not ready.
 function sprite_hull_raster(name, color, px, turbo)
 {
-    const rest = sprite_raster(name, color, px);
     const v = sprite(name);
+    const rest = sprite_raster(name, color, px) || (v && sprite_raster_kept(v, color, 'rest', ctx));
     if (!turbo || !v?.parts.some(vv => vv.moves.some(vvv => vvv.state === 'turbo'))) {
         return rest;
     }
@@ -530,7 +551,7 @@ function sprite_draw_still(name, color, size, x, y, angle, alpha = 1, spin = 0)
     const raster = sprite_raster(name, color, px);
     const ring = v.spin ? sprite_raster(name, color, px, 'spin') : null;
     if (!raster || (v.spin && !ring)) {
-        return false;
+        return sprite_draw_box(name, color, size, x, y, angle, alpha, spin);
     }
     const copy = sprite_still_copy(raster, size, angle, t);
     if (!copy) {

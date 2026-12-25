@@ -54,8 +54,8 @@ function guard_make(index, x, y)
     const hull = Math.round(450*raider_hit_scale());
     const shield = 2*(worlds[id].shield + Math.max(0, raider_tier(id) - world_tier(id))*15);
     const color = worlds[id].accent;
-    // goal: where it wants to be, kept and set each frame; its drawing as render_surface_ship takes it, white while hit
-    return {guard_ship: true, goal: {x, y}, drawing: {color, enemy: true, sprite: {name: 'guard-patrol', length: guard_length}}, drawing_hit: {color: '#e5faff', enemy: true, sprite: {name: 'guard-patrol', length: guard_length}}, x, y, vx: 0, vy: 0, angle: 0, r: guard_length*0.36, index, hp: hull, max_hp: hull, shield, max_shield: shield, since_hit: 9, flash: 0, fire_cd: rand(0.4, 1.2), fired: -Infinity, side: 1, color};
+    // goal: where it wants to be, kept and set each frame; its drawing as render_surface_ship takes it
+    return {guard_ship: true, goal: {x, y}, drawing: {color, hit: false, enemy: true, sprite: {name: 'guard-patrol', length: guard_length}}, x, y, vx: 0, vy: 0, angle: 0, r: guard_length*0.36, index, hp: hull, max_hp: hull, shield, max_shield: shield, since_hit: 9, flash: 0, fire_cd: rand(0.4, 1.2), fired: -Infinity, side: 1, color};
 }
 
 // A new world: its wing out of the station's berth, its patrol loop set (none in the arcade or the Races mode)
@@ -614,7 +614,8 @@ function guards_render()
         if (!in_view(g, guard_length + 60)) {
             continue;
         }
-        render_surface_ship(g.x, g.y, g.angle, 1, null, (g.flash > 0) ? g.drawing_hit : g.drawing);
+        g.drawing.hit = g.flash > 0;
+        render_surface_ship(g.x, g.y, g.angle, 1, null, g.drawing);
         const lit = (time - g.fired)/explosion_durations.flash;
         if ((lit >= 0) && (lit < 1)) {
             const {x, y} = guard_muzzle(g);

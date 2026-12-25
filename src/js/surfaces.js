@@ -160,7 +160,7 @@ function render_surface_ship(x, y, angle, alpha = 1, ghost = null, definition = 
     const color = v.color || cyan;
     // The designer's sprite when there is one; the painted hull below while it loads, or for a ship with none
     const art = definition ? definition.sprite : ship_sprite(v);
-    const tint = definition?.enemy ? color : null;
+    const tint = definition?.enemy ? surface_ship_tint(definition) : null;
     const yours = !definition && !ghost;
     let pose = definition?.pose;
     if (yours) {
@@ -182,7 +182,7 @@ function render_surface_ship(x, y, angle, alpha = 1, ghost = null, definition = 
             ctx.rotate(angle);
             ctx.globalCompositeOperation = 'lighter';
             ctx.globalAlpha = alpha;
-            sprite_flames(ctx, sprite_anchors(art.name, art.length, pose).flames.main, 0.45, definition?.enemy ? color : '#9bcfff', full_fx ? Math.sin(clock*24 + x)*0.15 : 0);
+            sprite_flames(ctx, sprite_anchors(art.name, art.length, pose).flames.main, 0.45, tint || '#9bcfff', full_fx ? Math.sin(clock*24 + x)*0.15 : 0);
             ctx.restore();
         }
         return;
@@ -214,6 +214,16 @@ function render_surface_ship(x, y, angle, alpha = 1, ghost = null, definition = 
         }
     }
     ctx.restore();
+}
+
+// Its colour, and white for the moment it is hit (`hit`: true or false). The white one is asked for from the first
+// frame it is seen in, and until it is there the ship keeps its own colour.
+const surface_ship_hit = '#e5faff';
+
+function surface_ship_tint({sprite: art, color, hit})
+{
+    const ready = (hit !== undefined) && sprite_ready(art.name, surface_ship_hit, art.length);
+    return (hit && ready) ? surface_ship_hit : color;
 }
 
 function ship(x, y, angle, alpha = 1, ghost = null)
@@ -285,12 +295,14 @@ function render_enemies()
         if (!in_view(enemy, enemy.r + 40) || enemy.duel_owner || enemy.task) {
             continue;
         }
-        const color = (enemy.flash > 0) ? '#e5faff' : enemy.color || pink;
+        const hit = enemy.flash > 0;
+        const color = hit ? surface_ship_hit : enemy.color || pink;
         const shape = (enemy.type === 'boss') ? 5 : (enemy.type === 'tank') ? 4 : (enemy.type === 'shooter') ? 1 : (enemy.type === 'splitter') ? 3 : 2;
         const scale = (enemy.type === 'boss') ? enemy.r/28 : enemy.r/21;
         render_surface_ship(enemy.x, enemy.y, raider_draw_angle(enemy), 1, null, {
             shape,
-            color,
+            color: enemy.color || pink,
+            hit,
             scale,
             enemy: true,
             type: enemy.type,

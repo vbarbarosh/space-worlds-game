@@ -554,11 +554,10 @@ function race_rival_make(def, slot, angle, level)
         recover: 0,
         from: {x: slot.x, y: slot.y},
         aim: {x: slot.x, y: slot.y},
-        // its name under it with its place, and its drawing as render_surface_ship takes it (white while hit), made
-        // once rather than every frame, with the pose of its hull in both
+        // its name under it with its place, and its drawing as render_surface_ship takes it, made once rather than
+        // every frame, with the pose of its hull in it
         tag: race_short_name(def.name),
-        drawing: {color: def.color, enemy: true, sprite: {name: def.hull, length}, pose},
-        drawing_hit: {color: '#e5faff', enemy: true, sprite: {name: def.hull, length}, pose},
+        drawing: {color: def.color, hit: false, enemy: true, sprite: {name: def.hull, length}, pose},
     };
 }
 
@@ -1831,7 +1830,8 @@ function race_render_rivals()
             continue;
         }
         race_rival_plume(v);
-        render_surface_ship(v.x, v.y, v.angle, v.alpha, null, (v.flash > 0) ? v.drawing_hit : v.drawing);
+        v.drawing.hit = v.flash > 0;
+        render_surface_ship(v.x, v.y, v.angle, v.alpha, null, v.drawing);
         ctx.save();
         ctx.globalAlpha = v.alpha;
         const y = v.y + v.length*0.55 + 16/zoom;
