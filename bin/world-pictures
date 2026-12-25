@@ -286,6 +286,8 @@ function page_raiders(options)
     Object.assign(ball_run, {blocks: [], stones: []});
     frost_clear();
     sun_clear();
+    // Nova Forge's fire held far off
+    escape_run.front = -1e5;
     const kinds = ['chaser', 'tank', 'shooter', 'splitter', 'lancer'].filter((v, i) => worlds[campaign.world].mix[i] > 0);
     const job = Object.keys(raider_kinds).find(v => raider_kinds[v].world === campaign.world);
     // the station counts at its full size, with its shelter round it
@@ -320,6 +322,11 @@ function page_raiders(options)
         v.speed = 0;
         v.vx = 0;
         v.vy = 0;
+        // its gun, which is made as the game runs, turned the way the hull is
+        const gun = raider_gun(v);
+        if (gun) {
+            gun.a = v.angle;
+        }
         out.push({name: all[i].name, x: (v.x - camera.x)*zoom, y: (v.y - camera.y)*zoom});
     }
     return out;
