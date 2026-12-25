@@ -20,7 +20,7 @@ and wear thick ablative armour.
 
 ## What you find here
 
-- ![The planet Nova Forge, a molten world](nova-forge/planet-nova-forge.svg) **The planet.** Molten rock under a burning sky.
+- ![The planet Nova Forge, a molten world](nova-forge/planet.jpg) **The planet.** Black crust over molten rock, open in lakes of fire.
 - ![Helios Foundry, the station](nova-forge/station.svg) **Helios Foundry.** A forge built to drink the sun.
 - ![A rock](nova-forge/asteroid-1.svg) **Rocks.** Scorched and glowing at the cracks.
 - ![A rich rock](nova-forge/asteroid-rich-1.svg) **Rich rocks.** Veined with the world's resource.

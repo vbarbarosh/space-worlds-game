@@ -560,10 +560,16 @@ ships. "Modes" is arcade, campaign or both.
 
 ### Planets and moons
 
-- Each world has its planet ("PRIME") and an outer moon, drawn in the sky.
-  Obsidian's planet pulls ships (above); elsewhere they are scenery.
-- Background, not solid. Where: `generate_environment` in
-  `src/js/environment.js`; `src/js/world_visuals.js`.
+- Each world has its planet ("PRIME") and an outer moon, painted by the game:
+  Haven's seas and clouds, Verdant's bands and ring, Dustfall's craters, Ion
+  Reach's thunderheads, Obsidian's works, Cryosphere's broken ice, Nova Forge's
+  lava, Eclipse before its sun. The menu shows the planet of the world you would
+  go on in.
+- Obsidian's planet pulls ships (above); elsewhere they are scenery.
+- Background, not solid, and darker than what flies before it.
+- Where: `generate_environment` in `src/js/environment.js`;
+  `render_celestial_body` in `src/js/physics.js`; `src/js/planet_paint.js`,
+  `src/js/planet_painters.js`; [designer/planets.md](designer/planets.md).
 
 ### Scenery rocks and wrecks
 

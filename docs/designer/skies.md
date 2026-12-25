@@ -51,9 +51,16 @@ from the others.
 ## What it costs
 
 A tile takes 50 to 115 ms to paint. A world does not wait for it: it begins
-with a rough one a tenth as fine, and the whole one is painted a few rows a
-frame, 5 ms of each, within half a second. One world's tile is kept, and a copy
-of it at the screen's own pixels, which is all a frame draws.
+with a rough one a tenth as fine, and the whole one is painted beside the game,
+in a worker (`src/js/paint_worker.js`), and is there within half a second. One
+world's tile is kept, and a copy of it at the screen's own pixels, which is all
+a frame draws.
+
+The worker is made out of the page's own painters: their source, and all they
+use, by name. A helper that a painter starts to use gets its name in
+`paint_worker_source`; `bin/play-check paint-worker` holds every picture of the
+worker to the page's own, and says when a name is missing. In a browser that
+gives no worker the game paints by itself, a few rows a frame.
 
 ## Where
 
@@ -61,6 +68,7 @@ of it at the screen's own pixels, which is all a frame draws.
   share: a table of colours, a glow, a step, a line in the noise.
 - `src/js/sky_paint.js`: the noise fields, the tile, its stars, and how it is
   laid behind the window.
+- `src/js/paint_worker.js`: the worker that paints skies and planets.
 - `src/js/world_visuals.js`: what goes over it: the near stars, the motes, Ion
   Reach's lightning, Cryosphere's glints.
 - To try one: `build/dev.html?world=eclipse&screen=flight`.

@@ -18,7 +18,7 @@ something. The magnetic spires are the best cover of all.
 
 ## What you find here
 
-- ![The planet Obsidian, an industrial world](obsidian/planet-obsidian.svg) **The planet.** Grey industry from pole to pole. It pulls gently at every ship.
+- ![The planet Obsidian, an industrial world](obsidian/planet.jpg) **The planet.** Works from pole to pole, their furnaces lit. It pulls gently at every ship.
 - ![Bastion Dock, the station](obsidian/station.svg) **Bastion Dock.** An armoured bastion.
 - ![A magnetic spire](obsidian/spire.svg) **Magnetic spires.** Only here. They draw ships in and bend passing shots into themselves.
 - ![A rock](obsidian/asteroid-1.svg) **Rocks.** Hard, solid cover.

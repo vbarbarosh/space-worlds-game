@@ -19,7 +19,7 @@ fight it is your armour and your repair kits that keep you going.
 
 ## What you find here
 
-- ![The planet Cryosphere, an ice moon](cryosphere/planet-cryosphere.svg) **The moon.** Cracked ice under the aurora.
+- ![The planet Cryosphere, an ice moon](cryosphere/planet.jpg) **The moon.** Cracked ice, the aurora round its pole.
 - ![Glacier Relay, the station](cryosphere/station.svg) **Glacier Relay.** A research dock shaped like a snowflake.
 - ![A rock](cryosphere/asteroid-1.svg) **Rocks.** Ice and stone.
 - ![A rich rock](cryosphere/asteroid-rich-1.svg) **Rich rocks.** Crystal veins of the world's resource.

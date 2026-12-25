@@ -23,7 +23,9 @@ glance.
   of them is one that, small and faint, passes for salvage, a mine, a shot or
   a field's ring. The sky behind them all is painted, not drawn: no outline, no
   ring or disc in it that passes for a thing, nowhere as bright as what flies
-  before it ([designer/skies.md](designer/skies.md)).
+  before it ([designer/skies.md](designer/skies.md)). So are the planets: no
+  outline, their edge lost in their air, a veil of the dark over them
+  ([designer/planets.md](designer/planets.md)).
 - **Everyone follows it:** raiders collide with the same things you do, and
   with each other, and steer round what lies ahead. No two hulls overlap.
 - A cliff is a rock of `ore_nodes` (type `cliff`), drawn in full colour with a

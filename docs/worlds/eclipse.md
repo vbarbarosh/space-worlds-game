@@ -21,7 +21,7 @@ railguns.
 
 ## What you find here
 
-- ![The planet Eclipse, a world in shadow](eclipse/planet-eclipse.svg) **The planet.** A dark world under a burning ring.
+- ![The planet Eclipse, a world in shadow](eclipse/planet.jpg) **The planet.** A dark world before its sun, the crown burning round it.
 - ![Last Light Citadel, the station](eclipse/station.svg) **Last Light Citadel.** A citadel of the void, the last light out here.
 - ![A black hole](eclipse/black-hole.svg) **Black holes.** They bend every shot and swallow the raiders you lead into them; on a Scroll lane they sling a ship that passes close, too.
 - ![A rock](eclipse/asteroid-1.svg) **Rocks.** Dark glass.

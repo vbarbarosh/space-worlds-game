@@ -54,6 +54,8 @@ To see it played: [Freelancer, how does it look in 2023](https://www.youtube.com
   with the flight, and how a hull's drawing says what each does.
 - [designer/skies.md](designer/skies.md): the sky each world has, what a
   painter of one keeps to, and what it costs.
+- [designer/planets.md](designer/planets.md): the planet each world has, what a
+  painter of one keeps to, and what it costs.
 - [designer/sound.md](designer/sound.md): every sound the game plays (the mix,
   each effect, the steady sounds of flight, the music) and each world's
   character, with what the author has said of them: the brief for new sounds.

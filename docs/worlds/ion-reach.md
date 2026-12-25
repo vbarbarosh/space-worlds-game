@@ -20,7 +20,7 @@ bolts that drain your pulse, and their shields keep coming back.
 
 ## What you find here
 
-- ![The planet Ion Reach, an indigo storm world](ion-reach/planet-ion-reach.svg) **The planet.** Indigo clouds lit by lightning.
+- ![The planet Ion Reach, an indigo storm world](ion-reach/planet.jpg) **The planet.** Indigo clouds lit by lightning.
 - ![Arc Spire, the station](ion-reach/station.svg) **Arc Spire.** A turning gyroscopic array.
 - ![An arc pylon](ion-reach/pylon.svg) **Arc pylons.** Only here. Fly inside a pylon's ring and a gold ring closes on you: you have about a second to get out before it strikes.
 - ![A rock](ion-reach/asteroid-1.svg) **Rocks.** Charged crystal and stone.

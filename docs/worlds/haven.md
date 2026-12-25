@@ -19,7 +19,7 @@ contracts and get your ship ready before you head out to the harder worlds.
 
 ## What you find here
 
-- ![The planet Haven, an ocean world](haven/planet-haven.svg) **The planet.** An ocean world under thin clouds.
+- ![The planet Haven, an ocean world](haven/planet.jpg) **The planet.** An ocean world, its clouds wound round one great storm.
 - ![Haven Anchorage, the station](haven/station.svg) **Haven Anchorage.** An orbital harbour, your base: dock to repair, trade and buy.
 - ![A rock](haven/asteroid-1.svg) **Rocks.** Mine them for ore. Rocks are solid, so they make cover in a fight too.
 - ![A rich rock](haven/asteroid-rich-1.svg) **Rich rocks.** The veined ones hold more, and the world's own resource.

@@ -18,7 +18,7 @@ something solid between you and them, while it lasts.
 
 ## What you find here
 
-- ![The planet Dustfall, a cratered moon](dustfall/planet-dustfall.svg) **The moon.** Cratered sand under a hazy amber sky.
+- ![The planet Dustfall, a cratered moon](dustfall/planet.jpg) **The moon.** Old craters, and plains the sand has filled.
 - ![Dustfall Refinery, the station](dustfall/station.svg) **Dustfall Refinery.** A mining refinery where the belt's ore is sold.
 - ![A rock](dustfall/asteroid-1.svg) **Rocks.** Everywhere. Each one mined gives two loads of ore.
 - ![A rich rock](dustfall/asteroid-rich-1.svg) **Rich rocks.** Veined with the world's resource.

@@ -20,7 +20,7 @@ hit them.
 
 ## What you find here
 
-- ![The planet Verdant, an emerald gas giant](verdant/planet-verdant.svg) **The planet.** An emerald giant wrapped in rings.
+- ![The planet Verdant, an emerald gas giant](verdant/planet.jpg) **The planet.** An emerald giant wrapped in rings.
 - ![Canopy Exchange, the station](verdant/station.svg) **Canopy Exchange.** A station that grew from leaves and pods, the Swarm's market.
 - ![A rock](verdant/asteroid-1.svg) **Rocks.** Overgrown, and they drift with the current.
 - ![A rich rock](verdant/asteroid-rich-1.svg) **Rich rocks.** Lit from inside by the world's resource.

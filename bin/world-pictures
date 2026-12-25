@@ -10,12 +10,12 @@ const out_root = path.join(__dirname, '..', 'docs', 'worlds');
 const page_file = path.join(__dirname, '..', 'build', 'dev.html');
 const sprites_dir = path.join(__dirname, '..', 'src', 'sprites', 'worlds');
 const worlds = ['haven', 'verdant', 'dustfall', 'ion-reach', 'obsidian', 'cryosphere', 'nova-forge', 'eclipse'];
-// The world's own sprites shown on its page: the planet, the station, rocks, scenery, gates, and what only some worlds
-// have (Haven's satellites and its great train, Verdant's hives, blossoms and wardens, what crosses Dustfall's dunes
-// and a ring of its worm, Ion Reach's arc pylon and the pylon of its live wire, Obsidian's spire, your wrecking ball
-// there and the army it meets, who stands on Cryosphere's clock, Eclipse's black hole and what stands round its dark
-// Crown, Nova Forge's way out)
-const sprites = ['planet-{world}', 'station', 'asteroid-1', 'asteroid-rich-1', 'scenery-1', 'scenery-2', 'scenery-3',
+// The world's own sprites shown on its page: the station, rocks, scenery, gates, and what only some worlds have
+// (Haven's satellites and its great train, Verdant's hives, blossoms and wardens, what crosses Dustfall's dunes and a
+// ring of its worm, Ion Reach's arc pylon and the pylon of its live wire, Obsidian's spire, your wrecking ball there
+// and the army it meets, who stands on Cryosphere's clock, Eclipse's black hole and what stands round its dark Crown,
+// Nova Forge's way out)
+const sprites = ['station', 'asteroid-1', 'asteroid-rich-1', 'scenery-1', 'scenery-2', 'scenery-3',
     'debris-wreck-1', 'beacon', 'jump-gate', 'world-gate', 'satellite-1', 'pylon', 'spire'];
 const sprites_by_world = {'haven': ['train-engine', 'train-cargo', 'train-gun', 'train-tug'], 'verdant': ['swarm-hive', 'swarm-hive-burnt', 'swarm-blossom', 'swarm-warden'], 'dustfall': ['crawler', 'tanker', 'hauler', 'runner', 'harpooner', 'harvester', 'worm-ring'], 'ion-reach': ['coil'], 'obsidian': ['wrecking-ball', 'guard', 'powder-cart', 'rider', 'executioner'], 'cryosphere': ['sentinel', 'sentinel-fan', 'ice-star', 'icicle', 'hour', 'ice-column', 'frost-crystal', 'crystal-arm'], 'nova-forge': ['door', 'relay', 'crew-pod'], 'eclipse': ['black-hole', 'shade', 'search-lamp', 'lamp-head', 'sun-piece', 'shroud-ship', 'great-glass', 'night-crown', 'eye-shell']};
 // Each world's special thing in the arcade, the shot of it centred on the first one (the game's list of them):
@@ -89,20 +89,21 @@ const flagship_star = {at: 'gate', lead: 230};
 const hero_size = [1600, 900];
 const crop = 200;
 const flagship_size = [900, 640];
+const planet_size = 360;
 const usage = `usage: bin/world-pictures [world...]
 
     Takes the pictures of each world's page of the docs (docs/worlds/<world>/) from build/dev.html, as the game draws
-    them, with no HUD: the world in an arcade fight (world.jpg), its station (station.jpg), each kind of raider it
-    sends and an elite, frozen in open space (raider-<kind>.jpg), its flagship in its wave (flagship.jpg), and its
-    special thing when it has one (feature.jpg; besides it Verdant's great moth, great-moth.jpg; Dustfall's worm with
-    you on it, its harvester and a cliff of its lane, worm-ride.jpg, harvester.jpg and cliff.jpg; Ion Reach's arc
-    pylon, arc-pylon.jpg; Obsidian's long row of stones, its executioner, all its iron on your tether and a spire of its
-    lane, long-row.jpg, executioner-whirls.jpg, all-the-iron.jpg and spire-field.jpg; Cryosphere's Sentinels as they
-    aim, its great clock, its broken mirror and the end of its Crystal, they-aim.jpg, great-clock.jpg, mirror.jpg and
-    only-you-go-on.jpg; and one of Eclipse's search lamps, your light through its great glass, its eclipse, its dawn and
-    the black hole of its lane, search-lamp.jpg, great-glass.jpg, eclipse.jpg, dawn.jpg and black-hole.jpg); and copies
-    the world's sprites
-    there (src/sprites/worlds/). Run it after bin/build, when a world's look changes. Exits 1 on any failure.
+    them, with no HUD: the world in an arcade fight (world.jpg), its planet in its sky (planet.jpg), its station
+    (station.jpg), each kind of raider it sends and an elite, frozen in open space (raider-<kind>.jpg), its flagship
+    in its wave (flagship.jpg), and its special thing when it has one (feature.jpg; besides it Verdant's great moth,
+    great-moth.jpg; Dustfall's worm with you on it, its harvester and a cliff of its lane, worm-ride.jpg,
+    harvester.jpg and cliff.jpg; Ion Reach's arc pylon, arc-pylon.jpg; Obsidian's long row of stones, its executioner,
+    all its iron on your tether and a spire of its lane, long-row.jpg, executioner-whirls.jpg, all-the-iron.jpg and
+    spire-field.jpg; Cryosphere's Sentinels as they aim, its great clock, its broken mirror and the end of its
+    Crystal, they-aim.jpg, great-clock.jpg, mirror.jpg and only-you-go-on.jpg; and one of Eclipse's search lamps, your
+    light through its great glass, its eclipse, its dawn and the black hole of its lane, search-lamp.jpg,
+    great-glass.jpg, eclipse.jpg, dawn.jpg and black-hole.jpg); and copies the world's sprites there
+    (src/sprites/worlds/). Run it after bin/build, when a world's look changes. Exits 1 on any failure.
 
     worlds: ${worlds.join(', ')}`;
 
@@ -149,7 +150,7 @@ async function main()
 
 function sprites_copy(world, out_dir)
 {
-    for (const name of [...sprites, ...(sprites_by_world[world] || [])].map(v => v.replace('{world}', world))) {
+    for (const name of [...sprites, ...(sprites_by_world[world] || [])]) {
         const from = path.join(sprites_dir, world, `${name}.svg`);
         if (fs.existsSync(from)) {
             fs.copyFileSync(from, path.join(out_dir, `${name}.svg`));
@@ -161,8 +162,8 @@ function sprites_copy(world, out_dir)
 async function world_shots(page, hooked, world, out_dir)
 {
     const quiet = '#hud_root, .vignette, .scanlines, .dev-fps, #dev_open, .dev-panel, .bossbar { display: none !important; }';
-    async function open(query) {
-        await page.goto(`file://${hooked}?world=${world}&screen=arcade${query}`);
+    async function open(query, screen = 'arcade') {
+        await page.goto(`file://${hooked}?world=${world}&screen=${screen}${query}`);
         await page.waitForSelector('#dev_open:not(.hidden)', {state: 'attached', timeout: 20000});
         await page.addStyleTag({content: quiet});
         await page.evaluate(v => window.__t(v), `(${page_quiet})()`);
@@ -174,6 +175,11 @@ async function world_shots(page, hooked, world, out_dir)
         await page.waitForTimeout(400);
         await page.screenshot({path: path.join(out_dir, `${name}.jpg`), type: 'jpeg', quality: 82, clip});
     }
+    // its planet as it hangs in its sky, painted to its end
+    await open('', 'flight');
+    await page.waitForFunction(() => window.__t('sky_tile_whole() && (planet_kept.planet?.go === planet_goes.length)'), null, {timeout: 20000});
+    const planet = await run(page_planet, {side: planet_size});
+    await jpeg('planet', {x: planet.x - planet_size/2, y: planet.y - planet_size/2, width: planet_size, height: planet_size});
     // its station close, as the run starts; then the world in a fight, its third wave eight seconds in (or its own
     // scene), zoomed out
     const scenes = {station: '&wave=3', raiders: '', ...scene_queries[world]};
@@ -252,6 +258,24 @@ function page_view(options)
     }
     const p = target || player;
     return {x: (p.x - camera.x)*zoom, y: (p.y - camera.y)*zoom};
+}
+
+// In the page: the sky with the planet alone, all of its picture that a square `side` wide has room for; where its
+// middle is on the screen
+function page_planet(options)
+{
+    const body = world_bodies.find(v => v.primary);
+    const {design} = planet_kept.planet;
+    dev_time.paused = true;
+    // (farther off than the zoom goes in a game)
+    zoom = options.side*0.47/(body.diam*planet_ball*design.ball*Math.min(design.wide, 1.6));
+    camera.x = body.x - W/zoom/2;
+    camera.y = body.y - H/zoom/2;
+    render = function () {
+        ctx.setTransform(dpr*scale, 0, 0, dpr*scale, 0, 0);
+        draw_background();
+    };
+    return {x: W/2, y: H/2};
 }
 
 // In the page: your ship before Nova Forge's second door or the Furnace at its last gate, the fire so far behind it (m)
