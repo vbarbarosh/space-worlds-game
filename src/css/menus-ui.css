@@ -470,6 +470,13 @@ body:not(.in-game) .ui.hud .hud-top .toolbar {
   .ui .mm-left { gap: 12px; }
   .ui .modes { gap: 6px; }
   .ui .mode { padding: 8px 12px 8px 8px; }
+
+  /* the chosen one keeps its place: the column scrolls, and cuts what steps out of it */
+  .ui .mode:hover,
+  .ui .mode.on {
+    transform: none;
+  }
+
   .ui .mode small { display: none; }
   .ui .fold.big .mode { grid-template-columns: 44px minmax(0, 1fr) auto; padding: 10px; }
   .ui .fold.big .mode .ico, .ui .fold.big .mode .ico img { width: 44px; height: 44px; }

@@ -576,6 +576,7 @@ function layout_audit(selectors)
         let seen = {left: r.left, top: r.top, right: r.right, bottom: r.bottom};
         let whole = null;
         let scroller = null;
+        let aside = false;
         let folded = false;
         for (let p = button.parentElement; p && (p !== document.body); p = p.parentElement) {
             const s = getComputedStyle(p);
@@ -590,6 +591,9 @@ function layout_audit(selectors)
             if (!scroller && /(auto|scroll)/.test(s.overflowY + s.overflowX) && ((p.scrollHeight > p.clientHeight + 1) || (p.scrollWidth > p.clientWidth + 1))) {
                 scroller = p;
                 whole = {...seen};
+                // a box that scrolls down to a button still cuts one that sticks out at its side (a strip that scrolls
+                // only sideways, the station's tabs on a phone, is there for that)
+                aside = (p.scrollHeight > p.clientHeight + 1) && ((r.left < rp.left - 1) || (r.right > rp.right + 1));
             }
             seen = {left: Math.max(seen.left, rp.left), top: Math.max(seen.top, rp.top), right: Math.min(seen.right, rp.right), bottom: Math.min(seen.bottom, rp.bottom)};
         }
@@ -603,7 +607,7 @@ function layout_audit(selectors)
         if (!scroller && outside(r)) {
             out.offscreen.push(`${name(button)} ${corners(r)}`);
         }
-        else if ((whole.left > r.left + 1) || (whole.top > r.top + 1) || (whole.right < r.right - 1) || (whole.bottom < r.bottom - 1)) {
+        else if (aside || (whole.left > r.left + 1) || (whole.top > r.top + 1) || (whole.right < r.right - 1) || (whole.bottom < r.bottom - 1)) {
             out.cut.push(`${name(button)} ${corners(r)}`);
         }
     }
