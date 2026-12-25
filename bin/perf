@@ -56,7 +56,7 @@ const layer_names = [
     'arcade_task_draw',
 ];
 const modes = ['frames', 'raster', 'split', 'layers', 'profile', 'shots'];
-const usage = `usage: bin/perf [--dpr=2] [--size=1920x1080] [--difficulty=normal] [--mode=frames] [--label=name] [--frames=300] [--page=build/index.html] [--gpu] [--wrap=name,...] [scene...]
+const usage = `usage: bin/perf [--dpr=2] [--size=1920x1080] [--difficulty=normal] [--mode=frames] [--label=name] [--frames=300] [--page=build/index.html] [--gpu] [--sky] [--wrap=name,...] [scene...]
        bin/perf --compare=label,label
 
     Plays scenes of build/index.html (a copy with a measuring hook, in data/perf/) in Chromium at 1920 × 1080 (--size),
@@ -84,6 +84,8 @@ const usage = `usage: bin/perf [--dpr=2] [--size=1920x1080] [--difficulty=normal
     --difficulty plays the scenes at chill, normal or overload (the arcade's squadrons grow with it).
     --wrap times more of the game's functions in split and layers modes.
     --gpu draws the canvas on Chromium's GPU path, SwiftShader standing in for a graphics card (slow).
+    --sky moves the sky (src/js/sky_motion.js), as where a graphics card draws; without it the sky stands still here, as
+    it does in any browser that has none.
     --page measures another copy of the page, e.g. a build kept from before a change.
     --compare=a,b compares the canvases of two shots runs (labels under data/perf/) pixel by pixel.
 
@@ -100,7 +102,7 @@ async function main()
     const measured = Number(options.frames || 300);
     const size = (options.size || '1920x1080').split('x').map(Number);
     const difficulty = options.difficulty || 'normal';
-    if (Object.keys(options).some(v => !['dpr', 'size', 'difficulty', 'mode', 'label', 'frames', 'page', 'gpu', 'wrap', 'compare'].includes(v))) {
+    if (Object.keys(options).some(v => !['dpr', 'size', 'difficulty', 'mode', 'label', 'frames', 'page', 'gpu', 'sky', 'wrap', 'compare'].includes(v))) {
         console.log(usage);
         process.exit(2);
     }
@@ -140,6 +142,10 @@ async function main()
             await page.evaluate(v => window.__t(v), `(${page_install})(${JSON.stringify({mode, layer_names: names})})`);
             await page.waitForFunction(() => window.__perf.ready, null, {polling: 50});
             await page.evaluate(v => window.__t(v), `(${page_scene})(${JSON.stringify({...scene, difficulty})})`);
+            if ('sky' in options) {
+                // (and however slow the frames are here, it is not stopped for it: resolution_sky_try)
+                await page.evaluate(() => window.__t('Object.assign(resolution, {sky: \'cleared\'}) && (paint_card = true)'));
+            }
             const result = await scene_measure(page, scene, mode, ((mode === 'shots') && !options.frames) ? 60 : measured, out_dir);
             results.push(result);
             console.log(scene_line(result));

@@ -2224,7 +2224,7 @@ const cases = [
     },
     {
         name: 'skies',
-        about: 'each world\'s painted sky repeats without a seam, is no other world\'s, is darker all over than what flies before it, and slides past slower than the world; no window sees a part of it twice; it is whole soon after the world begins, in a pause too, where the drawing then rests; behind the menu is the sky of the world you would go on in',
+        about: 'each world\'s painted sky, as it begins and later on, repeats without a seam, is no other world\'s, and is darker all over than what flies before it; it slides past slower than the world; no window sees a part of it twice; it is whole soon after the world begins, in a pause too, where the drawing then rests; behind the menu is the sky of the world you would go on in',
         page: 'dev',
         query: 'world=eclipse&screen=flight',
         run: async function ({page, t, open}) {
@@ -2263,6 +2263,146 @@ const cases = [
                 await page.waitForFunction(v => window.__t(v), `${whole} && (sky_tile.id === ${world})`, {timeout: 15000})
                     .catch(async () => out.push(`the menu, with world ${world} to go on in, stands before ${await t('sky_tile ? `${worlds[sky_tile.id].name}\'s sky, painted to row ${sky_tile.row}` : \'no sky\'')}`));
             }
+            return out;
+        },
+    },
+    {
+        name: 'sky-moves',
+        about: 'where a graphics card draws the sky moves, in flight and behind the menu: in every world without a jump, however late its next picture comes, and after a pause; the wind carries the gas, not the stars and not what stands in the sky; Ion Reach\'s discharges light the clouds round them, and no longer once it stops; the worker rests most of the time. It stands still without a card, with Effects off, in a pause, where the drawing then rests, and when the worker breaks down, and moves again when the browser gives lost pictures back. Slow frames stop it only when it is what slows them',
+        page: 'dev',
+        query: 'world=ion-reach&screen=flight&sky=still',
+        run: async function ({page, t, open}) {
+            const out = [];
+            const whole = 'sky_tile_whole() && !pictures_lost';
+            const moving = 'sky_moved() && (sky_tile.motion.time > 0)';
+            // how long its wind has blown and its own time now, and `ms` later, the scene drawn once more
+            async function twice(ms) {
+                const from = await t('({...sky_tile.motion, keys: null})');
+                await page.waitForTimeout(ms);
+                await t('render()');
+                const to = await t('({...sky_tile.motion, keys: null})');
+                return {from, to, blown: to.blown - from.blown, time: to.time - from.time};
+            }
+            async function moves(name) {
+                await page.waitForFunction(v => window.__t(v), moving, {timeout: 20000}).catch(() => out.push(`${name} the sky does not move`));
+            }
+            await page.waitForFunction(v => window.__t(v), whole, {timeout: 20000}).catch(() => out.push('the sky is not whole after 20 seconds'));
+            await page.waitForTimeout(1000);
+            if (await t('!!sky_tile.motion')) {
+                out.push('without a graphics card the sky moves');
+            }
+            for (const v of await t(`[0, 1, 2, 3, 4, 5, 6, 7].map(id => (${page_sky_course})({id, late: 0.1, ms: 70, seconds: 2}))`)) {
+                if (!(v.most < 0.7)) {
+                    out.push(`${v.name}'s sky jumps: from a frame to the next its light changes by ${v.most.toFixed(2)} of 255, by ${v.middle.toFixed(2)} in the others`);
+                }
+                if (!(v.change > 0.3)) {
+                    out.push(`${v.name}'s sky is the same after two seconds, ${v.change.toFixed(2)} of 255 apart`);
+                }
+                if (!(v.blends < 0.6)) {
+                    out.push(`${v.name}'s pictures are blended in ${(v.blends*100).toFixed(0)}% of the frames, expected in every other one of 60 a second`);
+                }
+                if (!(v.wind.rise < 0.05)) {
+                    out.push(`${v.name}'s wind has blown for ${v.wind.rise.toFixed(2)} seconds after 0.2, expected it to rise slowly`);
+                }
+            }
+            const steady = await t(`(${page_sky_course})({id: 4, late: 0.1, ms: 70, seconds: 5})`);
+            if (!(steady.wind.off < 0.15)) {
+                out.push(`its wind at full strength, the sky's pictures are painted for one ${steady.wind.off.toFixed(2)} seconds off: what stands in the sky is blown away`);
+            }
+            const late = await t(`(${page_sky_course})({id: 2, late: 2.5, ms: 70, seconds: 8})`);
+            if (!(late.most < 0.7)) {
+                out.push(`its next picture two and a half seconds late, the sky jumps by ${late.most.toFixed(2)} of 255`);
+            }
+            const slow = await t(`(${page_sky_course})({id: 2, late: 0.1, ms: 400, seconds: 6})`);
+            if (slow.keys > 5) {
+                out.push(`a worker that takes 0.4 seconds a picture is asked for ${slow.keys} in 6 seconds, expected one every two seconds`);
+            }
+            const {masses, star_off, stars, flash} = await t(`(${page_sky_places})()`);
+            if (!(masses.later > masses.start*0.6)) {
+                out.push(`Ion Reach's wind takes its thunderheads away from where its discharges look for them: ${masses.later.toFixed(2)} alike, ${masses.start.toFixed(2)} as the sky begins`);
+            }
+            if (star_off) {
+                out.push(`the wind moves a star by ${star_off.toFixed(0)} m`);
+            }
+            if ((stars.covered !== 0) || (stars.clear !== 1)) {
+                out.push(`a star behind a cloud shows ${stars.covered} of its light, one where the cloud was before the wind ${stars.clear}, expected 0 and 1`);
+            }
+            if (!(flash.near > 1.5) || !(flash.far < 1.02) || !(flash.off < 30)) {
+                out.push(`a discharge makes the clouds at its place ${flash.near.toFixed(2)} times as bright, 600 m from it ${flash.far.toFixed(2)} times; the light is ${flash.off.toFixed(0)} m from its place`);
+            }
+            if (!(flash.left < 1.02)) {
+                out.push(`the sky stopped in the middle of a discharge, its clouds stay ${flash.left.toFixed(2)} times as bright`);
+            }
+            for (const v of await t(`(${page_cards})()`)) {
+                out.push(v);
+            }
+            await t('(paint_card = true)');
+            await moves('with a graphics card, in flight,');
+            const flown = await twice(2000);
+            const logged = await t('play_log_record_make(true)?.sky_moves');
+            if (!(flown.blown > 1) || !(flown.time >= 1) || !(logged > 0)) {
+                out.push(`in two seconds of flight the wind blows for ${flown.blown.toFixed(2)} and the sky goes on by ${flown.time.toFixed(1)} of its own time; in the play log it moves in ${logged} of the frames`);
+            }
+            const verdicts = {
+                'the sky is what is slow': 'free, asked, again, still; it stands still, level 0',
+                'the pixels are what is slow': 'free, asked, cleared; it moves, level 1',
+                'a fight is slow for two seconds': 'free, asked, again, cleared; it moves, level 0',
+                'nothing is slow': 'free; it moves, level 0',
+                'in Sharp the sky is what is slow': 'free, asked, again, still; it stands still, level 0',
+                'on a screen at 100% the sky is what is slow': 'free, asked, again, still; it stands still, level 0',
+                'on a screen at 100% all is slow': 'free, asked, cleared; it moves, level 0',
+                'at a forced ratio all is slow': 'free; it moves, level 0',
+                'behind the menu the sky is what is slow': 'free, asked, again, still; it stands still, level 0',
+                'behind the menu the pixels are what is slow': 'free, asked, cleared; it moves, level 0',
+                'the flight begins while it is asked behind the menu': 'free, asked, free; it moves, level 0',
+                'a new world begins while it is asked': 'free, asked, free; it moves, level 0',
+                'a new world begins once it is still': 'free, asked, again, still; it stands still, level 0',
+                'a new run begins once it is still': 'free, asked, again, still, free; it moves, level 0',
+            };
+            for (const v of await t(`(${page_sky_verdicts})()`)) {
+                const found = `${v.path}; it ${v.moves ? 'moves' : 'stands still'}, level ${v.level}`;
+                if (found !== verdicts[v.name]) {
+                    out.push(`${v.name}: the resolution comes to "${found}", expected "${verdicts[v.name]}"`);
+                }
+            }
+            await moves('the resolution forgotten,');
+            await t('settings_set(\'effects\', \'off\')');
+            await page.waitForTimeout(300);
+            const calm = await twice(700);
+            if (calm.blown || calm.time) {
+                out.push(`with Effects off the sky moves on, by ${calm.blown.toFixed(2)} seconds of its wind`);
+            }
+            await t('settings_set(\'effects\', \'on\')');
+            await moves('with Effects on again');
+            await t('toggle_pause()');
+            await page.waitForTimeout(1000);
+            const frames = await t(`(${page_frames_drawn})(600)`);
+            const held = await twice(1500);
+            if (held.blown || held.time || (frames > 2)) {
+                out.push(`in a pause the sky goes on by ${held.blown.toFixed(2)} seconds of its wind and ${held.time.toFixed(1)} of its own time, and ${frames} frames are drawn in 0.6 seconds`);
+            }
+            await t('toggle_pause()');
+            await page.waitForTimeout(400);
+            const on = await t('sky_tile.motion.blown');
+            if (!(on > held.to.blown) || !(on < held.to.blown + 1)) {
+                out.push(`after a pause of three seconds the wind has gone on by ${(on - held.to.blown).toFixed(2)} seconds in 0.4`);
+            }
+            await t('pictures_lose()');
+            await page.waitForFunction(v => window.__t(v), '!pictures_lost && !sky_tile?.motion', {timeout: 5000}).catch(() => out.push('the pictures lost, the sky goes on with what it had'));
+            await moves('its pictures given back,');
+            await t('paint_worker_lose()');
+            await page.waitForTimeout(500);
+            const alone = await twice(500);
+            const light = await t(`(${page_sky_light})()`);
+            if (alone.blown || !(light > 8)) {
+                out.push(`the worker broken down, the sky moves on by ${alone.blown.toFixed(2)} seconds of its wind, its light ${light.toFixed(1)} of 255`);
+            }
+            await open('index');
+            await page.waitForFunction(v => window.__t(v), 'paint_card !== null', {timeout: 10000}).catch(() => out.push('the worker does not say whether there is a graphics card'));
+            await t('(paint_card = true)');
+            await moves('behind the menu');
+            await t('menu_art_sync(5, \'scout\')');
+            await page.waitForFunction(v => window.__t(v), `(sky_tile.id === 5) && ${moving}`, {timeout: 20000}).catch(() => out.push('behind the menu, with another world to go on in, its sky does not move'));
             return out;
         },
     },
@@ -7144,7 +7284,8 @@ function page_hull_moves(warm)
     return {ships, hold, drill, lamps, card};
 }
 
-// skies: each world's whole sky as it is painted, and the same tile drawn round its own corner: how many times as much
+// skies: each world's whole sky as it is painted, as it begins, a while on and half an hour on, and the same tile drawn
+// round its own corner: how many times as much
 // the light changes over an edge as over any line near it (`seams`); its light, 0 to 255, on average and at its
 // brightest; the world whose sky is the nearest to it, by a small picture of each. Then windows of any size, and how far
 // a flight of 1000 m moves the sky (`past`)
@@ -7179,10 +7320,14 @@ function page_skies()
         return out;
     }
 
-    const skies = worlds.map(function ({name}, id) {
+    // (`time` seconds into its own time and as many of its wind)
+    function sky_look(id, time) {
         const tile = sky_tile_start(id);
         while (tile.row < h) {
             sky_tile_go_on(tile);
+        }
+        if (time) {
+            tile.draw.putImageData(paint_job({kind: 'sky', id, time, blown: time}), 0, 0);
         }
         const {data} = tile.draw.getImageData(0, 0, w, h);
         // the tile's corner in the middle of a picture, a pixel of it to each of the picture's
@@ -7206,7 +7351,8 @@ function page_skies()
             }
         }
         return {
-            name, most, mean: sum/(w*h), thumb: thumb.getImageData(0, 0, small.w, small.h).data,
+            id, time, name: time ? `${worlds[id].name}, ${time} seconds on` : worlds[id].name,
+            most, mean: sum/(w*h), thumb: thumb.getImageData(0, 0, small.w, small.h).data,
             seams: {
                 'at its sides': seam(h, (y, j) => light(data, w, (w + j) % w, y)),
                 'at its top and bottom': seam(w, (x, j) => light(data, w, x, (h + j) % h)),
@@ -7214,7 +7360,8 @@ function page_skies()
                 'down, as drawn': seam(view.w, (x, j) => light(corner, view.w, x, view.h/2 + j)),
             },
         };
-    });
+    }
+    const skies = [0, 47, 1800].flatMap(v => worlds.map((vv, id) => sky_look(id, v)));
 
     function apart(a, b) {
         let sum = 0;
@@ -7241,12 +7388,348 @@ function page_skies()
     ({full_fx} = kept);
     return {
         skies: skies.map(function (sky) {
-            const others = skies.filter(v => v !== sky).map(v => ({name: v.name, off: apart(sky.thumb, v.thumb)}));
+            const others = skies.filter(v => (v.id !== sky.id) && (v.time === sky.time)).map(v => ({name: v.name, off: apart(sky.thumb, v.thumb)}));
             return {name: sky.name, most: sky.most, mean: sky.mean, seams: sky.seams, nearest: others.sort((a, b) => a.off - b.off)[0]};
         }),
         windows,
         past: {x: to.x - from.x, y: to.y - from.y},
     };
+}
+
+// sky-moves: a world's sky alone, before a camera at rest, on a clock of the check's own: it stands still, then it
+// moves for some seconds, each key coming `late` seconds after it was asked for and said to have taken `ms` to paint;
+// half-way the scene is held for ten seconds, and a little later Effects are off for a frame. How much its light
+// changes from a frame to the next, over squares of 32 units and without what the whole view gains or loses at once (a
+// software canvas rounds down): the most, and in the middle one; how much from the start to the end; for how long the
+// wind has blown after a fifth of a second, and at the end how many seconds its keys are painted for another wind
+// (`wind`); how many keys were asked for; in which share of the frames the keys shown were blended anew (`blends`)
+function page_sky_course({id, late, ms, seconds})
+{
+    const view = {w: 640, h: 480};
+    const box = 32;
+    const kept = {paint_beside, paint_card, clock, sky_tile, sky_tile_copy, sky_tile_at, full_fx, sky_motion_show};
+    const at = sky_tile_at();
+    const asked = [];
+    let keys = 0;
+    let blends = 0;
+    let now = 0;
+    sky_tile_at = function () {
+        return at;
+    };
+    paint_beside = function (owner, job, done) {
+        if (!owner.job) {
+            owner.job = 1;
+            keys += job.time ? 1 : 0;
+            asked.push({at: now + (job.time ? late : 0), owner, image: paint_job(job), blown: job.blown, done});
+        }
+        return true;
+    };
+    sky_motion_show = function (...args) {
+        ++blends;
+        kept.sky_motion_show(...args);
+    };
+
+    function squares() {
+        const {data} = ctx.getImageData(0, 0, view.w, view.h);
+        const wide = view.w/box;
+        const out = new Float64Array(wide*view.h/box);
+        for (let y = 0, i = 0; y < view.h; ++y) {
+            for (let x = 0; x < view.w; ++x, i += 4) {
+                out[Math.floor(y/box)*wide + Math.floor(x/box)] += (data[i]*0.2126 + data[i + 1]*0.7152 + data[i + 2]*0.0722)/(box*box);
+            }
+        }
+        return out;
+    }
+
+    function apart(a, b, all) {
+        const gain = all ? 0 : a.reduce((sum, v, i) => sum + b[i] - v, 0)/a.length;
+        return a.reduce((sum, v, i) => sum + Math.abs(b[i] - v - gain), 0)/a.length;
+    }
+
+    // for how many seconds more or less the wind has blown than the keys shown were painted for
+    function wind_off() {
+        const {keys: shown, share, blown} = sky_tile.motion;
+        const first = ((1 - share)*(1 - share))/2;
+        const last = (share*share)/2;
+        const [a, b, c] = shown.map(v => v.blown || 0);
+        return Math.abs(a*first + b*(1 - first - last) + c*last - blown);
+    }
+
+    // (with Effects off for a frame it is drawn as it stands)
+    function frame_drawn(dt, effects = true) {
+        full_fx = effects;
+        now += dt;
+        clock += dt;
+        while (asked.length && (asked[0].at <= now)) {
+            const {owner, image, blown, done} = asked.shift();
+            owner.job = 0;
+            done(image, ms);
+            if (sky_tile.motion) {
+                Object.assign(sky_tile.motion.next, {blown});
+            }
+        }
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        sky_tile_draw(id);
+        sky_tile.stars = [];
+        return squares();
+    }
+
+    paint_card = false;
+    sky_tile = null;
+    frame_drawn(0);
+    frame_drawn(0);
+    const first = frame_drawn(0);
+    paint_card = true;
+    const steps = [];
+    let last = first;
+    let rise = 0;
+    for (let i = 0, end = Math.round(seconds*60); i < end; ++i) {
+        const drawn = frame_drawn((i === end >> 1) ? 10 : 1/60, i !== (end >> 1) + 9);
+        steps.push(apart(last, drawn));
+        last = drawn;
+        rise = (i < 12) ? sky_tile.motion.blown : rise;
+    }
+    const wind = {rise, off: wind_off()};
+    ({paint_beside, paint_card, clock, sky_tile, sky_tile_copy, sky_tile_at, full_fx, sky_motion_show} = kept);
+    performance_render_dirty = true;
+    steps.sort((a, b) => a - b);
+    return {name: worlds[id].name, most: steps[steps.length - 1], middle: steps[steps.length >> 1], change: apart(first, last, true), wind, keys, blends: blends/steps.length};
+}
+
+// sky-moves: what the worker says of the graphics cards browsers name: those it is wrong about
+function page_cards()
+{
+    const cards = [
+        {name: 'ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)', draws: true},
+        {name: 'ANGLE (Intel, Mesa Intel(R) UHD Graphics 620 (KBL GT2), OpenGL 4.6)', draws: true},
+        {name: 'Apple GPU', draws: true},
+        {name: 'Mali-G78', draws: true},
+        {name: 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)', draws: false},
+        {name: 'ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)', draws: false},
+        {name: 'llvmpipe (LLVM 15.0.7, 256 bits)', draws: false},
+        {name: 'Apple Software Renderer', draws: false},
+        {name: '', draws: false},
+    ];
+    const kept = window.OffscreenCanvas;
+    const out = [];
+    for (const {name, draws} of cards) {
+        // Chrome and Safari hide the name behind an extension, Firefox tells it at once; no name: no context
+        for (const hidden of [true, false]) {
+            const extensions = {WEBGL_debug_renderer_info: {UNMASKED_RENDERER_WEBGL: 2}};
+            const gl = {
+                RENDERER: 1,
+                getExtension: v => extensions[v] || null,
+                getParameter: v => (hidden && (v === 1)) ? 'WebKit WebGL' : name,
+            };
+            window.OffscreenCanvas = class {
+                getContext() {
+                    return name ? gl : null;
+                }
+            };
+            if (paint_worker_card() !== draws) {
+                out.push(`${name ? `a browser drawn by "${name}"` : 'a browser that gives no context'} is said ${draws ? 'not to draw' : 'to draw'} with a graphics card`);
+            }
+        }
+    }
+    delete window.OffscreenCanvas;
+    if (paint_worker_card()) {
+        out.push('a browser without OffscreenCanvas is said to draw with a graphics card');
+    }
+    window.OffscreenCanvas = kept;
+    return out;
+}
+
+// sky-moves: the light of the canvas, 0 to 255, on average over a part of it that the HUD does not touch
+function page_sky_light()
+{
+    const {data} = ctx.getImageData(canvas.width >> 1, canvas.height >> 2, 200, 200);
+    let sum = 0;
+    for (let i = 0; i < data.length; i += 4) {
+        sum += data[i]*0.2126 + data[i + 1]*0.7152 + data[i + 2]*0.0722;
+    }
+    return sum/(200*200);
+}
+
+// sky-moves, in Ion Reach: what its wind carries and what it leaves. How alike the light of its sky and the
+// thunderheads its discharges look for are (1: the same, 0: nothing alike), as the sky begins and once the wind has
+// blown for a hundred seconds (`masses`); how far that wind moves a star, m (`star_off`); how much of a star before a
+// cloud the wind has brought, and of one where the cloud was, is let through (`stars`); a discharge: how much brighter
+// the clouds are at its place and 600 m from it, times, how far from its place the light is the strongest, m, and how
+// much brighter they stay when the sky stops in the middle of it, times (`flash`)
+function page_sky_places()
+{
+    const id = 3;
+    const blown = 100;
+    const {w, h} = sky_tile_pixels;
+
+    function painted(time, wind_s) {
+        const tile = sky_tile_start(id);
+        sky_tile_put(tile, paint_job({kind: 'sky', id, time, blown: wind_s}));
+        tile.motion = {...sky_motion_start(tile), blown: wind_s};
+        return tile;
+    }
+
+    // the light of a box of the endless sky, a pixel to every four units
+    function seen(tile, x, y, wide, high) {
+        const draw = new OffscreenCanvas(wide/4, high/4).getContext('2d');
+        draw.scale(1/4, 1/4);
+        draw.translate(-x, -y);
+        sky_tile_fill(draw, tile, 1, x, y, wide, high);
+        const {data} = draw.getImageData(0, 0, wide/4, high/4);
+        return Float64Array.from({length: data.length/4}, (v, i) => data[i*4]*0.2126 + data[i*4 + 1]*0.7152 + data[i*4 + 2]*0.0722);
+    }
+
+    function alike(a, b) {
+        const mean_a = a.reduce((sum, v) => sum + v, 0)/a.length;
+        const mean_b = b.reduce((sum, v) => sum + v, 0)/b.length;
+        let ab = 0;
+        let aa = 0;
+        let bb = 0;
+        for (let i = 0; i < a.length; ++i) {
+            ab += (a[i] - mean_a)*(b[i] - mean_b);
+            aa += (a[i] - mean_a)*(a[i] - mean_a);
+            bb += (b[i] - mean_b)*(b[i] - mean_b);
+        }
+        return ab/Math.sqrt(aa*bb);
+    }
+
+    const {broad} = sky_fields_ready();
+    const masses = Float64Array.from({length: w*h}, (v, i) => sky_field_at(broad, ((i % w) + 0.5)/w, (Math.floor(i/w) + 0.5)/h));
+
+    // a star alone in a black sky
+    function star_at(wind_s) {
+        const black = new OffscreenCanvas(w, h);
+        black.getContext('2d', {alpha: false}).fillRect(0, 0, w, h);
+        const light = seen({id, canvas: black, stars: [{u: 0.5, v: 0.5, alpha: 1, size: 8}], motion: {blown: wind_s}}, 0, 0, sky_tile_size.w, sky_tile_size.h);
+        const i = light.findIndex(v => v > 60);
+        return {x: (i % w)*4, y: Math.floor(i/w)*4};
+    }
+    const star_still = star_at(0);
+    const star_blown = star_at(blown);
+
+    // a white cloud a tenth of the tile wide and as high, at the tile's middle, carried on by a fifth
+    const cloud = new ImageData(w, h);
+    for (let y = h*0.45; y < h*0.55; ++y) {
+        cloud.data.fill(255, (y*w + w*0.45)*4, (y*w + w*0.55)*4);
+    }
+    const stars = sky_stars_through([{u: 0.7, v: 0.7}, {u: 0.5, v: 0.5}], cloud, {x: 0.2, y: 0.2});
+
+    // the discharge at its first instant: its place is found as its arc is drawn, then the clouds round it are lit
+    const kept = {clock, sky_tile, sky_tile_copy, ion_flash_now};
+    clock = Math.ceil(clock*0.15)/0.15 + 0.01;
+    sky_tile = painted(20, blown);
+    render();
+    sky_motion_show(sky_tile);
+    const flash = ensure_world_visuals(id).flashes[0];
+    const side = 1600;
+    const lit = seen(sky_tile, flash.x - side/2, flash.y - side/2, side, side);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    sky_tile_draw(id);
+    const stopped = seen(sky_tile, flash.x - side/2, flash.y - side/2, side, side);
+    ion_flash_now = function () {
+        return {n: -1, light: 0};
+    };
+    sky_motion_show(sky_tile);
+    const unlit = seen(sky_tile, flash.x - side/2, flash.y - side/2, side, side);
+    ({clock, sky_tile, sky_tile_copy, ion_flash_now} = kept);
+    performance_render_dirty = true;
+    const gain = lit.map((v, i) => (v + 1)/(unlit[i] + 1));
+    let sum = 0;
+    let x = 0;
+    let y = 0;
+    let near = 0;
+    let far = 0;
+    for (let i = 0; i < gain.length; ++i) {
+        const at = {x: ((i % (side/4)) + 0.5)*4 - side/2, y: (Math.floor(i/(side/4)) + 0.5)*4 - side/2};
+        const off = Math.hypot(at.x, at.y);
+        sum += gain[i] - 1;
+        x += (gain[i] - 1)*at.x;
+        y += (gain[i] - 1)*at.y;
+        near = Math.max(near, (off < 60) ? gain[i] : 0);
+        far = Math.max(far, (off > 600) ? gain[i] : 0);
+    }
+    return {
+        masses: {start: alike(seen(painted(0, 0), 0, 0, w*4, h*4), masses), later: alike(seen(painted(20, blown), 0, 0, w*4, h*4), masses)},
+        star_off: Math.hypot(star_blown.x - star_still.x, star_blown.y - star_still.y),
+        stars: {covered: stars[0], clear: stars[1]},
+        flash: {near, far, off: Math.hypot(x/sum, y/sum), left: stopped.reduce((most, v, i) => Math.max(most, (v + 1)/(unlit[i] + 1)), 0)},
+    };
+}
+
+// sky-moves: flights the frame loop is only told of (resolution_frame), each frame as long as `frame_ms` makes it out
+// of the second of the flight, whether the sky moved in the frame before, and the level of the resolution. What each
+// came to: what the sky was in turn (resolution.sky), whether it moves at the end, and the level
+function page_sky_verdicts()
+{
+    // a frame a screen of 60 Hz shows in time, and one it does not
+    const quick = 16.7;
+    const slow = 25;
+    const flights = [
+        {name: 'the sky is what is slow', frame_ms: (s, moves) => moves ? slow : quick},
+        {name: 'the pixels are what is slow', frame_ms: (s, moves, level) => level ? quick : slow},
+        {name: 'a fight is slow for two seconds', frame_ms: v => ((v > 4) && (v < 6)) ? 60 : quick},
+        {name: 'nothing is slow', frame_ms: () => quick},
+        {name: 'in Sharp the sky is what is slow', mode: 'sharp', frame_ms: (s, moves) => moves ? slow : quick},
+        {name: 'on a screen at 100% the sky is what is slow', ratio: 1, frame_ms: (s, moves) => moves ? slow : quick},
+        {name: 'on a screen at 100% all is slow', ratio: 1, frame_ms: () => slow},
+        {name: 'at a forced ratio all is slow', forced: 1.3, frame_ms: () => slow},
+        {name: 'behind the menu the sky is what is slow', place: 'menu', frame_ms: (s, moves) => moves ? slow : quick},
+        {name: 'behind the menu the pixels are what is slow', place: 'menu', frame_ms: (s, moves, level) => level ? quick : slow},
+        {name: 'the flight begins while it is asked behind the menu', place: 'menu', frame_ms: (s, moves) => moves ? slow : quick, flight_as: 'asked', seconds: 5},
+        {name: 'a new world begins while it is asked', frame_ms: (s, moves) => moves ? slow : quick, world_as: 'asked', seconds: 5},
+        {name: 'a new world begins once it is still', frame_ms: (s, moves) => moves ? slow : quick, world_as: 'still'},
+        {name: 'a new run begins once it is still', frame_ms: (s, moves) => moves ? slow : quick, run_as: 'still', seconds: 10},
+    ];
+    const kept = {clock, state, motion_clock: sky_tile.motion.clock, ratio: devicePixelRatio, mode: resolution.mode, forced: resolution.forced};
+    // (one after another, each a while after the one before)
+    let at = performance.now();
+    const out = flights.map(function ({name, frame_ms, ratio = 2, mode = 'auto', forced = 0, place = 'playing', flight_as, world_as, run_as, seconds = 20}) {
+        Object.defineProperty(window, 'devicePixelRatio', {value: ratio, configurable: true});
+        Object.assign(resolution, {mode, forced});
+        state = place;
+        resolution_budget_set(0);
+        resolution.level = 0;
+        resize();
+        resolution_forget();
+        const path = [resolution.sky];
+        const start = at + 5000;
+        at = start;
+        resolution_frame(at);
+        while (at < start + seconds*1000) {
+            // the frame, as far as the resolution looks at it
+            const moves = sky_moves();
+            clock += 1/60;
+            sky_tile.motion.clock = moves ? clock : 0;
+            resolution_frame_end(2);
+            at += frame_ms((at - start)/1000, moves, resolution.level);
+            resolution_frame(at);
+            if (resolution.sky === path[path.length - 1]) {
+                continue;
+            }
+            path.push(resolution.sky);
+            if (resolution.sky === flight_as) {
+                state = 'playing';
+            }
+            if (resolution.sky === world_as) {
+                resolution.world = -1;
+            }
+            if (resolution.sky === run_as) {
+                resolution_forget();
+                path.push(resolution.sky);
+            }
+        }
+        return {name, path: path.join(', '), moves: sky_moves(), level: resolution.level};
+    });
+    Object.defineProperty(window, 'devicePixelRatio', {value: kept.ratio, configurable: true});
+    Object.assign(resolution, {mode: kept.mode, forced: kept.forced, level: 0});
+    resolution_budget_set(0);
+    resize();
+    resolution_forget();
+    resolution_hold(performance.now());
+    ({clock, state} = kept);
+    sky_tile.motion.clock = kept.motion_clock;
+    performance_render_dirty = true;
+    return out;
 }
 
 // planets: each world's planet and its outer moon as they stand in the world: the light of the ball, 0 to 255, on
@@ -7472,7 +7955,10 @@ async function page_paint_jobs()
         paint_worker.addEventListener('error', v => (broken = v.message));
     }
 
-    function own({kind, id, go}) {
+    function own({kind, id, go, time}) {
+        if (time) {
+            return paint_job({kind, id, time, blown: time});
+        }
         if (kind === 'sky') {
             const tile = sky_tile_start(id);
             const {w, h} = sky_tile_pixels;
@@ -7489,7 +7975,7 @@ async function page_paint_jobs()
     }
 
     for (const id of worlds.keys()) {
-        for (const job of [{kind: 'sky', id}, {kind: 'planet', id, go: 1}, {kind: 'moon', id, go: 1}, {kind: 'small', id}]) {
+        for (const job of [{kind: 'sky', id}, {kind: 'sky', id, time: 47, blown: 47}, {kind: 'planet', id, go: 1}, {kind: 'moon', id, go: 1}, {kind: 'small', id}]) {
             const name = `${worlds[id].name}'s ${job.kind}`;
             const image = await new Promise(function (resolve) {
                 if (!paint_beside({job: 0}, job, resolve)) {

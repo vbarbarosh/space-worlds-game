@@ -2,15 +2,21 @@
 // &slow=20 stands in for a slow graphics card: each frame waits 20 ms for every million pixels of the canvas after its
 // work, as a frame waits for the card to fill them, so Auto has something to step down for. &stall=30 waits 30 ms a
 // frame however many pixels: a browser holding the page to a low frame rate, which fewer pixels do not help
-// (bin/resolution-check).
+// (bin/resolution-check). &sky=moves moves the sky (js/sky_motion.js) without a graphics card too, &sky=still holds it;
+// &sky_slow=25 waits 25 ms more in each frame in which it moved: a sky that is itself what slows the game.
 const dev_resolution_params = new URLSearchParams(location.search);
 const dev_slow_base_frame = frame;
 let dev_slow_ms = clamp(Number(dev_resolution_params.get('slow')) || 0, 0, 100);
 const dev_stall_ms = clamp(Number(dev_resolution_params.get('stall')) || 0, 0, 200);
+const dev_sky_slow_ms = clamp(Number(dev_resolution_params.get('sky_slow')) || 0, 0, 100);
 
 if (dev_resolution_params.has('dpr')) {
     resolution.forced = clamp(Number(dev_resolution_params.get('dpr')) || 1, 0.5, 4);
     resize();
+}
+
+if (dev_resolution_params.has('sky')) {
+    paint_card = dev_resolution_params.get('sky') === 'moves';
 }
 
 // each frame that changed the canvas's size: the ratio, whether the frame drew on the new canvas (its middle not left
@@ -25,7 +31,7 @@ frame = function (timestamp) {
         const pixel = ctx.getImageData(canvas.width >> 1, canvas.height >> 1, 1, 1).data;
         dev_resolution_steps.push({dpr, drawn: (pixel[0] + pixel[1] + pixel[2]) > 0, sky_kept: sky_tile === tile});
     }
-    const wait = dev_slow_ms*canvas.width*canvas.height/1e6 + dev_stall_ms;
+    const wait = dev_slow_ms*canvas.width*canvas.height/1e6 + dev_stall_ms + (sky_moved() ? dev_sky_slow_ms : 0);
     if (wait > 0) {
         const until = performance.now() + wait;
         let spins = 0;
@@ -50,6 +56,7 @@ window.dev_resolution = {
             budget: resolution.budget,
             canvas: [canvas.width, canvas.height], width, height,
             slow: dev_slow_ms, stall: dev_stall_ms, fps: dev_time.fps, world: campaign.world, state,
+            sky: resolution.sky, sky_moves: sky_moved(),
             log: record ? {dpr: record.dpr, dpr_min: record.dpr_min} : null, steps: dev_resolution_steps,
         };
     },

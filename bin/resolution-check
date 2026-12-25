@@ -17,13 +17,15 @@ const stretch_ms = 180000;
 const refresh_fast_ms = 6.94;
 // a heavy fight after it: 55 ms a frame at ×1, 150 at ×1.7
 const slow_heavy = 150;
+// a moving sky that costs 25 ms a frame by itself
+const slow_sky = 25;
 // a software canvas in a large window: 310 ms a frame at ×1.7, 110 at ×1
 const slow_crawl = 300;
 const scene = 'world=6&screen=flight';
 const usage = `usage: bin/resolution-check [check...]
 
     Flies Nova Forge on build/dev.html in headless Chromium (an 800 × 450 window at 200%) and checks the adaptive
-    resolution (src/js/resolution.js), in real time, about seven minutes:
+    resolution (src/js/resolution.js), in real time, about eight minutes:
 
     steady   no stand-in for a slow card: the canvas stays at the top ratio, ×1.7
     slow     &slow=${slow}: it steps down to where the frames keep up and holds there, each step drawn in its own
@@ -47,13 +49,16 @@ const usage = `usage: bin/resolution-check [check...]
              judged by the heavy frames, not by the light ones of the steps before
     crawl    a cost of ${slow_crawl} (3 frames a second at ×1.7, each over the 250 ms a stall is told by): it still steps down,
              to ×1
+    sky      &sky=moves&sky_slow=${slow_sky}: the moving sky is what is slow (src/js/sky_motion.js): it stands still, moves once
+             more and stands still for good, in the next world too, with 60 fps back and the ratio never stepped; then
+             &slow=${slow_heavy} instead: the pixels are slow, so the ratio steps down and the sky moves on
     screen1  a screen at 100%: nothing to step to, ×1
     moved    the window moved to a screen at 100% and back to one at 200%, its size kept (no resize event comes): ×1,
              then ×1.7 again, each within a second
 
     A busy machine, or a second copy beside it, fails checks on timing alone (steady, remembered, futile, descent):
     run them alone again. Exits 1 on a failure.`;
-const checks = {steady: check_steady, slow: check_slow, up: check_up, refresh: check_refresh, remembered: check_remembered, sharp: check_sharp, forced: check_forced, futile: check_futile, descent: check_descent, crawl: check_crawl, screen1: check_screen1, moved: check_moved};
+const checks = {steady: check_steady, slow: check_slow, up: check_up, refresh: check_refresh, remembered: check_remembered, sharp: check_sharp, forced: check_forced, futile: check_futile, descent: check_descent, crawl: check_crawl, sky: check_sky, screen1: check_screen1, moved: check_moved};
 
 cli(main);
 
@@ -343,6 +348,36 @@ async function check_screen1(page, trace)
     await scene_open(page, `&slow=${slow*4}`);
     const seen = await ratios_watch(page, 8, trace);
     return seen.filter(v => v.dpr !== 1).slice(0, 1).map(v => `×${v.dpr} at ${v.s} s on a screen at 100%`);
+}
+
+async function check_sky(page, trace)
+{
+    const out = [];
+    await scene_open(page, `&sky=moves&sky_slow=${slow_sky}`);
+    const seen = await ratios_watch(page, 20, trace);
+    const still = await page.evaluate(() => window.dev_resolution.state());
+    trace.lines.push(`the sky is ${still.sky} | new world:`);
+    await page.evaluate(() => window.dev_resolution.world(4));
+    const world = await ratios_watch(page, 8, trace);
+    const next = await page.evaluate(() => window.dev_resolution.state());
+    if ([...seen, ...world].some(v => v.dpr !== 1.7)) {
+        out.push(`the ratio stepped, though it is the sky that is slow: ${ratios_text([...seen, ...world])}`);
+    }
+    if ((still.sky !== 'still') || still.sky_moves || next.sky_moves) {
+        out.push(`after 20 s with a sky that is slow it is "${still.sky}"${still.sky_moves ? ' and moves' : ''}; in the next world it ${next.sky_moves ? 'moves again' : 'stands still'}`);
+    }
+    if ((seen[seen.length - 1].fps < 55) || (world[world.length - 1].fps < 55)) {
+        out.push(`the sky ${still.sky}, ${seen[seen.length - 1].fps} fps, in the next world ${world[world.length - 1].fps}`);
+    }
+    trace.lines.push('| the pixels slow:');
+    await scene_open(page, `&sky=moves&slow=${slow_heavy}`);
+    const stepped = await ratios_watch(page, 20, trace);
+    const moves = await page.evaluate(() => window.dev_resolution.state());
+    trace.lines.push(`the sky is ${moves.sky}`);
+    if (!(stepped[stepped.length - 1].dpr < 1.7) || (moves.sky !== 'cleared') || !moves.sky_moves) {
+        out.push(`with the pixels slow the ratio is ×${stepped[stepped.length - 1].dpr}, the sky "${moves.sky}"${moves.sky_moves ? '' : ', and stands still'}`);
+    }
+    return out;
 }
 
 // Emulation changes the screen's ratio without telling the page's media queries, as a real screen does on its own; a

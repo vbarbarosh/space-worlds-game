@@ -1,6 +1,6 @@
-// The painted sky behind all else: each world's own (src/js/sky_painters.js), painted once out of noise into a tile that
+// The painted sky behind all else: each world's own (src/js/sky_painters.js), painted out of noise into a tile that
 // repeats without a seam, so a world of any size has a sky as large as itself. The camera moves it slower than anything
-// in it: the farther a thing, the slower it goes past.
+// in it: the farther a thing, the slower it goes past. How it moves by itself: src/js/sky_motion.js.
 
 // The tile's size in screen units, and in the pixels it is painted in: gas is soft, a pixel of it is four units wide
 const sky_tile_size = {w: 2560, h: 1920};
@@ -20,6 +20,9 @@ const sky_tile_sway = 18;
 const sky_tile_menu_speed = 6;
 // A noise field's side: a power of two, so that & repeats it
 const sky_field_side = 512;
+// A place on the tile is looked up so many tiles on, where `| 0` is the floor of it: it is quicker than Math.floor, and
+// no wind blows that far back
+const sky_field_on = 1048576;
 // Kept: the noise fields all worlds are painted from, the tile of the world you are in, and its copy for the screen
 let sky_fields = null;
 let sky_tile = null;
@@ -102,10 +105,10 @@ function sky_ease(t)
 // The field at u, v of the tile: 0 to 1 is its whole width and height, and past them it repeats
 function sky_field_at(field, u, v)
 {
-    const x = u*sky_field_side;
-    const y = v*sky_field_side;
-    const column = Math.floor(x);
-    const row = Math.floor(y);
+    const x = (u + sky_field_on)*sky_field_side;
+    const y = (v + sky_field_on)*sky_field_side;
+    const column = x | 0;
+    const row = y | 0;
     const left = column & (sky_field_side - 1);
     const right = (column + 1) & (sky_field_side - 1);
     const top_row = (row & (sky_field_side - 1))*sky_field_side;
@@ -152,7 +155,7 @@ function sky_tile_whole()
 function sky_tile_start(id)
 {
     const {w, h} = sky_tile_pixels;
-    const paint = sky_painters[id](sky_fields_ready());
+    const paint = sky_painters[id](sky_fields_ready(), sky_moment(id, 0, 0));
     const canvas = picture_canvas(w, h);
     const draw = canvas.getContext('2d', {alpha: false});
     const rough = picture_canvas(w/sky_tile_rough, h/sky_tile_rough);
@@ -160,7 +163,7 @@ function sky_tile_start(id)
     sky_rows_paint(rough_image, paint, sky_tile_grain(id), 0, rough.height);
     rough.getContext('2d', {alpha: false}).putImageData(rough_image, 0, 0);
     draw.drawImage(rough, 0, 0, w, h);
-    return {id, paint, grain: sky_tile_grain(id), canvas, draw, image: null, row: 0, stars: [], job: 0};
+    return {id, paint, grain: sky_tile_grain(id), canvas, draw, image: null, row: 0, stars: [], through: null, motion: null, job: 0};
 }
 
 // What makes a world's sky uneven by a level of light (sky_rows_paint): the same each time it is painted
@@ -193,7 +196,11 @@ function sky_tile_go_on(tile)
 function sky_tile_put(tile, image)
 {
     tile.draw.putImageData(image, 0, 0);
-    tile.stars = sky_tile_stars(tile.id, image.data);
+    tile.stars = sky_stars_make(tile.id);
+    tile.through = sky_stars_through(tile.stars, image, sky_moment(tile.id, 0, 0));
+    for (const [i, star] of tile.stars.entries()) {
+        star.alpha = star.light*tile.through[i];
+    }
     tile.row = sky_tile_pixels.h;
     tile.image = null;
     sky_tile_copy = null;
@@ -232,24 +239,33 @@ function sky_dim(color)
     color[2] *= k;
 }
 
-// The farthest stars, still in the tile: thicker where the gas is thin, none in its brightest parts
-function sky_tile_stars(id, pixels)
+// The farthest stars: where they stand on the tile, whatever the wind, how bright each is in a clear sky (`light`) and
+// how it twinkles in a sky that moves; `alpha` is how bright it is now
+function sky_stars_make(id)
 {
     const out = [];
     const random = visual_random_from_seed(5519 + id*7457);
-    const {w, h} = sky_tile_pixels;
     for (let i = 0, end = (id === 7) ? 900 : 1700; i < end; ++i) {
         const u = random();
         const v = random();
-        const at = (Math.floor(v*h)*w + Math.floor(u*w))*4;
-        const light = (pixels[at]*0.3 + pixels[at + 1]*0.6 + pixels[at + 2]*0.1)/255;
-        const alpha = (0.14 + Math.pow(random(), 3)*0.7)*clamp(1.15 - light*2.6, 0, 1);
+        const light = 0.14 + Math.pow(random(), 3)*0.7;
         const size = (random() < 0.12) ? 1.6 : 1;
-        if (alpha > 0.05) {
-            out.push({u, v, alpha, size});
-        }
+        out.push({u, v, light, size, alpha: 0, phase: u*97, pace: 0.7 + v*1.6});
     }
     return out;
+}
+
+// How much of each star the gas lets through in the picture of a moment, 0 to 1: they are thicker where it is thin, and
+// there is none in its brightest parts
+function sky_stars_through(stars, {data, width: w, height: h}, {x, y})
+{
+    return Float32Array.from(stars, function ({u, v}) {
+        const column = Math.floor((((u - x) % 1) + 1)*w) % w;
+        const row = Math.floor((((v - y) % 1) + 1)*h) % h;
+        const at = (row*w + column)*4;
+        const light = (data[at]*0.3 + data[at + 1]*0.6 + data[at + 2]*0.1)/255;
+        return clamp(1.15 - light*2.6, 0, 1);
+    });
 }
 
 // Where the window stands on the endless tile: its corner in screen units, and how many times its size the tile is. Over
@@ -274,12 +290,22 @@ function sky_tile_at()
 function sky_tile_draw(id)
 {
     const tile = sky_tile_of(id);
+    const moves = sky_moves();
+    if (moves && !scene_held()) {
+        sky_motion_go_on(tile);
+        sky_tile_copy = null;
+    }
+    else if (!moves) {
+        sky_motion_stop(tile);
+    }
     const t = ctx.getTransform();
     const {k, x, y} = sky_tile_at();
-    if (t.b || t.c) {
+    if (moves || t.b || t.c) {
         ctx.save();
         ctx.translate(-x, -y);
-        sky_tile_fill(ctx, tile, k, x, y, W, H);
+        // (the tile is soft: enlarged the plain way it is within a level or two of the best one, at a quarter of its
+        // cost)
+        sky_tile_fill(ctx, tile, k, x, y, W, H, moves ? 'low' : 'high');
         ctx.restore();
         return;
     }
@@ -314,18 +340,23 @@ function sky_tile_copy_for(tile, t, k, u, v)
     return out;
 }
 
-// The endless tile, `k` times its size, over the box w x h at u, v
-function sky_tile_fill(draw, tile, k, u, v, w, h)
+// The endless tile, `k` times its size, over the box w x h at u, v: its gas where the wind has carried it, its stars
+// where they stand
+function sky_tile_fill(draw, tile, k, u, v, w, h, quality = 'high')
 {
-    const pattern = draw.createPattern(tile.canvas, 'repeat');
-    pattern.setTransform(new DOMMatrix([(sky_tile_size.w*k)/sky_tile_pixels.w, 0, 0, (sky_tile_size.h*k)/sky_tile_pixels.h, 0, 0]));
-    draw.imageSmoothingQuality = 'high';
-    draw.fillStyle = pattern;
-    draw.fillRect(u, v, w, h);
     const wide = sky_tile_size.w*k;
     const high = sky_tile_size.h*k;
+    const wind = sky_wind_at(tile);
+    const pattern = draw.createPattern(tile.canvas, 'repeat');
+    pattern.setTransform(new DOMMatrix([wide/sky_tile_pixels.w, 0, 0, high/sky_tile_pixels.h, (wind.x*k) % wide, (wind.y*k) % high]));
+    draw.imageSmoothingQuality = quality;
+    draw.fillStyle = pattern;
+    draw.fillRect(u, v, w, h);
     draw.fillStyle = world_looks[tile.id].star;
     for (const star of tile.stars) {
+        if (star.alpha < 0.05) {
+            continue;
+        }
         // its first place in the box, then every tile's width and height
         const x0 = u + ((((star.u*wide - u) % wide) + wide) % wide);
         const y0 = v + ((((star.v*high - v) % high) + high) % high);

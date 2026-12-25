@@ -4,6 +4,13 @@ hud_init();
 menu_art_sync(0, 'scout');
 load_checkpoint();
 menu_scene(el.continue_row.classList.contains('hidden') ? 'campaign' : 'continue');
+
+// A scene that is held: nothing in it moves, and it is drawn only when something of it changed
+function scene_held()
+{
+    return settings_open || ['paused', 'upgrade', 'inventory', 'navigation'].includes(state);
+}
+
 // The next frame is asked for first, so an error in this one is reported without stopping the game
 function frame(timestamp)
 {
@@ -18,7 +25,7 @@ function frame(timestamp)
     clock += dt;
     zoom_step(dt);
     toasts_update(dt);
-    const modal = settings_open || ['paused', 'upgrade', 'inventory', 'navigation'].includes(state);
+    const modal = scene_held();
     const game_dt = arcade.active ? arcade_time_step(dt) : dt;
     if ((state === 'transit') && !settings_open) {
         update_jump(game_dt);

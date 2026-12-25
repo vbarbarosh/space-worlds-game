@@ -483,6 +483,7 @@ function play_log_tally_reset()
     v.paint_frames = 0;
     v.paint_ms = 0;
     v.paint_max = 0;
+    v.sky_frames = 0;
     v.dpr_sum = 0;
     v.dpr_min = Infinity;
 }
@@ -544,6 +545,7 @@ function play_log_record_make(partial, reset = false)
         frame_ms: {avg: v.frames ? Math.round((v.frame_ms/v.frames)*10)/10 : null, max: Math.round(v.frame_max), over_33: v.over_33, over_50: v.over_50, over_100: v.over_100},
         work_ms: {avg: v.frames ? Math.round((v.work_ms/v.frames)*100)/100 : null, max: Math.round(v.work_max*10)/10},
         paint_ms: {avg: v.paint_frames ? Math.round((v.paint_ms/v.paint_frames)*100)/100 : null, max: Math.round(v.paint_max*10)/10},
+        sky_moves: v.frames ? Math.round((v.sky_frames/v.frames)*100)/100 : null,
         dpr: v.frames ? Math.round((v.dpr_sum/v.frames)*100)/100 : null,
         dpr_min: v.frames ? v.dpr_min : null,
         ...(partial ? {partial: true} : {}),
@@ -615,6 +617,7 @@ function play_log_frame(interval, work)
             v.over_100 += (interval > 100) ? 1 : 0;
             v.work_ms += work;
             v.work_max = Math.max(v.work_max, work);
+            v.sky_frames += sky_moved() ? 1 : 0;
             v.dpr_sum += dpr;
             v.dpr_min = Math.min(v.dpr_min, dpr);
             play_log_after_t0 = performance.now();

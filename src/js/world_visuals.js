@@ -237,8 +237,18 @@ function ion_flash_place(random, at)
     return out;
 }
 
-// Ion Reach: now and then a discharge lights a storm cloud from inside, a glow and a short forked arc that flicker
-// out in a third of a second. Behind the full effects only: it is a flash.
+// Which of its discharges place `i` of three is at, a new one every seven seconds, and its light now, 0 to 1: two
+// strokes within a third of a second, the second weaker
+function ion_flash_now(i)
+{
+    const t = clock*0.15 + i*0.37;
+    const phase = t % 1;
+    const light = (phase > 0.05) ? 0 : (1 - phase/0.05)*((phase < 0.018) || (phase > 0.03) ? 1 : 0.3);
+    return {n: Math.floor(t), light};
+}
+
+// Ion Reach: now and then a discharge lights a storm cloud from inside (sky_flashes_show), a glow and a short forked
+// arc that flicker out in a third of a second. Behind the full effects only: it is a flash.
 function draw_ion_discharges(sky)
 {
     if (!full_fx) {
@@ -246,19 +256,16 @@ function draw_ion_discharges(sky)
     }
     const at = sky_tile_at();
     for (let i = 0; i < 3; ++i) {
-        const t = clock*0.15 + i*0.37;
-        const phase = t % 1;
-        if (phase > 0.05) {
+        const {n, light: k} = ion_flash_now(i);
+        if (!k) {
             continue;
         }
-        const random = visual_random_from_seed(Math.floor(t)*7919 + i*104729);
-        if (sky.flashes[i]?.n !== Math.floor(t)) {
-            sky.flashes[i] = {n: Math.floor(t), ...ion_flash_place(random, at)};
+        const random = visual_random_from_seed(n*7919 + i*104729);
+        if (sky.flashes[i]?.n !== n) {
+            sky.flashes[i] = {n, ...ion_flash_place(random, at)};
         }
         const x = sky.flashes[i].x - at.x;
         const y = sky.flashes[i].y - at.y;
-        // two strokes of light, the second weaker
-        const k = (1 - phase/0.05)*((phase < 0.018) || (phase > 0.03) ? 1 : 0.3);
         const glow = 140 + random()*120;
         ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = k*0.55;

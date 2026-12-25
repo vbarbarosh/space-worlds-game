@@ -85,9 +85,15 @@ const resolution = {
     // ratio has held
     descent: null,
     futile: false,
+    // where the frames were measured last
     world: -1,
+    state: '',
     // the fastest frames seen lately (the lowest median of a window): the screen's refresh, as far as it shows
     refresh_ms: Infinity,
+    // the moving sky (js/sky_motion.js) in this run: 'free', 'asked', 'again', 'still' or 'cleared'
+    // (resolution_sky_try), and the frame time (ms) it is judged by
+    sky: 'free',
+    sky_ms: 0,
 };
 try {
     resolution.mode = (localStorage.getItem('pulse_drift_resolution') === 'sharp') ? 'sharp' : 'auto';
@@ -197,6 +203,7 @@ function resolution_forget()
     resolution.clear_ms = 0;
     resolution.descent = null;
     resolution.futile = false;
+    resolution.sky = 'free';
 }
 
 // The frames from now on are not measured for a second, and those before are dropped
@@ -215,15 +222,18 @@ function resolution_frame(t0)
     const stall = (interval > resolution_stall_ms) && (interval > resolution.last_interval*resolution_stall_ratio);
     resolution.last_t0 = t0;
     resolution.last_interval = interval;
-    if (resolution.forced || (resolution.mode !== 'auto') || (resolution.ladder.length < 2)) {
-        return;
-    }
-    if (campaign.world !== resolution.world) {
+    const trial = ['asked', 'again'].includes(resolution.sky);
+    if ((campaign.world !== resolution.world) || (state !== resolution.state)) {
         resolution.world = campaign.world;
+        resolution.state = state;
+        resolution.sky = trial ? 'free' : resolution.sky;
         resolution_hold(t0);
         return;
     }
-    if ((state !== 'playing') || settings_open || document.hidden || stall) {
+    // the ratio steps in flight; behind the menu there is only a moving sky to stop
+    const steps = (state === 'playing') && resolution_steps_on();
+    const sky = ['playing', 'menu'].includes(state) && (sky_moved() || trial);
+    if (resolution.forced || (!steps && !sky) || settings_open || document.hidden || stall) {
         resolution_hold(t0);
         return;
     }
@@ -256,7 +266,11 @@ function resolution_check(t0)
     resolution.refresh_ms = Math.min(resolution.refresh_ms*resolution_refresh_fade, down.median_ms);
     const level = resolution.level;
     const bottom = resolution.ladder.length - 1;
-    if ((down.frame_ms > resolution_behind_ms) && (down.work_ms < down.frame_ms*resolution_work_share)) {
+    const behind = (down.frame_ms > resolution_behind_ms) && (down.work_ms < down.frame_ms*resolution_work_share);
+    if (resolution_sky_try(t0, down.frame_ms, behind) || (state !== 'playing') || !resolution_steps_on()) {
+        return;
+    }
+    if (behind) {
         resolution.clear_ms = 0;
         if (resolution.futile) {
             return;
@@ -303,6 +317,43 @@ function resolution_check(t0)
     }
     resolution.tried[level - 1] = true;
     resolution_step(t0, level - 1);
+}
+
+// May the ratio step: in Auto, on a screen that has a lower one
+function resolution_steps_on()
+{
+    return (resolution.mode === 'auto') && (resolution.ladder.length > 1);
+}
+
+// The moving sky goes before the ratio does. Behind, it is 'asked': it stands still, and the frames say whether they
+// are faster without it by a tenth. If not it is 'cleared': it moves on, and the ratio steps down. If they are it moves
+// 'again', as a fight may have ended meanwhile: slower again with it, it was the sky, and it stays 'still' to the end
+// of the run; else it is cleared too. True when it was stopped or let go: the frames are measured anew.
+function resolution_sky_try(time0, frame_ms, behind)
+{
+    const {sky, sky_ms} = resolution;
+    if ((sky === 'free') && behind && sky_moved()) {
+        resolution.sky = 'asked';
+    }
+    else if (sky === 'asked') {
+        resolution.sky = (frame_ms < sky_ms*resolution_futile_gain) ? 'again' : 'cleared';
+    }
+    else if (sky === 'again') {
+        resolution.sky = (behind && (sky_ms < frame_ms*resolution_futile_gain)) ? 'still' : 'cleared';
+    }
+    if ((resolution.sky === sky) || (resolution.sky === 'cleared')) {
+        return false;
+    }
+    resolution.sky_ms = frame_ms;
+    resolution.clear_ms = 0;
+    resolution_hold(time0);
+    return true;
+}
+
+// May the sky move, as far as the frames go
+function resolution_sky_free()
+{
+    return !['asked', 'still'].includes(resolution.sky);
 }
 
 // The ratio in use fell behind: the next lower
