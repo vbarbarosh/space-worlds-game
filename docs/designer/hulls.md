@@ -35,6 +35,24 @@ It is only seen: how a ship flies, where it is hit and where its guns stand do
 not change. With Effects off the parts move all the same; the lamps do not
 flash.
 
+## Four looks of the Scout, for now
+
+Three other ways a hull could be built, drawn on the Scout to be flown and
+compared: 9 steps them in flight or at a pause, and Settings has a button for
+each (`src/js/ship_looks.js`). The one that is settled on becomes the way the
+whole fleet is drawn, and the others go.
+
+| Look | Its idea | At turbo | In a turn | Braking | In a fight |
+|---|---|---|---|---|---|
+| Classic | the Scout as it was | the wings sweep back | an aileron opens | the ailerons and fins open | |
+| Falcon | a bird of prey: wings of long feathers, each a part of its own | the wings fold along the body, the tail closes: a dart | the inner wing folds half, the tail is a rudder | the feathers fan out, the tail opens | its eyes light up, the wings come forward |
+| Blade | two shells round a core with the cabin, the gun and the reactor | they close to a dagger, the fins fold in | the inner shell swings out | their tails are thrown out | they part on their struts, the core lights up |
+| Chariot | two engines ahead on a yoke with the gun, the cabin in tow | the engines run ahead, the light between them flares | the inner engine falls back, the cabin swings out | the engines toe out, their brakes stand up | their cylinders glow |
+
+A look is a drawing, `src/sprites/3d/ship-scout-<look>.svg`, with every mark the
+Scout's has. The Falcon's and the Blade's gun stands 4 and 2 m further aft, so
+that it does not cover the head and the cabin. A race's rivals keep the Classic.
+
 ## The file
 
 - Canvas `viewBox="0 0 256 256"`, nose up. Units below are those of the
@@ -57,13 +75,15 @@ What a part does is in its attributes:
 | Attribute | What it says | For instance |
 |---|---|---|
 | `data-hinge` | the point it turns about | `112 132` |
-| `data-turbo`, `data-left`, `data-right`, `data-brake`, `data-thrust` | how it stands in that state: degrees clockwise, then its shift right and down | `-18`, `0 -6 7` |
+| `data-turbo`, `data-left`, `data-right`, `data-brake`, `data-thrust`, `data-fight` | how it stands in that state: degrees clockwise, then its shift right and down | `-18`, `0 -6 7` |
 | `data-on` | the part it sits on and goes with: an aileron on its wing. A flame's line, an armour line, a module or a side thruster in `anchors` takes it too | `wing-1` |
 | `data-glow` | it does not move, it lights up with that state | `turbo` |
 | `data-spin` | it turns all the time, so many turns a minute | `24` |
 
 States add up: at turbo in a right turn a wing stands at the sum of the two. A
-turn's state is 1 at 2.4 radians a second, a slower turn opens a part less.
+turn's state is 1 at 2.4 radians a second, a slower turn opens a part less. A
+fight is on while a gun of yours has fired within the last second and a half,
+and off at turbo: there a hull is as narrow as it goes.
 
 | Group | What it is |
 |---|---|

@@ -16,6 +16,9 @@ const dev_speed_options = [
 ];
 
 dev_time.scale = dev_scenario.speed;
+if (dev_scenario.look) {
+    ship_look_show(dev_scenario.look);
+}
 
 function dev_scenario_from_url()
 {
@@ -30,6 +33,8 @@ function dev_scenario_from_url()
         started: params.has('world'),
         world: (Number.isInteger(world) && worlds[world]) ? world : 0,
         ship: ship_catalog.some(v => v.id === params.get('ship')) ? params.get('ship') : 'scout',
+        // look=falcon: the Scout's look (ship_looks.js); else the one picked in this browser
+        look: params.get('look'),
         weapon: weapon_catalog.some(v => v.id === params.get('weapon')) ? params.get('weapon') : 'plasma',
         tier: clamp(Number(params.get('tier')) || 1, 1, 5),
         difficulty: ['chill', 'normal', 'overload'].includes(params.get('difficulty')) ? params.get('difficulty') : 'normal',
@@ -79,6 +84,9 @@ function dev_scenario_save()
         params.set('world', dev_scenario.world);
     }
     params.set('ship', dev_scenario.ship);
+    if (dev_scenario.look) {
+        params.set('look', dev_scenario.look);
+    }
     params.set('weapon', dev_scenario.weapon);
     params.set('tier', dev_scenario.tier);
     params.set('difficulty', dev_scenario.difficulty);

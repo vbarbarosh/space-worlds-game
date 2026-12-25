@@ -84,10 +84,10 @@ function hangar_preview_state(canvas)
 // purchase draws the hangar again, with new cards). Null while the art loads.
 function hangar_preview_layout(preview, h)
 {
-    if (preview.layout?.h === h) {
+    const art = ship_sprite(preview.ship);
+    if ((preview.layout?.h === h) && (preview.layout.art.name === art.name)) {
         return preview.layout;
     }
-    const art = ship_sprite(preview.ship);
     if (!sprite(art.name)) {
         return null;
     }
@@ -132,7 +132,7 @@ function hangar_preview_draw(canvas, preview, dt)
     preview.aim += clamp(delta, -9*dt, 9*dt);
     preview.cooldown -= dt;
     preview.time += dt;
-    hull_pose_follow(preview.pose, {angle: 0, turbo: boost ? 1 : 0, brake: 0, thrust: boost ? 1 : 0}, dt);
+    hull_pose_follow(preview.pose, {angle: 0, turbo: boost ? 1 : 0, brake: 0, thrust: boost ? 1 : 0, fight: (preview.firing && !boost) ? 1 : 0}, dt);
     if (preview.firing && !boost && (preview.cooldown <= 0)) {
         preview.cooldown = Math.max(0.12, weapon.interval);
         preview.volley = (preview.volley || 0) + 1;

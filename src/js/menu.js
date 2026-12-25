@@ -25,7 +25,7 @@ const menu_panel_scenes = ['load', 'settings', 'controls'];
 let menu_row_scene = '';
 let menu_launching = false;
 // the world and ship of the game to continue, and those the menu's art was last drawn for
-const menu_art = {world: 0, ship_id: 'scout', drawn_world: -1, drawn_ship_id: ''};
+const menu_art = {world: 0, ship_id: 'scout', drawn_world: -1, drawn_ship: ''};
 
 // A row opens on a click, or on a keyboard focus
 for (const v of document.querySelectorAll('#menu_modes .mode')) {
@@ -264,13 +264,14 @@ function menu_art_sync(world, ship_id)
 function menu_art_draw()
 {
     const {world, ship_id} = menu_art;
-    if ((world === menu_art.drawn_world) && (ship_id === menu_art.drawn_ship_id)) {
+    const ship_name = ship_look_name(ship_id);
+    if ((world === menu_art.drawn_world) && (ship_name === menu_art.drawn_ship)) {
         return;
     }
     menu_art.drawn_world = world;
-    menu_art.drawn_ship_id = ship_id;
+    menu_art.drawn_ship = ship_name;
     const planet = menu_sprite_url(menu_planet_text(world));
-    const ship = sprite(`3d/ship-${ship_id}`);
+    const ship = sprite(`3d/${ship_name}`);
     const ship_url = ship ? menu_sprite_url(new XMLSerializer().serializeToString(ship.svg)) : '';
     const station = menu_sprite_url(sprite_svgs.worlds?.[world_slug(world)]?.station);
     for (const [id, url] of [['continue_planet', planet], ['menu_planet', planet], ['menu_station', station], ['menu_ship', ship_url], ['menu_traveller', ship_url]]) {

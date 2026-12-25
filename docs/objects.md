@@ -436,6 +436,11 @@ ships. "Modes" is arcade, campaign or both.
   drill turns and its hold fills with ore you can see, the cruiser's radar
   turns. What you bought goes with the part it is bolted to.
 - Only seen: how the ship flies and where it is hit do not change.
+- The Scout comes in four looks for now, to choose the fleet's by flying them:
+  9 steps them, Settings has a button for each. Classic; Falcon, with feathers
+  that fan out to brake and fold at turbo; Blade, a dagger whose two shells part
+  in a fight; Chariot, two engines ahead and the cabin in tow. A drawing each
+  and nothing more. Where: `src/js/ship_looks.js`.
 - Both modes, a race's rivals too, and the hangar's cards at BOOST. Where:
   `src/js/hull_pose.js`; each hull's parts and how a drawing says what they
   do: [designer/hulls.md](designer/hulls.md).

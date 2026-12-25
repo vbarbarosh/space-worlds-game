@@ -612,6 +612,13 @@ body:not(.in-game) .ui.hud .hud-top .toolbar {
     }
 }
 
+/* the Scout's four looks, on the narrowest phone */
+@container screen (max-width: 360px) {
+    .ui .settings-row [data-setting="ship_look"] button {
+        padding: 0 5px;
+    }
+}
+
 /* the smaller screens on the kit (save slots, build, inventory, results, the arcade depot): one dialog frame */
 .ui .dialog {
     display: flex;

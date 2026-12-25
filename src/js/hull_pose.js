@@ -11,7 +11,10 @@ const hull_pose_rates = {
     right: {in: 12, out: 8},
     brake: {in: 14, out: 6},
     thrust: {in: 10, out: 7},
+    fight: {in: 9, out: 3},
 };
+// A ship is in a fight for so long after a shot of its own
+const hull_pose_fight = 1.5;
 // the turn that opens an aileron all the way, in radians a second, and the speed at which a ship let run on opens its
 // air brakes as far as it does with no key (hull_pose_drag)
 const hull_pose_turn = 2.4;
@@ -34,17 +37,17 @@ let player_drill_time = 0;
 // barrels built into the hull are, in game units (js/raider_guns.js), `angle` the way the ship pointed a moment ago
 function hull_pose_new()
 {
-    return {turbo: 0, left: 0, right: 0, brake: 0, thrust: 0, drill: 0, load: 1, guns: null, angle: null};
+    return {turbo: 0, left: 0, right: 0, brake: 0, thrust: 0, fight: 0, drill: 0, load: 1, guns: null, angle: null};
 }
 
-// A pose a moment on, toward what the ship does now: turbo, brake and thrust are 0 to 1. Its turn is told by its angle, so
-// a ship that a track or an autopilot turns opens its ailerons as one steered by hand.
-function hull_pose_follow(pose, {angle, turbo, brake, thrust}, dt)
+// A pose a moment on, toward what the ship does now: turbo, brake, thrust and fight are 0 to 1. Its turn is told by its
+// angle, so a ship that a track or an autopilot turns opens its ailerons as one steered by hand.
+function hull_pose_follow(pose, {angle, turbo, brake, thrust, fight = 0}, dt)
 {
     const turned = (pose.angle === null) ? 0 : Math.atan2(Math.sin(angle - pose.angle), Math.cos(angle - pose.angle));
     const k = clamp(turned/Math.max(0.001, dt)/hull_pose_turn, -1, 1);
     pose.angle = angle;
-    const goal = {turbo, left: Math.max(0, -k), right: Math.max(0, k), brake, thrust};
+    const goal = {turbo, left: Math.max(0, -k), right: Math.max(0, k), brake, thrust, fight};
     for (const state of sprite_part_states) {
         const rate = hull_pose_rates[state];
         const left = goal[state] - pose[state];
@@ -60,7 +63,9 @@ function player_pose_update(dt)
     const speed = Math.hypot(player.vx, player.vy);
     const held = keys.has('KeyB') || (player.brake_time > 0);
     const drag = (thrust < 0.05) ? hull_pose_drag*clamp(speed/hull_pose_drag_speed, 0, 1) : 0;
-    hull_pose_follow(player_pose, {angle: player.angle, turbo, brake: (held && (speed > 8)) ? 1 : drag, thrust}, dt);
+    // at turbo a hull is as narrow as it goes, whatever it shoots at
+    const fight = (!turbo && player.gun_states?.some(v => time - v?.last < hull_pose_fight)) ? 1 : 0;
+    hull_pose_follow(player_pose, {angle: player.angle, turbo, brake: (held && (speed > 8)) ? 1 : drag, thrust, fight}, dt);
     player_drill_time = Math.max(0, player_drill_time - dt);
     player_pose.drill = (player_pose.drill + dt*((player_drill_time > 0) ? hull_drill_fast : hull_drill_slow*thrust)) % 1;
     // the arcade has no hold: the miner is drawn full there, as it always was

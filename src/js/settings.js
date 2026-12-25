@@ -36,6 +36,9 @@ function settings_set(name, value)
     else if (name === 'sound_way_blast') {
         sound_way_pick('blast', value);
     }
+    else if (name === 'ship_look') {
+        ship_look_pick(value);
+    }
     sync_settings();
     sync_settings_rows();
 }
@@ -50,6 +53,7 @@ function sync_settings_rows()
         resolution: resolution.mode,
         sound_way_shot: sound_way_picked('shot'),
         sound_way_blast: sound_way_picked('blast'),
+        ship_look,
     };
     for (const v of document.querySelectorAll('[data-setting] [data-value]')) {
         const on = now[v.parentElement.dataset.setting] === v.dataset.value;

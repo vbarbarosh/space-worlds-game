@@ -28,7 +28,7 @@ const sprite_span = 228;
 const sprite_part_names = ['spin', 'barrel', 'charge', 'heat', 'gun', 'wing', 'fin', 'flap', 'cowl', 'panel', 'nozzle', 'vent', 'dish', 'drill', 'ore'];
 // The states of a flight that a hull's part has moves for, each 0 to 1 in a pose (js/hull_pose.js), and the pose at full
 // turbo, for a hull drawn as one picture
-const sprite_part_states = ['turbo', 'left', 'right', 'brake', 'thrust'];
+const sprite_part_states = ['turbo', 'left', 'right', 'brake', 'thrust', 'fight'];
 const sprite_pose_turbo = {turbo: 1, thrust: 1};
 
 // The parsed drawing, its anchors as fractions of the canvas from its centre, and its rasters; null for a name with
@@ -799,7 +799,7 @@ function world_slug(id = campaign.world)
 // The sprite of a player ship class, and its length: the size follows the class's radius
 function ship_sprite(v)
 {
-    return {name: `ship-${v.id}`, length: sprite_sizes.ships[v.id] || v.radius*2.8};
+    return {name: ship_look_drawing(v.id), length: sprite_sizes.ships[v.id] || v.radius*2.8};
 }
 
 // The sprite of a raider: its type, elite or not; the flagship of the world it serves

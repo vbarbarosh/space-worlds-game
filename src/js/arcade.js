@@ -1303,7 +1303,7 @@ function arcade_depot_items()
         const closed = !have && !tech_open(ship.opens);
         out.push({
             kind: 'ship', id: ship.id, section: 'ships', title: ship.name, line: arcade_ship_line(ship, now, have),
-            tags: `ship hull ${ship.role.toLowerCase()} корабль`, icon: ship_parts_clean_url(`3d/ship-${ship.id}`), chips: arcade_ship_chips(ship, flying),
+            tags: `ship hull ${ship.role.toLowerCase()} корабль`, icon: ship_parts_hull_url(ship.id), chips: arcade_ship_chips(ship, flying),
             price: (now || closed) ? null : have ? 0 : Math.round((ship.price*arcade_ship_price)/10)*10, done: now ? 'Flying' : closed ? tech_lock_text(ship.opens) : '', locked: closed, owned: now, label: have ? 'Fly' : 'Buy',
             buy: function () {
                 arcade_ship_take(ship);
