@@ -555,8 +555,11 @@ ships. "Modes" is arcade, campaign or both.
   stands before the sky of the world you would go on in.
 - Background, the farthest of all: it slides past at 0.05 of the world's speed
   and is nowhere as bright as what flies before it.
-- Where: `src/js/sky_paint.js`, `src/js/sky_painters.js`;
-  [designer/skies.md](designer/skies.md).
+- It moves by itself, slower than anything that flies: the aurora waves, the
+  storm rolls, the fire rises. It stands still with Effects off, and in a
+  browser that draws without a graphics card.
+- Where: `src/js/sky_paint.js`, `src/js/sky_painters.js`,
+  `src/js/sky_motion.js`; [designer/skies.md](designer/skies.md).
 
 ### Planets and moons
 

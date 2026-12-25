@@ -305,7 +305,9 @@ gives them as text.
 says; `&slow=20` stands in for a slow graphics card, each frame waiting 20 ms
 for every million pixels of the canvas, so Auto steps down;
 `&stall=30` waits 30 ms a frame whatever the canvas's size. The frame rate at
-the left edge shows the ratio in use (`×1.50`).
+the left edge shows the ratio in use (`×1.50`). `&sky=moves` moves the sky in a
+browser that draws without a graphics card too, `&sky=still` holds it, and
+`&sky_slow=25` makes each frame in which it moves 25 ms longer.
 
 The interface is the designer's UI kit (src/css/ui-kit.css): one root,
 `.ui-screen`, is a size container, so every layout rule is an `@container`

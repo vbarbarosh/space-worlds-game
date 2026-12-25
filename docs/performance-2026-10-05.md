@@ -445,6 +445,13 @@ pixels at the cap of ×1.7. The canvas's pixel ratio now follows the frames
   by a quarter than those the descent began with are its measure from there
   on. Before, a light scene's one step left its 20 ms as the measure for a
   fight minutes later, and ×1.7 came back at 5 fps where ×1 gave 14.
+- **The moving sky first** (2026-12-25; [designer/skies.md](designer/skies.md)).
+  Behind while the sky moves, the sky stands still and the frames are measured
+  anew. No faster by a tenth: the sky moves on, and the ratio steps down as
+  above. Faster: a fight may have ended meanwhile, so it moves once more, and only
+  if the frames are slower again by a tenth does it stand still to the end of
+  the run. It is asked once a run, in flight or behind the menu, in Sharp and on
+  a screen at 100% too.
 - **A step** is taken at the start of a frame, before anything is drawn:
   `resize()` makes the canvas at the new size and the same frame draws on it,
   so the screen never shows it cleared. A new ratio alone keeps the camera
@@ -477,6 +484,7 @@ waits 30 ms whatever the size. `bin/resolution-check` flies Nova Forge in an
 | futile | `&stall=30`: 1.7 → 1.5 → 1.3 → 1.15 → 1, no faster, back to ×1.7 at 14–15 s and held |
 | descent | `&slow=20`: down to ×1.3 and held; the cost raised to 150: on to ×1 in 4 s and held there, at 55 ms a frame where ×1.7 takes 150 |
 | crawl | a cost of 300, 3 frames a second at ×1.7: 1.7 → 1.5 → 1.3 → 1.15 → 1 in 11 s, 9 frames a second there |
+| sky | `&sky=moves&sky_slow=25`, a moving sky that costs 25 ms a frame: 23 fps, then the sky stands still, moves, and stands still for good, at 60 fps and ×1.7, in the next world too; with `&slow=150` in its place, down to ×1, and the sky moves on |
 | screen1 | a screen at 100%: ×1, nothing stepped |
 | moved | the screen's ratio changed by emulation, the window's size kept: 200% → 100%, ×1 and a canvas of 800 × 450 within a second; back to 200%, ×1.7 and 1360 × 765 |
 
@@ -564,6 +572,7 @@ square inside costs what it did.
     bin/perf --dpr=1 fight-w7-z50            one scene at ×1
     bin/perf --size=1536x794 --dpr=2.5 --difficulty=overload --mode=raster arcade-w6-z100
     bin/perf --mode=layers --wrap=render_pulse_wave fight-w3-z50
+    bin/perf --sky calm-w6-z100              one scene with its sky moving, as with a graphics card
     bin/perf --mode=shots --label=before     screenshots, then after a change:
     bin/perf --mode=shots --label=after
     bin/perf --compare=before,after

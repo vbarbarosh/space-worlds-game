@@ -52,8 +52,8 @@ To see it played: [Freelancer, how does it look in 2023](https://www.youtube.com
   layers the game moves as it fires, reloads and heats.
 - [designer/hulls.md](designer/hulls.md): the parts of your ships that move
   with the flight, and how a hull's drawing says what each does.
-- [designer/skies.md](designer/skies.md): the sky each world has, what a
-  painter of one keeps to, and what it costs.
+- [designer/skies.md](designer/skies.md): the sky each world has, how it moves,
+  what a painter of one keeps to, and what it costs.
 - [designer/planets.md](designer/planets.md): the planet each world has, what a
   painter of one keeps to, and what it costs.
 - [designer/sound.md](designer/sound.md): every sound the game plays (the mix,
